@@ -1,0 +1,54 @@
+import {modularResolution,threatConsequence} from './modular-engine.js';
+
+export const effectDescriptions = {
+  controlHeld: 'Motparten kan inte längre genomföra sitt ursprungliga ingrepp här.',
+  pressureActive: 'Motpartens ursprungliga plan är avbruten.',
+  peopleExposed: 'De berörda har fått den hjälp eller passage som behövdes.'
+};
+
+export function focusMarkup(a, {text, esc}) {
+  const focus = a.situation.focus;
+  if (!focus) return '';
+  return '<section class="focus-brief"><div class="eyebrow">DET KONFLIKTEN KRETSAR KRING</div><h3>' +
+    esc(focus.label) + '</h3><p>' + text(focus.properties) + '</p></section>';
+}
+
+export function interventionsMarkup(a, {text, esc}) {
+  const s = a.situation;
+  if (s.version !== 3) return '';
+  return '<section class="causal-section"><div class="panel-head"><h3>Insatser med olika följder</h3></div>' +
+    '<p class="field-help">Välj, kombinera eller hitta på en egen insats. Förändringarna registreras först när de har genomförts i spelet.</p>' +
+    '<div class="intervention-grid">' + s.approaches.map(plan => {
+      const scene = a.scenes.find(scene => scene.key === plan.sceneKey);
+      return '<article class="intervention-card"><h4><a href="#scene-' + esc(scene.id) + '">' + text(plan.label) +
+        '</a></h4><p class="meta">Vid ' + text('[site.' + plan.sceneKey + ']') + '</p><p>' + text(plan.success) +
+        '</p><ul>' + Object.keys(plan.effects).map(key => '<li>' + esc(effectDescriptions[key]) + '</li>').join('') + '</ul></article>';
+    }).join('') + '</div></section>';
+}
+
+export function endingsMarkup(a, {text, esc}) {
+  const s = a.situation;
+  if (s.version !== 3) return '';
+  return '<section class="causal-section ending-options"><h3>När är situationen avgjord?</h3>' +
+    '<p class="field-help">Avgör vad som faktiskt har förändrats. Ett avslut kräver ingen bestämd slutscen.</p>' +
+    '<div class="ending-grid">' + s.endings.map(ending => '<article><h4>' + esc(ending.label) + '</h4><p>' +
+      text(ending.text) + '</p></article>').join('') + '</div></section>';
+}
+
+export function resolutionMarkup(a, world, {text, esc}) {
+  if (a.situation.version !== 3 || !world) return '';
+  const result = modularResolution(a, world);
+  return '<div class="resolution-note" role="status"><div class="eyebrow">LÄGET JUST NU</div><strong>' +
+    esc(result?.label ?? 'Situationen är fortfarande öppen') + '</strong><p>' +
+    (result ? text(result.text) : 'En stoppad plan hjälper inte automatiskt de berörda. Ange vilka insatser som faktiskt har genomförts.') +
+    '</p><p class="field-help">Avsluta äventyret när gruppens faktiska utfall är noterat.</p></div>';
+}
+
+export function readingMarkup(a, scene, world, {text}) {
+  const s = a.situation;
+  const changed = s?.version === 3 && scene.key === s.focusKey && world?.steps[s.threat.steps.at(-1).id] === 'happened';
+  if (!changed) return '<div class="read-aloud"><div class="eyebrow">LÄS UPP</div><p>' + text(scene.read) + '</p></div>';
+  return '<div class="read-aloud"><div class="eyebrow">PLATSEN EFTER DET REGISTRERADE INGREPPET</div><p>' +
+    text(threatConsequence(a,s.threat.steps.at(-1),world)) + '</p><p class="field-help">Utgå även från gruppens senare handlingar och spelade utfall.</p>' +
+    '<details><summary>Beskrivningen före ingreppet</summary><p>' + text(scene.read) + '</p></details></div>';
+}
