@@ -1,0 +1,34 @@
+{
+  "id": "theatre",
+  "label": "Teaterns leverans",
+  "role": "Scenmästare",
+  "site": "Teatergården",
+  "task": {
+    "operation": "deliver",
+    "kind": "goods",
+    "params": {
+      "subject": "scenutrustningen",
+      "origin": "magasinet",
+      "destination": "teaterscenen"
+    },
+    "need": {
+      "capability": "carry",
+      "amount": 2,
+      "modes": ["person", "pack", "cart"],
+      "label": "bärhjälp till scenutrustningen"
+    },
+    "stock": null
+  },
+  "offers": [{
+    "id": "stagecrew",
+    "label": "två scenhantverkare",
+    "mode": "person",
+    "capacity": {"craft": 2, "hands": 2, "carry": 2},
+    "track": "stövelspår med färgstänk",
+    "limit": "Scenhantverkarna håller scenen säker och avvaras först när utrustningen är levererad.",
+    "mobile": true,
+    "reusable": true,
+    "consent": true
+  }],
+  "local": "Packlistan visar vilka delar som saknas på scenen. Redan mottagen utrustning kan ställas i ordning medan resten hämtas."
+}

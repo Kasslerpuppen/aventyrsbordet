@@ -1,4 +1,5 @@
 import {modularResolution,threatConsequence} from './modular-engine.js';
+import {compositionReading} from './composition-view.js';
 
 export const effectDescriptions = {
   controlHeld: 'Motparten kan inte längre genomföra sitt ursprungliga ingrepp här.',
@@ -12,7 +13,7 @@ export const effectDescriptionsFor=a=>a.situation?.effectDescriptions??effectDes
 export function focusMarkup(a, {text, esc}) {
   const focus = a.situation.focus;
   if (!focus) return '';
-  return '<section class="focus-brief"><div class="eyebrow">'+(a.situation.contentVersion===3?'GESTALTNING':'DET KONFLIKTEN KRETSAR KRING')+'</div><h3>' +
+  return '<section class="focus-brief"><div class="eyebrow">'+(a.situation.contentVersion===4?'VERKSAMHETER OCH RESURSER':a.situation.contentVersion===3?'GESTALTNING':'DET KONFLIKTEN KRETSAR KRING')+'</div><h3>' +
     esc(focus.label) + '</h3><p>' + text(focus.properties) + '</p></section>';
 }
 
@@ -49,6 +50,7 @@ export function resolutionMarkup(a, world, {text, esc}) {
 
 export function readingMarkup(a, scene, world, {text}) {
   const s = a.situation;
+  if(s?.contentVersion===4){const current=compositionReading(a,scene,world);return '<div class="read-aloud"><div class="eyebrow">'+(current?'LÄGET PÅ PLATSEN':'LÄS UPP')+'</div><p>'+text(current??scene.read)+'</p></div>';}
   const changed = s?.version === 3 && scene.key === s.focusKey && world?.steps[s.threat.steps.at(-1).id] === 'happened';
   if (!changed) return '<div class="read-aloud"><div class="eyebrow">LÄS UPP</div><p>' + text(scene.read) + '</p></div>';
   return '<div class="read-aloud"><div class="eyebrow">'+(s.contentVersion>=2?'EFTER DEN REGISTRERADE FÖLJDEN':'PLATSEN EFTER DET REGISTRERADE INGREPPET')+'</div><p>' +

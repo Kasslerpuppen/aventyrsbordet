@@ -9,12 +9,16 @@ The app uses its own `aventyrsklubben-v1` browser storage namespace and export
 filenames. Do not read, migrate, replace, or clear `aventyrsbordet-v1`
 automatically. Users can explicitly export/import copies when they want to.
 
-New generation in the app uses engine 3, content edition 3: `story-content.js`
-and `story-engine.js`. Story skeletons hold the starting problem and goal;
-skins bind them to playable people, places, resources and obstacles.
-Editions 1 and 2 remain readable through their existing compiler branches.
-Keep published edition contracts immutable: saved adventures must not silently
-change their facts, end conditions or edition.
+New generation uses engine 3, content edition 4, composed by
+`composition-content.js`, `composition-rules.js` and `composition-engine.js`.
+Keep activities independent: local tasks declare needs, resources, release
+conditions and lexical parameters. Never add per-pair stories, starts, goals,
+solution paragraphs or compatibility tables. Derive matches from capacities,
+transport modes, mobility and consent, and bind observations to actual facts.
+A new activity must produce new pairings without any renderer or rule change.
+Published editions 1, 2 and 3 keep their compiler paths and immutable contracts.
+Saved adventures must preserve facts, end conditions, identities and edition.
+The edition 4 catalog is a per-adventure snapshot for reproducible expansion.
 
 Report skeletons, skins and supported bindings separately. A binding count is
 not a count of distinct skeletons; one skeleton can support different concrete

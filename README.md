@@ -1,86 +1,102 @@
 # Äventyrsklubben
 
-En separat äventyrsgenerator inom arbetet med Äventyrsbordet. Grundhistorien
-håller ihop **startläge och mål**. Gestaltningen ger den spelbara platser,
-människor, resurser och hinder. Spelarna väljer vägen genom situationen.
+Äventyrsklubben bygger nu den konkreta situationen genom att koppla ihop
+fristående verksamheters behov och resurser. **Startläge och mål härleds ur
+kopplingarna.** Spelarna väljer vägen genom platser, människor och hinder.
 
-## Den nya modellen
+Den första generativa kärnan använder ett skelett: **Ingen kan börja**.
+Den publicerade föregångaren med färdigskrivna parfall är bevarad som utgåva 3.
+Appens nya genereringar använder innehållsutgåva 4.
 
-Appens nya genereringar använder motor 3, innehållsutgåva 3.
+## Vad som skrivs och vad som genereras
 
-| Del | Ansvar |
+| Förskriven byggdel | Vad motorn gör med den |
 | --- | --- |
-| Grundhistoria | Varför problemet finns, vad som behöver uppnås och vilka tillstånd som räknas som uppfyllda mål. |
-| Gestaltning | Konkreta behov, personer med egna mål, tillgångars egenskaper, spelbara platser och möjliga insatser. |
-| Bindning | Den konkreta orsaken, motpartens skäl, tidsgränsen och eventuella spår eller påståenden för just den kombinationen. |
-| Spelat läge | Faktiskt genomförd hjälp, kvarvarande behov och registrerade följder. Förberedelser ändrar inte spelhistoriken. |
+| Verksamhet med en lokal arbetsuppgift | Väljer två olika verksamheter och hittar deras ömsesidiga beroende. |
+| Behov med kapacitet och tillåtna färdsätt | Prövar vilka resurser som verkligen kan utföra uppgiften. |
+| Resurs med egenskaper och villkor för frigörande | Härleder varför den hålls bunden och vilket första åtagande som kan bryta väntan. |
+| Gemensam operation, som leverans eller reparation | Binder mål, arbetsinsats, kontroll och lokal följd till de valda parametrarna. |
+| Passage med egna egenskaper | Väljer ett hinder som påverkar en egenskap som faktiskt finns på platsen. |
+| Spår på en resurs | Binder observationen till den resurs som har rört sig, platsen och hindret. |
+| Gemensamma språkregler | Formulerar det konkreta startläget, målen, platserna och spelstödet efter att sambanden har hittats. |
 
-Fem första grundhistorier finns: ingen kan börja, någon håller på det som
-behövs, en tillgång är hotad, en tillgång är borta och ett felaktigt påstående
-får följder. De kan gestaltas som ett sjukläger, en gethjord och en bysmedja.
-Den fasta smedjan kan inte få bindningen där tillgången har försvunnit.
+Det finns inga parspecifika starttexter, sluttexter eller kompatibilitetstabeller
+i den nya kärnan. En verksamhet beskriver sitt eget arbete. Den nämner inga
+andra verksamheter och innehåller ingen färdig gemensam historia.
 
-Det ger fem grundhistorier, tre gestaltningar och fjorton stödda bindningar.
-Siffrorna räknar olika saker. Bindningarna är varken fjorton skilda skelett
-eller ett löfte om fjorton speltestade berättelser. Namn och miljö är ytterligare
-variation, medan nya konkreta handlingar och följder kan ge olika äventyr på
-samma skelett.
+Exempel: getherden behöver djurskötare och håller packhästar bundna. Handlaren
+behöver transport och håller djurskötare bundna. Reglerna finner att resurserna
+passar de andra uppgifterna och skapar den cirkulära väntan.
 
-Byt gestaltning under **Äventyrets delar** och lås grundhistorien för att
-jämföra. Personernas identiteter och ortens namn behålls. Behov, resurser,
-platskort, ledtrådar, insatser och följder byggs om tillsammans. Egna texter
-behålls med en uppmaning att granska dem mot de nya fakta som gäller.
+Kapacitet, rörlighet, frivillighet och färdsätt ingår i matchningen. En pråm
+kan inte ersätta hantverkskunnande eller flyttas genom en landpassage. En resurs
+som är för liten eller inte kan avvaras ger inget sådant samband.
 
-## Spelbarhet och följder
+## Provet med en ny byggdel
 
-- Startläge och konkret mål står först. Ingen bestämd slutscen krävs.
-- Platserna har saker att undersöka, använda och förändra. Nätet kan färdas åt
-  båda håll och en enda mellanplats är inte obligatorisk för att nå huvudplatsen.
-- Personerna har egna mål, resurser, kunskaper och begränsningar.
-- Doser förbrukas, djur kan skingras och verkstaden kräver säkert arbete på plats.
-- Vid ett ömsesidigt beroende följs båda parternas behov separat. En reserv
-  som gör arbetet möjligt är inte automatiskt genomförd hjälp.
-- Återfinnande, vederlagd anklagelse och praktisk hjälp har olika följder.
-- Alternativa vägar kan uppnå målet även om den ursprungliga planen kvarstår.
-- Viktiga uppgifter har flera källor. Ett enda misslyckat slag stänger inte
-  undersökningen.
-- Längre förberedelser tillför en valfri plats med egna resurser och motkrav.
-- Händelser kräver en faktisk utlösare och kvarvarande förutsättningar.
-  Redan registrerade följdtexter skrivs inte om av senare ändringar.
+`examples/activity-theatre.json` innehåller en teaterleverans som inte ingår i
+standardurvalet. Den anger lokal uppgift, transportbehov och två scenhantverkare.
+Den innehåller inga referenser till andra verksamheter och ingen gemensam historia.
+
+Testet matar in denna fil som ytterligare data. Utan ändringar av regler eller
+textmallar hittar motorn nya kopplingar till sjuklägret, smedjan, sågverket och
+färjeläget, och bygger fullständiga äventyrsunderlag från dem.
+
+Ett annat test lägger till en plats med ett säkerhetsstaket och ett stenras.
+Samma observationsmall ger då spår från den valda resursen och ett löst block
+som slagit sönder just det staketet. Åtgärden gäller samma platsvariabel.
+
+## Faktiskt spel
+
+Ett frivilligt första åtagande frigör en resurs men utför inget arbete. En
+registrerad insats måste ha den resurs och det material som dess förutsättningar
+kräver. Varje verksamhets mål följs för sig. Förbrukat material kan inte användas
+igen utan att ett riktigt tillskott registreras.
+
+Hjälp utifrån är en separat resurs med egna villkor och ett fysiskt hinder.
+Att säkra passagen gör alternativet möjligt. Det uppfyller inget av huvudmålen.
+Reserven kan inte räknas som två samtidiga insatser.
+
+Tiden fortsätter gå efter att väntan brutits. Följdtexten skiljer på de två
+verksamheternas kvarvarande arbete och bevarar redan genomförd hjälp.
+Registrerade följder är ögonblicksbilder som inte skrivs om efteråt.
+
+## Kod
+
+| Fil | Ansvar |
+| --- | --- |
+| `dist/composition-content.js` | Oberoende verksamheter, operationer, resurser, passager och hinder. |
+| `dist/composition-rules.js` | Matchning, sökning efter cirkulära beroenden, frön och val av byggdelar. |
+| `dist/composition-engine.js` | Härledning av start, mål, observationer, platser, insatser, förutsättningar och följder. |
+| `dist/composition-view.js` | Spelbara förutsättningar och platsens aktuella läge. |
+| `dist/modular-engine.js` | Väljer rätt kompilator för varje sparad utgåva. |
+| `dist/model.js` | Identiteter, faktiska spelmöten, utfall, resurskontroll och import/export. |
+
+Varje nytt äventyr sparar en ögonblicksbild av sina byggdelar. Senare katalogtillägg
+ändrar därför inte dess fakta eller frö. Utgåvor 1, 2 och 3 behåller sina tidigare
+kompilatorer och kan fortfarande läsas, ändras och spelas. Se
+`docs/README_EDITION_3.md` och `docs/README_EDITION_2.md` för historiken.
 
 ## Köra och verifiera
 
 Appen är statisk och serveras från `dist/`. Inga beroenden behöver installeras.
-Kör `npm test` med Node 24+. I den hanterade miljön används
-`sites-preview start <absolut-sökväg>` för granskning i webbläsare.
+Kör `npm test` med Node 24+. Det riktade provet med nya byggdelar finns i
+`tests/composition.test.js`.
 
-Tester täcker alla stödda bindningar i båda omfattningarna, faktisk spelad hjälp
-i olika ordning, alternativa vägar, låst grundhistoria vid byte av gestaltning,
-frön, import/export, otillåtna byten och bevarade tidigare utgåvor. De tidigare
-motorernas tester ligger kvar. Redigering och byte av gestaltning har även
-prövats genom det verkliga gränssnittet.
+Tester granskar nya verksamheter utan nya regler, ändrad kapacitet och färdsätt,
+nya platsvariabler, alla stödda sammansättningar, flera verkliga spelordningar,
+förbrukning, atomiskt avvisade omöjliga insatser, dubbel användning av reserver,
+tidsföljder, import/export, frön och bevarade tidigare utgåvor. Gränssnittets
+verkliga händelsehanterare ingår. Byte av verksamhet och hinder har även prövats
+i webbläsare.
 
-## Kod och bevarade utgåvor
-
-| Fil | Ansvar |
-| --- | --- |
-| `dist/story-content.js` | Grundhistorier, gestaltningar och deras bindningar. |
-| `dist/story-engine.js` | Val, sammansättning, start/mål, öppet platsnät, insatser och kontroll för utgåva 3. |
-| `dist/modular-engine.js` | Väljer rätt kompilator per utgåva; bevarar utgåva 2 och gemensam hantering av slut och följder. |
-| `dist/modular-content.js`, `dist/modular-patterns.js` | Bevarat innehåll för utgåva 2. |
-| `dist/modular-content-v1.js`, `dist/modular-engine-v1.js` | Bevarad första innehållsutgåva. |
-| `dist/causal-view.js`, `dist/modular-view.js` | Startläge, mål, kartor, platser och lokalt spelstöd. |
-| `dist/model.js` | Delade identiteter, faktiska spelmöten, utfall, byte av delar och validerad import. |
-
-Sparade äventyr behåller sin utgåva, även när delar byts. Ett spelat original
-skyddas genom en separat variant. Tidigare utgåva 2 räknade 86 kompatibla
-kombinationer av konflikt, upplägg och fokus; dessa är inte 86 redan renodlade
-grundhistorier. Se `docs/README_EDITION_2.md` för den utgåvans dokumentation.
+Kärnan är avsiktligt avgränsad till ett skelett och ett litet förråd av
+byggdelar. Antalet resurs- och hinderkombinationer ska inte beskrivas som lika
+många olika skelett eller speltestade berättelser.
 
 Äventyrsklubben har eget Site-projekt, egen Git-källa och lagringsnyckeln
 `aventyrsklubben-v1`. Äventyrsbordets publicering och lagring ändras inte.
 Kampanjer, delade NPC- och platskort, spelledarläge och övriga verktyg finns kvar.
-Export/import kan användas för att uttryckligen kopiera eget material.
 
 This work includes material from the System Reference Document 5.2.1
 (“SRD 5.2.1”) by Wizards of the Coast LLC, available at
