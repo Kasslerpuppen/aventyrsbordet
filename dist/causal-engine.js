@@ -159,7 +159,7 @@ export function threatEligibility(adventure,world){
 }
 export function validateWorldState(world,adventure){
   const s=adventure.situation;
-  if(!world||world.revision!==s.revision||!world.conditions||!world.steps||!Array.isArray(world.events)||!Object.keys(conditionLabels).every(k=>typeof world.conditions[k]==='boolean'))return false;
+  if(!world||world.revision!==s.revision||!world.conditions||!world.steps||!Array.isArray(world.events)||Object.keys(world.conditions).length!==Object.keys(s.initialConditions).length||!Object.keys(s.initialConditions).every(k=>typeof world.conditions[k]==='boolean'))return false;
   if(Object.entries(world.steps).some(([id,status])=>!s.threat.steps.some(step=>step.id===id)||!['happened','averted'].includes(status)))return false;
   // A clock is ordered. Later steps cannot be recorded before earlier ones.
   let gap=false;for(const step of s.threat.steps){if(!world.steps[step.id])gap=true;else if(gap)return false;}

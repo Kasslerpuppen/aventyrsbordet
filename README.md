@@ -1,99 +1,128 @@
-# Äventyrsbordet
+# Äventyrsklubben
 
-Ett svenskt spelledarverktyg med kampanjer, delade person- och platskort, spelminnen, tärningar och en situationsbaserad äventyrsmotor. Situationslogiken är systemoberoende. När monster används kopplas de till etablerade D&D 5e-profiler från SRD 5.2.1, med källhänvisning och oförändrade grundvärden.
+En separat app för äventyr som uppstår ur **konflikt + spelstruktur + funktionellt
+fokus**. Appen bygger vidare på den första prototypen från Äventyrsbordet men har
+ett eget Site-projekt, egen Git-källa, egen adress, eget namn och egen lokal
+lagring. Äventyrsbordets publicering och sparade data ändras inte här.
+
+Generatorn är huvudvyn. Kampanjer, delade NPC- och platskort, spelledarläge,
+spelare, namn, föremål, slumpmöten och tärningar finns kvar.
 
 ## Köra och verifiera
 
-Appen är statisk och kräver ingen installation eller byggning. Servera `dist/`, eller använd `sites-preview start <absolut-sökväg>` i den hanterade miljön. `npm test` kör alla domän- och integrationstester med Node 24+.
+Appen är statisk och serveras från `dist/`. Inga beroenden behöver installeras.
+Kör `npm test` med Node 24+ för testerna. I den hanterade miljön används
+`sites-preview start <absolut-sökväg>` för webbläsargranskning.
 
-## Den synliga generatorn, version 3
+## Innehållsutgåva 2
 
-Nya situationer sätts ihop av **konflikt + upplägg + fokus**. Det första försöket
-har två konfliktmönster, två strukturer och tre funktionella fokusprofiler:
-läkemedelskista, slussmästare och flodbro. De 12 kombinationerna delar byggdelar;
-namn, miljö och spelton räknas inte som nya spelstrukturer.
+Fem konflikter:
 
-Fokusets egenskaper styr insatserna: ett föremål kan bäras och delas upp, en
-person har egen vilja och kan lära upp en ersättare, en plats kan hållas eller
-kringgås. Kapplöpningen tillför en egen mellanplats, en motpartsväg och ett
-ingripande längs den vägen. Hjälp åt de berörda, säkrad tillgång och stoppad plan
-registreras separat. Slutvillkor kräver ingen föreskriven slutscen.
+- Någon undanhåller det andra behöver.
+- Någon försöker slå ut det andra behöver.
+- Något eller någon har försvunnit.
+- Någon handlar på en falsk anklagelse.
+- Parterna väntar på varandras första insats.
 
-DM kan bekräfta en genomförd insats och registrera dess förändringar i
-världsläget. Ångra skyddar senare världsförändringar. Gamla äventyr och utkast
-behåller sitt upplägg; spelade original skyddas med separata varianter.
+Fem upplägg:
 
-Se [MOTOR_V3.md](MOTOR_V3.md) för modellen, filernas ansvar, avgränsningen och
-kvalitetstestet innan mer innehåll läggs till. `modular-content.js`,
-`modular-engine.js` och `modular-view.js` innehåller den nya kärnan. Den äldre
-motorn finns kvar för äldre API-anrop och sparat material.
+- Flera angreppspunkter.
+- Kapplöpning.
+- Oberoende undersökningsspår.
+- Försvar med flera skyddspunkter.
+- Samordna delade insatser.
 
-## Den tidigare situationsmotorn, version 2
+Fem fokus med olika egenskaper:
 
-Generatorn skapar en orsak och härleder en situation med aktörer, platser, information, hot och möjliga följder. Inga föreskrivna scenföljder eller slutstrider finns i modellen.
+| Fokus | Egenskaper som påverkar spelandet |
+| --- | --- |
+| Läkemedelskista | Kan bäras och delas; utdelade doser minskar förrådet. |
+| Slussmästare | Har egen vilja, ställer ett konkret villkor och kan lära upp en ersättare. |
+| Flodbro | Ligger kvar på plats, kan hållas och stöttas, kräver arbete eller annan överfart. |
+| Kurirlag | Deltagarna kan färdas tillsammans eller ta frivilliga delsträckor med egna leveransbekräftelser. |
+| Farledskarta | Kan kopieras utan att originalet förbrukas; skala, riktning och lodningar behöver kontrolleras. |
 
-- Sex typer har olika platsnät och förberedelser: mysterium, kupp, räddning, expedition, försvar och förhandling. Expeditioner har två vägval med olika förberedelser och kostnader samt en återfärd. Försvar har skyddspunkter, en påverkbar framryckning och konkurrerande resursbehov. Förhandlingar har bytesaffärer, gränser, garantier och en avgränsad prövning av ett första åtagande.
-- Tolv ursprungliga grundorsaker beskriver undanlett vatten, en beslagtagen skyddsklocka, en rasad bro, förseglad säd, felaktiga vägvisare, en väktares felriktade order, ett plundrat Owlbear-bo, fel i hushållsregistret, Rust Monsters i gruvan, ett utbytt sändebud, en arkivbrand och goblinernas bortglömda nattavtal. De anger sammanhängande fakta och resurser och föreskriver ingen scenföljd.
-- Typ, orsak, press, relation och handlingskostnad väljs separat. Miljö, spelton, farlighet, omfattning och gruppens styrkor påverkar presentation och spelstöd. Kortare äventyr har fyra platser; längre har fem. Tidsangivelserna är uppskattningar som behöver speltestas.
-- Aktörer har mål, resurser, kunskap, begränsningar och egna nästa handlingar. Deras identiteter är de befintliga delade NPC-korten.
-- Platskort visar vad gruppen märker, kan försöka, möter för motstånd, kan få och kan förändra. Klickbara kartor visar platsernas förbindelser och aktörernas beroenden.
-- Varje nödvändig slutsats har tre belägg på olika platser och minst två källtyper. Grundinformationen kräver inga lyckade slag. Kontrollen söker även cirkelberoenden och sårbara vägar till målet.
-- Tre lösningsförslag beskriver olika handlingar, vinster, kostnader och bakslag. Egna planer och andra slut är möjliga.
-- Hot har utlösare och förutsättningar. DM registrerar när en utlösare faktiskt inträffar och vilka villkor gruppen faktiskt har förändrat. Följder kan stoppas. Att rädda människor räknas separat från att häva en resursblockad eller undanröja den valda pressen.
-- En enda delpanel hanterar lås, val och omslagning. Härledda fakta byggs om tillsammans. Personernas identiteter och anteckningar behålls. Ändrad grundorsak skapar nya platskort så att delade original inte skrivs över. Egen text bevaras och markeras för granskning efter ändringar.
-- Spelade ändringar skapar varianter. Världsläge, faktiska utfall och mötesminnen ligger kvar i originalets spelmöten. Omspelning får ett nytt världsläge.
-- Ett angivet frö, samma ingångsvärden och samma innehållsversion återskapar samma struktur, text, namn och kortbeskrivningar, med nya entitets-ID:n. Utan uttryckligt frö jämförs samtliga tillåtna kombinationer mot de senaste 30 situationerna. När snäva val redan har uttömt alla kombinationer inom historiken återanvänds en äldre kombination och detta anges i kontrollrapporten.
-- Åtta kontroller granskar orsakssamband, referenser, nåbarhet, oberoende belägg, alternativa vägar, omfattning, 5e-identiteter och variationshistorik innan leverans. De ersätter inte redaktionell granskning och speltester.
+De 125 teoretiska kombinationerna begränsas till **86 kompatibla kombinationer av
+byggdelar**. En fast bro kan inte bara försvinna. Försvar kräver ett aktivt
+konkret ingrepp; undersökning kräver en oklar vistelseort eller ett felaktigt
+påstående att pröva. Samma regler gäller formulär, frön, manuella delval, lås och
+samlad omslagning.
 
-Äventyrstypen måste ha redaktionellt stöd i den valda grundsituationen. Biblioteket har 110 stödda kombinationer av orsak och typ. Försvar tillåts för skyddsklockan, Owlbear-stråket, Rust Monsters och arkivbranden. Broproblemet och nattavtalet tillåts inte som Försvar. Begränsningen gäller även frön, delval, lås och gemensam omslagning av delar. Äldre typval bevaras med en tydlig rekommendation om passande typer.
+Antalet är inget löfte om 86 helt oberoende eller speltestade äventyrsberättelser.
+Namn, miljö och spelton räknas inte som nya spelstrukturer. Materialet består av
+skrivna funktionella profiler, avsikter och belägg; det finns ingen språkmodell
+eller fri sammansättning av godtyckliga ord bakom generatorn.
 
-Fyra nya konfliktfamiljer har tre alternativa orsaker var: gränslarm, försvunnet vittne, instabil utgrävning och strandad konvoj. Totalt finns 16 konfliktfamiljer och 24 sammanhängande orsaksvarianter. Varje orsak har egna belägg, motpartsmål, aktuella utlösare och konsekvenser. Familj och orsak kan väljas var för sig i formuläret; historiken väger även upprepning av familj och äventyrstyp. Äldre sparade grundfakta skrivs inte om. Försvar har en uttrycklig hållpunkt och en beskriven följd om skyddet brister. Äventyrstyp och spelton märks var för sig; den interna speltonen Mysterium visas som Undersökande.
+## Faktiskt spel och följder
 
-Materialbiblioteket är avgränsat. Motorn anropar ingen språkmodell och gör inga anspråk på obegränsad innehållsvariation.
+Försvunna mål har ett sista känt läge och en separat återfinningsplats. Tre
+oberoende spår gör återfinningsplatsen nåbar utan ett enda avgörande slag. En
+försvunnen person skapar inga mötesminnen vid sin tomma arbetsplats. Personen
+behöver frivilligt återvända till den riktiga arbetsplatsen för uppgifter som
+kräver dess utrustning.
+
+Falska anklagelser har ett konkret påstående, en faktisk alternativ orsak och
+underlag som kan prövas. Att vederlägga påståendet räknas separat från att
+hjälpa de berörda. Ömsesidiga beroenden anger vad vardera parten har, behöver
+och riskerar. En oberoende hjälpinsats uppfyller inte automatiskt den andra
+partens krav.
+
+Fyra världsvillkor skiljer på motpartens förutsättning, en aktiv utveckling,
+kvarvarande hjälpbehov och en kontrollerad oberoende ersättning. En verifierad
+kopia kan bevara funktionen medan originalet fortfarande tas eller förstörs.
+Hjälp som redan genomförts står kvar i senare följdtext. Registrerade
+följdtexter är ögonblicksbilder och skrivs inte om av senare villkorsändringar.
+
+Förhandsvisning och navigation skapar ingen spelhistorik. Effekter registreras
+först från en aktiv scen efter ett genomfört utfall och uttrycklig bekräftelse.
+Ångra återställer den senaste insatsens villkor när det går; senare ändringar
+bevaras annars med en tydlig notering. Slutvillkor avslutar inte spelmötet
+automatiskt och kräver ingen bestämd slutscen.
 
 ## Kodens ansvar
 
 | Fil | Ansvar |
 | --- | --- |
-| `dist/causes.js`, `dist/more-causes.js` | Tolv ursprungliga orsaker med aktörsresurser, platsfunktioner, fakta, belägg, bevakning och hotföljder. |
-| `dist/cause-support.js`, `dist/adventure-types.js` | Orsakernas konkreta stöd för sex typers mål, vägval, prioriteringar, villkor och lösningar. |
-| `dist/conflict-families.js` | Fyra konfliktfamiljer med tre prövade orsaksvarianter var. |
-| `dist/names.js`, `dist/toolbox-view.js` | Tio ljudtraditioner, efternamn, tillmälen, orter och andra platsnamn; namn- och föremålsvyer. |
-| `dist/items.js`, `dist/item-rules.js` | 55 magiska SRD-profiler, 38 grundvapen, tillåtna kombinationer och källbelagda regler. |
-| `dist/bestiary.js`, `dist/monster-view.js` | Fjorton etablerade 5e-profiler, källvalidering och referenskort för äventyr och strid. |
-| `dist/type-support.js` | Redigerad kompatibilitet mellan konflikt och faktisk spelstruktur. |
-| `dist/causal-engine.js` | Frö, val, historikviktning, typregler, orsakernas härledda situation och kvalitetskontroller. Ren domänlogik. |
-| `dist/causal-view.js` | Överblick, relations- och platskartor, ledtrådar, platsstöd, hot och kontrollrapport. Visning ändrar ingen spelstatus. |
-| `dist/model.js` | Delade entiteter, `generateSituationAdventure`, säker omslagning, aktiva spelmöten, världsläge, minnen och validerad import. |
-| `dist/app.js` | Formulär, händelsehantering och lokal lagring. Nya användargenereringar använder version 3. |
-| `dist/flavour.js`, `dist/situation.js` | Kompatibilitet med tidigare äventyr och den tidigare motorns API. `situation.js` ger även en gemensam ingång till vägar och lösningar för båda versionerna. |
+| `dist/modular-content.js` | Fokusens funktioner, egenskaper, resurser och begränsningar samt kompatibilitet. |
+| `dist/modular-patterns.js` | Relationernas avsikter, konkreta orsaker, belägg och följder bundna till ett fokus. |
+| `dist/modular-engine.js` | Val, frön, platsnät, egenskapsstyrda insatser och kvalitetskontroll för aktuell utgåva. |
+| `dist/modular-content-v1.js`, `dist/modular-engine-v1.js` | Bevarad första innehållsutgåva. Sparade fakta skrivs inte om. |
+| `dist/modular-view.js`, `dist/causal-view.js` | Fokus, kartor, underlag, lokalt spelstöd, insatser och aktuellt läge. |
+| `dist/model.js` | Delade identiteter, ändringar, riktiga spelmöten, utfall och validerad import. |
+| `dist/app.js` | Gränssnitt, verkliga händelsehanterare och appens separata lagring. |
 
-Äldre äventyr, utkast och egna texter konverteras inte automatiskt. `generateAdventure` finns kvar för den äldre modellens API och tester; den synliga generatorn använder `generateSituationAdventure` med `engine: 3`. Anrop utan det valet behåller version 2 för kompatibilitet. Säkerhetskopior validerar båda versionerna.
+Äldre motorer och innehållsutgåva 1 kan fortfarande läsas, spelas och ändras.
+Omslagning av ett äldre äventyr behåller dess utgåva. Nya genereringar använder
+utgåva 2. Ett spelat original skyddas genom en separat variant. Namn, egna
+texter, ort och tidigare mötesminnen bevaras vid tillåtna delbyten.
 
-## Spelbordet och lagring
+## Projekt och data
 
-Kampanjer delar person- och platskort. Faktiska möten skapas först när en plats/scen startas. Anteckningar och uttryckligen sparade utfall uppdaterar deltagarnas minnen; förhandsvisning skapar ingen historia. Återkommande rollpersoner, egna nivåer, NPC-reaktioner, initiativ, slumpmöten och tärningsuttryck finns kvar.
+`.openai/hosting.json` är kanonisk Site-identitet. Fortsätt endast på det
+projektet. Browsernyckeln är `aventyrsklubben-v1`; appen läser eller migrerar
+inte automatiskt `aventyrsbordet-v1`. JSON-exporter heter `aventyrsklubben-…`.
 
-Innehållet sparas lokalt i webbläsaren under `aventyrsbordet-v1`. JSON-export/import inkluderar kampanjer, delade kort, historik, världslägen och utkast. Synk mellan enheter, ljudinspelning och flerspelarläge ingår inte.
+Det nya projektet börjar med medföljande exempel. Egna kampanjer från en annan
+adress följer inte med automatiskt. Export/import kan användas när användaren
+uttryckligen vill flytta eller kopiera eget material. Synk mellan enheter,
+ljudinspelning och flerspelarläge ingår inte.
 
-Testsviten inkluderar samtliga 5 940 stödda kombinationer av de fem situationsvalen och två omfattningar, felaktiga referenser/cirkelberoenden, lås och beroenden, upprepningshistorik, delade kort, spelade varianter, hotens villkor, omspelning, HTML-escaping och det synliga flödets verkliga händelsehanterare. Tester verifierar även de nya typstrukturerna, oförändrade 5e-värden på alla gruppnivåer, avvisad manipulation av källprofiler och alla typers färdigrenderade text. Webbläsargranskning görs separat.
+## Verifiering och nästa bedömning
 
-Designreferenser: [Don’t Prep Plots](https://thealexandrian.net/wordpress/4147/roleplaying-games/dont-prep-plots), [Three Clue Rule](https://thealexandrian.net/wordpress/1118/roleplaying-games/three-clue-rule) och [Dungeon World: Fronts](https://github.com/Sagelt/Dungeon-World/blob/master/text/Fronts.xml). Spelmaterialet i appen är eget skrivet material.
+Tester täcker alla 86 aktuella kombinationer i båda omfattningarna, otillåtna
+kombinationer, verkliga namn, platslänkar, samtycke, kopierbar information,
+kollektiva åtaganden, oberoende spår, skilda följder, historik, lås,
+versionsbevarande och isolering från Äventyrsbordets browserdata. De tidigare
+motorernas tester ligger kvar. Webbläsargranskning kompletterar testerna.
 
-Källkod och Site-identitet ligger i Git. `.openai/hosting.json` är kanonisk. Fortsätt på samma Site och bevara dess nuvarande åtkomst.
+Nästa kvalitetsbedömning är speltest vid bordet. Jämför beslut och följder när
+namn och miljöord tas bort. Fler alternativ ska tillföra nya beroenden eller
+handlingar, inte bara fler sammanhängande exempeltexter.
 
-## 5e-varelser och NPC-kort
+Tidigare dokumentation finns under `docs/` som historik.
 
-Monster väljs ur en källbelagd katalog med Bandit, Guard, Giant Crab, Goblin Warrior, Skeleton, Wolf, Swarm of Rats, Rust Monster, Animated Armor, Doppelganger, Owlbear, Ghost, Troll och Shield Guardian. Ett monsterreferenskort visar dess roll, tecken, handlingsmöjligheter, CR och länk till det fullständiga statblocket. Farlighet eller gruppnivå ändrar inte varelsens grundprofil. Nya stridsmöten använder samma katalog och uppfyller budgettaket; den begränsade katalogen ger inte en garanti att varje hög nivå fyller hela taket. Äldre sparade egna motståndare behålls som äldre underlag och utges inte för att vara verifierade 5e-profiler.
-
-NPC-korten börjar med **Det spelarna ser** och **Spela direkt**. Roll i äventyret, relationer och möteshistorik kommer därefter.
-
-This work includes material from the System Reference Document 5.2.1 (“SRD 5.2.1”) by Wizards of the Coast LLC, available at https://www.dndbeyond.com/srd. The SRD 5.2.1 is licensed under the Creative Commons Attribution 4.0 International License, available at https://creativecommons.org/licenses/by/4.0/legalcode.
-
-## Namn och magiska fynd
-
-Rollbesättning, nya personer i NPC-roller, fristående NPC:er och platsbiblioteket använder samma namngenerator. Den tidigare listan med 16 färdiga personnamn används inte längre. Människor, alver, dvärgar, orcher, halvlingar, gnomer, gobliner, tieflingar, drakfödda och demoniska namn har separata ljuddelar och släktformer. Blandat väljer efternamn och tillmäle med samma vikt, samt ibland ensamt förnamn. Ett enda kort namn är ovanligt. Ny generering undviker nyligen använda namn och försöker även undvika samma förnamn. Ett uttryckligt äventyrsfrö är reproducerbart utan den lokala historiken. Sparade personer och minnen döps aldrig om automatiskt.
-
-Föremålsgeneratorn väljer bland 55 etablerade profiler från SRD 5.2.1 och binder en vapenprofil endast till dess tillåtna 5e-grundvapen. Den visar sällsynthet, attunement, svensk kortbeskrivning, engelska SRD-regler och källänk. Utseende och ursprung är egna berättelsedetaljer utan extra spelvärden. Ingen automatisk nivåskalning eller föremålsutdelning sker. Fynd kan sparas i en kampanj och få egna anteckningar; fynd, namnförslag och historik ingår i export/import.
-
-Motorn använder fortfarande tre huvudaktörer och fyra eller fem platser per situation. Mer innehåll förbättrar variationen, men det är inte ett mått på tusentals helt olika spelupplevelser. Friare aktörsnät och större platsnät är möjliga framtida utbyggnader.
+This work includes material from the System Reference Document 5.2.1
+(“SRD 5.2.1”) by Wizards of the Coast LLC, available at
+https://www.dndbeyond.com/srd. The SRD 5.2.1 is licensed under the Creative
+Commons Attribution 4.0 International License, available at
+https://creativecommons.org/licenses/by/4.0/legalcode.

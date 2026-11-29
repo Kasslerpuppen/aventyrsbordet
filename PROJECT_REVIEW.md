@@ -1,3 +1,29 @@
+# Äventyrsklubben: separat projekt och bredare kärna
+
+29 november 2026
+
+Arbetet fortsätter i ett separat Site-projekt med eget namn, Git-repository,
+adress, browsernyckel och exportnamn. Äventyrsbordets publicering och data lämnas
+kvar. Befintliga verktyg och design är bevarade.
+
+Aktuell innehållsutgåva har fem konfliktmönster, fem spelstrukturer och fem
+funktionella fokus. Av 125 teoretiska kombinationer har 86 redaktionellt och
+mekaniskt stöd. De övriga väljs bort i formulär, frön och deländringar.
+
+Försvinnande, falska anklagelser och ömsesidiga beroenden tillför olika orsaker,
+belägg, resurser och följder. Undersökning, försvar och delade insatser har egna
+platsfunktioner och handlingsmöjligheter. Kurirlag kan dela upp sig genom
+frivilliga åtaganden; verifierad information kan överleva originalet.
+
+Ett fjärde världsvillkor skiljer en oberoende ersättning från både originalets
+läge och den faktiskt genomförda hjälpen. Tidigare innehållsutgåva är bevarad i
+egna moduler så att sparade fakta inte konverteras vid läsning eller omslagning.
+
+Se [README.md](README.md) och [MOTOR_V3.md](MOTOR_V3.md). Följande äldre
+anteckningar är historik från den första prototypens utveckling.
+
+---
+
 # Ombyggnad: konflikt, upplägg och fokus
 
 29 november 2026

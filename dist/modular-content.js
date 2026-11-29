@@ -1,158 +1,186 @@
-// Components describe a relationship or an entity's affordances, never a scene sequence.
-// A focus supplies facts about its function, movement and consent. Patterns supply
-// opposing intentions. Structures supply routes and opportunities to intervene.
+import {conflictPatterns as originalPatterns, playStructures as originalStructures, focusProfiles as originalFocuses} from './modular-content-v1.js';
+
+// The first edition remains immutable. This edition adds relationships and
+// affordances, with compatibility rules instead of an all-purpose story slot.
+export const contentVersion = 2;
 export const conflictPatterns = [
-  {
-    id: 'access', label: 'Någon undanhåller det andra behöver', short: 'Spärrad tillgång',
-    premise: 'En motpart har spärrat en tillgång för att reservera den för ett eget behov.',
-    opponent: 'Evakueringsbefäl',
-    relation: '[guide] behöver hjälp nu. [opponent] vill behålla en reserv för sin evakueringskolonn och har förbjudit andra att använda tillgången.',
-    offer: 'Ordna en kontrollerbar reserv för evakueringskolonnen, eller visa hur dess behov kan tillgodoses samtidigt.',
-    whyNow: 'Evakueringskolonnen har sänt bud om att förberedelserna ska slutföras. När den anländer verkställs ordern.',
-    resource: 'en bevakad order, fyra vakter och rätten att omfördela kolonnens transportmedel',
-    weakness: 'Vakterna följer en skriftlig order. Befälet kan återkalla den, och utan vakternas medverkan går den inte att genomdriva.',
-    leverage: 'Kolonnen behöver en ledig vagn och två erfarna vägvisare. [guide] kan bidra med det ena; gruppen behöver ordna det andra.',
-    controlSign: 'En order med evakueringskolonnens sigill ligger framme. Fyra vaktpass är uppskrivna på en tavla.',
-    firstStep: 'Vakterna går till sina poster och börjar neka nya besökare.',
-    secondStep: 'Befälet låter genomföra den sista förberedelsen. Gruppen kan fortfarande ingripa mot genomförandet.',
-    planActive: 'Ordern om ensamrätt gäller fortfarande',
-    reachActive: 'Vakterna kan fortfarande verkställa ordern vid den berörda tillgången'
-  },
-  {
-    id: 'pursuit', label: 'Någon försöker slå ut det andra behöver', short: 'Ett mål under hot',
-    premise: 'En motpart förbereder ett konkret ingrepp för att hindra andra från att använda en tillgång.',
-    opponent: 'Patrullbefäl',
-    relation: '[guide] vill bevara en livsviktig funktion. [opponent] tänker slå ut den för att försvåra för en förföljande styrka, trots följderna för dem som redan är här.',
-    offer: 'Visa hur den förföljande styrkan kan hejdas på en annan plats och pröva att den ersättande spärren verkligen håller.',
-    whyNow: 'Patrullens spanare har återvänt. Befälet har nu gett manskapet order att göra sig redo att ingripa.',
-    resource: 'fyra patrullvakter, en spanare och redskap för det planerade ingreppet',
-    weakness: 'Patrullen behöver spanarens vägmarkeringar och sina redskap. Utan dem måste den stanna och förbereda en ny plan.',
-    leverage: 'En smal passage på förföljarnas väg kan spärras utan att den lokala tillgången slås ut. [guide] har arbetskraft men saknar spanarens karta.',
-    controlSign: 'En karta visar patrullens marschväg. Vid dörren ligger packade redskap med samma märkning som på ordern.',
-    firstStep: 'Spanaren märker ut vägen och patrullen lastar sina redskap.',
-    secondStep: 'Patrullen lämnar samlingsplatsen. De som står kvar vid målet måste få en varning eller en reträttväg.',
-    planActive: 'Patrullens order att slå ut funktionen gäller fortfarande',
-    reachActive: 'Patrullen har kvar de resurser och den åtkomst som ingreppet kräver'
-  }
+  {...originalPatterns[0], structures:['open','race','split']},
+  {...originalPatterns[1], structures:['open','race','defense','split']},
+  {id:'missing',label:'Något eller någon har försvunnit',short:'Ett försvunnet mål',
+    premise:'Det som behövs saknas från sin väntade plats. Orsaken och vistelseorten går att belägga från flera håll.',
+    opponent:'Efterspaningsansvarig',structures:['open','race','investigation','split'],excludes:['fixed'],
+    whyNow:'Efterspaningen har en sista arbetsperiod kvar innan folk och utrustning måste återgå till andra uppgifter.',
+    resource:'sökpatruller, transportjournaler och mandat att avsluta den organiserade efterspaningen',
+    weakness:'Förlustrapporten bygger på att målet inte återfunnits. Ett kontrollerbart fynd gör den inaktuell.',
+    offer:'Visa var målet finns, ordna en säker kontakt och kom överens om vem som gör nästa insats.',
+    controlSign:'En ofullständig sökkarta ligger bredvid en osignerad förlustrapport.',
+    firstStep:'De organiserade sökarna avgränsar sina sista sökområden.',
+    planActive:'Efterspaningens tids- och resursgräns gäller fortfarande',reachActive:'Målet har ännu inte återfunnits'},
+  {id:'accusation',label:'Någon handlar på en falsk anklagelse',short:'En anklagelse med följder',
+    premise:'En felaktig slutsats har blivit skäl för en konkret sanktion. Underlaget går att undersöka och sanktionen går att hejda.',
+    opponent:'Utredningsledare',structures:['open','race','investigation','defense','split'],
+    whyNow:'Utredningsledaren har kallat ett uppbåd för att verkställa sanktionen. De väntar på det sista beskedet.',
+    resource:'den publicerade anklagelsen, ett uppbåd och mandat att verkställa en tillfällig sanktion',
+    weakness:'Sanktionen kan uppskjutas om dess avgörande påstående motsägs av kontrollerbart underlag.',
+    offer:'Jämför oberoende belägg och låt utredningsledaren pröva det påstående som sanktionen faktiskt bygger på.',
+    controlSign:'Anklagelsens huvudpunkt är uppskriven på en tavla. En verkställighetsorder väntar på underskrift.',
+    firstStep:'Uppbådet samlas och upprepar anklagelsens huvudpunkt.',
+    planActive:'Den felaktiga anklagelsen används fortfarande som grund för sanktionen',reachActive:'Uppbådet har fortfarande möjlighet att verkställa sanktionen'},
+  {id:'dependency',label:'Parterna väntar på varandras första insats',short:'Ett ömsesidigt beroende',
+    premise:'Två genomförbara insatser har låsts eftersom vardera parten kräver att den andra börjar. De har olika resurser och olika risker att ta.',
+    opponent:'Samarbetspartner',structures:['open','split'],
+    whyNow:'De båda parterna har bundit sina sista fria resurser i väntan på varandra. Nästa arbetsperiod behöver de användas eller flyttas till andra uppgifter.',
+    resource:'den utrustning och arbetsledning som den andra halvan av insatsen kräver',
+    weakness:'En avgränsad första insats, en verklig reserv eller två samtidiga prestationer kan bryta väntan.',
+    offer:'Avgränsa vad vardera parten ska göra, låt ett första utbyte gå att kontrollera och håll en reserv för den som tar första risken.',
+    controlSign:'Två arbetslistor ligger bredvid varandra. Den ena börjar med en leverans som saknas från den andra.',
+    firstStep:'Parterna använder en del av sina reserver medan de väntar på besked från varandra.',
+    planActive:'Parterna håller fast vid sina oförenliga startvillkor',reachActive:'Den gemensamma insatsen har fortfarande inte kunnat starta'}
 ];
 
 export const playStructures = [
-  {
-    id: 'open', label: 'Flera angreppspunkter',
-    description: 'Börja med de utsatta, undersök tillgången, sök praktisk hjälp eller gå direkt till motparten. Flera insatser kan göras oberoende av varandra.',
-    edges: [['entry', 'witness'], ['entry', 'source'], ['entry', 'control'], ['witness', 'source'], ['witness', 'control']],
-    choice: 'En insats mot ordern, en insats på själva platsen och hjälp åt de utsatta förändrar olika delar av situationen. Ingen av dem kräver ett avslutande möte med befälet.'
-  },
-  {
-    id: 'race', label: 'Kapplöpning',
-    description: 'Motparten förbereder sitt genomförande samtidigt som gruppen agerar. En särskild passage ger möjlighet att hinna före eller hejda det på vägen.',
-    edges: [['entry', 'witness'], ['entry', 'source'], ['witness', 'source'], ['witness', 'control'], ['entry', 'intercept'], ['control', 'intercept'], ['intercept', 'source']],
-    choice: 'Välj mellan att hinna till målet, förbereda en insats längs motpartens väg eller påverka ordern vid samlingsplatsen. En grupp som delar upp sig kan göra mer, men har mindre stöd på varje plats.'
-  }
+  ...originalStructures,
+  {id:'investigation',label:'Oberoende undersökningsspår',
+    description:'Följ vittnesuppgifter, arbetsunderlag och konkreta spår. Varje avgörande slutsats kan nås på flera sätt och kan leda direkt till en insats.',
+    choice:'Välj vilka källor som ska jämföras och vad som behöver prövas på plats. Ett uteblivet svar stänger inte de andra spåren.',
+    edges:[['entry','witness'],['entry','control'],['entry','source'],['witness','trail'],['control','trail'],['source','trail']]},
+  {id:'defense',label:'Försvar med flera skyddspunkter',
+    description:'Ett aktivt uppbåd försöker genomföra ett konkret ingrepp. Huvudplatsen och en sidoväg behöver samtidigt skydd eller en reservplan.',
+    choice:'Fördela folk mellan huvudplats, flank och praktisk hjälp. Ange vad den obemannade positionen gör möjligt för uppbådet.',
+    edges:[['entry','witness'],['entry','source'],['entry','flank'],['witness','source'],['witness','flank'],['flank','source'],['entry','control'],['control','flank']]},
+  {id:'split',label:'Samordna delade insatser',
+    description:'Två förberedelser behöver fungera samtidigt på skilda platser. Samma arbetslag eller utrustning kan inte användas till båda.',
+    choice:'Dela gruppen, delegera en uppgift eller ordna en verklig reserv som gör arbetet möjligt i turordning. Bestäm hur parterna signalerar att de är redo.',
+    edges:[['entry','witness'],['entry','control'],['entry','source'],['entry','secondary'],['witness','source'],['witness','secondary'],['control','secondary'],['source','secondary']]}
 ];
 
-export const focusProfiles = [
-  {
-    id: 'medicine', kind: 'object', label: 'Föremål · läkemedelskista', title: 'Läkemedlen',
-    subject: 'läkemedelskistan', function: 'behandla de febersjuka i lägret',
-    affected: 'de febersjuka i lägret', capabilities: ['portable', 'divisible'],
-    properties: 'Två personer kan bära kistan. Flaskorna kan fördelas mellan flera mottagare, men varje utdelad dos minskar förrådet.',
-    opening: 'Vid sjuklägret ligger människor under filtar. En fältskötare visar en tom medicinlåda och en lista över dem som behöver hjälp.',
-    visible: 'De sjukas nästa utdelning har ställts in. En oanvänd läkemedelskista står samtidigt vid [site.source].',
-    sourceSee: 'Kistan är märkt med sjuklägrets symbol. En lastögla sitter i varje gavel och flaskorna är packade i lösa fack.',
-    sourceDo: 'Kontrollera innehållet, planera hur kistan kan bäras ut eller dela upp flaskorna mellan bärare.',
-    sourceRisk: 'En hård stöt kan förstöra flaskor. Flyttas hela kistan blir andra mottagare utan sin del.',
-    accessPlan: 'reservera läkemedelskistan för de egna sårade och föra bort den med evakueringskolonnen',
-    pursuitPlan: 'bränna läkemedelskistan så att den förföljande styrkan inte kan använda medicinen',
-    accessFinal: 'Kolonnen för bort läkemedelskistan. De sjuka i lägret står kvar utan de doser som behövs.',
-    pursuitFinal: 'Patrullen bränner kistan. Medicinen är förlorad och de sjuka behöver vård eller transport från annat håll.',
-    accessAfterHelp: 'Kolonnen för bort kistan med den återstående medicinen. Alla sjuka i lägret har redan fått dagens behandling; nästa behandling eller andra mottagare behöver en ny lösning.',
-    pursuitAfterHelp: 'Patrullen bränner den kvarvarande medicinen. Dagens doser har redan använts till behandlingen i lägret, men nästa behandling kräver en ny leverans.',
-    accessPreparation: 'Kistan märks för avhämtning och lastas på kolonnens vagn.',
-    pursuitPreparation: 'Patrullen tar fram olja och en brandfilt för att kunna förstöra innehållet.',
-    guideLabel: 'Fältskötare', guideResources: 'två bärare, en vårdvagn och ett tält för de sjukaste',
-    guideLimit: 'Kan avvara vårdvagnen eller bärarna, men då blir transporten av de sjukaste svårare.',
-    exchange: 'Kolonnen behöver en ledig vagn och två bärare. [guide] har en vårdvagn och två bärare, men de används till de sjukaste. Gruppen kan ordna en ersättning eller ta över deras arbete.',
-    accessEvidence: 'Kistans transportbricka har bytts till kolonnens märkning. Den ursprungliga mottagaren är fortfarande sjuklägret.',
-    pursuitEvidence: 'Vid kistan finns en markering för brännbart gods och ett beställt oljekrus. Lådorna intill saknar samma markering.',
-    helperLabel: 'Fältapotekare', helperResources: 'en innehållsförteckning, vadderade bärväskor och kunskap om hur flaskorna ska fördelas',
-    helperGoal: 'få medicinen till patienter utan att förstöra andra mottagares enda reserv',
-    helperKnowledge: 'flaskorna kan delas upp och föras ut i flera mindre förpackningar',
-    helperLimit: 'Kan fördela det som finns men inte framställa en ny leverans under detta spelmöte.',
-    supportSee: 'Tomma bärväskor ligger bredvid en kopia av kistans innehållsförteckning.',
-    supportDo: 'Förbered bärväskor, beräkna en begränsad utdelning eller jämför vilka mottagare som behöver medicin.',
-    direct: {id: 'carry', label: 'För kistan till de sjuka', capability: 'portable', action: 'Ordna två bärare och en väg från [site.source] till [site.entry]. Använd bärväskorna vid [site.witness] om lasten behöver delas.', success: 'Medicinen har nått sjuklägret och delats ut. Motpartens ursprungliga plan kan inte längre nå kistan där den väntades finnas.', cost: 'Kistan används vid lägret. Andra mottagare behöver en ny leverans och motparten kan kräva ersättning.', setback: 'Transporten hejdas. Säkra flaskorna och välj en annan utfart eller lämna tillbaka lasten medan ni påverkar ordern.', effects: {controlHeld: false, peopleExposed: false}},
-    alternative: 'Flytta de svårast sjuka med vårdvagnen till ett annat läger. Det räddar människor men lämnar medicinfrågan öppen.',
-    sites: {entry: 'Sjuklägret', witness: 'Fältapoteket', control: 'Befälets kvarter', source: 'Förrådshuset', intercept: 'Lastvägens vägskäl', reserve: 'Det gamla sjukskjulet'}
-  },
-  {
-    id: 'lockkeeper', kind: 'person', label: 'Person · slussmästare', title: 'Slussmästaren',
-    subject: '[witness]', function: 'öppna slussen så att de strandade båtarna kan passera',
-    affected: 'besättningarna och passagerarna på de strandade båtarna', capabilities: ['mobile', 'autonomous', 'canTeach'],
-    properties: '[witness] har en egen vilja och kan gå med på att hjälpa, lämna platsen eller lära upp en ersättare. Tillträde till personen innebär inte samtycke.',
-    opening: 'Båtar ligger tätt framför den stängda slussen. Från en kaj ropar en passagerare att dricksvattnet snart är slut.',
-    visible: 'Båtfolket får inga besked om när slussen kan öppnas. [witness] finns vid manöverhuset men har ännu inte lovat att hjälpa.',
-    sourceSee: '[witness] står vid slussens manöverhus med en packad väska. Genom ett fönster syns kugghjulens nötta lägesmärken.',
-    sourceDo: 'Tala direkt med [witness], undersök slussen eller ordna det skydd som personen begär innan hjälpen kan börja.',
-    sourceRisk: '[witness] vägrar arbeta under tvång. Ett felaktigt öppningsförsök kan skada porten och stänga farleden för längre tid.',
-    accessPlan: 'hålla [witness] tillgänglig enbart för den egna kolonnens passage',
-    pursuitPlan: 'ta [witness] i förvar så att ingen kan öppna slussen för den förföljande styrkan',
-    accessFinal: 'Kolonnen för [witness] vidare till nästa sluss. De strandade båtarna blir kvar utan en van operatör.',
-    pursuitFinal: 'Patrullen för [witness] till sitt förvar. Båtarna blir kvar och en fri medhjälpare måste återställa möjligheten till passage.',
-    accessAfterHelp: 'Kolonnen för [witness] vidare till nästa sluss. De strandade båtarna har redan passerat. Personen och nya båtlag kan fortfarande behöva hjälp.',
-    pursuitAfterHelp: 'Patrullen för [witness] till sitt förvar. De strandade båtarna har redan passerat. Personen behöver nu en egen väg ur förvaret.',
-    accessPreparation: 'En eskort kallas fram för att följa [witness] till kolonnens båtar.',
-    pursuitPreparation: 'Patrullen hämtar en förvaringsorder och delar upp sig för att bevaka manöverhusets dörrar.',
-    guideLabel: 'Båtlagets företrädare', guideResources: 'två mindre båtar, rep och besättningar som kan arbeta vid slussen',
-    guideLimit: 'Kan låna ut en båt, men då försvinner båtlagets reserv för att hämta strandade passagerare.',
-    exchange: 'Kolonnen behöver ett erfaret båtlag till sin passage. [guide] har vana besättningar men måste behålla folk till passagerarnas båtar. Gruppen kan ta över en av uppgifterna.',
-    accessEvidence: '[witness] berättar att befälet har förbjudit arbete åt andra båtlag och krävt beredskap för kolonnens passage.',
-    pursuitEvidence: '[witness] har fått en kopia av förvarsordern och pekar ut spanaren som redan har kontrollerat manöverhusets utgångar.',
-    helperLabel: 'Slussmästare', helperResources: 'slussens nyckel, kunskap om kugghjulens lägesmärken och möjlighet att lära upp en ersättare',
-    helperGoal: 'få sin familj till en säker kaj och därefter själv välja om hjälpen ska ges på plats eller genom en ersättare',
-    helperKnowledge: 'slussen kan öppnas säkert efter en avlastning; en ersättare behöver först öva manövern utan båtar',
-    helperLimit: 'Går med på att hjälpa först när familjen har nått en säker kaj. Tvång eller ett löfte utan genomförd hjälp räcker inte.',
-    supportSee: 'En arbetsjournal visar slussens lägesmärken. Ett meddelande anger vid vilken kaj slussmästarens familj väntar.',
-    supportDo: 'Läs arbetsjournalen, förbered familjens båtfärd eller öva avlastningen av slussporten.',
-    direct: {id: 'consent', label: 'Ordna hjälp med slussmästarens samtycke', capability: 'autonomous', action: 'Tala med [witness] vid [site.source]. För först familjen till en säker kaj med hjälp från [guide]. Be därefter [witness] frivilligt öppna slussen för de strandade båtarna.', success: '[witness] har frivilligt medverkat och de strandade båtarna har passerat. Personen är kvar vid slussen och behöver fortfarande en lösning på motpartens hot eller order.', cost: 'Familjens transport binder en båt. Gruppen behöver hålla arbetsplatsen säker medan slussen öppnas.', setback: '[witness] avböjer eftersom familjen fortfarande är utsatt. Kontakten finns kvar; gruppen kan genomföra skyddet eller arbeta mot motpartens order.', effects: {peopleExposed: false}},
-    teaching: {id: 'teach', label: 'Lär upp en ersättare och ordna fri lejd', capability: 'canTeach', action: 'För familjen till säkerhet och be [witness] lära ett frivilligt båtlag manövern. Låt ersättaren öva utan båtar innan passagen genomförs. Ordna sedan en skyddad färd för [witness] bort från motpartens ingripande.', success: 'Ersättaren har öppnat slussen och båtarna har passerat. [witness] och familjen har lämnat platsen frivilligt via en säker väg. Motpartens ursprungliga ingripande kan inte nå personen där.', cost: 'Utbildningen tar en extra arbetsperiod och kräver att en båt hålls i reserv för familjens avfärd.', setback: 'Ersättaren behärskar ännu inte manövern eller avfärden är inte säkrad. Fortsätt öva, be om hjälp på plats eller påverka ordern.', effects: {controlHeld: false, peopleExposed: false}},
-    alternative: 'För över passagerare till mindre båtar och använd en landningsplats nedanför slussen. Lasten och de stora båtarna blir kvar.',
-    sites: {entry: 'Den strandade kajen', witness: 'Underhållsboden', control: 'Befälets kvarter', source: 'Slussens manöverhus', intercept: 'Gången över slussporten', reserve: 'Den skyddade kajen'}
-  },
-  {
-    id: 'bridge', kind: 'place', label: 'Plats · flodbro', title: 'Överfarten',
-    subject: 'flodbron', function: 'föra de strandade familjerna över floden',
-    affected: 'familjerna på den bortre stranden', capabilities: ['fixed', 'canFortify'],
-    properties: 'Bron ligger kvar där den är. Den kan hållas öppen, spärras eller förstöras. En reservpassage kräver båtar eller ett riktigt byggarbete.',
-    opening: 'Vid brofästet väntar vagnar med tomma säten. På andra sidan floden står familjer med sina tillhörigheter.',
-    visible: 'Familjerna är kvar på den bortre stranden. Bron är fortfarande hel och går att använda om någon kan säkra överfarten.',
-    sourceSee: 'Bron är hel men smal. Under gångbanan sitter en bärande tvärbalk som kan nås från strandkanten.',
-    sourceDo: 'Säkra brofästena, led över människor i mindre grupper eller kontrollera den åtkomliga tvärbalken.',
-    sourceRisk: 'Vagnar kan inte mötas på bron. Om tvärbalken skadas måste överfarten stoppas tills den har stöttats.',
-    accessPlan: 'stänga flodbron för andra och reservera hela överfarten för evakueringskolonnen',
-    pursuitPlan: 'såga av brons bärande tvärbalk så att den förföljande styrkan inte kan använda överfarten',
-    accessFinal: 'Kolonnen tar hela överfarten i bruk och stänger den för andra. Familjerna på bortre stranden blir kvar.',
-    pursuitFinal: 'Tvärbalken ger vika och bron blir obrukbar. De kvarvarande familjerna behöver en annan väg över floden.',
-    accessAfterHelp: 'Kolonnen tar hela överfarten i bruk och stänger den för andra. Familjerna har redan nått den säkra stranden, men andra resenärer kan inte längre använda bron.',
-    pursuitAfterHelp: 'Tvärbalken ger vika och bron blir obrukbar. Familjerna har redan nått den säkra stranden; framtida resenärer behöver en annan överfart.',
-    accessPreparation: 'Vakter bär fram vägbommar och märker ut kolonnens körfält.',
-    pursuitPreparation: 'Patrullen binder ned sågar och kilar vid den bärande tvärbalken.',
-    guideLabel: 'Resenärernas företrädare', guideResources: 'två dragdjur, bärhjälp och en mindre roddbåt',
-    guideLimit: 'Roddbåten kan föra över en familj åt gången. Dragdjuren behövs till de tyngsta vagnarna.',
-    exchange: 'Kolonnen behöver två dragdjur för sina tyngsta vagnar. [guide] har djuren, men då behöver familjernas vagnar annan draghjälp. Gruppen kan låna ut djuren och ordna den hjälpen.',
-    accessEvidence: 'Markeringar på brobanan reserverar körfältet för kolonnen. Familjernas väntande vagnar har inte fått något körnummer.',
-    pursuitEvidence: 'Nya snittmärken visar var tvärbalken ska sågas. Marken under balken har röjts så att ett arbetslag kan nå den.',
-    helperLabel: 'Brobyggare', helperResources: 'stödplank, rep, en ritning och kunskap om den bärande tvärbalken',
-    helperGoal: 'bevara en säker överfart och undvika att någon stannar på bron när den belastas för hårt',
-    helperKnowledge: 'en tillfällig stötta skyddar tvärbalken, men inte båda brofästena samtidigt',
-    helperLimit: 'Stödplanken räcker till tvärbalken eller en lastbrygga för roddbåten. Samma material kan inte användas på båda håll.',
-    supportSee: 'En ritning ligger under ett knippe stödplank. Den bärande tvärbalken är markerad med kol.',
-    supportDo: 'Studera balkens funktion, förbered stöttor eller bygg en bättre lastbrygga för roddbåten.',
-    direct: {id: 'hold', label: 'Håll bron tills familjerna har passerat', capability: 'fixed', action: 'Fördela folk mellan brofästena och använd stödplanken från [site.witness] där de behövs mest. Led familjerna över innan motparten kan fullfölja sitt ingrepp.', success: 'Familjerna har nått den säkra stranden. Bron ligger kvar under hot och kan behöva försvaras igen eller överges.', cost: 'Gruppen måste hålla två brofästen med begränsat folk. Vagnar och tung last kan behöva lämnas kvar.', setback: 'En position måste överges. Dra tillbaka folk och börja med roddbåten medan en ny plan för bron förbereds.', effects: {peopleExposed: false}},
-    alternative: 'Använd roddbåten och bygg en lastbrygga av stödplanken. Familjerna kan föras över i omgångar medan vagnar och tung last blir kvar.',
-    sites: {entry: 'Det västra brofästet', witness: 'Brobyggarens bod', control: 'Befälets kvarter', source: 'Flodbron', intercept: 'Strandvägens krök', reserve: 'Den gamla lastbryggan'}
-  }
-];
+const courier = {
+  id:'couriers',kind:'group',label:'Grupp · ett kurirlag',title:'Kurirernas väg',subject:'kurirlaget',
+  function:'få de väntade buden till de avskurna byarna',affected:'de hushåll i byarna som väntar på besked och förnödenheter',
+  capabilities:['mobile','autonomous','collective','canSplit'],
+  properties:'Kurirerna kan färdas tillsammans, dela upp sig eller lära upp ersättare. Varje delsträcka behöver en villig kurir, rätt bud och en bekräftad mottagare.',
+  agencyCondition:'Kurirerna väljer själva sina sträckor. Talespersonen kan förmedla ett förslag men inte lova de andras medverkan.',
+  opening:'Vid en budstation väntar mottagare med tomma packväskor. En lista visar fem byar som ännu inte fått besked.',
+  visible:'Byarnas sista bud står kvar på avsändarlistan. Ingen av de väntande mottagarna har fått en leveransbekräftelse.',
+  sourceSee:'Kurirernas packningar ligger i skilda högar. [witness] jämför mottagarlistan med en karta över sträckorna.',
+  sourceDo:'Räkna in kurirerna, jämför bud och mottagare eller förbered en gemensam färd.',
+  sourceRisk:'En ensam kurir kan inte bära alla byarnas last. En felaktigt delad packning kan lämna en mottagare utan det den behöver.',
+  accessPlan:'reservera kurirlaget för evakueringskolonnens egna bud',pursuitPlan:'ta kurirlaget i förvar för att hindra dess bud från att nå förföljarna',
+  accessFinal:'Kolonnen tar kurirlaget i anspråk. Byarnas väntade bud blir inte utdelade.',
+  pursuitFinal:'Patrullen tar kurirlaget i förvar. Buden stannar och byarna behöver andra budbärare.',
+  accessAfterHelp:'Kolonnen tar de kurirer som fortfarande är kvar i anspråk. Redan mottagna bud och leveranser finns kvar hos byarna.',
+  pursuitAfterHelp:'Patrullen tar de kvarvarande kurirerna i förvar. De bud som redan nått byarna är fortfarande levererade.',
+  accessPreparation:'Kolonnens bud märks för kurirlaget och de vanliga avsändarna avvisas.',
+  pursuitPreparation:'Patrullen bevakar budstationens utgångar och gör i ordning förvarslistan.',
+  guideLabel:'Byarnas ombud',guideResources:'två packdjur, proviant och folk som kan ta emot bud vid vägskälen',
+  guideLimit:'Packdjuren behövs även till förnödenheter. Byarna kan avvara mottagare eller bärhjälp men inte båda samtidigt.',
+  exchange:'Kolonnen behöver ett eget budlag. Byarnas mottagare kan ta kortare sträckor om gruppen ordnar mattransporterna under tiden.',
+  helperLabel:'Kurirernas talesperson',helperResources:'kurirernas samtycke, mottagarlistor, vägkunskap och överenskomna rastplatser',
+  helperGoal:'ge varje kurir en genomförbar och frivillig sträcka och få bekräftelse från mottagarna',
+  helperKnowledge:'buden kan delas efter mottagare; fem olika paket ska aldrig räknas som samma leverans',
+  helperLimit:'Kan förmedla vad de andra kurirerna vill, men behöver få varje deltagares faktiska åtagande.',
+  helperNext:'frågar vilka kurirer som kan ta en hel sträcka och vilka som behöver avlösning.',
+  supportSee:'Fem mottagarlistor ligger bredvid färgade packremmar. En rastplats är markerad för varje sträcka.',
+  supportDo:'Dela packningen efter mottagare, planera avlösning eller ordna bekräftelser mellan vägskälen.',
+  direct:{id:'assemble',label:'Ordna en gemensam kurirfärd',capability:'collective',
+    action:'Be kurirerna välja en gemensam färd, ordna proviant och skydda vägen från [site.source]. Kontrollera att varje bud når sin avsedda mottagare.',
+    success:'Kurirerna har färdats frivilligt och alla väntade bud har nått byarna. Laget har lämnat den plats där motparten planerade sitt ingripande.',
+    cost:'Den gemensamma färden binder packdjuren och tar längre tid för de bortersta mottagarna.',
+    setback:'En sträcka är inte säkrad. Låt laget vänta vid en rastplats, ordna avlösning eller fördela buden på frivilliga delsträckor.',
+    effects:{controlHeld:false,peopleExposed:false}},
+  splitMethod:{id:'divide',label:'Dela upp laget på frivilliga delsträckor',capability:'canSplit',
+    action:'Låt varje kurir välja en sträcka och kontrollera budets mottagare. Ordna avlösning och invänta verkliga leveransbekräftelser innan insatsen räknas som genomförd.',
+    success:'Byarna har fått sina väntade bud genom flera olika sträckor. Enskilda kurirer och framtida leveranser kan fortfarande påverkas av motpartens plan.',
+    cost:'Mottagarna behöver avsätta folk till bekräftelser och avlösning; det räcker inte med att skicka ett enda arbetslag.',
+    setback:'En mottagare har inte bekräftat leveransen. Skicka hjälp till den sträckan och behåll de bekräftelser som redan finns.',effects:{peopleExposed:false}},
+  alternative:'Lär upp lokala budbärare för korta delsträckor. De kan föra en begränsad mängd bud medan kurirernas längre färder fortfarande behövs.',
+  sites:{entry:'Budmottagarnas gård',witness:'Ruttboden',control:'Budfördelningen',source:'Kurirernas rastgård',intercept:'De tre stigarnas möte',reserve:'Det gamla väghuset'}
+};
 
-export const modularKeys = ['pattern', 'structure', 'focus'];
-export const modularPools = {pattern: conflictPatterns, structure: playStructures, focus: focusProfiles};
+const chart = {
+  id:'chart',kind:'information',label:'Information · en farledskarta',title:'Kartans uppgifter',subject:'farledskartan',
+  function:'föra de väntande båtarna förbi grundområdet',affected:'besättningarna och lasten på båtarna vid grundområdet',
+  capabilities:['portable','copyable','verifiable'],
+  properties:'Kartan kan kopieras utan att originalet förbrukas. En kopia behöver rätt skala, riktning och djupangivelser för att vara användbar. Oberoende kopior kan bevara funktionen även om originalet förloras.',
+  opening:'Båtar ligger för ankar före ett tätt grundområde. En skeppare visar ett sjökort där den sista säkra rännan saknas.',
+  visible:'Besättningarna väntar på användbara djupangivelser. Farledskartans original har de uppgifter som deras egna sjökort saknar.',
+  sourceSee:'Kartans original ligger på ett stort bord. En skala och flera daterade lodningar syns längs kanten.',
+  sourceDo:'Kontrollera skalan, jämför lodningarna eller förbered en kopia som en annan besättning kan använda.',
+  sourceRisk:'En kopia med fel riktning eller borttappad skala kan leda in en båt på grunt vatten.',
+  accessPlan:'reservera farledskartan för kolonnens egna båtar',pursuitPlan:'bränna farledskartans original för att hindra förföljarna från att hitta rännan',
+  accessFinal:'Kolonnen för bort kartans original. Båtar utan användbara uppgifter blir kvar vid grundområdet.',
+  pursuitFinal:'Patrullen bränner originalet. Båtar utan användbara kartkopior behöver en ny lodning.',
+  accessAfterHelp:'Kolonnen för bort originalet. Båtarna har redan passerat, och de kontrollerade kopior som finns kvar kan användas igen.',
+  pursuitAfterHelp:'Patrullen bränner originalet. Redan kontrollerade kartkopior och genomförda passager finns kvar.',
+  accessPreparation:'Originalet rullas ihop för kolonnens avfärd och arbetsbordet stängs för andra.',
+  pursuitPreparation:'Patrullen tömmer kartbordet och hämtar ett eldfat till originalet.',
+  guideLabel:'Skepparnas företrädare',guideResources:'en lätt lodningsbåt, ankarlina och besättningar som kan jämföra uppgifter',
+  guideLimit:'Lodningsbåten kan undersöka en ränna i taget. Utan kartan behöver varje ny sträcka kontrolleras från början.',
+  exchange:'Kolonnen behöver en lodningsbåt som kan gå före de tyngre båtarna. [guide] har en sådan båt, men då behöver de väntande skeppen säkra kartkopior.',
+  helperLabel:'Kartograf',helperResources:'kopiepapper, mätredskap, daterade lodningsjournaler och kunskap om kartans skala',
+  helperGoal:'bevara användbara uppgifter och låta andra kontrollera kopiornas riktning och djup',
+  helperKnowledge:'en fullständig kopia kan jämföras mot fasta landmärken och två oberoende lodningar',
+  helperLimit:'Kan framställa och kontrollera kopior men kan inte lova att en okontrollerad skiss är säker.',
+  supportSee:'Mätredskap och tomt kartpapper ligger bredvid två daterade lodningsjournaler.',
+  supportDo:'Förbered kopiering, jämför två lodningar eller välj fasta landmärken för en kontroll.',
+  direct:{id:'copy',label:'Gör kontrollerade och oberoende kartkopior',capability:'copyable',
+    action:'Kopiera uppgifterna från [site.source], jämför skala och riktning med journalerna vid [site.witness] och kontrollera två lodningar. Fördela fungerande kopior på skilda besättningar och genomför passagen.',
+    success:'Båtarna har passerat med kontrollerade kopior. Oberoende exemplar finns kvar även om motparten senare tar eller förstör originalet.',
+    cost:'Kopieringen och kontrollen tar en arbetsperiod. Två besättningar behöver avsätta folk till lodning och jämförelse.',
+    setback:'En kopia avviker från en lodning. Behåll de belagda uppgifterna, rätta skalan eller undersök den avvikande sträckan före passagen.',
+    effects:{peopleExposed:false,needSecured:true}},
+  alternative:'Loda en kort ränna med den lätta båten och för de mest utsatta skeppen genom den. Det hjälper nu men ger ännu ingen fullständig farledskarta.',
+  sites:{entry:'De väntande skeppens kaj',witness:'Kartografens bod',control:'Farledskontoret',source:'Kartkammaren',intercept:'Gången till lastkajen',reserve:'Den gamla lotsboden'}
+};
+
+const changes = {
+  medicine:{
+    missing:{reason:'Kistan flyttades till ett torrt upplag när förrådets tak började läcka. Flytten antecknades bara på lastlagets arbetsblad.',refuge:'Det torra upplaget',sign:'En tom uppställningsplats har färska hjulspår och märken efter en presenning.',trace:'Hjulspåren och en avriven lastbricka leder mot det torra upplaget.',request:'kontrollera den flyttade lasten och få den tillbaka till de väntande patienterna'},
+    accusation:{claim:'medicinen i kistan orsakar febern',truth:'febern förekom före leveransen och de första fallen delar samma brunn; kistans oöppnade flaska har samma innehåll som den tidigare fungerande leveransen',proof:'daterade sjuklistor, brunnens utdelningslista och flaskornas obrutna märkning',sanction:'förstöra den misstänkta kistan',final:'Uppbådet förstör kistan. De sjuka behöver vård eller en annan leverans.',afterHelp:'Uppbådet förstör den återstående medicinen. Dagens behandling är redan genomförd, men nästa leverans behöver säkras.'},
+    dependency:{need:'få bärhjälp till det sårvårdstält som annars måste stängas',pledge:'låta en första ranson hämtas ur läkemedelskistan',risk:'[guide] kan avvara två bärare först när de sjukaste har fått sina doser'},
+    holdUntil:'en kontrollerad utdelning har nått alla sjuka i lägret',secondTask:'förbered en säker utdelning vid sjuklägret medan kistan hanteras på den andra platsen'
+  },
+  lockkeeper:{
+    agencyCondition:'[witness] medverkar frivilligt först när familjen har nått en säker kaj.',
+    missing:{reason:'[witness] lämnade manöverhuset för att föra familjen till ett skyddat båthus. Ingen har hunnit föra beskedet till båtfolket.',refuge:'Det skyddade båthuset',sign:'Manöverhuset står tomt. Arbetsjournalen är avslutad och familjens förtöjningslina har tagits med.',trace:'Ett avskedsmeddelande, en iakttagen båtfärd och linans märkning pekar mot båthuset.',request:'söka en frivillig kontakt och ordna det skydd personen behöver'},
+    accusation:{claim:'[witness] stängde slussen för att skada båtfolket',truth:'en förtöjningslina fastnade i porten före avstängningen; slussmästaren stoppade manövern för att undvika skador',proof:'slitage på linan, arbetsjournalens tider och två oberoende iakttagelser av den fastnade båten',sanction:'föra [witness] till förvar och stänga manöverhuset',final:'Uppbådet för [witness] till förvar. Båtar som ännu inte passerat behöver en annan operatör.',afterHelp:'Uppbådet för [witness] till förvar. Båtarna har redan passerat; personen behöver nu en egen väg ut.'},
+    dependency:{need:'få en båt till familjens säkra avfärd innan arbetet vid slussen kan börja',pledge:'öppna slussen frivilligt när avfärden är genomförd',risk:'[guide] behöver samma båt för att hämta passagerare från en grundstött pråm'},
+    holdUntil:'familjens skydd och en frivillig passage genom slussen är genomförda',secondTask:'för familjen till säkerhet medan slussportens avlastning förbereds'
+  },
+  bridge:{
+    accusation:{claim:'bron är så osäker att den måste rivas omedelbart',truth:'det senaste haveriet orsakades av en överlastad vagn som kördes utanför den bärande banan; bron kan användas säkert med en vagn åt gången',proof:'hjulspår utanför banan, den synliga tvärbalken och brobyggarens daterade lastprov',sanction:'såga av brons tvärbalk och stänga överfarten',final:'Uppbådet sågar av tvärbalken. Bron blir obrukbar innan de väntande familjerna har passerat.',afterHelp:'Uppbådet gör bron obrukbar. Familjerna har redan nått den säkra stranden; framtida resenärer behöver en annan väg.'},
+    dependency:{need:'få två dragdjur för att flytta de stödplank som krävs innan fler vagnar släpps över',pledge:'öppna en säker körbana när stödplanken är på plats',risk:'[guide] behöver dragdjuren för att flytta familjernas sista vagnar till brofästet'},
+    holdUntil:'de väntande familjerna har passerat och en fri reträttväg finns',secondTask:'led familjerna fram till brofästet medan balken säkras på bron'
+  },
+  couriers:{
+    missing:{reason:'Kurirerna tog skydd efter ett ras och väntar vid den gamla raststugan. Deras talesperson har bara fått ett av tre besked.',refuge:'Den gamla raststugan',sign:'Rastgården är tom. Ett avbrutet bud nämner stenraset och en av kurirernas packremmar ligger kvar.',trace:'Ett bud, en iakttagelse från vägen och kurirernas rastlista pekar mot raststugan.',request:'nå laget, räkna in deltagarna och ordna frivilliga färdvägar vidare'},
+    accusation:{claim:'kurirlaget har stulit byarnas förnödenheter',truth:'den saknade lasten lämnade aldrig avsändarens gård; lastjournalens kvittens är daterad före kurirernas ankomst',proof:'avsändarens lastlista, väntande mottagares besked och daterade budkvitton',sanction:'gripa kurirerna och beslagta deras packningar',final:'Uppbådet griper kurirerna och tar packningarna. Bud som inte levererats blir kvar.',afterHelp:'Uppbådet tar de kvarvarande kurirerna och packningarna i förvar. Redan mottagna bud räknas fortfarande som levererade.'},
+    dependency:{need:'få packdjur och mottagarbekräftelser innan laget delar upp sig',pledge:'låta kurirerna ta frivilliga delsträckor när lasten och mottagningen är ordnade',risk:'[guide] behöver samma packdjur till hushållens mattransporter'},
+    holdUntil:'alla bud har nått sina bekräftade mottagare',secondTask:'bemanna mottagningen vid vägskälen medan kurirerna packar och väljer sina sträckor'
+  },
+  chart:{
+    missing:{reason:'Kartografens lärling tog originalet till ett skyddat mätbord för att jämföra nya lodningar. Lånet blev inte infört i kontorets liggare.',refuge:'Mätboden vid viken',sign:'Kartbordet är tomt. En avriven lodningsanteckning visar ett annat mätbords märke.',trace:'Lärlingens anteckning, en fraktkvittens och de senaste lodningarnas platsangivelser pekar mot mätboden.',request:'hitta underlaget och kontrollera vilka uppgifter som går att använda'},
+    accusation:{claim:'farledskartan är förfalskad och leder båtar på grund',truth:'den använda arbetskopian saknar originalets nordpil och skala; originalets daterade lodningar stämmer med fasta landmärken',proof:'originalets nordpil, två oberoende lodningsjournaler och den felaktiga arbetskopian',sanction:'förstöra kartan och förbjuda dess uppgifter',final:'Uppbådet förstör originalet. Båtar utan kontrollerade kartuppgifter behöver ny lodning.',afterHelp:'Uppbådet förstör originalet. Kontrollerade kopior finns fortfarande kvar, och genomförda passager ändras inte.'},
+    dependency:{need:'få en lodningsbåt till två kontrollpunkter innan kartans nya uppgifter lämnas ut',pledge:'låta kopiera och kontrollera kartan när lodningarna är bekräftade',risk:'[guide] behöver samma lätta båt för att föra passagerare från de tyngsta skeppen'},
+    holdUntil:'kontrollerade kartkopior finns hos två oberoende besättningar',secondTask:'genomför två lodningar medan en annan del av gruppen kontrollerar kopians skala'
+  }
+};
+
+
+const refugeDetails={
+  medicine:{see:'Den märkta läkemedelskistan står på torra pallar under ett lagat tak. En lastbricka ligger kvar bredvid den.',do:'Kontrollera märkningen, jämför innehållsförteckningen och ordna en säker transport till lägret.',risk:'Kistan måste bäras varsamt och skyddas från fukt på vägen tillbaka.'},
+  lockkeeper:{see:'[witness] väntar med familjen i båthuset. Väskorna är packade men båten ligger fortfarande förtöjd.',do:'Tala med [witness], ordna familjens säkra färd och fråga om frivillig hjälp tillbaka vid slussen.',risk:'Familjen behöver en verkligt säker kaj; ett löfte utan ordnad transport räcker inte.'},
+  couriers:{see:'Kurirerna tar skydd med sina packningar i raststugan. Några undersöker en skadad stig medan de andra räknar buden.',do:'Räkna in kurirerna, jämför bud och mottagare och ordna frivilliga färdvägar vidare.',risk:'Alla kurirer och bud behöver räknas in. En säker stig för en kurir räcker inte automatiskt för hela lasten.'},
+  chart:{see:'Kartans original ligger på ett skyddat mätbord bredvid lärlingens senaste lodningsanteckningar.',do:'Kontrollera att det är rätt original, jämför de nya lodningarna och förbered användbara kopior.',risk:'Lärlingens nya anteckningar behöver kontrolleras innan de används på en kopia.'}
+};
+
+const secondaryNames={medicine:'Utdelningsplatsen',lockkeeper:'Familjens avgångskaj',bridge:'Östra brofästet',couriers:'Mottagarnas vägskäl',chart:'Lodningsbåtens brygga'};
+const inquiryNames={medicine:'Leveransens avprickning',lockkeeper:'Slussens arbetsarkiv',bridge:'Lastprovets mätplats',couriers:'Avsändarnas kvittensbod',chart:'De fasta landmärkena'};
+
+export const focusProfiles = [...originalFocuses,courier,chart].map(focus=>({...focus,...changes[focus.id],secondaryName:secondaryNames[focus.id],inquiryName:inquiryNames[focus.id],...(changes[focus.id].missing?{missing:{...changes[focus.id].missing,...refugeDetails[focus.id]}}:{})}));
+export const modularKeys=['pattern','structure','focus'];
+export const modularPools={pattern:conflictPatterns,structure:playStructures,focus:focusProfiles};
+export function supportsConfiguration(config){
+  const pattern=conflictPatterns.find(x=>x.id===config.pattern),focus=focusProfiles.find(x=>x.id===config.focus);
+  return !!pattern&&!!focus&&pattern.structures.includes(config.structure)&&!(pattern.excludes??[]).some(capability=>focus.capabilities.includes(capability));
+}

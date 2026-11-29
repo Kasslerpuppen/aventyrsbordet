@@ -1,96 +1,66 @@
-# Första försöket med en motor av utbytbara byggdelar
+# Äventyrsklubben — innehållsutgåva 2
 
 29 november 2026
 
-Grundproblemet var att varje ny grundorsak innehöll ett eget färdigskrivet problem,
-rollpaket, platsnät och lösningsunderlag. Att utöka det biblioteket gav främst fler
-skrivna situationer. Den nya synliga generatorn provar i stället tre separata val:
-konflikt, upplägg och fokus.
+Konflikt, spelstruktur och fokus kombineras inom funktionella kontrakt. Fem
+alternativ per axel ger 125 teoretiska kombinationer. **86 tillåts**:
 
-## Avgränsning
+| Konflikt | Öppna angreppspunkter | Kapplöpning | Undersökning | Försvar | Delade insatser | Fokus | Antal |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| Spärrad tillgång | Ja | Ja | — | — | Ja | Alla fem | 15 |
+| Ett mål under hot | Ja | Ja | — | Ja | Ja | Alla fem | 20 |
+| Ett försvunnet mål | Ja | Ja | Ja | — | Ja | Fyra rörliga fokus | 16 |
+| En falsk anklagelse | Ja | Ja | Ja | Ja | Ja | Alla fem | 25 |
+| Ömsesidigt beroende | Ja | — | — | — | Ja | Alla fem | 10 |
 
-Försöket omfattar två konfliktmönster, två spelstrukturer och tre funktionella
-fokusprofiler. Det ger **12 kombinationer av byggdelar**. De delar logik och
-innehåll; antalet ska inte beskrivas som 12 oberoende äventyrshistorier. Miljö,
-namn, spelton och farlighet räknas inte som nya spelstrukturer.
+Detta är antal kompatibla byggdelskombinationer, inte ett mått på oberoende
+äventyrshistorier. Den upplevda skillnaden behöver bedömas vid spelbordet.
 
-- **Konflikt:** någon undanhåller något andra behöver, eller förbereder ett
-  konkret ingrepp för att slå ut en funktion andra behöver.
-- **Upplägg:** flera angreppspunkter, eller en kapplöpning med en extra passage
-  längs motpartens genomförandeväg.
-- **Fokus:** en läkemedelskista, en slussmästare eller en flodbro. Varje profil
-  anger funktion, egenskaper, resurser och begränsningar. Profilen är fortfarande
-  skrivet innehåll. Det finns ännu ingen fri sammansättning av godtyckliga ord.
+## Vad som ger olika spelproblem
 
-Nya kombinationer sätts ihop utan att skriva en ny scenföljd. Alla börjar med en
-konkret situation; platser och tillfällen är öppna för gruppens egna planer.
+- Försvinnandet skiljer sista kända plats från verklig vistelseort. Flera spår
+  kan nå samma slutsats. Att återfinna är en annan insats än att genomföra hjälp.
+- Anklagelsen har en falsk huvuduppgift, en konkret alternativ orsak och flera
+  källor som kan jämföras. En uppskjuten sanktion tillgodoser inte hjälpbehovet.
+- Ömsesidiga beroenden anger två parters resurser och vad de väntar på. En reserv,
+  ett första kontrollerat steg eller samtidiga insatser kan bryta väntan.
+- Undersökningen tillför en konkret kontrollplats, en hypotes och en prövning som
+  kan användas direkt i ett beslut. Den kräver ingen föreskriven scenföljd.
+- Försvaret har ett aktivt ingrepp, två skyddspunkter, en påverkbar förutsättning
+  och en uttrycklig hållpunkt.
+- Delade insatser har två fysiska arbetsplatser och skilda resursbehov. Ett
+  arbetslag kan inte räknas som bemanning på båda platserna.
+- Kurirlaget har frivilliga deltagare, skilda bud och mottagarbekräftelser. En
+  talespersons löfte räknas inte automatiskt som allas medverkan.
+- Kartan är kopierbar och verifierbar. Ett original kan gå förlorat medan
+  kontrollerade kopior fortsätter fylla funktionen.
 
-## Skillnader som måste märkas vid bordet
+Fokusens medverkan och begränsningar följer med mellan konflikter. En försvunnen
+slussmästare återvänder till den riktiga slussen för att arbeta; båthuset får
+inte oavsiktligt slussmaskineri genom ett ordbyte. Samarbetsfall får inte
+behålla följdtexter om ett militärt ingripande från de tidigare exemplen.
 
-| Byte | Vad som faktiskt ändras |
+## Världsläge
+
+| Villkor | Sant betyder |
 | --- | --- |
-| Föremål | Kistan kan bäras eller delas upp. En begränsad utdelning kan hjälpa lägret medan resten är kvar under ordern. |
-| Person | Slussmästaren kräver genomförd hjälp åt familjen och frivilligt samtycke. Hjälp på plats lämnar hotet kvar; utbildning av en ersättare och en säker avfärd kan minska beroendet av personen. |
-| Plats | Bron kan hållas, stöttas eller kringgås. Den kan inte bäras undan. Familjer kan räddas medan bron fortfarande ligger under hot. |
-| Kapplöpning | En ny mellanplats, en sammanhängande väg för motparten och ett eget ingripande längs den vägen tillkommer. Det är ett annat rumsligt problem än de öppna angreppspunkterna. |
-| Konfliktmönster | En redan spärrad tillgång och ett förberett angrepp har olika motstånd, mål, resurser, belägg och följder när ingreppet går igenom. |
+| `controlHeld` | Konfliktens ursprungliga förutsättning kvarstår; exakt betydelse visas för aktuell konflikt. |
+| `pressureActive` | Den aktuella planen, resursgränsen eller låsningen driver fortfarande utvecklingen. |
+| `peopleExposed` | Den hjälp eller passage som situationen gäller är ännu inte genomförd. |
+| `needSecured` | En kontrollerad oberoende ersättning kan fortsätta fylla funktionen. |
 
-Slutvillkor anger vad som har förändrats. Ingen slutstrid, bestämd sista plats
-eller obligatorisk förhandling föreskrivs.
+En genomförd hjälp räknas som säkrad när den aktuella utvecklingen inte längre
+kan hindra den eller en oberoende ersättning finns. Annars är det en genomförd
+begränsad hjälp med kvarvarande konflikt. En registrerad sista följd kan inträffa
+medan tidigare hjälp och kopior finns kvar. Inget av dessa lägen avslutar
+spelhistoriken automatiskt.
 
-## Verkligt spel
+## Versionsbevarande och isolering
 
-Tre separata världsvillkor används: motpartens möjlighet att genomföra ingreppet,
-den fortfarande aktiva planen och de berördas kvarvarande hjälpbehov. Hjälp åt de
-berörda stoppar inte automatiskt motpartens plan. En stoppad plan genomför inte
-automatiskt hjälpen.
+Innehållsutgåva 1 har frysts i separata moduler. Validering och omslagning av
+äldre material använder dess egna kontrakt. Utgåva 2 utökar världsläget med ett
+fjärde villkor; importer granskas mot rätt äventyrs utgåva och dess egna
+villkorsnycklar.
 
-Ett lösningsförslag har uttryckliga effekter på dessa villkor. DM väljer ett
-genomfört utfall och bekräftar att dess förändringar gäller innan de registreras.
-Förhandsvisning, navigation och misslyckade försök skapar inga sådana effekter.
-Ett återtaget utfall återställer sina villkor om inga senare världsförändringar
-har tillkommit; annars behålls de senare förändringarna och detta visas.
-
-Hotstegen har konkreta utlösare och förutsättningar. De avancerar när DM
-registrerar vad som hänt. En senare hotföljd bevarar redan genomförd hjälp, och den registrerade följdtexten sparas som en ögonblicksbild. Klassificeringen av ett säkrat behov, en begränsad
-lösning eller en förlust avslutar aldrig spelmötet automatiskt. Efter ett
-registrerat ingrepp visar målplatsen följden i stället för att erbjuda den
-ursprungliga lästexten som om inget hade hänt.
-
-## Kod och kontinuitet
-
-| Modul | Ansvar |
-| --- | --- |
-| `dist/modular-content.js` | Konflikternas avsikter, strukturernas vägar och fokusens funktionella fakta. Inga kompletta kombinationsäventyr. |
-| `dist/modular-engine.js` | Val, sammansättning, beroenden, egenskapsstyrda insatser, följder och kvalitetskontroll. |
-| `dist/modular-view.js` | Fokus, valbara insatser, slutvillkor och det aktuella läget. |
-| `dist/causal-engine.js` | Gemensam ingång till version 2 och 3 samt världslägen. |
-| `dist/model.js` | Delade identiteter, ändringar, spelmöten, utfall och validerad säkerhetskopia. |
-
-Den synliga generatorn skapar version 3. Äldre äventyr och utkast behåller version
-1 eller 2 och kan fortfarande visas, ändras och spelas. En deländring bevarar
-personernas identiteter, orten, egna texter och anteckningar. Nya funktionella
-platskort byggs vid byte av konflikt, upplägg eller fokus. Ett spelat original
-behöver en separat variant; historik och världsläge stannar på originalet.
-
-Innehållsutgåvan är `contentVersion: 1`. Publicerade versioners faktakontrakt får
-inte skrivas om utan att den tidigare versionens kompilering och kontroll
-bevaras. Versionen är avgränsad till dessa profiler, vilket gör importerade
-beroenden och egenskapskrav möjliga att kontrollera mot samma underlag.
-
-## Verifiering och nästa bedömning
-
-Tester omfattar alla 12 kombinationer i båda omfattningarna, fyra miljöer och tre
-speltoner, samt reproducerbara frön, historik, riktiga namn, platslänkar,
-samtycke, skilda utfall, ångra, lås, spelade varianter och blandade
-säkerhetskopior. Tidigare motorers tester ligger kvar.
-
-Det verkliga flödet har granskats i webbläsare: generera, låsa fokus, ändra
-konflikt och upplägg, spara, börja spela, notera ett genomfört utfall och ångra
-dess förändringar. Tidigare innehåll återställdes efter provet.
-
-Nästa kvalitetsbedömning är ett speltest av dessa byggdelar. Ta bort namn och
-miljöord och jämför vilka beslut, resurser och följder som återstår. Lägg till
-innehåll först när nya egenskaper eller relationer ger ett nytt spelproblem.
-Fler aktörer, friare platsnät, andra konfliktmönster och fler fokusprofiler
-återstår; de ingår inte i det här försöket.
+Äventyrsklubben har en egen Site-identitet, adress och lokal datanyckel.
+Äventyrsbordets kod och data ska inte ändras av fortsatt arbete här.

@@ -3,8 +3,11 @@ import {modularResolution,threatConsequence} from './modular-engine.js';
 export const effectDescriptions = {
   controlHeld: 'Motparten kan inte längre genomföra sitt ursprungliga ingrepp här.',
   pressureActive: 'Motpartens ursprungliga plan är avbruten.',
-  peopleExposed: 'De berörda har fått den hjälp eller passage som behövdes.'
+  peopleExposed: 'De berörda har fått den hjälp eller passage som behövdes.',
+  needSecured:'En kontrollerad oberoende ersättning finns även om originalet förloras.'
 };
+
+export const effectDescriptionsFor=a=>a.situation?.effectDescriptions??effectDescriptions;
 
 export function focusMarkup(a, {text, esc}) {
   const focus = a.situation.focus;
@@ -22,7 +25,7 @@ export function interventionsMarkup(a, {text, esc}) {
       const scene = a.scenes.find(scene => scene.key === plan.sceneKey);
       return '<article class="intervention-card"><h4><a href="#scene-' + esc(scene.id) + '">' + text(plan.label) +
         '</a></h4><p class="meta">Vid ' + text('[site.' + plan.sceneKey + ']') + '</p><p>' + text(plan.success) +
-        '</p><ul>' + Object.keys(plan.effects).map(key => '<li>' + esc(effectDescriptions[key]) + '</li>').join('') + '</ul></article>';
+        '</p><ul>' + Object.keys(plan.effects).map(key => '<li>' + esc(effectDescriptionsFor(a)[key]) + '</li>').join('') + '</ul></article>';
     }).join('') + '</div></section>';
 }
 
@@ -48,7 +51,7 @@ export function readingMarkup(a, scene, world, {text}) {
   const s = a.situation;
   const changed = s?.version === 3 && scene.key === s.focusKey && world?.steps[s.threat.steps.at(-1).id] === 'happened';
   if (!changed) return '<div class="read-aloud"><div class="eyebrow">LÄS UPP</div><p>' + text(scene.read) + '</p></div>';
-  return '<div class="read-aloud"><div class="eyebrow">PLATSEN EFTER DET REGISTRERADE INGREPPET</div><p>' +
+  return '<div class="read-aloud"><div class="eyebrow">'+(s.contentVersion===2?'EFTER DEN REGISTRERADE FÖLJDEN':'PLATSEN EFTER DET REGISTRERADE INGREPPET')+'</div><p>' +
     text(threatConsequence(a,s.threat.steps.at(-1),world)) + '</p><p class="field-help">Utgå även från gruppens senare handlingar och spelade utfall.</p>' +
     '<details><summary>Beskrivningen före ingreppet</summary><p>' + text(scene.read) + '</p></details></div>';
 }

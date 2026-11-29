@@ -4,6 +4,7 @@ import {validMagicItem,itemProfile} from './items.js';
 import {storyFrames,objectiveProfiles,frameFor,flavourProfiles,flavourCompatible,sampleFlavour,flavourTokens} from './flavour.js';
 import {buildSituation,objectives,sceneKinds} from './situation.js';
 import {chooseConfiguration,compileSituation,checkSituation,seededRandom,situationParts,newWorldState,threatEligibility,threatConsequence,conditionLabels,conditionLabelsFor,validateWorldState,supportsType,isSituation} from './causal-engine.js';
+import {supportsConfiguration} from './modular-engine.js';
 export {storyFrames,frameFor};
 export const uid = () => crypto.randomUUID();
 export const now = () => new Date().toISOString();
@@ -205,11 +206,11 @@ export function rerollSituationAdventure(state,adventure,{keys=[],values={},copy
   if(selected.some(key=>!parts.some(p=>p.key===key)||s.locks.includes(key)))throw Error('Lås upp de valda delarna först.');
   if(adventureHasPlayed(state,adventure)&&!copy)throw Error('Spelade äventyr behöver en ny variant.');
   const input={...s.config,seed:uid()};
-  if(s.version===3)input.settlement=adventure.settlement;
+  if(s.version===3){input.settlement=adventure.settlement;input.contentVersion=s.contentVersion;}
   if(selected.includes('cause'))delete input.family;
   let candidates=[input];
   for(const key of selected){const part=parts.find(p=>p.key===key),choices=Object.hasOwn(values,key)?[values[key]]:part.options.filter(o=>o.id!==part.value).map(o=>o.id);if(choices.some(id=>!part.options.some(o=>o.id===id)))throw Error('Valet saknas.');candidates=candidates.flatMap(c=>choices.map(id=>({...c,[key]:id})));}
-  candidates=candidates.filter(c=>s.version===3||supportsType(c.cause,c.type));
+  candidates=candidates.filter(c=>s.version===3?(s.contentVersion===1||supportsConfiguration(c)):supportsType(c.cause,c.type));
   if(!candidates.length)throw Error('De valda delarna ger ingen stödd äventyrstyp. Ändra typ eller grundorsak tillsammans, eller lås upp ett av dem.');
   Object.assign(input,pick(candidates));
   const fresh=generateSituationAdventure(input),a={...clone(adventure),...fresh.adventure,id:copy?uid():adventure.id,campaignId:adventure.campaignId,cast:adventure.cast.map(slot=>({...clone(slot),label:fresh.adventure.cast.find(x=>x.key===slot.key).label,need:fresh.adventure.cast.find(x=>x.key===slot.key).need})),notes:adventure.notes,createdAt:copy?now():adventure.createdAt,partyMode:adventure.partyMode,partyLevels:clone(adventure.partyLevels)};
@@ -239,9 +240,9 @@ function activeWorld(state,campaignId,adventureId){
 }
 export function setWorldCondition(state,campaignId,adventureId,key,value){
   const {a,world}=activeWorld(state,campaignId,adventureId),labels=conditionLabelsFor(a);
-  if(!Object.hasOwn(conditionLabels,key)||typeof value!=='boolean')throw Error('Villkoret saknas.');
+  if(!Object.hasOwn(labels,key)||typeof value!=='boolean')throw Error('Villkoret saknas.');
   if(world.conditions[key]===value)return;
-  world.conditions[key]=value;world.events.push({id:uid(),at:now(),kind:'condition',text:resolveText(labels[key],a,state)+': '+(value?'gäller igen':'gäller inte längre')+'.'});
+  world.conditions[key]=value;world.events.push({id:uid(),at:now(),kind:'condition',text:resolveText(labels[key],a,state)+': '+(value?'gäller':'gäller inte')+'.'});
 }
 export function advanceSituationThreat(state,campaignId,adventureId,trigger){
   const {a,world}=activeWorld(state,campaignId,adventureId),next=threatEligibility(a,world);
@@ -593,7 +594,7 @@ export function createInitialState({engine=1}={}){
 }
 
 export function validateState(raw){
-  const fail=()=>{throw Error('Filen är inte en giltig säkerhetskopia av Äventyrsbordet.');};
+  const fail=()=>{throw Error('Filen är inte en giltig säkerhetskopia av Äventyrsklubben.');};
   const idOK=value=>typeof value==='string'&&/^[A-Za-z0-9_-]{1,180}$/.test(value);
   if(!raw||raw.version!==1||!Array.isArray(raw.campaigns)||!raw.campaigns.length||!Array.isArray(raw.players)||!Array.isArray(raw.npcs)||!Array.isArray(raw.adventures))fail();
   // Bound data before traversing it. Local content is escaped by the UI as well.
@@ -606,12 +607,13 @@ export function validateState(raw){
   const pids=new Set(raw.players.map(p=>p.id)),nids=new Set(raw.npcs.map(n=>n.id)),cids=new Set(raw.campaigns.map(c=>c.id));
   const aids=new Set(raw.adventures.map(a=>a.id)),placeIds=new Set(raw.places.map(p=>p.id));
   const dateOK=value=>typeof value==='string'&&Number.isFinite(Date.parse(value));
-  const validOutcomes=outcomes=>{
+  const validOutcomes=(outcomes,adventure)=>{
+    const allowedConditions=conditionLabelsFor(adventure);
     if(outcomes===undefined)return;
     if(!Array.isArray(outcomes)||new Set(outcomes.map(item=>item?.id)).size!==outcomes.length)fail();
     for(const item of outcomes){
       if(!item||!idOK(item.id)||!dateOK(item.at)||typeof item.action!=='string'||!item.action.trim()||item.action.length>3000||typeof item.consequence!=='string'||!item.consequence.trim()||item.consequence.length>6000||!['success','cost','setback','custom'].includes(item.kind)||typeof item.retracted!=='boolean'||typeof item.concludes!=='boolean')fail();
-      if(item.worldChanges!==undefined&&(!Array.isArray(item.worldChanges)||item.worldChanges.length>3||new Set(item.worldChanges.map(change=>change?.key)).size!==item.worldChanges.length||item.worldChanges.some(change=>!change||!Object.hasOwn(conditionLabels,change.key)||typeof change.before!=='boolean'||typeof change.after!=='boolean')||!Array.isArray(item.worldEventIds)||item.worldEventIds.some(id=>!idOK(id))||typeof item.approachId!=='string'))fail();
+      if(item.worldChanges!==undefined&&(!Array.isArray(item.worldChanges)||item.worldChanges.length>Object.keys(allowedConditions).length||new Set(item.worldChanges.map(change=>change?.key)).size!==item.worldChanges.length||item.worldChanges.some(change=>!change||!Object.hasOwn(allowedConditions,change.key)||typeof change.before!=='boolean'||typeof change.after!=='boolean')||!Array.isArray(item.worldEventIds)||item.worldEventIds.some(id=>!idOK(id))||typeof item.approachId!=='string'))fail();
     }
   };
   const validEncounter=e=>{
@@ -625,14 +627,14 @@ export function validateState(raw){
     const scenes=raw.adventures.find(a=>a.id===session.adventureId)?.scenes;
     if(!Array.isArray(scenes))fail();
     for(const r of session.records)if(!scenes.some(s=>s.id===r.sceneId)||!Array.isArray(r.npcIds)||r.npcIds.some(id=>!nids.has(id))||!Array.isArray(r.playerIds)||r.playerIds.some(id=>!pids.has(id))||!dateOK(r.startedAt)||(r.notes!==undefined&&typeof r.notes!=='string')||(r.sceneTitle!==undefined&&typeof r.sceneTitle!=='string')||(r.context!==undefined&&typeof r.context!=='string'))fail();
-    for(const record of session.records)validOutcomes(record.outcomes);
+    for(const record of session.records)validOutcomes(record.outcomes,raw.adventures.find(a=>a.id===session.adventureId));
     const adventure=raw.adventures.find(a=>a.id===session.adventureId);
     if(isSituation(adventure)&&!validateWorldState(session.world,adventure))fail();
   };
   const validNPC=n=>{
     if(!n||!idOK(n.id)||!['name','ancestry','profession','appearance','voice','manner','goal','pressure','line','secret','notes'].every(k=>typeof n[k]==='string')||!Array.isArray(n.tags)||n.tags.some(t=>typeof t!=='string')||!Array.isArray(n.memories))fail();
     for(const m of n.memories)if(typeof m.id!=='string'||typeof m.notes!=='string'||typeof m.sceneTitle!=='string'||typeof m.context!=='string'||!dateOK(m.startedAt)||!dateOK(m.updatedAt)||!Array.isArray(m.playerIds)||m.playerIds.some(id=>!pids.has(id))||!cids.has(m.campaignId)||!aids.has(m.adventureId))fail();
-    for(const memory of n.memories)validOutcomes(memory.outcomes);
+    for(const memory of n.memories)validOutcomes(memory.outcomes,raw.adventures.find(a=>a.id===memory.adventureId));
     n.reactions??=[];
     if(!Array.isArray(n.reactions))fail();
     for(const r of n.reactions){

@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {conflictPatterns, playStructures, focusProfiles, modularConfigurations, modularResolution} from '../dist/modular-engine.js';
+import {conflictPatterns, playStructures, focusProfiles, modularConfigurations, modularResolution} from '../dist/modular-engine-v1.js';
 import {checkSituation, newWorldState, situationParts} from '../dist/causal-engine.js';
 import {generateSituationAdventure, createInitialState, saveDraft, validateState, resolveText, clone,
   beginScene, recordSceneOutcome, retractSceneOutcome, advanceSituationThreat, setWorldCondition,
@@ -10,7 +10,7 @@ import {causalStoryMarkup, causalSceneSupport} from '../dist/causal-view.js';
 import {sceneOptionsMarkup} from '../dist/situation-view.js';
 import {readingMarkup} from '../dist/modular-view.js';
 
-const generate = (options = {}, history = []) => generateSituationAdventure({engine: 3, ...options}, history);
+const generate = (options = {}, history = []) => generateSituationAdventure({engine: 3, contentVersion: 1, ...options}, history);
 const esc = value => String(value ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;'}[c]));
 function playable(focus = 'bridge', extra = {}) {
   const state = createInitialState();
