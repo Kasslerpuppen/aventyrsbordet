@@ -1,125 +1,86 @@
 # Äventyrsklubben
 
-En separat app för äventyr som uppstår ur **konflikt + spelstruktur + funktionellt
-fokus**. Appen bygger vidare på den första prototypen från Äventyrsbordet men har
-ett eget Site-projekt, egen Git-källa, egen adress, eget namn och egen lokal
-lagring. Äventyrsbordets publicering och sparade data ändras inte här.
+En separat äventyrsgenerator inom arbetet med Äventyrsbordet. Grundhistorien
+håller ihop **startläge och mål**. Gestaltningen ger den spelbara platser,
+människor, resurser och hinder. Spelarna väljer vägen genom situationen.
 
-Generatorn är huvudvyn. Kampanjer, delade NPC- och platskort, spelledarläge,
-spelare, namn, föremål, slumpmöten och tärningar finns kvar.
+## Den nya modellen
+
+Appens nya genereringar använder motor 3, innehållsutgåva 3.
+
+| Del | Ansvar |
+| --- | --- |
+| Grundhistoria | Varför problemet finns, vad som behöver uppnås och vilka tillstånd som räknas som uppfyllda mål. |
+| Gestaltning | Konkreta behov, personer med egna mål, tillgångars egenskaper, spelbara platser och möjliga insatser. |
+| Bindning | Den konkreta orsaken, motpartens skäl, tidsgränsen och eventuella spår eller påståenden för just den kombinationen. |
+| Spelat läge | Faktiskt genomförd hjälp, kvarvarande behov och registrerade följder. Förberedelser ändrar inte spelhistoriken. |
+
+Fem första grundhistorier finns: ingen kan börja, någon håller på det som
+behövs, en tillgång är hotad, en tillgång är borta och ett felaktigt påstående
+får följder. De kan gestaltas som ett sjukläger, en gethjord och en bysmedja.
+Den fasta smedjan kan inte få bindningen där tillgången har försvunnit.
+
+Det ger fem grundhistorier, tre gestaltningar och fjorton stödda bindningar.
+Siffrorna räknar olika saker. Bindningarna är varken fjorton skilda skelett
+eller ett löfte om fjorton speltestade berättelser. Namn och miljö är ytterligare
+variation, medan nya konkreta handlingar och följder kan ge olika äventyr på
+samma skelett.
+
+Byt gestaltning under **Äventyrets delar** och lås grundhistorien för att
+jämföra. Personernas identiteter och ortens namn behålls. Behov, resurser,
+platskort, ledtrådar, insatser och följder byggs om tillsammans. Egna texter
+behålls med en uppmaning att granska dem mot de nya fakta som gäller.
+
+## Spelbarhet och följder
+
+- Startläge och konkret mål står först. Ingen bestämd slutscen krävs.
+- Platserna har saker att undersöka, använda och förändra. Nätet kan färdas åt
+  båda håll och en enda mellanplats är inte obligatorisk för att nå huvudplatsen.
+- Personerna har egna mål, resurser, kunskaper och begränsningar.
+- Doser förbrukas, djur kan skingras och verkstaden kräver säkert arbete på plats.
+- Vid ett ömsesidigt beroende följs båda parternas behov separat. En reserv
+  som gör arbetet möjligt är inte automatiskt genomförd hjälp.
+- Återfinnande, vederlagd anklagelse och praktisk hjälp har olika följder.
+- Alternativa vägar kan uppnå målet även om den ursprungliga planen kvarstår.
+- Viktiga uppgifter har flera källor. Ett enda misslyckat slag stänger inte
+  undersökningen.
+- Längre förberedelser tillför en valfri plats med egna resurser och motkrav.
+- Händelser kräver en faktisk utlösare och kvarvarande förutsättningar.
+  Redan registrerade följdtexter skrivs inte om av senare ändringar.
 
 ## Köra och verifiera
 
 Appen är statisk och serveras från `dist/`. Inga beroenden behöver installeras.
-Kör `npm test` med Node 24+ för testerna. I den hanterade miljön används
-`sites-preview start <absolut-sökväg>` för webbläsargranskning.
+Kör `npm test` med Node 24+. I den hanterade miljön används
+`sites-preview start <absolut-sökväg>` för granskning i webbläsare.
 
-## Innehållsutgåva 2
+Tester täcker alla stödda bindningar i båda omfattningarna, faktisk spelad hjälp
+i olika ordning, alternativa vägar, låst grundhistoria vid byte av gestaltning,
+frön, import/export, otillåtna byten och bevarade tidigare utgåvor. De tidigare
+motorernas tester ligger kvar. Redigering och byte av gestaltning har även
+prövats genom det verkliga gränssnittet.
 
-Fem konflikter:
-
-- Någon undanhåller det andra behöver.
-- Någon försöker slå ut det andra behöver.
-- Något eller någon har försvunnit.
-- Någon handlar på en falsk anklagelse.
-- Parterna väntar på varandras första insats.
-
-Fem upplägg:
-
-- Flera angreppspunkter.
-- Kapplöpning.
-- Oberoende undersökningsspår.
-- Försvar med flera skyddspunkter.
-- Samordna delade insatser.
-
-Fem fokus med olika egenskaper:
-
-| Fokus | Egenskaper som påverkar spelandet |
-| --- | --- |
-| Läkemedelskista | Kan bäras och delas; utdelade doser minskar förrådet. |
-| Slussmästare | Har egen vilja, ställer ett konkret villkor och kan lära upp en ersättare. |
-| Flodbro | Ligger kvar på plats, kan hållas och stöttas, kräver arbete eller annan överfart. |
-| Kurirlag | Deltagarna kan färdas tillsammans eller ta frivilliga delsträckor med egna leveransbekräftelser. |
-| Farledskarta | Kan kopieras utan att originalet förbrukas; skala, riktning och lodningar behöver kontrolleras. |
-
-De 125 teoretiska kombinationerna begränsas till **86 kompatibla kombinationer av
-byggdelar**. En fast bro kan inte bara försvinna. Försvar kräver ett aktivt
-konkret ingrepp; undersökning kräver en oklar vistelseort eller ett felaktigt
-påstående att pröva. Samma regler gäller formulär, frön, manuella delval, lås och
-samlad omslagning.
-
-Antalet är inget löfte om 86 helt oberoende eller speltestade äventyrsberättelser.
-Namn, miljö och spelton räknas inte som nya spelstrukturer. Materialet består av
-skrivna funktionella profiler, avsikter och belägg; det finns ingen språkmodell
-eller fri sammansättning av godtyckliga ord bakom generatorn.
-
-## Faktiskt spel och följder
-
-Försvunna mål har ett sista känt läge och en separat återfinningsplats. Tre
-oberoende spår gör återfinningsplatsen nåbar utan ett enda avgörande slag. En
-försvunnen person skapar inga mötesminnen vid sin tomma arbetsplats. Personen
-behöver frivilligt återvända till den riktiga arbetsplatsen för uppgifter som
-kräver dess utrustning.
-
-Falska anklagelser har ett konkret påstående, en faktisk alternativ orsak och
-underlag som kan prövas. Att vederlägga påståendet räknas separat från att
-hjälpa de berörda. Ömsesidiga beroenden anger vad vardera parten har, behöver
-och riskerar. En oberoende hjälpinsats uppfyller inte automatiskt den andra
-partens krav.
-
-Fyra världsvillkor skiljer på motpartens förutsättning, en aktiv utveckling,
-kvarvarande hjälpbehov och en kontrollerad oberoende ersättning. En verifierad
-kopia kan bevara funktionen medan originalet fortfarande tas eller förstörs.
-Hjälp som redan genomförts står kvar i senare följdtext. Registrerade
-följdtexter är ögonblicksbilder och skrivs inte om av senare villkorsändringar.
-
-Förhandsvisning och navigation skapar ingen spelhistorik. Effekter registreras
-först från en aktiv scen efter ett genomfört utfall och uttrycklig bekräftelse.
-Ångra återställer den senaste insatsens villkor när det går; senare ändringar
-bevaras annars med en tydlig notering. Slutvillkor avslutar inte spelmötet
-automatiskt och kräver ingen bestämd slutscen.
-
-## Kodens ansvar
+## Kod och bevarade utgåvor
 
 | Fil | Ansvar |
 | --- | --- |
-| `dist/modular-content.js` | Fokusens funktioner, egenskaper, resurser och begränsningar samt kompatibilitet. |
-| `dist/modular-patterns.js` | Relationernas avsikter, konkreta orsaker, belägg och följder bundna till ett fokus. |
-| `dist/modular-engine.js` | Val, frön, platsnät, egenskapsstyrda insatser och kvalitetskontroll för aktuell utgåva. |
-| `dist/modular-content-v1.js`, `dist/modular-engine-v1.js` | Bevarad första innehållsutgåva. Sparade fakta skrivs inte om. |
-| `dist/modular-view.js`, `dist/causal-view.js` | Fokus, kartor, underlag, lokalt spelstöd, insatser och aktuellt läge. |
-| `dist/model.js` | Delade identiteter, ändringar, riktiga spelmöten, utfall och validerad import. |
-| `dist/app.js` | Gränssnitt, verkliga händelsehanterare och appens separata lagring. |
+| `dist/story-content.js` | Grundhistorier, gestaltningar och deras bindningar. |
+| `dist/story-engine.js` | Val, sammansättning, start/mål, öppet platsnät, insatser och kontroll för utgåva 3. |
+| `dist/modular-engine.js` | Väljer rätt kompilator per utgåva; bevarar utgåva 2 och gemensam hantering av slut och följder. |
+| `dist/modular-content.js`, `dist/modular-patterns.js` | Bevarat innehåll för utgåva 2. |
+| `dist/modular-content-v1.js`, `dist/modular-engine-v1.js` | Bevarad första innehållsutgåva. |
+| `dist/causal-view.js`, `dist/modular-view.js` | Startläge, mål, kartor, platser och lokalt spelstöd. |
+| `dist/model.js` | Delade identiteter, faktiska spelmöten, utfall, byte av delar och validerad import. |
 
-Äldre motorer och innehållsutgåva 1 kan fortfarande läsas, spelas och ändras.
-Omslagning av ett äldre äventyr behåller dess utgåva. Nya genereringar använder
-utgåva 2. Ett spelat original skyddas genom en separat variant. Namn, egna
-texter, ort och tidigare mötesminnen bevaras vid tillåtna delbyten.
+Sparade äventyr behåller sin utgåva, även när delar byts. Ett spelat original
+skyddas genom en separat variant. Tidigare utgåva 2 räknade 86 kompatibla
+kombinationer av konflikt, upplägg och fokus; dessa är inte 86 redan renodlade
+grundhistorier. Se `docs/README_EDITION_2.md` för den utgåvans dokumentation.
 
-## Projekt och data
-
-`.openai/hosting.json` är kanonisk Site-identitet. Fortsätt endast på det
-projektet. Browsernyckeln är `aventyrsklubben-v1`; appen läser eller migrerar
-inte automatiskt `aventyrsbordet-v1`. JSON-exporter heter `aventyrsklubben-…`.
-
-Det nya projektet börjar med medföljande exempel. Egna kampanjer från en annan
-adress följer inte med automatiskt. Export/import kan användas när användaren
-uttryckligen vill flytta eller kopiera eget material. Synk mellan enheter,
-ljudinspelning och flerspelarläge ingår inte.
-
-## Verifiering och nästa bedömning
-
-Tester täcker alla 86 aktuella kombinationer i båda omfattningarna, otillåtna
-kombinationer, verkliga namn, platslänkar, samtycke, kopierbar information,
-kollektiva åtaganden, oberoende spår, skilda följder, historik, lås,
-versionsbevarande och isolering från Äventyrsbordets browserdata. De tidigare
-motorernas tester ligger kvar. Webbläsargranskning kompletterar testerna.
-
-Nästa kvalitetsbedömning är speltest vid bordet. Jämför beslut och följder när
-namn och miljöord tas bort. Fler alternativ ska tillföra nya beroenden eller
-handlingar, inte bara fler sammanhängande exempeltexter.
-
-Tidigare dokumentation finns under `docs/` som historik.
+Äventyrsklubben har eget Site-projekt, egen Git-källa och lagringsnyckeln
+`aventyrsklubben-v1`. Äventyrsbordets publicering och lagring ändras inte.
+Kampanjer, delade NPC- och platskort, spelledarläge och övriga verktyg finns kvar.
+Export/import kan användas för att uttryckligen kopiera eget material.
 
 This work includes material from the System Reference Document 5.2.1
 (“SRD 5.2.1”) by Wizards of the Coast LLC, available at

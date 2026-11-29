@@ -1,10 +1,11 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {validateState} from '../dist/model.js';
+import {validateState,createInitialState,generateSituationAdventure} from '../dist/model.js';
 
 test('Äventyrsklubben keeps its own storage and connects a real search outcome to the active world',async()=>{
+  const legacy=createInitialState();legacy.draft=generateSituationAdventure({engine:3,contentVersion:2,pattern:'missing',structure:'investigation',focus:'lockkeeper',terrain:'Kust',theme:'Mysterium',length:'Kort äventyr',danger:'Medel',seed:'club-real-flow'});
   const originalSentinel='Unrelated Äventyrsbordet data must stay byte-for-byte intact';
-  const storage=new Map([['aventyrsbordet-v1',originalSentinel]]),reads=[],writes=[],listeners=new Map(),elements=new Map(),fields=new Map();
+  const storage=new Map([['aventyrsbordet-v1',originalSentinel],['aventyrsklubben-v1',JSON.stringify(legacy)]]),reads=[],writes=[],listeners=new Map(),elements=new Map(),fields=new Map();
   const element=id=>({id,innerHTML:'',textContent:'',dataset:{},open:false,isConnected:true,value:'',addEventListener(){},setAttribute(){},showModal(){this.open=true;},close(){this.open=false;},focus(){},querySelector(selector){if(!fields.has(selector))fields.set(selector,{value:'',textContent:''});return fields.get(selector);},querySelectorAll(){return [];}});
   const document={activeElement:null,body:{classList:{remove(){},toggle(){}}},getElementById(id){if(!elements.has(id))elements.set(id,element(id));return elements.get(id);},querySelectorAll(){return [];},addEventListener(type,listener){listeners.set(type,listener);}};
   const replacements={document,window:{addEventListener(){},scrollTo(){}},localStorage:{getItem:key=>{reads.push(key);return storage.get(key)??null;},setItem:(key,value)=>{writes.push(key);storage.set(key,value);}},setTimeout:()=>1,clearTimeout:()=>{},FormData:class{constructor(form){this.values=form.values;}[Symbol.iterator](){return Object.entries(this.values)[Symbol.iterator]();}getAll(key){return [this.values[key]].flat().filter(Boolean);}}};
@@ -15,10 +16,10 @@ test('Äventyrsklubben keeps its own storage and connects a real search outcome 
   try{
     for(const [key,value]of Object.entries(replacements))Object.defineProperty(globalThis,key,{configurable:true,writable:true,value});
     await import('../dist/app.js?club-isolation');
-    assert.match(html(),/En värld i obalans/);assert.match(document.getElementById('sidebar').innerHTML,/Äventyrsklubben/);
+    assert.match(html(),/Ett startläge. Ett mål/);assert.match(document.getElementById('sidebar').innerHTML,/Äventyrsklubben/);
     assert.equal(reads.includes('aventyrsbordet-v1'),false);assert.ok(writes.every(key=>key.startsWith('aventyrsklubben-v1')));
     const campaignId=current().activeCampaignId;
-    submit('adventure-generator',{pattern:'missing',structure:'investigation',focus:'lockkeeper',terrain:'Kust',theme:'Mysterium',length:'Kort äventyr',danger:'Medel',strengths:[],seed:'club-real-flow',partyMode:'campaign'});
+    assert.match(html(),/Utkastet behåller sitt tidigare upplägg/);
     let a=current().draft.adventure;assert.equal(a.situation.contentVersion,2);assert.equal(a.situation.focusKey,'refuge');
     assert.doesNotMatch(html(),/undefined|\[site\.|\[witness\]/);
     document.getElementById('save-campaign').value=campaignId;await click('save-adventure');

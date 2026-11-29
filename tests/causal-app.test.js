@@ -17,17 +17,17 @@ test('new generator → locked reroll → save → play → changed conditions �
   try{
     for(const [key,value]of Object.entries(replacements))Object.defineProperty(globalThis,key,{configurable:true,writable:true,value});
     await import('../dist/app.js?causal-integration');
-    await click('nav',{view:'generator'});assert.match(html(),/En värld i obalans/);
-    submit('adventure-generator',{pattern:'pursuit',structure:'race',focus:'bridge',terrain:'Stad',theme:'Hjältedåd',length:'Kort äventyr',danger:'Låg',strengths:['Hantverk','Förhandling'],seed:'ui-test',partyMode:'campaign'});
+    await click('nav',{view:'generator'});assert.match(html(),/Ett startläge. Ett mål/);
+    submit('adventure-generator',{story:'pursuit',skin:'forge',terrain:'Stad',theme:'Hjältedåd',length:'Kort äventyr',danger:'Låg',strengths:['Hantverk','Förhandling'],seed:'ui-test',partyMode:'campaign'});
     let a=current().draft.adventure;const aid=a.id;
     assert.equal(a.situation.version,3);assert.deepEqual(a.situation.config.strengths,['Hantverk','Förhandling']);
     assert.match(html(),/Slutsatser och ledtrådar|Överblick för DM/);assert.match(html(),/Aktörernas beroenden/);assert.doesNotMatch(html(),/undefined|\[site\.|\[fl\.|\[ctx\./);
     const panel={open:true,dataset:{causalPanel:aid}};fields.set('[data-causal-panel]',panel);
-    await click('causal-lock',{id:aid,draft:true,key:'focus'});assert.match(html(),/class="flavour-panel causal-parts" open/);
+    await click('causal-lock',{id:aid,draft:true,key:'skin'});assert.match(html(),/class="flavour-panel causal-parts" open/);
     await click('causal-all',{id:aid,draft:true});await click('causal-reroll',{id:aid,draft:true});
-    a=current().draft.adventure;assert.equal(a.situation.config.focus,'bridge');assert.ok(a.situation.locks.includes('focus'));
+    a=current().draft.adventure;assert.equal(a.situation.config.skin,'forge');assert.ok(a.situation.locks.includes('skin'));
     assert.match(html(),/Ångra senaste ändringen/);await click('undo-adventure-change',{id:aid,draft:true});
-    a=current().draft.adventure;assert.equal(a.type,'Kapplöpning');assert.equal(a.situation.revision,1);
+    a=current().draft.adventure;assert.equal(a.type,'Öppen situation');assert.equal(a.situation.revision,1);
     document.getElementById('save-campaign').value=initial.activeCampaignId;await click('save-adventure');
     assert.equal(current().draft,null);assert.equal(current().adventures.at(-1).id,aid);
     await click('play-adventure',{id:aid});assert.match(html(),/data-world-condition/);assert.match(html(),/Platsnät med öppna förbindelser/);
@@ -35,11 +35,11 @@ test('new generator → locked reroll → save → play → changed conditions �
     await click('start-scene',{adventureId:aid,sceneId});
     change({dataset:{worldCondition:'pressureActive',adventure:aid},checked:false});
     const pressure=a.situation.threat.steps[0].trigger;await click('advance-threat',{adventureId:aid,trigger:pressure});
-    assert.equal(current().campaigns[0].session.world.steps['threat-0'],'averted');assert.match(html(),/Stoppat/);
-    await click('scene-outcome',{adventureId:aid,sceneId,conclude:true});submit('modal-form',{action:'Vi höll bron medan familjerna gick över.',kind:'custom',consequence:'Familjerna är i säkerhet på den västra stranden.'});
+    assert.equal(current().campaigns[0].session.world.steps['warning'],'averted');assert.match(html(),/Stoppat/);
+    await click('scene-outcome',{adventureId:aid,sceneId,conclude:true});submit('modal-form',{action:'Vi lånade redskap och bärgade skörden.',kind:'custom',consequence:'Skörden ligger under tak och redskapen ska återlämnas.'});
     assert.ok(current().campaigns[0].session.endedAt);assert.equal(current().adventures.at(-1).status,'Avslutat');
     await click('start-scene',{adventureId:aid,sceneId});
-    const after=current();assert.equal(after.campaigns[0].sessions.at(-1).world.steps['threat-0'],'averted');assert.deepEqual(after.campaigns[0].session.world.steps,{});
+    const after=current();assert.equal(after.campaigns[0].sessions.at(-1).world.steps['warning'],'averted');assert.deepEqual(after.campaigns[0].session.world.steps,{});
     assert.doesNotThrow(()=>validateState(after));
   }finally{for(const [key,descriptor]of descriptors)if(descriptor)Object.defineProperty(globalThis,key,descriptor);else delete globalThis[key];}
 });

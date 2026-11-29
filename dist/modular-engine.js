@@ -1,5 +1,6 @@
 import {seededRandom} from './random.js';
 import * as v1 from './modular-engine-v1.js';
+import {storyConfigurations,chooseStoryConfiguration,compileStorySituation,storyParts,checkStorySituation,storyFingerprint} from './story-engine.js';
 import {patternContext} from './modular-patterns.js';
 import {conflictPatterns, playStructures, focusProfiles, modularKeys, modularPools, supportsConfiguration} from './modular-content.js';
 export {conflictPatterns, playStructures, focusProfiles, modularKeys, supportsConfiguration};
@@ -24,9 +25,10 @@ const tone = {
   Intrig: 'Låt varje part säga vad den faktiskt kan ge, behöver få och tänker göra om den nekas.'
 };
 const poolIds = key => modularPools[key].map(item => item.id);
-export const modularFingerprint = config => config.contentVersion===1?v1.modularFingerprint(config):['v3.2', ...modularKeys.map(key => config[key])].join('|');
+export const modularFingerprint = config => config.contentVersion===3?storyFingerprint(config):config.contentVersion===1?v1.modularFingerprint(config):['v3.2', ...modularKeys.map(key => config[key])].join('|');
 
 export function modularConfigurations(options = {}) {
+  if(options.contentVersion===3)return storyConfigurations(options);
   if(options.contentVersion===1)return v1.modularConfigurations(options);
   return modularKeys.reduce((rows, key) => rows.flatMap(row => {
     const choices = !options[key] || options[key] === 'Slumpa' ? poolIds(key) : [options[key]];
@@ -36,6 +38,7 @@ export function modularConfigurations(options = {}) {
 }
 
 export function chooseModularConfiguration(options = {}, history = []) {
+  if(options.contentVersion===3)return chooseStoryConfiguration(options,history);
   if(options.contentVersion===1)return {...v1.chooseModularConfiguration(options,history),contentVersion:1};
   const seed = String(options.seed ?? crypto.randomUUID()).trim();
   if (!seed || seed.length > 120) throw Error('Slumptalsfröet behöver 1–120 tecken.');
@@ -246,6 +249,7 @@ function buildModularSituation(config) {
 }
 
 export function compileModularSituation(config) {
+  if(config.contentVersion===3)return compileStorySituation(config);
   if(config.contentVersion===1)return v1.compileModularSituation(config);
   const data = buildModularSituation(config), report = checkModularSituation(data);
   if (!report.passed) throw Error('Situationen höll inte kontrollen: ' + report.checks.filter(check => !check.ok).map(check => check.label).join(', '));
@@ -253,6 +257,7 @@ export function compileModularSituation(config) {
 }
 
 export function modularParts(adventure) {
+  if(adventure.situation?.contentVersion===3)return storyParts(adventure);
   if(adventure.situation?.contentVersion===1)return v1.modularParts(adventure);
   const s = adventure.situation, labels = {pattern: 'Konflikt', structure: 'Upplägg', focus: 'Fokus'};
   return modularKeys.map(key => ({key, label: labels[key], value: s.config[key], locked: s.locks.includes(key),
@@ -274,6 +279,7 @@ function reachable(s, removed = null) {
 }
 
 export function checkModularSituation(adventure) {
+  if(adventure.situation?.contentVersion===3)return checkStorySituation(adventure);
   const invalid = () => ({passed: false, checks: [{label: 'Giltig sammansatt situation', ok: false, detail: 'Situationsdata eller kopplingar är felaktiga.'}]});
   try {
     const s = adventure.situation;

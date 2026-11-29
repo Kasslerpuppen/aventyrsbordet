@@ -5,6 +5,7 @@ import {storyFrames,objectiveProfiles,frameFor,flavourProfiles,flavourCompatible
 import {buildSituation,objectives,sceneKinds} from './situation.js';
 import {chooseConfiguration,compileSituation,checkSituation,seededRandom,situationParts,newWorldState,threatEligibility,threatConsequence,conditionLabels,conditionLabelsFor,validateWorldState,supportsType,isSituation} from './causal-engine.js';
 import {supportsConfiguration} from './modular-engine.js';
+import {supportsStory} from './story-content.js';
 export {storyFrames,frameFor};
 export const uid = () => crypto.randomUUID();
 export const now = () => new Date().toISOString();
@@ -185,7 +186,7 @@ export function generateSituationAdventure(options={},history=[]){
   });
   const generatedSettlement=generateName({kind:'place',placeKind:'Ort',pick:choose,exclude:options.recentSettlements??[]}).name;
   const settlement=config.engine===3&&typeof options.settlement==='string'&&options.settlement.trim()&&options.settlement.length<=140?options.settlement:generatedSettlement;
-  const placeText=value=>config.engine!==3?value:value.replace(/\[(guide|opponent|witness)\]/g,(_,key)=>({guide:'företrädaren',opponent:'befälet',witness:data.situation.focus.kind==='person'?'slussmästaren':'medhjälparen'}[key])).replace(/\[site\.([a-z]+)\]/g,(token,key)=>{const site=data.situation.locations.find(site=>site.key===key);return site?site.name+' i '+settlement:token;});
+  const placeText=value=>config.engine!==3?value:value.replace(/\[(guide|opponent|witness)\]/g,(_,key)=>config.contentVersion===3?data.situation.actors.find(actor=>actor.key===key).label.toLocaleLowerCase('sv-SE'):({guide:'företrädaren',opponent:'befälet',witness:data.situation.focus.kind==='person'?'slussmästaren':'medhjälparen'}[key])).replace(/\[site\.([a-z]+)\]/g,(token,key)=>{const site=data.situation.locations.find(site=>site.key===key);return site?site.name+' i '+settlement:token;});
   const places=data.situation.locations.map(site=>({id:uid(),name:site.name+' i '+settlement,kind:'Äventyrsplats',description:placeText(site.see),use:placeText(site.do+' '+site.gain),notes:'',fingerprint:'situation|'+(config.cause??data.situation.fingerprint)+'|'+site.key,campaignIds:[],archived:false}));
   const scenes=data.scenes.map(scene=>({...scene,id:uid(),placeId:places[data.situation.locations.findIndex(p=>p.key===scene.key)].id}));
   const partyMode=options.partyMode==='custom'?'custom':'campaign',partyLevels=partyMode==='custom'?parsePartyLevels(options.partyLevels??''):[];
@@ -210,12 +211,12 @@ export function rerollSituationAdventure(state,adventure,{keys=[],values={},copy
   if(selected.includes('cause'))delete input.family;
   let candidates=[input];
   for(const key of selected){const part=parts.find(p=>p.key===key),choices=Object.hasOwn(values,key)?[values[key]]:part.options.filter(o=>o.id!==part.value).map(o=>o.id);if(choices.some(id=>!part.options.some(o=>o.id===id)))throw Error('Valet saknas.');candidates=candidates.flatMap(c=>choices.map(id=>({...c,[key]:id})));}
-  candidates=candidates.filter(c=>s.version===3?(s.contentVersion===1||supportsConfiguration(c)):supportsType(c.cause,c.type));
+  candidates=candidates.filter(c=>s.version===3?(s.contentVersion===3?supportsStory(c):s.contentVersion===1||supportsConfiguration(c)):supportsType(c.cause,c.type));
   if(!candidates.length)throw Error('De valda delarna ger ingen stödd äventyrstyp. Ändra typ eller grundorsak tillsammans, eller lås upp ett av dem.');
   Object.assign(input,pick(candidates));
   const fresh=generateSituationAdventure(input),a={...clone(adventure),...fresh.adventure,id:copy?uid():adventure.id,campaignId:adventure.campaignId,cast:adventure.cast.map(slot=>({...clone(slot),label:fresh.adventure.cast.find(x=>x.key===slot.key).label,need:fresh.adventure.cast.find(x=>x.key===slot.key).need})),notes:adventure.notes,createdAt:copy?now():adventure.createdAt,partyMode:adventure.partyMode,partyLevels:clone(adventure.partyLevels)};
   a.situation.revision=s.revision+1;a.situation.locks=[...s.locks];
-  const replacePlaces=s.version===3?['pattern','focus','structure','terrain'].some(key=>input[key]!==s.config[key]):input.cause!==s.config.cause;
+  const replacePlaces=s.version===3?['story','skin','pattern','focus','structure','terrain'].some(key=>input[key]!==s.config[key]):input.cause!==s.config.cause;
   a.scenes=a.scenes.map(scene=>{
     const old=adventure.scenes.find(old=>old.key===scene.key);if(!old)return scene;
     const played=sceneHistory(state,adventure.id,old.id).length>0;
@@ -573,7 +574,7 @@ export function generatePlace(options={},recent=[]){
   return {id:uid(),kind,name,description:building+' '+sense+' '+activity,use:pick(parts.uses),notes:'',campaignIds:[],archived:false,fingerprint,createdAt:now()};
 }
 
-export function createInitialState({engine=1}={}){
+export function createInitialState({engine=1,contentVersion}={}){
   const c=makeCampaign('Skuggor över Svartvatten','En handelsväg som tystnat. En klocka ingen längre vill höra. Och en by som behöver veta vem den kan lita på.');
   const players=[
     {id:uid(),name:'Lyra Vindfot',player:'Alva',ancestry:'Halvling',className:'Rogue',level:3,ac:15,maxHp:24,hp:24,initiative:3,notes:'Letar efter sin försvunna bror.'},
@@ -581,7 +582,7 @@ export function createInitialState({engine=1}={}){
     {id:uid(),name:'Eira Månskärva',player:'Sam',ancestry:'Alv',className:'Wizard',level:3,ac:13,maxHp:20,hp:20,initiative:2,notes:'Känner igen de gamla sigillen.'},
     {id:uid(),name:'Milo Solstrå',player:'Robin',ancestry:'Gnom',className:'Cleric',level:3,ac:16,maxHp:25,hp:25,initiative:0,notes:'Vill göra mer nytta än skada.'}
   ];c.playerIds=players.map(p=>p.id);
-  const draft=engine===3?generateSituationAdventure({engine:3,seed:'Svartvattens-overfart',pattern:'pursuit',structure:'race',focus:'bridge',terrain:'Kust',theme:'Hjältedåd'}):engine===2?generateSituationAdventure({seed:'Svartvattens-klocka',cause:'bell',type:'Mysterium',terrain:'Kust',theme:'Mysterium'}):generateAdventure({terrain:'Skog',theme:'Mysterium',level:3,partySize:4});
+  const draft=engine===3&&contentVersion===3?generateSituationAdventure({engine:3,contentVersion:3,seed:'Svartvattens-hjord',story:'dependency',skin:'goats',terrain:'Skog',theme:'Hjältedåd'}):engine===3?generateSituationAdventure({engine:3,seed:'Svartvattens-overfart',pattern:'pursuit',structure:'race',focus:'bridge',terrain:'Kust',theme:'Hjältedåd'}):engine===2?generateSituationAdventure({seed:'Svartvattens-klocka',cause:'bell',type:'Mysterium',terrain:'Kust',theme:'Mysterium'}):generateAdventure({terrain:'Skog',theme:'Mysterium',level:3,partySize:4});
   if(engine!==3)draft.adventure.title=engine===2?'Klockan före mörkret':'Klockan under mossan';
   if(engine===1){
   Object.assign(draft.npcs[0],{profession:'färjevakt',tags:['vägvisare','lokalkännedom','transport'],appearance:looks[0],voice:portrayals[0].voice,manner:portrayals[0].manner,goal:'Vill få hem sin försvunna lärling utan att lämna färjan obevakad.',pressure:portrayals[0].pressure,line:'Över floden kommer ni. Frågan är vad ni tänker ta med er tillbaka.'});
