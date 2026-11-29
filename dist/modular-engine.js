@@ -1,6 +1,7 @@
 import {seededRandom} from './random.js';
 import * as v1 from './modular-engine-v1.js';
 import {compositionConfigurations,chooseComposition,compileComposition,compositionParts,checkComposition,compositionFingerprint,compositionConsequence} from './composition-engine.js';
+import {blueprintConfigurations,chooseBlueprint,compileBlueprint,blueprintParts,checkBlueprint,blueprintFingerprint,blueprintConsequence} from './blueprint-engine.js';
 import {storyConfigurations,chooseStoryConfiguration,compileStorySituation,storyParts,checkStorySituation,storyFingerprint} from './story-engine.js';
 import {patternContext} from './modular-patterns.js';
 import {conflictPatterns, playStructures, focusProfiles, modularKeys, modularPools, supportsConfiguration} from './modular-content.js';
@@ -26,9 +27,10 @@ const tone = {
   Intrig: 'Låt varje part säga vad den faktiskt kan ge, behöver få och tänker göra om den nekas.'
 };
 const poolIds = key => modularPools[key].map(item => item.id);
-export const modularFingerprint = config => config.contentVersion===4?compositionFingerprint(config):config.contentVersion===3?storyFingerprint(config):config.contentVersion===1?v1.modularFingerprint(config):['v3.2', ...modularKeys.map(key => config[key])].join('|');
+export const modularFingerprint = config => config.contentVersion===5?blueprintFingerprint(config):config.contentVersion===4?compositionFingerprint(config):config.contentVersion===3?storyFingerprint(config):config.contentVersion===1?v1.modularFingerprint(config):['v3.2', ...modularKeys.map(key => config[key])].join('|');
 
 export function modularConfigurations(options = {}) {
+  if(options.contentVersion===5)return blueprintConfigurations(options);
   if(options.contentVersion===4)return compositionConfigurations(options);
   if(options.contentVersion===3)return storyConfigurations(options);
   if(options.contentVersion===1)return v1.modularConfigurations(options);
@@ -40,6 +42,7 @@ export function modularConfigurations(options = {}) {
 }
 
 export function chooseModularConfiguration(options = {}, history = []) {
+  if(options.contentVersion===5)return chooseBlueprint(options,history);
   if(options.contentVersion===4)return chooseComposition(options,history);
   if(options.contentVersion===3)return chooseStoryConfiguration(options,history);
   if(options.contentVersion===1)return {...v1.chooseModularConfiguration(options,history),contentVersion:1};
@@ -252,6 +255,7 @@ function buildModularSituation(config) {
 }
 
 export function compileModularSituation(config) {
+  if(config.contentVersion===5)return compileBlueprint(config);
   if(config.contentVersion===4)return compileComposition(config);
   if(config.contentVersion===3)return compileStorySituation(config);
   if(config.contentVersion===1)return v1.compileModularSituation(config);
@@ -261,6 +265,7 @@ export function compileModularSituation(config) {
 }
 
 export function modularParts(adventure) {
+  if(adventure.situation?.contentVersion===5)return blueprintParts(adventure);
   if(adventure.situation?.contentVersion===4)return compositionParts(adventure);
   if(adventure.situation?.contentVersion===3)return storyParts(adventure);
   if(adventure.situation?.contentVersion===1)return v1.modularParts(adventure);
@@ -284,6 +289,7 @@ function reachable(s, removed = null) {
 }
 
 export function checkModularSituation(adventure) {
+  if(adventure.situation?.contentVersion===5)return checkBlueprint(adventure);
   if(adventure.situation?.contentVersion===4)return checkComposition(adventure);
   if(adventure.situation?.contentVersion===3)return checkStorySituation(adventure);
   const invalid = () => ({passed: false, checks: [{label: 'Giltig sammansatt situation', ok: false, detail: 'Situationsdata eller kopplingar är felaktiga.'}]});
@@ -357,6 +363,7 @@ export function modularResolution(adventure, world) {
 
 // Played consequences are snapshots. Later condition changes must not rewrite them.
 export function threatConsequence(adventure, step, world) {
+  if(adventure.situation.contentVersion===5)return blueprintConsequence(adventure,step,world);
   if(adventure.situation.contentVersion===4)return compositionConsequence(adventure,step,world);
   const recorded = world?.steps[step.id] === 'happened' ?
     world.events?.findLast(event => event.stepId === step.id && event.kind === 'happened') : null;

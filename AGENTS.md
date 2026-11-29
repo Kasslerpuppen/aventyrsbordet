@@ -9,16 +9,25 @@ The app uses its own `aventyrsklubben-v1` browser storage namespace and export
 filenames. Do not read, migrate, replace, or clear `aventyrsbordet-v1`
 automatically. Users can explicitly export/import copies when they want to.
 
-New generation uses engine 3, content edition 4, composed by
-`composition-content.js`, `composition-rules.js` and `composition-engine.js`.
-Keep activities independent: local tasks declare needs, resources, release
-conditions and lexical parameters. Never add per-pair stories, starts, goals,
-solution paragraphs or compatibility tables. Derive matches from capacities,
-transport modes, mobility and consent, and bind observations to actual facts.
-A new activity must produce new pairings without any renderer or rule change.
-Published editions 1, 2 and 3 keep their compiler paths and immutable contracts.
-Saved adventures must preserve facts, end conditions, identities and edition.
-The edition 4 catalog is a per-adventure snapshot for reproducible expansion.
+New generation uses engine 3, content edition 5, with four seven-axis families
+in `blueprint-content.js`, `blueprint-rules.js` and `blueprint-engine.js`.
+Build plot and functional requirements first. Only then use the existing NPC
+generator and capability-matched world profiles for people, places, objects,
+groups and supporting resources. Names and professions never belong in the
+plot modules. Keep generated identities separate from their adventure roles.
+
+Edition 4 remains selectable as the independent activity-dependency family,
+composed by `composition-content.js`, `composition-rules.js` and
+`composition-engine.js`. Keep activities independent: local tasks declare
+needs, resources, release conditions and lexical parameters. Never add
+per-pair stories, starts, goals, solution paragraphs or compatibility tables.
+Derive matches from capabilities, quantities, transport modes, mobility and
+consent. A new component must combine without a new pair-specific rule.
+
+Published editions 1–4 retain their compiler paths and immutable contracts.
+After publication, edition 5 is also a saved-adventure contract. Preserve facts,
+end conditions, identities and edition. Catalog snapshots in editions 4 and 5
+make saved adventures reproducible when the current catalog expands.
 
 Report skeletons, skins and supported bindings separately. A binding count is
 not a count of distinct skeletons; one skeleton can support different concrete

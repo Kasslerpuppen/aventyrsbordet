@@ -1,5 +1,6 @@
 import {modularResolution,threatConsequence} from './modular-engine.js';
 import {compositionReading} from './composition-view.js';
+import {blueprintReading} from './blueprint-view.js';
 
 export const effectDescriptions = {
   controlHeld: 'Motparten kan inte längre genomföra sitt ursprungliga ingrepp här.',
@@ -9,6 +10,14 @@ export const effectDescriptions = {
 };
 
 export const effectDescriptionsFor=a=>a.situation?.effectDescriptions??effectDescriptions;
+export function effectText(a,plan,key){
+  if(a.situation?.contentVersion!==5||plan.effects[key])return effectDescriptionsFor(a)[key];
+  const negative={peopleExposed:'Det prioriterade behovet är tillgodosett.',controlHeld:'Det ursprungliga hindret eller angreppet är avbrutet.',pressureActive:'Den aktuella utvecklingen är stoppad.',turnReturned:'Den gemensamma kapaciteten är upptagen av den registrerade användningen.'};
+  if(negative[key])return negative[key];
+  if(/^link\d+$/.test(key))return 'Förbindelse '+(Number(key.slice(4))+1)+' kan inte längre föra påverkan vidare.';
+  if(/^affected\d+$/.test(key))return 'Påverkan är avlägsnad vid plats '+(Number(key.slice(8))+1)+'.';
+  return 'Detta gäller inte längre: '+effectDescriptionsFor(a)[key];
+}
 
 export function focusMarkup(a, {text, esc}) {
   const focus = a.situation.focus;
@@ -25,8 +34,8 @@ export function interventionsMarkup(a, {text, esc}) {
     '<div class="intervention-grid">' + s.approaches.map(plan => {
       const scene = a.scenes.find(scene => scene.key === plan.sceneKey);
       return '<article class="intervention-card"><h4><a href="#scene-' + esc(scene.id) + '">' + text(plan.label) +
-        '</a></h4><p class="meta">Vid ' + text('[site.' + plan.sceneKey + ']') + '</p><p>' + text(plan.success) +
-        '</p><ul>' + Object.keys(plan.effects).map(key => '<li>' + esc(effectDescriptionsFor(a)[key]) + '</li>').join('') + '</ul></article>';
+        '</a></h4><p class="meta">'+(s.contentVersion===5?'Plats: ':'Vid ') + text('[site.' + plan.sceneKey + ']') + '</p><p>' + text(s.contentVersion===5?plan.action:plan.success) +
+        '</p><ul>' + Object.keys(plan.effects).map(key => '<li>' + esc(effectText(a,plan,key)) + '</li>').join('') + '</ul></article>';
     }).join('') + '</div></section>';
 }
 
@@ -50,6 +59,7 @@ export function resolutionMarkup(a, world, {text, esc}) {
 
 export function readingMarkup(a, scene, world, {text}) {
   const s = a.situation;
+  if(s?.contentVersion===5){const current=blueprintReading(a,scene,world);return '<div class="read-aloud"><div class="eyebrow">'+(current?'LÄGET PÅ PLATSEN':'LÄS UPP')+'</div><p>'+text(current??scene.read)+'</p></div>';}
   if(s?.contentVersion===4){const current=compositionReading(a,scene,world);return '<div class="read-aloud"><div class="eyebrow">'+(current?'LÄGET PÅ PLATSEN':'LÄS UPP')+'</div><p>'+text(current??scene.read)+'</p></div>';}
   const changed = s?.version === 3 && scene.key === s.focusKey && world?.steps[s.threat.steps.at(-1).id] === 'happened';
   if (!changed) return '<div class="read-aloud"><div class="eyebrow">LÄS UPP</div><p>' + text(scene.read) + '</p></div>';

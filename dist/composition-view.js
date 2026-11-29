@@ -1,6 +1,12 @@
 import {compositionPlanEligibility} from './composition-rules.js';
+import {blueprintPlanEligibility} from './blueprint-engine.js';
 
 export function compositionRequirementsMarkup(a,plan,{esc,world=null,play=false}){
+  if(a.situation?.contentVersion===5){
+    const descriptions=Object.entries(plan.requires).map(([key,value])=>(value?'':'Ska inte längre gälla: ')+a.situation.conditionLabels[key]);
+    const status=blueprintPlanEligibility(a,plan,world??{conditions:a.situation.initialConditions});
+    return '<div class="field-help"><strong>Förutsättningar:</strong><ul>'+descriptions.map(x=>'<li>'+esc(x)+'</li>').join('')+'</ul>'+(status.missing.length?'<p>'+esc(status.missing.join(' '))+'</p>':play?'<p>Förutsättningarna är registrerade. Notera insatsen först när den är genomförd.</p>':'')+'</div>';
+  }
   if(a.situation?.contentVersion!==4)return '';
   const descriptions=Object.entries(plan.requires).map(([key,value])=>!value&&key==='routeBlocked'?'Reservens passage är säkrad eller en annan väg fungerar.':!value&&['aAvailable','bAvailable'].includes(key)?'Resursen är fortfarande bunden till verksamhetens eget arbete.':a.situation.conditionLabels[key]);
   const status=play&&world?compositionPlanEligibility(a,plan,world):null;
