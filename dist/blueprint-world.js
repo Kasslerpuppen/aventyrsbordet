@@ -67,7 +67,8 @@ export const profileFits=(profile,need)=>profile.kind===need.kind||need.kind==='
   :false;
 
 const genitive=name=>/[sxz]$/iu.test(name)?name:name+'s';
-export const personName=(npc,form)=>form==='possessive'?genitive(npc.name):npc.name;
+const professionTitle={'färjevakt':'Färjevakten','örtmästare':'Örtmästaren','arkivarie':'Arkivarien','värdshusvärd':'Värdshusvärden','kurir':'Kuriren','stigfinnare':'Stigfinnaren','handelsombud':'Handelsombudet','tidigare vakt':'Den före detta vakten','reliksamlare':'Reliksamlaren','tempelvakt':'Tempelvakten'};
+export const personName=(npc,form)=>form==='possessive'?genitive(npc.name):form==='introduction'?(professionTitle[npc.profession]?professionTitle[npc.profession]+' ':'')+npc.name:npc.name;
 
 export function materializeBlueprint(data,{choose,npcFactory,makeId,settlement,recentNames=[],profiles=worldProfiles}={}){
   if(!data.situation?.requirements||!data.situation.goal)throw Error('Bygg handling och krav innan världen rollbesätts.');

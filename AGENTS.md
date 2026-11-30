@@ -9,8 +9,13 @@ The app uses its own `aventyrsklubben-v1` browser storage namespace and export
 filenames. Do not read, migrate, replace, or clear `aventyrsbordet-v1`
 automatically. Users can explicitly export/import copies when they want to.
 
-New generation uses engine 3, content edition 5, with four seven-axis families
-in `blueprint-content.js`, `blueprint-rules.js` and `blueprint-engine.js`.
+New generation uses engine 3, content edition 6 through `adventure-edition6.js`.
+Random generation samples all existing and added families. Keep the existing
+adventures and families; broaden the repertoire with independent components.
+`quest-content.js`, `quest-rules.js`, `quest-engine.js` and `quest-world.js`
+provide three additional seven-axis adventure families. The prior four remain
+available, with a separate prose edition for new generation. Their published
+edition 5 compiler remains unchanged.
 Build plot and functional requirements first. Only then use the existing NPC
 generator and capability-matched world profiles for people, places, objects,
 groups and supporting resources. Names and professions never belong in the
@@ -24,9 +29,9 @@ per-pair stories, starts, goals, solution paragraphs or compatibility tables.
 Derive matches from capabilities, quantities, transport modes, mobility and
 consent. A new component must combine without a new pair-specific rule.
 
-Published editions 1–4 retain their compiler paths and immutable contracts.
-After publication, edition 5 is also a saved-adventure contract. Preserve facts,
-end conditions, identities and edition. Catalog snapshots in editions 4 and 5
+Published editions 1–5 retain their compiler paths and immutable contracts.
+After publication, edition 6 is also a saved-adventure contract. Preserve facts,
+end conditions, identities and edition. Catalog snapshots in editions 4, 5 and 6
 make saved adventures reproducible when the current catalog expands.
 
 Report skeletons, skins and supported bindings separately. A binding count is
@@ -39,3 +44,8 @@ that changes the focus's properties.
 Keep preparation separate from actual play. Viewing a location creates no
 history; recorded effects require an active scene and explicit confirmation
 that they occurred. Preserve later changes when retracting an earlier outcome.
+
+Write idiomatic Swedish. State who acts, what threatens whom and what can be
+done. Avoid abstract administrative language when the situation is physical.
+Examples from the user indicate breadth or a principle unless the user asks for
+those exact stories. Never turn an illustrative example into a fixed adventure.

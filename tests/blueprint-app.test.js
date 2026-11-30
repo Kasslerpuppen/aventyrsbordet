@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {createInitialState,generateSituationAdventure,validateState} from '../dist/model.js';
 
-test('real generator controls switch all four families, cast late, save and play without touching Äventyrsbordet',async()=>{
+test('real generator controls switch existing and added families, cast late, save and play without touching Äventyrsbordet',async()=>{
   const initial=createInitialState({engine:3,contentVersion:4}),sentinel='Behåll Äventyrsbordets data';
   const storage=new Map([['aventyrsbordet-v1',sentinel],['aventyrsklubben-v1',JSON.stringify(initial)]]),listeners=new Map(),elements=new Map(),fields=new Map();
   const el=id=>({id,innerHTML:'',textContent:'',dataset:{},open:false,isConnected:true,value:'',addEventListener(){},setAttribute(){},showModal(){this.open=true;},close(){this.open=false;},focus(){},querySelector(selector){if(!fields.has(selector))fields.set(selector,{value:'',textContent:''});return fields.get(selector);},querySelectorAll(){return [];}});
@@ -15,13 +15,13 @@ test('real generator controls switch all four families, cast late, save and play
   try{
     for(const [k,v]of Object.entries(replacements))Object.defineProperty(globalThis,k,{configurable:true,writable:true,value:v});
     await import('../dist/app.js?blueprint-ui');
-    assert.match(html(),/name="family"/);assert.match(html(),/name="first"/);
-    for(const family of ['recovery','defense','spread','conflict']){
+    assert.match(html(),/name="family"/);assert.match(html(),/value="Slumpa" selected>Slumpa grundhistoria/);assert.doesNotMatch(html(),/name="first"/);
+    for(const family of ['recovery','defense','spread','conflict','rescue','menace','expedition']){
       const form={values:{family,terrain:'Skog',theme:'Hjältedåd',length:'Kort äventyr',danger:'Medel',strengths:[]}};
       listeners.get('change')({target:{name:'family',value:family,closest:()=>form}});
       assert.match(html(),/name="family"/);assert.doesNotMatch(html(),/name="first"/);
       submit('adventure-generator',{...form.values,seed:'ui-'+family});
-      assert.equal(state().draft.adventure.situation.config.family,family);assert.equal(state().draft.adventure.situation.contentVersion,5);
+      assert.equal(state().draft.adventure.situation.config.family,family);assert.equal(state().draft.adventure.situation.contentVersion,6);
       assert.doesNotMatch(html(),/undefined|\[(?:object|site|group|person|support)\./);
     }
     let a=state().draft.adventure;document.getElementById('save-campaign').value=state().activeCampaignId;await click('save-adventure');

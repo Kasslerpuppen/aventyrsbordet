@@ -1,0 +1,50 @@
+import {worldProfiles} from './blueprint-world.js';
+const place=(id,label,caps,description)=>({id,label,caps:['land','wild','work','shelter','storage',...caps],layouts:['open'],description});
+const object=(id,kind,caps,definite,description,extra={})=>({id,kind,caps,definite,indefinite:definite,description,...extra});
+export const questProfiles={support:[],places:[
+  place('broken-keep','Borgspillran',['ruins','cliffs'],'En övergiven borg med rasade trappor, en djup källare och en gård ovanför en bergskant.'),
+  place('buried-temple','Tempelruinen',['ruins','burial','forest'],'Ett gammalt tempel som sjunkit ner i jorden. Trädrötter går genom taket och en brunn når de begravda salarna.'),
+  place('root-tower','Rottornet',['ruins','forest'],'Ett söndersprucket torn i skogen. Grova rötter har brutit upp murverket och öppnat vägar mellan våningarna.'),
+  place('cliff-halls','Klippgrottorna',['cliffs','burial'],'Höga grottsalar med smala avsatser ovanför en ravin. Gamla uthuggna trappor leder ner under berget.'),
+  place('old-mine','Gruvhålet',['mine','cliffs','ruins'],'En gruva med övergivna gångar, hängande malmkorgar och en öppen spricka ner i berget.'),
+  place('crystal-cut','Kristallbrottet',['mine','forest'],'Ett stenbrott där bleka kristaller växer ur bergväggen. Skogen har dolt den gamla vägen ner.'),
+  place('burial-hill','Gravhöjden',['burial','forest'],'En skogklädd gravhög med kammare under jorden. Mellan gravarna står en väldig, sprucken sten.'),
+  place('stone-vaults','Stenvalven',['burial','ruins'],'Väldiga valv under jord, med utslitna trappsteg och dörrar som bara går att öppna från ena sidan.'),
+  place('forest-sanctuary','Skogsvilan',['forest','settlement'],'En skyddad gård vid skogsbrynet. Där finns en port i en gammal stenmur och plats för människor som flyr.'),
+  place('hill-refuge','Höjdgården',['cliffs','settlement'],'En gård högt ovanför dalen. En trång stig är den enda vanliga vägen upp.'),
+],objects:[
+  object('road-robbers','foe',['raiders'],'stråtrövarna','Ett rövarband som överfaller resande och gömmer fångar och byte i ett väl bevakat tillhåll.'),
+  object('orc-raiders','foe',['raiders'],'orcernas rövarband','Ett orcband som lever på räder mot gårdarna och håller fångar för att tvinga fram mer byte.'),
+  object('deserters','foe',['raiders'],'de plundrande soldaterna','Ett följe soldater som har övergett sin här och nu tar vad de behöver från bygden.'),
+  object('reckless-school','foe',['spellcasters'],'magiskolans förbjudna krets','En hemlig krets inom en magiskola som prövar besvärjelser på fångar och vägrar avbryta sina försök.'),
+  object('summoners','foe',['spellcasters'],'besvärjarna','Ett sällskap som drar in varelser från andra världar och använder den stulna kraften för att hålla dem kvar.'),
+  object('bone-lich','foe',['undying','soulBound'],'den benkrönta lichen','En odöd härskare som gömmer sin själ utanför kroppen och använder de döda som tjänare.'),
+  object('ashen-lich','foe',['undying','soulBound'],'lichen i askmasken','En odöd magiker vars kropp kan återskapas så länge själens gömställe finns kvar.'),
+  object('thorn-troll','foe',['predator'],'taggtrollet','Ett stort odjur med taggar längs ryggen. Det släpar sitt byte till gömstället och vakar över det mellan jakterna.'),
+  object('ember-spider','foe',['predator'],'glödspindeln','En väldig spindel vars ben lämnar brända märken. Den binder levande byte och märkliga fynd i sitt bo.'),
+  object('climbing-ropes','counter',['climbing'],'de långa klätterrepen','Rep, krokar och kilar från ett övergivet klätterläger.',{obtain:'Ta er till klätterlägret vid [site.control]. Hämta repen från en hylla ovanför rasbranten och prova de fästen som finns kvar.',use:'Fäst repen ovanför den bevakade vägen eller över raset. Låt någon gå först och säkra en lina som resten kan använda också på återvägen.'}),
+  object('hook-ladder','counter',['climbing'],'repstegen med järnkrokarna','En hoprullad repstege som kan hakas fast från en hög avsats.',{obtain:'Hämta repstegen från det rasade lägret vid [site.control]. De nedersta pinnarna ligger under sten och måste frigöras utan att resten av branten lossnar.',use:'Haka fast stegen från utsidan och säkra den mot bergväggen. Använd den för att ta er förbi ingången eller över den rasade sträckan.'}),
+  object('tunnel-map','counter',['hiddenWay'],'den ristade tunnelkartan','En karta ristad på en tunn stenplatta. Den visar en gång som fortsätter in bakom gömställets yttervägg.',{obtain:'Följ [opponent] till [site.control] och hitta kartan under det omkullvälta altaret. Öppna den igensatta gången som kartan visar.',use:'Ta er genom den gamla gången. Vid det sista rummet behöver en sprucken vägg lyftas undan innan någon kan klämma sig igenom.'}),
+  object('old-tunnel-markers','counter',['hiddenWay'],'de gamla gångmärkena','Inristade märken längs en bortglömd gång under jorden.',{obtain:'Sök efter gångmärkena vid [site.control]. Gräv fram trappan under rasmassorna och följ märkena tills luften börjar röra sig mot gömstället.',use:'Följ gången bakom den bevakade vägen. Märk ut förgreningarna och öppna den sista stenluckan så att vägen också går att använda utåt.'}),
+  object('sun-salt','counter',['unseal','powder'],'solsaltet','Torra, bleka kristaller som får magiska tecken att vittra sönder.',{obtain:'Bryt loss solsaltet ur den torra bergfickan vid [site.control]. Fånga kristallerna i täta kärl; vatten förstör dem.',use:'Mortla solsaltet torrt. Strö det över skyddstecknet vid [site.source] tills de glödande linjerna slocknar.'}),
+  object('star-chalk','counter',['unseal','powder'],'stjärnkritan','En skör mineral som löser upp runor när den mals till stoft.',{obtain:'Leta upp stjärnkritan i taket över den gamla gruvgången vid [site.control]. Stötta taket innan någon hugger loss den.',use:'Mal stjärnkritan och pressa stoftet in i skyddstecknets ristningar. Bryt sedan en av linjerna så att förtrollningen faller.'}),
+  object('rune-fork','counter',['unseal','resonance'],'den spruckna stämgaffeln','En gammal stämgaffel vars ton slår sönder förtrollade tecken.',{obtain:'Klättra in i klockrummet vid [site.control] och lossa stämgaffeln ur verkets klämma. Prova tonen på en av de glödande ristningarna där.',use:'Håll stämgaffeln mot skyddstecknet och slå an tonen. Den som håller den måste stå kvar tills tecknets sista linje spricker.'}),
+  object('silver-pipe','counter',['unseal','resonance'],'silverpipan','En liten pipa som återger tonen i en bunden förtrollning.',{obtain:'Hitta silverpipan i den vältade stenkistan vid [site.control]. Ett vattenfyllt hål måste tömmas innan locket går att lyfta.',use:'Spela vid skyddstecknet och följ tonen som svarar ur stenen. När tonerna möts spricker tecknet och skyddet faller.'}),
+  object('soul-glass','counter',['soulFinder'],'själsglaset','Ett grumligt glas där gömda själar syns som mörka lågor.',{obtain:'Ta er ner till den stängda kammaren vid [site.control]. Hämta själsglaset ur det gamla gravförrådet utan att krossa det.',use:'Bär själsglaset genom [site.source] och följ den mörka lågan till [object.anchor.definite]. Slå sönder själens gömställe; därefter kan fienden dödas i strid.'}),
+  object('soul-compass','counter',['soulFinder'],'själskompassen','En kompass som dras mot en själ som skilts från sin kropp.',{obtain:'Hämta själskompassen ur gravkammaren vid [site.control]. Den sitter fast under en stenhäll som måste lyftas eller stöttas.',use:'Följ själskompassens rörelser till [object.anchor.definite]. Förstör det gömda föremålet innan ni möter fienden.'}),
+  object('grave-lantern','counter',['spiritGuide'],'gravlyktan','En lykta vars låga visar spår efter de döda och dras till bundna själar.',{obtain:'Leta upp gravlyktan vid [site.control]. Tänd den vid den färskaste graven. Lågan visar var de döda har gått och flammar upp när den närmar sig en bunden själ.',use:'Följ gravlyktans ljus genom [site.source] till [object.anchor.definite]. Krossa själens gömställe och möt sedan fienden.'}),
+  object('burial-bell','counter',['spiritGuide'],'den lilla gravklockan','En klocka vars klang blir starkare nära en själ som skilts från sin kropp.',{obtain:'Hämta gravklockan vid [site.control]. Ring försiktigt vid den öppnade gravkammaren. Lär er höra skillnaden mellan ekot från rummet och tonen som svarar från en bunden själ.',use:'Följ gravklockans svarston genom [site.source]. Hitta [object.anchor.definite] och förstör föremålet innan fiendens kropp angrips.'}),
+  object('bone-casket','soulVessel',['soulBound','breakable'],'benkistan','En gömd benkista som binder fiendens själ till världen.'),
+  object('iron-idol','soulVessel',['soulBound','breakable'],'järnbilden','En liten järnbild med en dold hålighet där fiendens själ är bunden.'),
+  object('storm-lamp','beacon',['guidance'],'stormlyktan','En lykta vars ljus visar en trygg väg genom övernaturlig dimma.'),
+  object('mist-lamp','beacon',['guidance'],'dimlyktan','En lykta som kan leda vilsekomna genom övernaturlig dimma.'),
+  object('summer-heart','sunRelic',['warmth'],'sommarhjärtat','En varm sten som kan bryta en onaturlig vinter när den läggs mot frusen mark.'),
+  object('sun-ember','sunRelic',['warmth'],'solglöden','En sluten glöd som kan väcka marken ur en onaturlig vinter.'),
+  object('shadow-bell','liberationRelic',['liberation'],'skuggklockan','En klocka som kallar stulna skuggor tillbaka till deras ägare.'),
+  object('shadow-mirror','liberationRelic',['liberation'],'skuggspegeln','En spegel som kan släppa ut stulna skuggor när deras ägare ställer sig framför den.'),
+  object('gems','treasure',['valuable'],'de infattade ädelstenarna','Ädelstenar som sitter i ett gammalt stenaltare. De måste lossas utan att förstöras.'),
+  object('golden-masks','treasure',['valuable'],'de gyllene maskerna','Tunga masker av guld, nedlagda i varsin stenkista.')
+]};
+// The old profiles stay available to saved adventures. New stories select from
+// these profiles only after their requirements have been built.
+export const profilesForEdition6=family=>['rescue','menace','expedition'].includes(family)?questProfiles:worldProfiles;

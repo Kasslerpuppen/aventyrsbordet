@@ -1,27 +1,33 @@
 # Äventyrsklubben
 
-Generatorn har fyra nya grundhistorier med sju valbara axlar vardera.
-**Handlingen byggs först. Personer, platser, föremål och grupper tilldelas
-sedan efter handlingens funktionella krav.** Den befintliga NPC-generatorn
-väljer identitet och yrke; äventyret behåller personens uppgift, resurser,
-kunskap och begränsningar separat.
+**Grundhistorien kan slumpas.** Standardvalet är Slumpa grundhistoria, som
+väljer ur hela urvalet. Ett eget val ger tillgång till den grundhistoriens axlar.
 
-| Grundhistoria | De sju axlarna |
+De tidigare grundhistorierna finns kvar. Utgåva 6 lägger till tre generativa
+familjer med sju axlar vardera:
+
+| Ny grundhistoria | Vad som kombineras |
 | --- | --- |
-| Återställ det som saknas | Funktion, orsak, spår, målplats, kontaktens intresse, återställandets svårighet, tidspress. |
-| Försvara det som behövs | Funktion, angriparens avsikt, angreppssätt, platsens sårbarhet, resurser, hänsyn, förändring. |
-| Bryt en spridning | Påverkan, överföringssätt, nät, upptäckt, aktörens intresse, avbrottets pris, takt. |
-| Samma tillgång behövs på två håll | Tillgång, behovens förhållande, anspråk, brist, maktförhållande, förhandlingshinder, händelse. |
+| Befria någon ur fångenskap | Vem som behöver räddas, fiende, hinder, hjälpmedel, gömställe, komplikation och tidsförlopp. |
+| Hejda ett växande hot | Hur bygden drabbas, fiende, hinder, hjälpmedel, gömställe, komplikation och tidsförlopp. |
+| Utforska en farlig plats | Fyndets betydelse, fiende, hinder, hjälpmedel, gömställe, komplikation och tidsförlopp. |
 
-Den tidigare grundhistorien **Ingen kan börja** finns kvar som eget val.
-Den kopplar samman fristående verksamheters behov och resurser i utgåva 4;
-se [beskrivningen av utgåva 4](docs/README_EDITION_4.md).
+Motstånd, terräng och hjälpmedel beskriver egna egenskaper. Reglerna prövar vad
+som passar: klätterrep kan ge en väg förbi vaktposter eller ett ras; ett ämne som
+förstör magiska tecken kan bryta ett skydd; en själ som skilts från kroppen
+behöver hittas och befrias innan en odöd fiende kan dö för gott. Ett nytt namn
+på ett föremål skapar ingen ny förmåga.
 
-Valen är byggdelar, inte färdigskrivna äventyr eller tabeller över parfall.
-Gemensamma regler prövar kompatibilitet, beräknar spridning och mängder och
-formulerar start, mål, spår och möjliga insatser. Ett nytt namn eller en ny
-miljö räknas inte som ett nytt skelett. Stödda kombinationer är inte samma sak
-som distinkta eller speltestade äventyr.
+Det är samma regler som kombinerar byggdelarna. Inga tabeller innehåller färdiga
+berättelser för vissa par av fiender, platser och hjälpmedel. Identiteterna väljs
+senare från profiler som uppfyller handlingens krav.
+
+Återställ det som saknas, Försvara det som behövs, Bryt en spridning, Samma
+tillgång behövs på två håll samt Ingen kan börja finns fortsatt som egna val.
+Se [utgåva 5](docs/README_EDITION_5.md) och [utgåva 4](docs/README_EDITION_4.md).
+Nya versioner av de tidigare fyra familjerna har också fått en språkgenomgång.
+Texten om den försvunna runkunniga förklarar nu att byn redan har brevet och
+behöver personen för att tyda det.
 
 ## Funktioner och gestaltning
 
@@ -56,6 +62,11 @@ skriver inte över senare världsförändringar.
 
 | Fil | Ansvar |
 | --- | --- |
+| `dist/adventure-edition6.js` | Slumpad grundhistoria, språkversion och gemensam väg till tidigare och nya familjer. |
+| `dist/quest-content.js` | Lokala byggdelar för de tre nya familjerna. |
+| `dist/quest-rules.js` | Matchning av behov och förmågor, frön och delval. |
+| `dist/quest-engine.js` | Härledning av situationer, vägar, insatser och spelade följder. |
+| `dist/quest-world.js` | Nya världsprofiler som väljs efter handlingens krav. |
 | `dist/blueprint-content.js` | Oberoende byggdelar för fyra grundhistorier. |
 | `dist/blueprint-rules.js` | Kompatibilitet, frön, historik och val av sju delar. |
 | `dist/blueprint-narrative.js` | Härledning av text, nät, spridning och mängder. |
@@ -66,14 +77,14 @@ skriver inte över senare världsförändringar.
 | `dist/modular-engine.js` | Kompilator för varje sparad innehållsutgåva. |
 
 Appen är statisk och serveras från `dist/`. Inga beroenden behöver installeras.
-Kör `npm test` med Node 24+. De nya proven finns i `tests/blueprint.test.js`
-och `tests/blueprint-app.test.js`. De omfattar varje val på samtliga axlar,
+Kör `npm test` med Node 24+. De nya proven finns i `tests/adventure-edition6.test.js` och
+`tests/blueprint-app.test.js`. Tidigare prov finns kvar i `tests/blueprint.test.js`. De omfattar varje val på samtliga axlar,
 sen rollbesättning, nya fristående byggdelar och profiler, spelade utfall,
 resurskontroll, omgenerering, import/export och gränssnittets verkliga
 händelsehanterare. Tidigare utgåvors tester körs samtidigt.
 
-Nya äventyr använder innehållsutgåva 5 och sparar sina byggdelar som en egen
-ögonblicksbild. Utgåvorna 1–4 behåller sina tidigare kompilatorer och speldata.
+Nya äventyr använder innehållsutgåva 6 (verksamhetssammansättningarna använder fortfarande utgåva 4) och sparar sina byggdelar som en egen
+ögonblicksbild. Utgåvorna 1–5 behåller sina tidigare kompilatorer och speldata.
 Äventyrsklubben använder sitt eget Site-projekt, sin egen Git-källa och
 lagringsnyckeln `aventyrsklubben-v1`.
 
