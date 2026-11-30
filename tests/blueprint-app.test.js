@@ -21,7 +21,7 @@ test('real generator controls switch existing and added families, cast late, sav
       listeners.get('change')({target:{name:'family',value:family,closest:()=>form}});
       assert.match(html(),/name="family"/);assert.doesNotMatch(html(),/name="first"/);
       submit('adventure-generator',{...form.values,seed:'ui-'+family});
-      assert.equal(state().draft.adventure.situation.config.family,family);assert.equal(state().draft.adventure.situation.contentVersion,6);
+      assert.equal(state().draft.adventure.situation.config.family,family);assert.equal(state().draft.adventure.situation.contentVersion,family==='rescue'?7:6);
       assert.doesNotMatch(html(),/undefined|\[(?:object|site|group|person|support)\./);
     }
     let a=state().draft.adventure;document.getElementById('save-campaign').value=state().activeCampaignId;await click('save-adventure');

@@ -9,7 +9,8 @@ The app uses its own `aventyrsklubben-v1` browser storage namespace and export
 filenames. Do not read, migrate, replace, or clear `aventyrsbordet-v1`
 automatically. Users can explicitly export/import copies when they want to.
 
-New generation uses engine 3, content edition 6 through `adventure-edition6.js`.
+New generation routes through `adventure-edition7.js`: rescue uses edition 7,
+other families keep edition 6 and activity dependency keeps edition 4.
 Random generation samples all existing and added families. Keep the existing
 adventures and families; broaden the repertoire with independent components.
 `quest-content.js`, `quest-rules.js`, `quest-engine.js` and `quest-world.js`
@@ -31,7 +32,8 @@ consent. A new component must combine without a new pair-specific rule.
 
 Published editions 1–5 retain their compiler paths and immutable contracts.
 After publication, edition 6 is also a saved-adventure contract. Preserve facts,
-end conditions, identities and edition. Catalog snapshots in editions 4, 5 and 6
+end conditions, identities and edition. Edition 7 is also immutable after publication.
+Catalog snapshots in editions 4, 5, 6 and 7
 make saved adventures reproducible when the current catalog expands.
 
 Report skeletons, skins and supported bindings separately. A binding count is
@@ -49,3 +51,13 @@ Write idiomatic Swedish. State who acts, what threatens whom and what can be
 done. Avoid abstract administrative language when the situation is physical.
 Examples from the user indicate breadth or a principle unless the user asks for
 those exact stories. Never turn an illustrative example into a fixed adventure.
+
+New rescue generation lives in `rescue-content.js`, `rescue-engine.js`,
+`rescue-world.js` and `rescue-view.js`. Its seven axes still combine by
+capabilities; do not add per-pair stories. Place features supply the actual
+geometry and physical work. Do not infer a captive's current health from tracks.
+Keep observed testimony, untested knowledge and GM facts distinct. Pressure may
+come from attention, weather or reinforcements; a timed deadline is optional.
+Only meeting a captive creates their scene memory. Scouting the exterior does not.
+Read several actual generated adventures to assess prose; green structure tests
+cannot establish literary quality. See `docs/rescue-prose-trial.md`.

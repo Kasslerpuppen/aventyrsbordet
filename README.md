@@ -3,6 +3,13 @@
 **Grundhistorien kan slumpas.** Standardvalet är Slumpa grundhistoria, som
 väljer ur hela urvalet. Ett eget val ger tillgång till den grundhistoriens axlar.
 
+Utgåva 7 bearbetar **Befria någon ur fångenskap**. Nya räddningsförsök får en
+gemensam geografi, konkreta hinder och skilda beskrivningar av vad uppdragsgivaren
+vet och vad spelledaren vet. Den sjunde axeln väljer motståndets utveckling:
+uppmärksamhet, förstärkningar, oväder eller förberedelser utan bestämd tidsgräns.
+De andra familjerna behåller utgåva 6 och tidigare sparade äventyr behåller sin
+utgåva. Se [läsprovet före och efter](docs/rescue-prose-trial.md).
+
 De tidigare grundhistorierna finns kvar. Utgåva 6 lägger till tre generativa
 familjer med sju axlar vardera:
 
@@ -62,6 +69,8 @@ skriver inte över senare världsförändringar.
 
 | Fil | Ansvar |
 | --- | --- |
+| `dist/adventure-edition7.js` | Väljer den aktuella familjens utgåva; bara räddningar går vidare till 7. |
+| `dist/rescue-*.js` | Räddningens byggdelar, sakförhållanden, platsdetaljer och lästext. |
 | `dist/adventure-edition6.js` | Slumpad grundhistoria, språkversion och gemensam väg till tidigare och nya familjer. |
 | `dist/quest-content.js` | Lokala byggdelar för de tre nya familjerna. |
 | `dist/quest-rules.js` | Matchning av behov och förmågor, frön och delval. |
