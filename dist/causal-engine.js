@@ -154,7 +154,7 @@ export function checkSituation(adventure){
 }
 export function newWorldState(adventure){return {revision:adventure.situation.revision,conditions:{...adventure.situation.initialConditions},steps:{},events:[]};}
 export function threatEligibility(adventure,world){
-  const s=adventure.situation;const step=s.threat.steps.find(step=>!world.steps[step.id]);
+  const s=adventure.situation;const step=s.threat.steps.find(step=>!world.steps[step.id])??(s.contentVersion===8&&world.conditions.pressureActive?s.threat.steps.at(-1):null);
   return step?{step,blocked:step.requires.filter(k=>!world.conditions[k])}:null;
 }
 export function validateWorldState(world,adventure){

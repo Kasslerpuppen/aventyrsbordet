@@ -9,8 +9,10 @@ The app uses its own `aventyrsklubben-v1` browser storage namespace and export
 filenames. Do not read, migrate, replace, or clear `aventyrsbordet-v1`
 automatically. Users can explicitly export/import copies when they want to.
 
-New generation routes through `adventure-edition7.js`: rescue uses edition 7,
-other families keep edition 6 and activity dependency keeps edition 4.
+New generation routes through `adventure-edition8.js`: spread uses edition 8,
+rescue uses edition 7, other families keep edition 6 and activity dependency
+keeps edition 4. The old spread model remains explicitly selectable through
+`spread-legacy`; it is not sampled by the current random family choice.
 Random generation samples all existing and added families. Keep the existing
 adventures and families; broaden the repertoire with independent components.
 `quest-content.js`, `quest-rules.js`, `quest-engine.js` and `quest-world.js`
@@ -69,3 +71,17 @@ exploits the need for a cure and does not gain petrifying powers. Witnesses may
 report a demand they heard; do not turn this into evidence of a captor's private
 knowledge. Optional catalog fields must leave published catalog snapshots exact;
 `tests/fixtures/rescue7-published.json` locks the earlier compiler output.
+
+Spread edition 8 lives in `spread-content.js`, `spread-rules.js`,
+`spread-engine.js`, `spread-world.js` and `spread-view.js`. Its seven axes
+compose an actual curse, transmission mechanism, topology, evidence, person,
+remedy and obstacle. Do not make delivery or supply maintenance a mandatory
+second objective. Stop the source, interrupt transmission and cure existing
+victims as distinct actions. New transmission is an actual event, not an
+arbitrary number of elapsed hours. Transmission may recur beyond the three
+initial event rows; retain the earlier event snapshots. Places carry unique local names and share
+one region. Name fragments must remain bound to the source they actually name.
+Symptoms, latent contamination, cure and historical damage are distinct.
+Older editions 5 and 6 keep their exact compiler and catalog paths; the new
+edition does not rewrite saved adventures. Edition 8 is immutable after
+publication. See `docs/README_EDITION_8.md`.

@@ -13,6 +13,14 @@ dem utan berättelser för särskilda par. Se [sambandet bakom bortförandet](do
 De andra familjerna behåller utgåva 6 och tidigare sparade äventyr behåller sin
 utgåva. Se [läsprovet före och efter](docs/rescue-prose-trial.md).
 
+Utgåva 8 ger **Bryt en spridning** en egen motor för konkreta förbannelser.
+Den kombinerar verkan, smittsätt, vägar, upptäckt, aktör, bot och motstånd.
+Leveranser är inte längre ett obligatoriskt andra mål. Källan kan avskärmas,
+smittvägar brytas och de redan drabbade befrias genom en konkret rit. Tidigare
+skador och registrerade utfall finns kvar. Den äldre spridningsmodellen kan
+fortfarande väljas som ”Bryt en spridning · äldre upplägg”. Se
+[läsprovet och reglerna för utgåva 8](docs/README_EDITION_8.md).
+
 De tidigare grundhistorierna finns kvar. Utgåva 6 lägger till tre generativa
 familjer med sju axlar vardera:
 
@@ -72,6 +80,8 @@ skriver inte över senare världsförändringar.
 
 | Fil | Ansvar |
 | --- | --- |
+| `dist/adventure-edition8.js` | Väljer aktuell utgåva och behåller ett uttryckligt val av den äldre spridningsmodellen. |
+| `dist/spread-*.js` | Oberoende förbannelser, smittvägar, botmetoder, lokala världsprofiler och faktisk spridning. |
 | `dist/adventure-edition7.js` | Väljer den aktuella familjens utgåva; bara räddningar går vidare till 7. |
 | `dist/rescue-*.js` | Räddningens byggdelar, sakförhållanden, platsdetaljer och lästext. |
 | `dist/adventure-edition6.js` | Slumpad grundhistoria, språkversion och gemensam väg till tidigare och nya familjer. |
