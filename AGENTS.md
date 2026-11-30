@@ -61,3 +61,11 @@ come from attention, weather or reinforcements; a timed deadline is optional.
 Only meeting a captive creates their scene memory. Scouting the exterior does not.
 Read several actual generated adventures to assess prose; green structure tests
 cannot establish literary quality. See `docs/rescue-prose-trial.md`.
+
+Catalog revision 2 binds declared community dependencies to a captor's declared
+ransom strategy through `rescue-captivity.js`. Keep this rule independent of
+component IDs; do not add per-target/per-foe stories. A mundane ransom-taker
+exploits the need for a cure and does not gain petrifying powers. Witnesses may
+report a demand they heard; do not turn this into evidence of a captor's private
+knowledge. Optional catalog fields must leave published catalog snapshots exact;
+`tests/fixtures/rescue7-published.json` locks the earlier compiler output.

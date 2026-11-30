@@ -7,6 +7,9 @@ Utgåva 7 bearbetar **Befria någon ur fångenskap**. Nya räddningsförsök få
 gemensam geografi, konkreta hinder och skilda beskrivningar av vad uppdragsgivaren
 vet och vad spelledaren vet. Den sjunde axeln väljer motståndets utveckling:
 uppmärksamhet, förstärkningar, oväder eller förberedelser utan bestämd tidsgräns.
+Katalogrevision 2 knyter fångvaktarens lösenkrav till det som byn behöver fången
+till. Beroendet och fångvaktarens strategi beskrivs var för sig; regeln kombinerar
+dem utan berättelser för särskilda par. Se [sambandet bakom bortförandet](docs/rescue-captivity.md).
 De andra familjerna behåller utgåva 6 och tidigare sparade äventyr behåller sin
 utgåva. Se [läsprovet före och efter](docs/rescue-prose-trial.md).
 
