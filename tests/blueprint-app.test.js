@@ -21,7 +21,7 @@ test('real generator controls switch existing and added families, cast late, sav
       listeners.get('change')({target:{name:'family',value:family,closest:()=>form}});
       assert.match(html(),/name="family"/);assert.doesNotMatch(html(),/name="first"/);
       submit('adventure-generator',{...form.values,seed:'ui-'+family});
-      assert.equal(state().draft.adventure.situation.config.family,family);assert.equal(state().draft.adventure.situation.contentVersion,family==='spread'?8:family==='rescue'?7:6);
+      assert.equal(state().draft.adventure.situation.config.family,family);assert.equal(state().draft.adventure.situation.contentVersion,family==='spread'?8:family==='rescue'?7:9);
       assert.doesNotMatch(html(),/undefined|\[(?:object|site|group|person|support)\./);
     }
     let a=state().draft.adventure;document.getElementById('save-campaign').value=state().activeCampaignId;await click('save-adventure');
@@ -31,6 +31,6 @@ test('real generator controls switch existing and added families, cast late, sav
     await click('open-adventure',{id:a.id});assert.match(html(),/Platskort|Platser/);
     assert.doesNotThrow(()=>validateState(state()));assert.equal(storage.get('aventyrsbordet-v1'),sentinel);
     submit('adventure-generator',{story:'dependency',first:'herd',second:'merchant',seed:'old-interface',terrain:'Skog',theme:'Hjältedåd',length:'Kort äventyr',danger:'Medel',strengths:[]});
-    assert.equal(state().draft.adventure.situation.contentVersion,4);assert.doesNotThrow(()=>validateState(state()));
+    assert.equal(state().draft.adventure.situation.contentVersion,9);assert.doesNotThrow(()=>validateState(state()));
   }finally{for(const [k,descriptor]of descriptors)if(descriptor)Object.defineProperty(globalThis,k,descriptor);else delete globalThis[k];}
 });

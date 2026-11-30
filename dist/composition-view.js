@@ -1,3 +1,4 @@
+import {reviewEligibility} from './review-engine.js';
 import {spreadEligibility} from './spread-engine.js';
 import {rescueEligibility} from './rescue-engine.js';
 import {adventureEligibility} from './adventure-edition6.js';
@@ -5,9 +6,9 @@ import {compositionPlanEligibility} from './composition-rules.js';
 import {blueprintPlanEligibility} from './blueprint-engine.js';
 
 export function compositionRequirementsMarkup(a,plan,{esc,world=null,play=false,text=esc}){
-  if([5,6,7,8].includes(a.situation?.contentVersion)){
+  if([5,6,7,8,9].includes(a.situation?.contentVersion)){
     const descriptions=Object.entries(plan.requires).map(([key,value])=>(value?'':'Ska inte längre gälla: ')+a.situation.conditionLabels[key]);
-    const status=(a.situation.contentVersion===8?spreadEligibility:a.situation.contentVersion===7?rescueEligibility:a.situation.contentVersion===6?adventureEligibility:blueprintPlanEligibility)(a,plan,world??{conditions:a.situation.initialConditions});
+    const status=(a.situation.contentVersion===9?reviewEligibility:a.situation.contentVersion===8?spreadEligibility:a.situation.contentVersion===7?rescueEligibility:a.situation.contentVersion===6?adventureEligibility:blueprintPlanEligibility)(a,plan,world??{conditions:a.situation.initialConditions});
     return '<div class="field-help"><strong>Förutsättningar:</strong><ul>'+descriptions.map(x=>'<li>'+text(x)+'</li>').join('')+'</ul>'+(status.missing.length?'<p>'+text(status.missing.join(' '))+'</p>':play?'<p>Förutsättningarna är registrerade. Notera insatsen först när den är genomförd.</p>':'')+'</div>';
   }
   if(a.situation?.contentVersion!==4)return '';

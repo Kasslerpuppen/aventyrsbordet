@@ -9,10 +9,10 @@ The app uses its own `aventyrsklubben-v1` browser storage namespace and export
 filenames. Do not read, migrate, replace, or clear `aventyrsbordet-v1`
 automatically. Users can explicitly export/import copies when they want to.
 
-New generation routes through `adventure-edition8.js`: spread uses edition 8,
-rescue uses edition 7, other families keep edition 6 and activity dependency
-keeps edition 4. The old spread model remains explicitly selectable through
-`spread-legacy`; it is not sampled by the current random family choice.
+New generation routes through `adventure-edition9.js`. Recovery, defense,
+conflict, menace, expedition and dependency use edition 9. Rescue remains 7;
+spread remains 8, with the frozen spread-legacy selection retained. All earlier
+compiler paths remain available for saved adventures.
 Random generation samples all existing and added families. Keep the existing
 adventures and families; broaden the repertoire with independent components.
 `quest-content.js`, `quest-rules.js`, `quest-engine.js` and `quest-world.js`
@@ -85,3 +85,20 @@ Symptoms, latent contamination, cure and historical damage are distinct.
 Older editions 5 and 6 keep their exact compiler and catalog paths; the new
 edition does not rewrite saved adventures. Edition 8 is immutable after
 publication. See `docs/README_EDITION_8.md`.
+
+Edition 9 lives in `review-content.js`, `review-rules.js`, `review-engine.js`
+and `review-world.js`. It derives a new saved contract from the frozen earlier
+compilers. Never change those compilers to repair new prose. Recovery, defense
+and conflict still have seven independent axes. Quest obstacles declare their
+physical requirements; a guardian's immortality is separate from access to its
+relic. Weather is environmental and continues after the enemy is stopped. A
+collapsed chamber can bury a recoverable object without deleting its identity.
+Defense ends with real protection, evacuation or a completed ritual, not an
+obligatory dawn. Keep defending people separate from defeating an attacker.
+Dependent work retains capability, quantity and consent matching; its optional
+pressure is declared separately. A stationary caregiver cannot simultaneously
+be the custodian who sets out with the missing resource. Place names share one
+region; object acquisition and use refer to the chosen site's actual geometry.
+Do not display victims, rifts, burials or deadlines that the selected components
+do not create. Distinguish an opening summary from the first scene's physical
+observation. See `docs/review-sanity9.md` for the read-through and checks.

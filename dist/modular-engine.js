@@ -1,3 +1,5 @@
+import {chooseEdition9,edition9Configurations} from './adventure-edition9.js';
+import {compileReview,checkReview,reviewParts,reviewFingerprint,reviewConsequence} from './review-engine.js';
 import {chooseEdition8,edition8Configurations} from './adventure-edition8.js';
 import {compileSpread,checkSpread,spreadParts,spreadFingerprint,spreadConsequence} from './spread-engine.js';
 import {chooseEdition7,edition7Configurations} from './adventure-edition7.js';
@@ -32,9 +34,10 @@ const tone = {
   Intrig: 'Låt varje part säga vad den faktiskt kan ge, behöver få och tänker göra om den nekas.'
 };
 const poolIds = key => modularPools[key].map(item => item.id);
-export const modularFingerprint = config => config.contentVersion===8?spreadFingerprint(config):config.contentVersion===7?rescueFingerprint(config):config.contentVersion===6?adventureFingerprint(config):config.contentVersion===5?blueprintFingerprint(config):config.contentVersion===4?compositionFingerprint(config):config.contentVersion===3?storyFingerprint(config):config.contentVersion===1?v1.modularFingerprint(config):['v3.2', ...modularKeys.map(key => config[key])].join('|');
+export const modularFingerprint = config => config.contentVersion===9?reviewFingerprint(config):config.contentVersion===8?spreadFingerprint(config):config.contentVersion===7?rescueFingerprint(config):config.contentVersion===6?adventureFingerprint(config):config.contentVersion===5?blueprintFingerprint(config):config.contentVersion===4?compositionFingerprint(config):config.contentVersion===3?storyFingerprint(config):config.contentVersion===1?v1.modularFingerprint(config):['v3.2', ...modularKeys.map(key => config[key])].join('|');
 
 export function modularConfigurations(options = {}) {
+  if(options.contentVersion===9)return edition9Configurations(options);
   if(options.contentVersion===8)return edition8Configurations(options);
   if(options.contentVersion===7)return edition7Configurations(options);
   if(options.contentVersion===6)return adventureConfigurations(options);
@@ -50,6 +53,7 @@ export function modularConfigurations(options = {}) {
 }
 
 export function chooseModularConfiguration(options = {}, history = []) {
+  if(options.contentVersion===9)return chooseEdition9(options,history);
   if(options.contentVersion===8)return chooseEdition8(options,history);
   if(options.contentVersion===7)return chooseEdition7(options,history);
   if(options.contentVersion===6)return chooseAdventure(options,history);
@@ -266,6 +270,7 @@ function buildModularSituation(config) {
 }
 
 export function compileModularSituation(config) {
+  if(config.contentVersion===9)return compileReview(config);
   if(config.contentVersion===8)return compileSpread(config);
   if(config.contentVersion===7)return compileRescue(config);
   if(config.contentVersion===6)return compileAdventure(config);
@@ -279,6 +284,7 @@ export function compileModularSituation(config) {
 }
 
 export function modularParts(adventure) {
+  if(adventure.situation?.contentVersion===9)return reviewParts(adventure);
   if(adventure.situation?.contentVersion===8)return spreadParts(adventure);
   if(adventure.situation?.contentVersion===7)return rescueParts(adventure);
   if(adventure.situation?.contentVersion===6)return adventureParts(adventure);
@@ -306,6 +312,7 @@ function reachable(s, removed = null) {
 }
 
 export function checkModularSituation(adventure) {
+  if(adventure.situation?.contentVersion===9)return checkReview(adventure);
   if(adventure.situation?.contentVersion===8)return checkSpread(adventure);
   if(adventure.situation?.contentVersion===7)return checkRescue(adventure);
   if(adventure.situation?.contentVersion===6)return checkAdventure(adventure);
@@ -383,6 +390,7 @@ export function modularResolution(adventure, world) {
 
 // Played consequences are snapshots. Later condition changes must not rewrite them.
 export function threatConsequence(adventure, step, world) {
+  if(adventure.situation.contentVersion===9)return reviewConsequence(adventure,step,world);
   if(adventure.situation.contentVersion===8)return spreadConsequence(adventure,step,world);
   if(adventure.situation.contentVersion===7)return rescueConsequence(adventure,step,world);
   if(adventure.situation.contentVersion===6)return adventureConsequence(adventure,step,world);

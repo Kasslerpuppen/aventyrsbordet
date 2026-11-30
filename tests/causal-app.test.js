@@ -18,10 +18,10 @@ test('new generator → locked reroll → save → play → changed conditions �
     for(const [key,value]of Object.entries(replacements))Object.defineProperty(globalThis,key,{configurable:true,writable:true,value});
     await import('../dist/app.js?causal-integration');
     await click('nav',{view:'generator'});assert.match(html(),/Ett startläge. Ett mål/);
-    submit('adventure-generator',{story:'dependency',first:'forge',second:'ferry',terrain:'Stad',theme:'Hjältedåd',length:'Kort äventyr',danger:'Låg',strengths:['Hantverk','Förhandling'],seed:'ui-test',partyMode:'campaign'});
+    submit('adventure-generator',{story:'dependency',first:'forge',second:'ferry',pressure:'storm',terrain:'Stad',theme:'Hjältedåd',length:'Kort äventyr',danger:'Låg',strengths:['Hantverk','Förhandling'],seed:'ui-test',partyMode:'campaign'});
     let a=current().draft.adventure;const aid=a.id;
-    assert.equal(a.situation.contentVersion,4);assert.equal(a.situation.version,3);assert.deepEqual(a.situation.config.strengths,['Hantverk','Förhandling']);
-    assert.match(html(),/Slutsatser och ledtrådar|Överblick för DM/);assert.match(html(),/Aktörernas beroenden/);assert.doesNotMatch(html(),/undefined|\[site\.|\[fl\.|\[ctx\./);
+    assert.equal(a.situation.contentVersion,9);assert.equal(a.situation.version,3);assert.deepEqual(a.situation.config.strengths,['Hantverk','Förhandling']);
+    assert.match(html(),/Slutsatser och ledtrådar|Överblick för DM/);assert.match(html(),/Aktörernas beroenden|Roller och resurser|Roller, resurser|Aktörernas relationer/);assert.doesNotMatch(html(),/undefined|\[site\.|\[fl\.|\[ctx\./);
     const panel={open:true,dataset:{causalPanel:aid}};fields.set('[data-causal-panel]',panel);
     await click('causal-lock',{id:aid,draft:true,key:'first'});assert.match(html(),/class="flavour-panel causal-parts" open/);
     await click('causal-all',{id:aid,draft:true});await click('causal-reroll',{id:aid,draft:true});
@@ -42,7 +42,7 @@ test('new generator → locked reroll → save → play → changed conditions �
     await perform('workA',sceneId);
     assert.equal(current().campaigns[0].session.world.conditions.peopleExposed,false);
     assert.match(html(),/LÄGET PÅ PLATSEN/);
-    change({dataset:{worldCondition:'deadlineActive',adventure:aid},checked:false});
+    change({dataset:{worldCondition:'clockRunning',adventure:aid},checked:false});
     const pressure=a.situation.threat.steps[0].trigger;await click('advance-threat',{adventureId:aid,trigger:pressure});
     assert.equal(current().campaigns[0].session.world.steps['warning'],'averted');assert.match(html(),/Stoppat/);
     await click('scene-outcome',{adventureId:aid,sceneId,conclude:true});submit('modal-form',{action:'Vi lånade redskap och bärgade skörden.',kind:'custom',consequence:'Skörden ligger under tak och redskapen ska återlämnas.'});

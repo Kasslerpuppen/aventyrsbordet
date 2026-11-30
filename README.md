@@ -3,6 +3,14 @@
 **Grundhistorien kan slumpas.** Standardvalet är Slumpa grundhistoria, som
 väljer ur hela urvalet. Ett eget val ger tillgång till den grundhistoriens axlar.
 
+Utgåva 9 går igenom återförande, försvar, resurskonflikt, hot, expedition och
+ömsesidigt beroende. Tidspress är valfri. Försvaret får konkreta slutmål,
+expeditionen kan lyckas utan att väktaren dödas och väder fortsätter oberoende
+av fiendens öde. Platskort får gemensam geografi och hjälpmedlens användning
+följer den valda platsens egenskaper. Räddningar behåller utgåva 7 och
+spridning behåller 8. Tidigare sparade äventyr ändras inte.
+Se [genomgången och läsproven](docs/review-sanity9.md).
+
 Utgåva 7 bearbetar **Befria någon ur fångenskap**. Nya räddningsförsök får en
 gemensam geografi, konkreta hinder och skilda beskrivningar av vad uppdragsgivaren
 vet och vad spelledaren vet. Den sjunde axeln väljer motståndets utveckling:
@@ -10,8 +18,7 @@ uppmärksamhet, förstärkningar, oväder eller förberedelser utan bestämd tid
 Katalogrevision 2 knyter fångvaktarens lösenkrav till det som byn behöver fången
 till. Beroendet och fångvaktarens strategi beskrivs var för sig; regeln kombinerar
 dem utan berättelser för särskilda par. Se [sambandet bakom bortförandet](docs/rescue-captivity.md).
-De andra familjerna behåller utgåva 6 och tidigare sparade äventyr behåller sin
-utgåva. Se [läsprovet före och efter](docs/rescue-prose-trial.md).
+Tidigare sparade äventyr behåller sin utgåva. Se [läsprovet före och efter](docs/rescue-prose-trial.md).
 
 Utgåva 8 ger **Bryt en spridning** en egen motor för konkreta förbannelser.
 Den kombinerar verkan, smittsätt, vägar, upptäckt, aktör, bot och motstånd.
@@ -80,7 +87,8 @@ skriver inte över senare världsförändringar.
 
 | Fil | Ansvar |
 | --- | --- |
-| `dist/adventure-edition8.js` | Väljer aktuell utgåva och behåller ett uttryckligt val av den äldre spridningsmodellen. |
+| `dist/adventure-edition9.js` | Väljer aktuell utgåva och behåller tidigare sparade format. |
+| `dist/review-*.js` | Genomgångna byggdelar, språk, samband, slutmål och lokal geografi för de övriga sex familjerna. |
 | `dist/spread-*.js` | Oberoende förbannelser, smittvägar, botmetoder, lokala världsprofiler och faktisk spridning. |
 | `dist/adventure-edition7.js` | Väljer den aktuella familjens utgåva; bara räddningar går vidare till 7. |
 | `dist/rescue-*.js` | Räddningens byggdelar, sakförhållanden, platsdetaljer och lästext. |
@@ -105,8 +113,9 @@ sen rollbesättning, nya fristående byggdelar och profiler, spelade utfall,
 resurskontroll, omgenerering, import/export och gränssnittets verkliga
 händelsehanterare. Tidigare utgåvors tester körs samtidigt.
 
-Nya äventyr använder innehållsutgåva 6 (verksamhetssammansättningarna använder fortfarande utgåva 4) och sparar sina byggdelar som en egen
-ögonblicksbild. Utgåvorna 1–5 behåller sina tidigare kompilatorer och speldata.
+Nya äventyr använder innehållsutgåva 9 i de genomgångna grenarna, 7 för
+räddning och 8 för spridning. Utgåvorna 1–8 behåller sina tidigare
+kompilatorer, katalogögonblicksbilder och speldata.
 Äventyrsklubben använder sitt eget Site-projekt, sin egen Git-källa och
 lagringsnyckeln `aventyrsklubben-v1`.
 
