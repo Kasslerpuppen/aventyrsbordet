@@ -1,0 +1,502 @@
+{
+  "config": {
+    "family": "expedition",
+    "target": "release",
+    "foe": "raiders",
+    "barrier": "watch",
+    "asset": "passage",
+    "lair": "buried",
+    "twist": "captives",
+    "clock": "reinforcements",
+    "engine": 3,
+    "contentVersion": 9,
+    "catalog": {
+      "id": "expedition",
+      "label": "Utforska en farlig plats",
+      "start": "Något värdefullt finns på en farlig plats. Det gäller att både nå fram och komma därifrån.",
+      "axes": [
+        {
+          "key": "target",
+          "label": "Vad finns på den farliga platsen?",
+          "options": [
+            {
+              "id": "beacon",
+              "command": "Hämta [object.focus.definite] och led de vilsekomna hem",
+              "label": "Ljuset i dimman",
+              "kind": "beacon",
+              "caps": [
+                "guidance"
+              ],
+              "need": "Skepp och resande har försvunnit i dimman runt [site.entry]. [object.focus.subject] kan visa dem vägen tillbaka men finns vid [site.source].",
+              "purpose": "hämta [object.focus.definite] och leda de vilsekomna hem",
+              "after": "Tänd [object.focus.definite] vid [site.entry] och följ ljuset ut i dimman.",
+              "entryScene": "Dimman ligger tät över vägen. [guide] har hängt en släckt signallykta utanför dörren och lyssnar efter dem som inte kommit hem."
+            },
+            {
+              "id": "warmth",
+              "command": "Hämta [object.focus.definite] och bryt vinterns grepp",
+              "label": "Den onaturliga vintern",
+              "kind": "sunRelic",
+              "caps": [
+                "warmth"
+              ],
+              "need": "Frosten lämnar inte [site.entry], trots att det är sommar. Matförråden är snart slut. Vid [site.source] finns [object.focus.definite], som kan driva vintern tillbaka.",
+              "purpose": "hämta [object.focus.definite] och bryta vinterns grepp",
+              "after": "För [object.focus.definite] till [site.entry] och använd dess kraft för att väcka marken ur kölden.",
+              "entryScene": "Frost knastrar under skorna trots sommarvärmen i luften. [guide] visar en korg med svartfrusna plantor."
+            },
+            {
+              "id": "release",
+              "command": "Hämta [object.focus.definite] och befria dem som blivit kvar",
+              "label": "De stulna skuggorna",
+              "kind": "liberationRelic",
+              "caps": [
+                "liberation"
+              ],
+              "need": "Människorna vid [site.entry] har förlorat sina skuggor och kan inte lämna platsen. [object.focus.subject] vid [site.source] kan kalla skuggorna tillbaka.",
+              "purpose": "hämta [object.focus.definite] och befria dem som blivit kvar",
+              "after": "Använd [object.focus.definite] vid [site.entry] och för skuggorna tillbaka till sina ägare.",
+              "entryScene": "Solen lyser över gården, men människorna kastar inga skuggor. En av dem försöker gå ut genom grinden och stannar tvärt som inför en osynlig vägg."
+            },
+            {
+              "id": "treasure",
+              "command": "Nå skatten och ta er levande därifrån med [object.focus.definite]",
+              "label": "Skatten på den förbjudna platsen",
+              "kind": "treasure",
+              "caps": [
+                "valuable"
+              ],
+              "need": "[guide] har hittat ingången till [site.source]. Där finns [object.focus.definite], som ingen ännu har lyckats föra därifrån. Något håller vakt över skatten.",
+              "purpose": "nå skatten och ta er levande därifrån med [object.focus.definite]",
+              "after": "För [object.focus.definite] till [site.entry] utan att lämna någon i gömstället.",
+              "entryScene": "[guide] breder ut en smutsig skiss över bordet och pekar på ingången till [site.source]. Spåren efter den senaste färden är fortfarande färska på stövlarna."
+            }
+          ]
+        },
+        {
+          "key": "foe",
+          "label": "Vad står i vägen?",
+          "options": [
+            {
+              "id": "raiders",
+              "label": "Ett beväpnat följe",
+              "properties": {
+                "magical": false,
+                "soulBound": false,
+                "followers": true,
+                "dreamTravel": false,
+                "extortion": true,
+                "ritualist": false,
+                "warded": false
+              },
+              "need": [
+                "raiders"
+              ],
+              "act": "plundrar gårdarna och för bort dem som gör motstånd",
+              "sign": "Spjutspetsar, sönderskurna seldon och spår efter ett tungt följe ligger kvar efter angreppet.",
+              "next": "ett nytt följe ger sig av för att hämta byte och fångar",
+              "expeditionRelation": "[object.foe.subject] förvarar fyndet bland sitt byte och släpper det inte frivilligt."
+            },
+            {
+              "id": "conclave",
+              "label": "Någon använder förbjuden magi",
+              "properties": {
+                "magical": true,
+                "soulBound": false,
+                "followers": true,
+                "dreamTravel": true,
+                "extortion": true,
+                "ritualist": true,
+                "warded": true
+              },
+              "need": [
+                "spellcasters"
+              ],
+              "act": "för bort människor och stjäl kraftföremål till ett försök som redan gått fel",
+              "sign": "Brända cirklar syns på marken. Mitt i varje cirkel ligger föremål som svävar en handsbredd över jorden.",
+              "next": "en ny besvärjelse drar in levande varelser från omgivningen",
+              "expeditionRelation": "[object.foe.subject] förvarar fyndet bland beslagtagna föremål och bevakar rummen där de ligger.",
+              "nightEntry": "Besvärjarna drar de sovande genom deras skuggor till gömstället. Askan blir kvar där skuggan lossnar."
+            },
+            {
+              "id": "undying",
+              "label": "En odöd härskare",
+              "properties": {
+                "magical": true,
+                "soulBound": true,
+                "followers": true,
+                "dreamTravel": true,
+                "extortion": true,
+                "ritualist": true,
+                "warded": true
+              },
+              "need": [
+                "undying",
+                "soulBound"
+              ],
+              "act": "låter döda tjänare söka igenom husen efter levande människor och föremål med gammal kraft",
+              "sign": "Gravjord och avbrutna ben ligger i fotspåren. De som såg anfallet hörde de döda ropa sina gamla namn.",
+              "next": "de döda går från hus till hus och släpar med sig dem som inte hinner undan",
+              "expeditionRelation": "[object.foe.subject] har lagt fyndet bland sina skatter och låter de döda vaka över det.",
+              "nightEntry": "Den odöda härskaren låter svarta händer växa ur skuggorna under sängarna och dra de sovande till gömstället."
+            },
+            {
+              "id": "predator",
+              "label": "Ett rovlystet odjur",
+              "properties": {
+                "magical": true,
+                "soulBound": false,
+                "followers": false,
+                "dreamTravel": false,
+                "extortion": false,
+                "ritualist": false,
+                "warded": false
+              },
+              "need": [
+                "predator"
+              ],
+              "act": "släpar människor, boskap och märkliga fynd till sitt gömställe",
+              "sign": "Djupa kloavtryck och släpspår leder bort från den sönderrivna packningen.",
+              "next": "odjuret lämnar sitt gömställe för att jaga på nytt",
+              "expeditionRelation": "[object.foe.subject] har släpat fyndet till sitt bo. Det ligger bland sönderriven packning och benrester."
+            }
+          ]
+        },
+        {
+          "key": "barrier",
+          "label": "Hindret som måste övervinnas",
+          "options": [
+            {
+              "id": "watch",
+              "label": "Vakter och larm",
+              "requires": [
+                "followers"
+              ],
+              "asset": "silentEntry",
+              "rule": "Vägen in bevakas. Larmtrådar löper genom bjällror och vidare till spända fjädrar. En avskuren tråd löser ut larmet.",
+              "attempt": "Ta er förbi vaktposterna, lägg om larmtrådarna eller dra bort bevakningen från ingången.",
+              "opensRoute": false,
+              "breaksAnchor": false,
+              "blocksWeapons": false,
+              "canDistract": true
+            },
+            {
+              "id": "ward",
+              "label": "Ett förtrollat skydd",
+              "requires": [
+                "warded"
+              ],
+              "asset": "unseal",
+              "rule": "Ett glödande tecken skyddar fienden och ingången. Vanliga vapen studsar mot skyddet. Tecknet måste suddas ut eller brytas innan vapen kan göra skada.",
+              "attempt": "Bryt skyddet med det hjälpmedel ni hittat. Ge er sedan på fienden eller ta er in medan skyddet är borta.",
+              "opensRoute": false,
+              "breaksAnchor": false,
+              "blocksWeapons": true,
+              "canDistract": false
+            },
+            {
+              "id": "chasm",
+              "label": "En väg som nästan ingen klarar",
+              "requires": [],
+              "asset": "crossing",
+              "rule": "Den vanliga vägen har rasat. Den som försöker ta sig över utan rep eller annat fäste riskerar att dras ner bland de vassa stenarna.",
+              "attempt": "Bygg en övergång eller hitta en väg som också går att använda på återvägen.",
+              "opensRoute": true,
+              "breaksAnchor": false,
+              "blocksWeapons": false,
+              "canDistract": false
+            },
+            {
+              "id": "soul",
+              "label": "Ett liv gömt utanför kroppen",
+              "requires": [
+                "soulBound"
+              ],
+              "asset": "soulDestroy",
+              "rule": "En bunden själ håller förseglade dörrar stängda inne i gömstället. Dörrarna öppnas när själens gömställe förstörs. Fienden kan också resa sig igen så länge själen är bunden.",
+              "attempt": "Leta rätt på själens gömställe och förstör det innan ni möter fienden i strid.",
+              "opensRoute": false,
+              "breaksAnchor": true,
+              "blocksWeapons": false,
+              "canDistract": false
+            }
+          ]
+        },
+        {
+          "key": "asset",
+          "label": "Något som kan vända läget",
+          "options": [
+            {
+              "id": "ropes",
+              "label": "Rep och en farlig klätterväg",
+              "provides": [
+                "silentEntry",
+                "crossing"
+              ],
+              "need": [
+                "climbing"
+              ],
+              "location": [
+                "climbingCamp"
+              ],
+              "lead": "[opponent] känner till klätterutrustning vid [site.control]. Den kan förankras vid en öppning som går att nå från utsidan av [site.source].",
+              "task": "[object.counter.obtain]",
+              "use": "[object.counter.use]"
+            },
+            {
+              "id": "passage",
+              "label": "En bortglömd väg",
+              "provides": [
+                "silentEntry",
+                "crossing"
+              ],
+              "need": [
+                "hiddenWay"
+              ],
+              "location": [
+                "tunnelEntrance"
+              ],
+              "lead": "[opponent] har sett gångmärken vid [site.control]. De visar var en gammal väg mot [site.source] börjar.",
+              "task": "[object.counter.obtain]",
+              "use": "[object.counter.use]"
+            },
+            {
+              "id": "dust",
+              "label": "Ett ämne som äter sig igenom magi",
+              "provides": [
+                "unseal"
+              ],
+              "need": [
+                "unseal",
+                "powder"
+              ],
+              "location": [
+                "mine"
+              ],
+              "lead": "Vid [site.control] finns [object.counter.definite]. Ämnet kan förstöra skyddstecknet, men det måste hämtas helt torrt.",
+              "task": "[object.counter.obtain]",
+              "use": "[object.counter.use]"
+            },
+            {
+              "id": "tuning",
+              "label": "En ton som bryter förtrollningar",
+              "provides": [
+                "unseal"
+              ],
+              "need": [
+                "unseal",
+                "resonance"
+              ],
+              "location": [
+                "bellRoom"
+              ],
+              "lead": "[opponent] har hört [object.counter.definite] ljuda vid [site.control]. Tonen får magiska tecken att spricka.",
+              "task": "[object.counter.obtain]",
+              "use": "[object.counter.use]"
+            },
+            {
+              "id": "soulglass",
+              "label": "Ett redskap som finner gömda själar",
+              "provides": [
+                "soulDestroy"
+              ],
+              "need": [
+                "soulFinder"
+              ],
+              "location": [
+                "burial"
+              ],
+              "lead": "[object.counter.subject] finns kvar vid [site.control]. Redskapet visar var själen finns, men någon måste bära det ända fram till gömstället.",
+              "task": "[object.counter.obtain]",
+              "use": "[object.counter.use]"
+            },
+            {
+              "id": "soulguide",
+              "label": "Ett spår efter en bunden själ",
+              "provides": [
+                "soulDestroy"
+              ],
+              "need": [
+                "spiritGuide"
+              ],
+              "location": [
+                "burial"
+              ],
+              "lead": "[opponent] vet hur [object.counter.definite] kan följa spåren efter en själ som skilts från sin kropp.",
+              "task": "[object.counter.obtain]",
+              "use": "[object.counter.use]"
+            }
+          ]
+        },
+        {
+          "key": "lair",
+          "label": "Gömställe och terräng",
+          "options": [
+            {
+              "id": "ruin",
+              "label": "En ruin med flera våningar",
+              "caps": [
+                "ruins"
+              ],
+              "fact": "[site.source] har en öppen gård, övervåningar utan trappor och källare som fortsätter in under berget.",
+              "opportunity": "Från taket går det att nå ett obevakat schakt. Röster hörs genom springorna i källargolvet.",
+              "detailCapability": "upperRuins"
+            },
+            {
+              "id": "ravine",
+              "label": "Ett tillhåll ovanför en ravin",
+              "caps": [
+                "cliffs"
+              ],
+              "fact": "[site.source] ligger högt ovanför en ravin. Röken från eldarna döljer en smal stig längs bergväggen.",
+              "opportunity": "Vinden bär ljud bort från stigen. En person kan smyga längs väggen medan resten syns på huvudvägen.",
+              "detailCapability": "cliffHold"
+            },
+            {
+              "id": "roots",
+              "label": "En plats som slukas av skogen",
+              "caps": [
+                "forest"
+              ],
+              "fact": "Grova rötter har brutit upp väggarna vid [site.source]. Somliga hål leder in; andra mynnar i djupa sprickor.",
+              "opportunity": "Fåglar flyger ut genom ett hål nära marken. Där finns luft och en väg som fienden sällan använder.",
+              "detailCapability": "rootRooms"
+            },
+            {
+              "id": "buried",
+              "label": "Något gammalt under jorden",
+              "caps": [
+                "burial"
+              ],
+              "fact": "[site.source] består av rum under jord. Dörrar och trappor har byggts för varelser som var betydligt större än människor.",
+              "opportunity": "En brunn går genom flera våningar. Det går att lyssna, fira ner utrustning eller ta sig förbi en stängd dörr den vägen.",
+              "detailCapability": "buriedRooms"
+            }
+          ]
+        },
+        {
+          "key": "twist",
+          "label": "Det oväntade",
+          "options": [
+            {
+              "id": "captives",
+              "label": "Fler sitter fast",
+              "fact": "Vid [site.source] finns också andra fångar. De kan inte ta sig därifrån själva och vet att fienden kommer tillbaka.",
+              "action": "Lossa fångarnas bojor, ge dem något att försvara sig med och hitta en samlingsplats bortom gömstället.",
+              "labelAction": "Befria de andra fångarna"
+            },
+            {
+              "id": "rival",
+              "label": "Ett annat följe är redan på väg",
+              "fact": "Ett annat äventyrarfölje följer samma spår. De tänker nå gömstället först och låta någon annan ta den farliga striden.",
+              "action": "Möt konkurrenterna innan de når fram. Dela på uppgifterna, vilseled dem eller nå fram före dem.",
+              "labelAction": "Möt det andra följet"
+            },
+            {
+              "id": "collapse",
+              "label": "Återvägen kan rasa",
+              "fact": "Takbjälkar och trappfästen har ruttnat. Tunga steg och strid kan få återvägen att rasa.",
+              "action": "Staga trappan eller fäst ett rep till utsidan innan fler går in. Låt de befriade eller dem som bär fyndet gå en i taget.",
+              "labelAction": "Ordna en väg ut"
+            },
+            {
+              "id": "seal",
+              "label": "Fienden håller något värre instängt",
+              "fact": "Under gömstället finns en spricka där något rör sig i mörkret. En tung kedja håller stenlocket på plats. Fästet står oskyddat där striden kan bryta ut.",
+              "action": "Slå in järnkilar i sprickans kanter och kila fast tunga stenblock över öppningen innan ni bryter fiendens makt.",
+              "labelAction": "Stäng sprickan mot djupet"
+            }
+          ]
+        },
+        {
+          "key": "clock",
+          "label": "Motståndets utveckling",
+          "options": [
+            {
+              "id": "night",
+              "label": "En ritual vid midnatt",
+              "requires": [
+                "ritualist"
+              ],
+              "deadline": "före midnatt",
+              "warning": "Från [site.source] stiger ett lodrätt band av ljus. Ritualen har börjat.",
+              "change": "Fienden för fångar och kraftföremål till ritualplatsen. Röster ropar inne i ljuset.",
+              "final": "Vid midnatt sluts cirkeln. De som blir kvar försvinner genom den, och något på andra sidan släpps ut.",
+              "trigger": "time"
+            },
+            {
+              "id": "hunt",
+              "label": "En ny jakt i gryningen",
+              "deadline": "före gryningen",
+              "warning": "Spår visar att fienden har börjat ringa in nästa jaktmark.",
+              "change": "Vakter och spejare försvinner från gömstället. En del av bevakningen är borta, men människor utanför gömstället är nu i fara.",
+              "final": "I gryningen når jakten [site.entry]. De som inte hinner undan tas eller dödas.",
+              "trigger": "time"
+            },
+            {
+              "id": "storm",
+              "label": "Ovädret stänger vägen",
+              "deadline": "innan ovädret bryter ut i natt",
+              "warning": "Vattnet i ravinerna stiger. Gamla stigar försvinner under ras och drivande grenar.",
+              "change": "Huvudvägen blir ofarbar. Bara en utväg som gruppen själv har ordnat går fortfarande att använda.",
+              "final": "Ovädret stänger de sista oskyddade vägarna. Den som är kvar vid [site.source] får söka skydd där tillsammans med fienden.",
+              "environmental": true,
+              "trigger": "time"
+            },
+            {
+              "id": "reinforcements",
+              "label": "Fienden får förstärkningar",
+              "requires": [
+                "followers"
+              ],
+              "deadline": "innan förstärkningarna når fram i kväll",
+              "warning": "Eldar tänds som signaler längs vägen mot [site.source]. Fienden väntar fler av sina egna.",
+              "change": "Förtruppen når gömstället. Nya vaktposter sätts ut vid de vägar som tidigare låg öppna.",
+              "final": "Förstärkningarna slår läger runt [site.source]. Gruppen kan fortfarande försöka ta sig in, men vägen tillbaka är nu bevakad.",
+              "trigger": "time"
+            },
+            {
+              "id": "awakening",
+              "label": "Något vaknar under gömstället",
+              "deadline": "innan det som finns under gömstället vaknar i natt",
+              "warning": "Marken skälver. Tunga slag hörs under golvet vid [site.source].",
+              "change": "Sprickor öppnas i väggarna. Fienden börjar lämna de djupaste rummen.",
+              "final": "Något bryter sig upp under [site.source]. Kvarlämnade fångar och föremål riskerar att begravas i rasmassorna.",
+              "environmental": true,
+              "buriesTarget": true,
+              "trigger": "time"
+            },
+            {
+              "id": "none",
+              "label": "Ingen bestämd tidsgräns",
+              "deadline": "",
+              "warning": "Fienden reagerar på det som händer på platsen.",
+              "change": "",
+              "final": "",
+              "mode": "none"
+            },
+            {
+              "id": "alarm",
+              "label": "Larmet sprids genom gömstället",
+              "deadline": "",
+              "warning": "Den som upptäcker intrång slår larm.",
+              "change": "Fienden flyttar sin bevakning mot ljudet. Andra delar av gömstället blir tillfälligt tomma.",
+              "final": "Fienden genomsöker platsen. Gruppen behöver gömma sig, avleda sökandet eller ta sig ut.",
+              "trigger": "plan",
+              "mode": "alarm"
+            }
+          ]
+        }
+      ],
+      "reviewEdition": 9
+    },
+    "seed": "Expeditionsprov-before-01",
+    "terrain": "Skog",
+    "theme": "Mysterium",
+    "length": "Kort äventyr",
+    "danger": "Medel",
+    "strengths": [],
+    "type": "Öppen situation"
+  },
+  "sha256": "995cf0cecee7e2d1339728c70592084110285ced4f41cddb3537e13dcd4c68e2"
+}

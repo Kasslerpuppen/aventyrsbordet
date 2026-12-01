@@ -3,6 +3,15 @@
 **Grundhistorien kan slumpas.** Standardvalet är Slumpa grundhistoria, som
 väljer ur hela urvalet. Ett eget val ger tillgång till den grundhistoriens axlar.
 
+Utgåva 10 bearbetar **Utforska en farlig plats** efter en läsning av tio
+oredigerade expeditioner och tio nya efter omarbetningen. Fyra uppgifter har
+skilda slutmål: hämta värme, tända ett fast ljusverk, undersöka en genomfart
+eller befria ett bundet minne. Sex oberoende delar styr syfte, magi, invånare,
+planlösning, förkunskap och valfri utveckling. Hjälpmedlen finns på platsen,
+sidovägar kräver konkret arbete och överenskommelser får egna följder.
+Sparade expeditioner behåller sin tidigare utgåva. Se
+[hela läsprovet och kvarvarande svagheter](docs/expedition-trial/README.md).
+
 Utgåva 9 går igenom återförande, försvar, resurskonflikt, hot, expedition och
 ömsesidigt beroende. Tidspress är valfri. Försvaret får konkreta slutmål,
 expeditionen kan lyckas utan att väktaren dödas och väder fortsätter oberoende
@@ -56,7 +65,7 @@ behöver personen för att tyda det.
 
 ## Funktioner och gestaltning
 
-1. Välj grundhistoria och handlingens sju delar.
+1. Välj grundhistoria och dess oberoende delar.
 2. Härled roller, platskrav, föremålsegenskaper och nödvändiga grupper.
 3. Använd den befintliga NPC-generatorn för personerna.
 4. Välj kompatibla plats- och föremålsprofiler och namnge platser och grupper.
@@ -87,7 +96,9 @@ skriver inte över senare världsförändringar.
 
 | Fil | Ansvar |
 | --- | --- |
-| `dist/adventure-edition9.js` | Väljer aktuell utgåva och behåller tidigare sparade format. |
+| `dist/adventure-edition10.js` | Väljer aktuell utgåva; bara nya expeditioner använder 10. |
+| `dist/expedition-*.js` | Expeditionens sex delar, skilda uppgifter, rum, regler och faktiska följder. |
+| `dist/adventure-edition9.js` | Behåller utgåva 9 och tidigare sparade format. |
 | `dist/review-*.js` | Genomgångna byggdelar, språk, samband, slutmål och lokal geografi för de övriga sex familjerna. |
 | `dist/spread-*.js` | Oberoende förbannelser, smittvägar, botmetoder, lokala världsprofiler och faktisk spridning. |
 | `dist/adventure-edition7.js` | Väljer den aktuella familjens utgåva; bara räddningar går vidare till 7. |
@@ -113,8 +124,9 @@ sen rollbesättning, nya fristående byggdelar och profiler, spelade utfall,
 resurskontroll, omgenerering, import/export och gränssnittets verkliga
 händelsehanterare. Tidigare utgåvors tester körs samtidigt.
 
-Nya äventyr använder innehållsutgåva 9 i de genomgångna grenarna, 7 för
-räddning och 8 för spridning. Utgåvorna 1–8 behåller sina tidigare
+Nya äventyr använder innehållsutgåva 10 för expedition, 9 för återförande,
+försvar, resurskonflikt, hot och beroende, 7 för räddning och 8 för spridning.
+Utgåvorna 1–9 behåller sina tidigare
 kompilatorer, katalogögonblicksbilder och speldata.
 Äventyrsklubben använder sitt eget Site-projekt, sin egen Git-källa och
 lagringsnyckeln `aventyrsklubben-v1`.
