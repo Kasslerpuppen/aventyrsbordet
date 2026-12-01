@@ -145,7 +145,6 @@
         "id": "alternative",
         "action": "Låna nattväktarnas välsignade lyktor från gravkapellet vid Härdsgården. Ställ dem längs husvägen före mörkrets inbrott. Kontrollera att de döda hålls borta från byns hus.",
         "requires": {
-          "alternativeReady": true,
           "peopleExposed": true
         },
         "effects": {

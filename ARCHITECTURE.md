@@ -1,6 +1,6 @@
 # Arkitektur · webbversionen
 
-Funktionsbas för aktuell router: `97c3677cbf7208eab84b51aeb7db3ecdc7f3d063`.
+Funktionsbas för aktuell router: `de0f38c9a7d734243291bfc28340e301ebded40b`.
 Statisk ESM-app i `dist/`; `dist/index.html` laddar `dist/app.js`. Ingen build
 eller paketinstallation krävs. Detta är inte HTML-grenen Vilda äventyr.
 

@@ -42,6 +42,8 @@ Detaljer: befintliga familjedokument i `docs/` och `AGENTS.md`.
 
 - Ny router 12 ger återhämtning en konkret reservhandling per fristående måltyp
   och låter försvarsplatsen för underlag bidra med en egen, spelbar handling.
+- Reservhandlingen kan genomföras utan ett oåtkomligt förvillkor; speltestet
+  registrerar och verifierar att behovet faktiskt blir löst.
 - Äldre router 11 och katalogutgåva 9 lämnas orörda; appens nya generering
   startar via router 12.
 - Tillagt fyra riktade regressionstester; 244/244 passerar. Router 12-baslinjen

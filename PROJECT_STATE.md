@@ -1,6 +1,6 @@
 # Projektstatus · Äventyrsklubben, webbversionen
 
-Funktionell router 12: `97c3677cbf7208eab84b51aeb7db3ecdc7f3d063`.
+Funktionell router 12: `de0f38c9a7d734243291bfc28340e301ebded40b`.
 
 ## Källa och avgränsning
 
