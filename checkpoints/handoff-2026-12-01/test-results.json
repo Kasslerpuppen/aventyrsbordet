@@ -1,0 +1,32 @@
+{
+  "checked_at": "2026-12-01T20:37:22+01:00",
+  "scope": "Äventyrsklubben – Vilda äventyr",
+  "source_revision": "5cc7e7cf6d691ef95de79ddaf335f7164a2001a1",
+  "html_sha256": "805eee17d162fef25edc8347ef606f2bcbd72b07047db6af0f07c30f62f3112e",
+  "regressions": {
+    "rerun": true,
+    "command": "node --test tests/axis-lab.test.js tests/wild-lab.test.js tests/lab-npcs.test.js tests/test-adapter.test.js",
+    "tests": 45,
+    "pass": 45,
+    "fail": 0,
+    "cancelled": 0,
+    "skipped": 0
+  },
+  "preserved_baseline": {
+    "path": "baseline/control-3",
+    "regenerated": false,
+    "generated": 2684,
+    "repeat_checks": 54,
+    "expected_rejections": 216,
+    "saved_records_checked": 2684,
+    "issues": 0
+  },
+  "narrative_review": {
+    "new_review": false,
+    "preserved_samples": 8,
+    "open_findings": 1,
+    "severity": "low"
+  },
+  "ui_events_retested": false,
+  "engine_and_html_unchanged": true
+}

@@ -40,3 +40,12 @@ Adaptern återanvänder motorernas kontroller och det gemensamma världskontrakt
 kompletterar med referens-/text-/NPC-kontroller och skriver fulla normaliserade
 JSONL-resultat, komprimerade som XZ. `scripts/audit.py` är en oförändrad kopia
 från den installerade testskillen. VM-provet kör inte DOM-händelser.
+
+## Överlämningspaket
+
+`HANDOFF.md` pekar ut referensversion, läsordning och nästa föreslagna uppdrag.
+Aktuella regressionsresultat och integritetskontroller finns separat i
+`checkpoints/handoff-2026-12-01/`; den historiska baslinjen lämnas orörd.
+Det portabla paketet innehåller HTML, adapter och dokumentation. Modulutveckling
+och projektets källjämförande tester kräver också källgrenen; `dist/` ingår inte
+i paketet och ersätts inte med webbversionens källor.

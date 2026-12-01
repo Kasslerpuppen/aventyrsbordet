@@ -20,3 +20,14 @@
 - `55f7b41`: synlig märkning och unikt filnamn efter att en gammal fil återlevererats.
 - Användaren bekräftade fungerande omval och namnbyte med nytt frö.
 - Dessa redan etablerade ändringar dokumenteras här; de har inte gjorts om.
+
+## 2026-12-01 – Dokumentation och testresultat säkrade för överlämning
+
+- Tillagt HANDOFF.md med kompakt läsordning, bevarade beslut, avgränsningar och
+  nästa föreslagna motoruppdrag. Uppdaterat status, arkitektur och arbetsflöde.
+- Kört om de 45 projektspecifika testerna; samtliga passerar. Sparat full logg
+  och versionsbundet testkvitto i `checkpoints/handoff-2026-12-01/`.
+- Kontrollerat alla 2 684 sparade JSONL-poster och att HTML, motor, adapter och
+  audit-skript matchar baslinjens kontrollsummor. Baslinjen har inte skrivits över.
+- DESIGN_RULES.md är oförändrad. Ingen motor-, innehålls-, HTML- eller UI-ändring;
+  ingen överföring till webbversionen. Inga nya UI- eller berättelseprov påstås.

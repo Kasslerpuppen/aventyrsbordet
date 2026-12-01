@@ -1,0 +1,31 @@
+{
+  "checked_revision": "5cc7e7cf6d691ef95de79ddaf335f7164a2001a1",
+  "html_sha256": "805eee17d162fef25edc8347ef606f2bcbd72b07047db6af0f07c30f62f3112e",
+  "html_matches_baseline": true,
+  "dist_matches_baseline": true,
+  "dist_files_checked": 48,
+  "adapter_matches_baseline": true,
+  "audit_matches_baseline": true,
+  "saved_jsonl_records": 2684,
+  "saved_jsonl_records_with_issues": 0,
+  "baseline_regenerated": false,
+  "baseline_files": {
+    "BASELINE_REPORT.md": "8c1bb8eadc1b1a66f22c2d6e6fd98f69a92d453ca44423789c07f1268e8beabc",
+    "SANITYCHECK.md": "6cd61dc5a54efa1ce5c2792c4ac3eb1fee9278c7a0d0956862c95467d590d43e",
+    "adapter-tests.log": "cc101feda1d600283c63caa46123924989af1d4b8e9a052f5074046528757eab",
+    "audit.json": "40214d3a2105faf172eb5c99813ef25a66ba020dd04eb871001a9159ed4be902",
+    "regression-tests.log": "ce2d7b4e82729973f7fbba2f0893eeb4cf878d9fe4f9e58e97aff4d534ec47f3",
+    "rejections.jsonl": "1f30f89264c315c87d15f2b2f0e669d777da63a6d2bf6961b1c2f0bfa47102fc",
+    "results.jsonl.xz": "8edc4e94e2b64fa12e39696ff802d1ad3963e6e856c8d53a994a99f70412acdf",
+    "sanity-samples.json": "131a52d2633548333b3105f7a0088bdd138e992a266fa11135966371d3e04194",
+    "source-manifest.json": "9a5ee8526cc3fd8cc88788cccf85061f658abe7fbba5040854e3b7036b558a7e",
+    "summary.json": "2106bf66e77af6894f651dcf748444420ba686f193f21906dee7cae465ef74ef",
+    "verification.json": "1e685735566b3f349a816348901aa7f0bb73490469134ad046dfe46838103647"
+  },
+  "repository": {
+    "project_id": "appgprj_6b0c3a7e610081919b08c0f7b95af3bd",
+    "remote_url": "https://git.chatgpt-team.site/2877bf04-76c2-40c8-a0c3-8d83eca16d7b/appgprj_6b0c3a7e610081919b08c0f7b95af3bd.git",
+    "branch": "experiment/miljo-motstand",
+    "checked_revision": "5cc7e7cf6d691ef95de79ddaf335f7164a2001a1"
+  }
+}

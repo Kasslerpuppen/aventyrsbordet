@@ -4,6 +4,9 @@ Kräver Node.js 24+ och Python 3, inga extra paket eller nätanslutningar.
 
 ## Börja här
 
+Vid ny konversation: börja med HANDOFF.md och kontrollera att rätt gren och
+Kontrollversion 3 används. Aktuellt testkvitto finns i PROJECT_STATE.md.
+
 Läs PROJECT_STATE.md först. Läs endast berörd del av ARCHITECTURE.md,
 DESIGN_RULES.md och senast relevanta CHANGELOG-post. Använd installerade
 `aventyrsklubben-utveckling`, `aventyrsklubben-test` och
