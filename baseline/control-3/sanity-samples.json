@@ -1,0 +1,1657 @@
+[
+  {
+    "seed": "baseline-01",
+    "config": {
+      "skeleton": "dependency",
+      "environment": "canal",
+      "resistance": "profiteer",
+      "first": "water_supply",
+      "second": "village_pump"
+    },
+    "start": "Brunnsvakten Nesor Molnrygg behöver en flatbottnad lastpråm för att leverera sex tunnor med rent dricksvatten. Hantverkarna håller brunnens spruckna infattning stadig medan vatten hämtas. De behövs här tills byn har vatten eller någon säkrat infattningen. Pumpmästaren Valel behöver två pumpkunniga hantverkare för att återställa byns vattenpump. Reservaxeln och fästena ligger lastade på transporten. De måste hållas rena och torra, och det saknas ett rent underlag att lasta av på. Transporten blir ledig när delarna monterats eller lagts i säkert förvar.",
+    "goal": "Fyll byns vattenförråd med 120 liter rent dricksvatten. Få byns vattenpump att fungera igen.",
+    "cause": null,
+    "opposition": [
+      "Vattenhandlaren Klikba Låsvän tjänar på bristen på rent dricksvatten och har spärrat hämtningen vid Reservbrunnen.",
+      "Handlaren begär 20 silver för att dra tillbaka vakterna. Vakterna är betalda för att avvisa folk, inte för att riskera livet. Den låga strandremsan bakom brunnsskjulet går runt bevakningen. På strandremsan måste lasten bäras över hala stenar; klirret från tunnorna hörs upp till bryggan."
+    ],
+    "observations": [
+      {
+        "site": "entry",
+        "see": "Sex fyllda 20-literstunnor står vid brunnen. Två hantverkare håller den spruckna infattningen stadig medan vatten hämtas. Brunnsvakten sköter upptappningen. Ingen har fria händer att resa en fast stöttning med reglarna och repet som ligger bredvid. Reservbrunnen ligger vid kanalens östra brygga. Bypumpen och vattenförrådet ligger vid bytorget på västra stranden. Fyra vakter bevakar landgången till brunnsbryggan. Vattenhandlaren Klikba Låsvän står bakom dem."
+      },
+      {
+        "site": "control",
+        "see": "Pumpens gamla axel ligger i två delar. Reservaxeln och nya fästen är fortfarande lastade på transporten. Delarna är för tunga för pumpmästaren ensam. Rena plankor, två stenbockar och en oljeduk ligger staplade vid väggen. Vattenförrådet och sex tomma 20-literstunnor finns intill pumpen. En stormpresenning, grova stöttor och två långa rep ligger i en egen hög."
+      },
+      {
+        "site": "witness",
+        "see": "Dragmärken längs strandkanten leder mot Den gamla lastkajen. Pråmägaren Shaar Saltvinge pekar ut platsen där lastpråmen väntar."
+      },
+      {
+        "site": "source",
+        "see": "Drivande timmer har kilat fast porten i slussrännan. Bark och färska skavmärken syns längs porten."
+      },
+      {
+        "site": "reserve",
+        "see": "En flatbottnad lastpråm väntar här. Hela lasten får plats. Ägaren följer med och sköter transporten."
+      }
+    ],
+    "actions": [
+      {
+        "id": "releaseA",
+        "label": "Stötta brunnen så att hantverkarna kan gå",
+        "action": "Använd de två reglarna och repet vid Reservbrunnen för att låsa infattningen. Be brunnsvakten Nesor Molnrygg prova stöttningen och släppa iväg hantverkarna.",
+        "cost": "Reglarna och repet blir kvar som stöttor och kan inte användas någon annanstans.",
+        "requires": {
+          "aAvailable": false,
+          "releaseAAllowed": true
+        },
+        "effects": {
+          "aAvailable": true,
+          "pressureActive": false
+        }
+      },
+      {
+        "id": "releaseB",
+        "label": "Lasta av pumpdelarna på en säker plats",
+        "action": "Lägg de rena plankorna på stenbockarna vid Bypumpen. Lyft av delarna från lastpråmen och täck dem med oljeduken. Be pumpmästaren Valel lämna transporten till gruppen.",
+        "cost": "Två personer behövs till lyftet. Plankorna, bockarna och oljeduken binds till förvaringen tills delarna monterats.",
+        "requires": {
+          "bAvailable": false
+        },
+        "effects": {
+          "bAvailable": true,
+          "pressureActive": false
+        }
+      },
+      {
+        "id": "workA",
+        "label": "Leverera sex tunnor med rent dricksvatten",
+        "action": "För sex tunnor med rent dricksvatten från reservbrunnen till byns gemensamma vattenförråd med en flatbottnad lastpråm från pumpmästaren Valel.",
+        "cost": "Lasten behöver lastas, föras fram och tas emot.",
+        "requires": {
+          "peopleExposed": true,
+          "bAvailable": true,
+          "aAccess": true
+        },
+        "effects": {
+          "peopleExposed": false,
+          "aAvailable": true,
+          "pressureActive": false
+        }
+      },
+      {
+        "id": "workB",
+        "label": "Återställa byns vattenpump",
+        "action": "Byt den skadade delen på byns vattenpump med hjälp av två pumpkunniga hantverkare från brunnsvakten Nesor Molnrygg. Använd en reservaxel och nya fästen och prova funktionen efter monteringen.",
+        "cost": "Reservaxeln och de nya fästena används vid monteringen.",
+        "requires": {
+          "partnerWaiting": true,
+          "aAvailable": true,
+          "bStock": true,
+          "bAccess": true
+        },
+        "effects": {
+          "partnerWaiting": false,
+          "bAvailable": true,
+          "pressureActive": false,
+          "bStock": false
+        }
+      },
+      {
+        "id": "clear",
+        "label": "Säkra reservens passage",
+        "action": "Avlasta porten i slussrännan med strandlinor och lossa timret från säkert läge. Kontrollera strömmen innan en flatbottnad lastpråm förs igenom. Tillgängliga redskap: båtshakar, förtöjningslinor och en strandvinsch.",
+        "cost": "Två personer arbetar med redskapen vid passagen.",
+        "requires": {
+          "routeBlocked": true
+        },
+        "effects": {
+          "routeBlocked": false
+        }
+      },
+      {
+        "id": "detour",
+        "label": "Ordna en annan väg för reserven",
+        "action": "Loda den äldre rännan runt ön och dra pråmen den vägen.",
+        "cost": "Gruppen röjer och provar omvägen tillsammans med pråmägaren Shaar Saltvinge.",
+        "requires": {
+          "routeBlocked": true
+        },
+        "effects": {
+          "routeBlocked": false
+        }
+      },
+      {
+        "id": "reserveA",
+        "label": "Använd en flatbottnad lastpråm för att leverera sex tunnor med rent dricksvatten",
+        "action": "Avtala med pråmägaren Shaar Saltvinge. Ägaren vill ha 10 silver för lånet, eller hjälp med taket en halv dag efteråt. För sex tunnor med rent dricksvatten från reservbrunnen till byns gemensamma vattenförråd med en flatbottnad lastpråm med pråmägaren Shaar Saltvinge.",
+        "cost": "Ägaren vill ha 10 silver för lånet, eller hjälp med taket en halv dag efteråt.",
+        "requires": {
+          "peopleExposed": true,
+          "reserveAvailable": true,
+          "routeBlocked": false,
+          "aAccess": true
+        },
+        "effects": {
+          "peopleExposed": false,
+          "aAvailable": true,
+          "reserveAvailable": false,
+          "needSecured": true,
+          "pressureActive": false
+        }
+      },
+      {
+        "id": "localA",
+        "label": "Fyll vattenförrådet från den lagade pumpen",
+        "action": "Fyll de sex tomma 20-literstunnorna vid Bypumpen och rulla dem till förrådet intill. Låt byborna ta emot vattnet.",
+        "cost": "Två personer behöver hjälpa till att pumpa, fylla och rulla tunnorna.",
+        "requires": {
+          "peopleExposed": true,
+          "partnerWaiting": false,
+          "bAccess": true
+        },
+        "effects": {
+          "peopleExposed": false,
+          "aAvailable": true,
+          "pressureActive": false
+        }
+      },
+      {
+        "id": "resistance-deal",
+        "label": "Förhandla bort bevakningen",
+        "action": "Tala med vattenhandlaren Klikba Låsvän vid landgången till brunnsbryggan. Utgångskravet är 20 silver. Vakterna vill slippa våld; deras tvekan kan användas för att få ner priset eller få dem att lämna uppdraget.",
+        "cost": "Betala den överenskomna summan eller notera den eftergift som fick vakterna att gå.",
+        "requires": {
+          "resistanceActive": true
+        },
+        "effects": {
+          "resistanceActive": false,
+          "aAccess": true
+        }
+      },
+      {
+        "id": "resistance-break_blockade",
+        "label": "Ta sig runt eller bryta bevakningen",
+        "action": "Använd den låga strandremsan bakom brunnsskjulet för att föra ut lasten, eller få de fyra vakterna att lämna landgången till brunnsbryggan. På strandremsan måste lasten bäras över hala stenar; klirret från tunnorna hörs upp till bryggan.",
+        "cost": "En upptäckt kan leda till strid. Vid en konfrontation lämnar vakterna hellre platsen än slåss till sista man.",
+        "requires": {
+          "resistanceActive": true
+        },
+        "effects": {
+          "resistanceActive": false,
+          "aAccess": true
+        }
+      }
+    ],
+    "npcs": [
+      {
+        "role": "guide",
+        "name": "Nesor Molnrygg",
+        "goal": "Fyll byns vattenförråd med 120 liter rent dricksvatten.",
+        "pressure": "Vid anklagelser blir personen tyst. Respekt för ett löfte får samtalet att öppna sig."
+      },
+      {
+        "role": "opponent",
+        "name": "Valel",
+        "goal": "Få byns vattenpump att fungera igen.",
+        "pressure": "Försök byta information mot en utväg. Ställ en lojalitetsfråga innan något känsligt avslöjas."
+      },
+      {
+        "role": "witness",
+        "name": "Shaar Saltvinge",
+        "goal": "Vill få betalt eller hjälp i utbyte mot transporten.",
+        "pressure": "Vid anklagelser blir personen tyst. Respekt för ett löfte får samtalet att öppna sig."
+      },
+      {
+        "role": "antagonist",
+        "name": "Klikba Låsvän",
+        "goal": "Vattenhandlaren Klikba Låsvän tjänar på bristen på rent dricksvatten och har spärrat hämtningen vid Reservbrunnen.",
+        "pressure": "Vid anklagelser blir personen tyst. Respekt för ett löfte får samtalet att öppna sig."
+      }
+    ]
+  },
+  {
+    "seed": "baseline-01",
+    "config": {
+      "skeleton": "missing_person",
+      "environment": "canal",
+      "cause": "hiding",
+      "resistance": "profiteer",
+      "identifier": "Slumpa",
+      "trail": "Slumpa",
+      "object": "Slumpa"
+    },
+    "start": "Izzak Skifferkrok har varit försvunnen sedan igår och sågs senast vid den brustna kajen. Personen bar en vinröd halsduk och hade en kopparlykta med blått glas med sig. Syskonet Dikik Låsvän visar gruppen platsen och ber dem ta reda på vad som har hänt.",
+    "goal": "Hitta Izzak Skifferkrok och hjälp personen levande till den höga kajen.",
+    "cause": {
+      "truth": "Izzak Skifferkrok gömmer sig i det sjunkna klockrummet efter att ha märkt att någon följde efter. Personen är oskadd och kan röra sig fritt.",
+      "rule": "En öppen återfärd kan visa förföljaren var personen finns. En dold väg eller en avledningsmanöver ger personen ett skäl att följa med. Hot och tvång får personen att dra sig undan igen.",
+      "wish": "Vill nå den höga kajen utan att bli förföljd. Kan beskriva den gestalt som syntes bakom på vägen och hjälpa till att välja en dold återväg.",
+      "aftermath": "Vem som följde efter och varför är ännu oklart. Personen kan själv välja vem som ska få veta vad som hände."
+    },
+    "opposition": [
+      "Gravplundraren Men Löfte är ute efter kopparlyktan men vågar inte gå in i det sjunkna klockrummet. Fyra medhjälpare håller den smala leden mellan de sjunkna taken och tänker ta kopparlyktan från den som kommer ut.",
+      "Rivalen erbjuder fri passage om gruppen lämnar ifrån sig kopparlyktan efter räddningen. Medhjälparna vill ha byte och överlever hellre än håller ställningen till sista man. Linan måste säkras i två hela muröglor. Trappans nedersta steg har lossnat; en person behöver ta sig upp först och hjälpa de andra."
+    ],
+    "observations": [
+      {
+        "site": "entry",
+        "see": "Vid förtöjningsringen har en vinröd tråd fastnat. En låg roddbåt med två åror ligger vid den höga delen av kajen."
+      },
+      {
+        "site": "outlook",
+        "see": "Svart vatten står mellan husgavlarna. En smal led löper mellan de sjunkna taken till ett klocktorn med en torr övervåning."
+      },
+      {
+        "site": "passage",
+        "see": "Svart vatten står mellan husgavlarna. En smal led löper mellan de sjunkna taken till ett klocktorn med en torr övervåning. Spåren gör en tvär vändning bakom en sten och fortsätter först när leden inte längre syns från vägen. Gravplundraren Men Löfte är ute efter kopparlyktan men vågar inte gå in i det sjunkna klockrummet. Fyra medhjälpare håller den smala leden mellan de sjunkna taken och tänker ta kopparlyktan från den som kommer ut. Två står på vattenportens avsats, två bevakar leden från ett sjunket tak. Ingen av dem har ännu nått Izzak Skifferkrok."
+      },
+      {
+        "site": "refuge",
+        "see": "Övervåningen ligger ovanför vattenlinjen. Murrester delar rummet i två, och ett öppet fönster vetter mot kajerna."
+      },
+      {
+        "site": "safe",
+        "see": "Här kan gruppen vila och lämna över en räddad person till de närstående."
+      }
+    ],
+    "actions": [
+      {
+        "id": "track",
+        "label": "Följ spåren från platsen där personen sågs senast",
+        "action": "Fram till den yttre bryggan finns vinröda trådar längs vägen. Från bryggan syns den öppna vattenleden mot det sjunkna klockrummet. Resterna sitter på pålar och förtöjningsringar längs vattenleden.",
+        "cost": "Spårandet syns för andra som följer efter.",
+        "requires": {
+          "routeKnown": false
+        },
+        "effects": {
+          "routeKnown": true
+        }
+      },
+      {
+        "id": "witness",
+        "label": "Fråga vittnet",
+        "action": "Liaira Naerthel kände igen den vinröda halsduken när någon gick in genom tornets vattenport. Därifrån går en trappa till det sjunkna klockrummet. Be vittnet peka ut vägen från utsikten.",
+        "cost": "Vittnet vill veta vad gruppen hittar, men håller inte inne med den grundläggande uppgiften.",
+        "requires": {
+          "routeKnown": false
+        },
+        "effects": {
+          "routeKnown": true
+        }
+      },
+      {
+        "id": "overlook",
+        "label": "Undersök platsen från utsikten",
+        "action": "Från takresten går det att urskilja den vinröda halsduken genom övervåningens fönster i det sjunkna klockrummet. En utvändig trappa når samma våning. Jämför utsikten med stigarna och ingångarna.",
+        "cost": "Utsikten är exponerad. Någon vid platsen kan se dem lika tydligt.",
+        "requires": {
+          "routeKnown": false
+        },
+        "effects": {
+          "routeKnown": true
+        }
+      },
+      {
+        "id": "alternate",
+        "label": "Säkra vägen runt den vanliga ingången",
+        "action": "Fäst en ledlina längs den skyddade bakrännan och ta den lilla båten till tornets utvändiga trappa. Där kan gruppen lägga till utan att passera vattenporten. Linan måste säkras i två hela muröglor. Trappans nedersta steg har lossnat; en person behöver ta sig upp först och hjälpa de andra.",
+        "cost": "Gruppen behöver rep och någon som kan gå först och säkra vägen.",
+        "requires": {
+          "routeKnown": true,
+          "routeProtected": false
+        },
+        "effects": {
+          "aAccess": true,
+          "routeProtected": true
+        }
+      },
+      {
+        "id": "find",
+        "label": "Ta sig in och hitta personen",
+        "action": "Följ den öppna eller förberedda vägen till det sjunkna klockrummet. Undersök rummen och nå fram till Izzak Skifferkrok.",
+        "cost": "Den som går först behöver kunna dra sig tillbaka. Linan måste säkras i två hela muröglor. Trappans nedersta steg har lossnat; en person behöver ta sig upp först och hjälpa de andra.",
+        "requires": {
+          "routeKnown": true,
+          "aAccess": true,
+          "partnerWaiting": true
+        },
+        "effects": {
+          "partnerWaiting": false,
+          "proofKnown": true
+        }
+      },
+      {
+        "id": "return",
+        "label": "Hjälp personen tillbaka till säkerhet",
+        "action": "Låt Izzak Skifferkrok följa med av egen vilja. Hjälp personen längs den öppna eller förberedda återvägen till den höga kajen och lämna över till Dikik Låsvän.",
+        "cost": "En skadad eller utmattad person kan behöva bäras. Avdela hjälp i stället för att lämna personen ensam.",
+        "requires": {
+          "partnerWaiting": false,
+          "personFree": true,
+          "bAccess": true,
+          "peopleExposed": true
+        },
+        "effects": {
+          "peopleExposed": false
+        }
+      },
+      {
+        "id": "guide",
+        "label": "Låt vittnet hjälpa till att säkra omvägen",
+        "action": "Be Liaira Naerthel följa med och visa vägen. Fäst en ledlina längs den skyddade bakrännan och ta den lilla båten till tornets utvändiga trappa. Där kan gruppen lägga till utan att passera vattenporten.",
+        "cost": "Vittnet följer med och riskerar samma faror som gruppen. Linan måste säkras i två hela muröglor. Trappans nedersta steg har lossnat; en person behöver ta sig upp först och hjälpa de andra.",
+        "requires": {
+          "releaseAAllowed": true,
+          "routeProtected": false
+        },
+        "effects": {
+          "routeKnown": true,
+          "routeProtected": true,
+          "aAccess": true
+        }
+      },
+      {
+        "id": "resistance-deal",
+        "label": "Spela ut rivalen och medhjälparna",
+        "action": "Tala med gravplundraren Men Löfte från skydd vid den smala leden mellan de sjunkna taken. Kopparlyktan är priset för fri passage. Gruppen kan erbjuda föremålet, visa varför det vore farligt att ta det eller få medhjälparna att överge rivalen.",
+        "cost": "Ett löfte om kopparlyktan behöver hållas eller få följder. En bluff kan upptäckas när rivalen går in.",
+        "requires": {
+          "resistanceActive": true
+        },
+        "effects": {
+          "resistanceActive": false,
+          "aAccess": true
+        }
+      },
+      {
+        "id": "resistance-break_blockade",
+        "label": "Bryta eller smita förbi rivalens ställning",
+        "action": "Använd skydd och den alternativa vägen, eller driv bort de fyra medhjälparna från den smala leden mellan de sjunkna taken. Två står på vattenportens avsats, två bevakar leden från ett sjunket tak.",
+        "cost": "En strid eller upptäckt kan skada gruppen och göra en senare återfärd farligare.",
+        "requires": {
+          "resistanceActive": true
+        },
+        "effects": {
+          "resistanceActive": false,
+          "aAccess": true
+        }
+      }
+    ],
+    "npcs": [
+      {
+        "role": "target",
+        "name": "Izzak Skifferkrok",
+        "goal": "Vill nå den höga kajen utan att bli förföljd. Kan beskriva den gestalt som syntes bakom på vägen och hjälpa till att välja en dold återväg.",
+        "pressure": "Vid hot söker personen närmaste utgång. Konkret hjälp gör svaren raka och generösa."
+      },
+      {
+        "role": "sibling",
+        "name": "Dikik Låsvän",
+        "goal": "Vill få hem Izzak Skifferkrok och veta vad som har hänt.",
+        "pressure": "Kräv konkreta bevis vid press. Ett kontrollerbart faktum väger tyngre än smicker."
+      },
+      {
+        "role": "witness",
+        "name": "Liaira Naerthel",
+        "goal": "Vill hjälpa gruppen hitta en säker väg till Izzak Skifferkrok.",
+        "pressure": "Kräv konkreta bevis vid press. Ett kontrollerbart faktum väger tyngre än smicker."
+      },
+      {
+        "role": "antagonist",
+        "name": "Men Löfte",
+        "goal": "Vill komma över kopparlyktan.",
+        "pressure": "Vid hot söker personen närmaste utgång. Konkret hjälp gör svaren raka och generösa."
+      }
+    ]
+  },
+  {
+    "seed": "baseline-01",
+    "config": {
+      "skeleton": "missing_person",
+      "environment": "canal",
+      "cause": "echo",
+      "resistance": "storm",
+      "identifier": "Slumpa",
+      "trail": "Slumpa",
+      "object": "Slumpa"
+    },
+    "start": "Izzak Skifferkrok har varit försvunnen sedan igår och sågs senast vid den brustna kajen. Personen bar en vinröd halsduk. Syskonet Dikik Låsvän visar gruppen platsen och ber dem ta reda på vad som har hänt.",
+    "goal": "Hitta Izzak Skifferkrok och hjälp personen levande till den höga kajen.",
+    "cause": {
+      "truth": "Izzak Skifferkrok sitter vid en liten bronsklocka i det sjunkna klockrummet. Vid varje slag svarar personen någon som ingen annan kan se. Den döda röst som hörs är ett eko som bronsklockan skapar.",
+      "rule": "Varje hörbart klockslag lockar den som hör det tillbaka till bronsklockan. När kläppen hålls stilla tystnar rösten och personen blir klar i huvudet. Den som inte hör klangen påverkas inte. Bronsklockan kan inte tala utan kläppslag.",
+      "wish": "Vill höra rösten en sista gång men kan be om hjälp när klockan tystnar. Vet att en levande persons röst låter annorlunda än de upprepade ropen.",
+      "aftermath": "Bronsklockan fortsätter locka om den lämnas med fri kläpp. Att binda eller ta bort kläppen hindrar fler från att fångas."
+    },
+    "opposition": [
+      "Vinden driver korta, branta vågor mot bryggorna. Gruppen kan hinna fram och tillbaka före ovädret, eller förbereda skyddade vägar in och ut.",
+      "Genomförda insatser för tiden framåt. Efter 30 minuter tilltar vinden, efter 90 stängs en oskyddad återväg och efter 150 även den oskyddade vägen in. Vid parallellt arbete registreras bara tid som ännu inte räknats."
+    ],
+    "observations": [
+      {
+        "site": "entry",
+        "see": "Vid förtöjningsringen har en vinröd tråd fastnat. En låg roddbåt med två åror ligger vid den höga delen av kajen."
+      },
+      {
+        "site": "outlook",
+        "see": "Svart vatten står mellan husgavlarna. En smal led löper mellan de sjunkna taken till ett klocktorn med en torr övervåning."
+      },
+      {
+        "site": "passage",
+        "see": "Svart vatten står mellan husgavlarna. En smal led löper mellan de sjunkna taken till ett klocktorn med en torr övervåning. En bekant röst ropar två gånger med exakt samma tonfall. Mellan ropen hörs ett svagt kläppslag, även när vinden ligger stilla. Vinden driver korta, branta vågor mot bryggorna. Gruppen kan hinna fram och tillbaka före ovädret, eller förbereda skyddade vägar in och ut. Svart vatten står mellan husgavlarna. En smal led löper mellan de sjunkna taken till ett klocktorn med en torr övervåning."
+      },
+      {
+        "site": "refuge",
+        "see": "Övervåningen ligger ovanför vattenlinjen. Murrester delar rummet i två, och ett öppet fönster vetter mot kajerna."
+      },
+      {
+        "site": "safe",
+        "see": "Här kan gruppen vila och lämna över en räddad person till de närstående."
+      }
+    ],
+    "actions": [
+      {
+        "id": "track",
+        "label": "Följ spåren från platsen där personen sågs senast",
+        "action": "Fram till den yttre bryggan finns vinröda trådar längs vägen. Från bryggan syns den öppna vattenleden mot det sjunkna klockrummet. Resterna sitter på pålar och förtöjningsringar längs vattenleden.",
+        "cost": "Spårandet syns för andra som följer efter.",
+        "requires": {
+          "routeKnown": false
+        },
+        "effects": {
+          "routeKnown": true
+        }
+      },
+      {
+        "id": "witness",
+        "label": "Fråga vittnet",
+        "action": "Liaira Naerthel kände igen den vinröda halsduken när någon gick in genom tornets vattenport. Därifrån går en trappa till det sjunkna klockrummet. Be vittnet peka ut vägen från utsikten.",
+        "cost": "Vittnet vill veta vad gruppen hittar, men håller inte inne med den grundläggande uppgiften.",
+        "requires": {
+          "routeKnown": false
+        },
+        "effects": {
+          "routeKnown": true
+        }
+      },
+      {
+        "id": "overlook",
+        "label": "Undersök platsen från utsikten",
+        "action": "Från takresten går det att urskilja den vinröda halsduken genom övervåningens fönster i det sjunkna klockrummet. En utvändig trappa når samma våning. Jämför utsikten med stigarna och ingångarna.",
+        "cost": "Utsikten är exponerad. Någon vid platsen kan se dem lika tydligt.",
+        "requires": {
+          "routeKnown": false
+        },
+        "effects": {
+          "routeKnown": true
+        }
+      },
+      {
+        "id": "alternate",
+        "label": "Säkra vägen runt den vanliga ingången",
+        "action": "Fäst en ledlina längs den skyddade bakrännan och ta den lilla båten till tornets utvändiga trappa. Där kan gruppen lägga till utan att passera vattenporten. Linan måste säkras i två hela muröglor. Trappans nedersta steg har lossnat; en person behöver ta sig upp först och hjälpa de andra.",
+        "cost": "Gruppen behöver rep och någon som kan gå först och säkra vägen.",
+        "requires": {
+          "routeKnown": true,
+          "routeProtected": false
+        },
+        "effects": {
+          "aAccess": true,
+          "routeProtected": true
+        }
+      },
+      {
+        "id": "find",
+        "label": "Ta sig in och hitta personen",
+        "action": "Följ den öppna eller förberedda vägen till det sjunkna klockrummet. Undersök rummen och nå fram till Izzak Skifferkrok.",
+        "cost": "Den som går först behöver kunna dra sig tillbaka. Linan måste säkras i två hela muröglor. Trappans nedersta steg har lossnat; en person behöver ta sig upp först och hjälpa de andra.",
+        "requires": {
+          "routeKnown": true,
+          "aAccess": true,
+          "partnerWaiting": true
+        },
+        "effects": {
+          "partnerWaiting": false,
+          "proofKnown": true
+        }
+      },
+      {
+        "id": "return",
+        "label": "Hjälp personen tillbaka till säkerhet",
+        "action": "Låt Izzak Skifferkrok följa med av egen vilja. Hjälp personen längs den öppna eller förberedda återvägen till den höga kajen och lämna över till Dikik Låsvän.",
+        "cost": "En skadad eller utmattad person kan behöva bäras. Avdela hjälp i stället för att lämna personen ensam.",
+        "requires": {
+          "partnerWaiting": false,
+          "personFree": true,
+          "bAccess": true,
+          "peopleExposed": true
+        },
+        "effects": {
+          "peopleExposed": false
+        }
+      },
+      {
+        "id": "guide",
+        "label": "Låt vittnet hjälpa till att säkra omvägen",
+        "action": "Be Liaira Naerthel följa med och visa vägen. Fäst en ledlina längs den skyddade bakrännan och ta den lilla båten till tornets utvändiga trappa. Där kan gruppen lägga till utan att passera vattenporten.",
+        "cost": "Vittnet följer med och riskerar samma faror som gruppen. Linan måste säkras i två hela muröglor. Trappans nedersta steg har lossnat; en person behöver ta sig upp först och hjälpa de andra.",
+        "requires": {
+          "releaseAAllowed": true,
+          "routeProtected": false
+        },
+        "effects": {
+          "routeKnown": true,
+          "routeProtected": true,
+          "aAccess": true
+        }
+      },
+      {
+        "id": "cause-silence",
+        "label": "Håll kläppen i bronsklockan stilla",
+        "action": "Nå bronsklockan utan att slå till den. Bind eller ta loss kläppen och tala med Izzak Skifferkrok när rösten tystnat.",
+        "cost": "Ett oavsiktligt slag lockar även hjälparen närmare. En annan person bör hålla en ledlina utanför klockans räckhåll.",
+        "requires": {
+          "partnerWaiting": false,
+          "personFree": false
+        },
+        "effects": {
+          "personFree": true,
+          "causeDanger": false
+        }
+      },
+      {
+        "id": "cause-deafen",
+        "label": "Ta personen bortom klangen",
+        "action": "Dämpa allas hörsel med tyg och använd en ledlina. Låt Izzak Skifferkrok prova att röra sig när klangen inte längre hörs och led personen ut ur rummet utan att släppa hörselskyddet.",
+        "cost": "Gruppen kan inte höra varningar under förflyttningen. Bronsklockan lämnas verksam om ingen också binder kläppen.",
+        "requires": {
+          "partnerWaiting": false,
+          "personFree": false
+        },
+        "effects": {
+          "personFree": true,
+          "causeDanger": true
+        }
+      },
+      {
+        "id": "resistance-shelter_work",
+        "label": "Säkra en skyddad återväg",
+        "action": "Säkra den utvändiga trappan och för en ledlina till en låg båt i bakrännan. Förtöj båten i lä, så att Izzak Skifferkrok kan tas ut genom övervåningens fönster.",
+        "cost": "Två rep binds till trappan och båten. En person behöver stanna i båten under överföringen.",
+        "requires": {
+          "workProtected": false,
+          "partnerWaiting": false
+        },
+        "effects": {
+          "workProtected": true,
+          "bAccess": true
+        }
+      },
+      {
+        "id": "resistance-secure_route",
+        "label": "Säkra en skyddad väg in",
+        "action": "Dra båten genom bakrännan i lä av den höga muren. Fäst ledlinor där strömmen går över de sjunkna taken.",
+        "cost": "En person måste vada först med säkerhetslina. Gruppen riskerar att tappa utrustning i det svarta vattnet.",
+        "requires": {
+          "routeProtected": false,
+          "routeKnown": true
+        },
+        "effects": {
+          "routeProtected": true,
+          "aAccess": true
+        }
+      }
+    ],
+    "npcs": [
+      {
+        "role": "target",
+        "name": "Izzak Skifferkrok",
+        "goal": "Vill höra rösten en sista gång men kan be om hjälp när klockan tystnar. Vet att en levande persons röst låter annorlunda än de upprepade ropen.",
+        "pressure": "Vid hot söker personen närmaste utgång. Konkret hjälp gör svaren raka och generösa."
+      },
+      {
+        "role": "sibling",
+        "name": "Dikik Låsvän",
+        "goal": "Vill få hem Izzak Skifferkrok och veta vad som har hänt.",
+        "pressure": "Kräv konkreta bevis vid press. Ett kontrollerbart faktum väger tyngre än smicker."
+      },
+      {
+        "role": "witness",
+        "name": "Liaira Naerthel",
+        "goal": "Vill hjälpa gruppen hitta en säker väg till Izzak Skifferkrok.",
+        "pressure": "Kräv konkreta bevis vid press. Ett kontrollerbart faktum väger tyngre än smicker."
+      }
+    ]
+  },
+  {
+    "seed": "baseline-01",
+    "config": {
+      "skeleton": "dependency",
+      "environment": "road",
+      "resistance": "storm",
+      "first": "water_supply",
+      "second": "village_pump"
+    },
+    "start": "Brunnsvakten Nesor Molnrygg behöver en hästdragen lastvagn för att leverera sex tunnor med rent dricksvatten. Hantverkarna håller brunnens spruckna infattning stadig medan vatten hämtas. De behövs här tills byn har vatten eller någon säkrat infattningen. Pumpmästaren Valel behöver två pumpkunniga hantverkare för att återställa byns vattenpump. Reservaxeln och fästena ligger lastade på transporten. De måste hållas rena och torra, och det saknas ett rent underlag att lasta av på. Transporten blir ledig när delarna monterats eller lagts i säkert förvar.",
+    "goal": "Fyll byns vattenförråd med 120 liter rent dricksvatten. Få byns vattenpump att fungera igen.",
+    "cause": null,
+    "opposition": [
+      "En storm närmar sig. Arbetet och färdvägen behöver skyddas var för sig om hjälpen inte hinner fram före ovädret.",
+      "Räkna tid för genomförda insatser. Om gruppen delar upp sig arbetar lagen samtidigt: ange den tid som ännu inte registrerats. En insats vars hela tidsåtgång redan räknats parallellt får 0 extra minuter. Första varningen kommer efter 30 minuter, arbetsplatsen utsätts efter 90 och den vanliga transportvägen stängs efter 150."
+    ],
+    "observations": [
+      {
+        "site": "entry",
+        "see": "Sex fyllda 20-literstunnor står vid brunnen. Två hantverkare håller den spruckna infattningen stadig medan vatten hämtas. Brunnsvakten sköter upptappningen. Ingen har fria händer att resa en fast stöttning med reglarna och repet som ligger bredvid. Reservbrunnen ligger en kilometer upp längs bäcken. Bypumpen och vattenförrådet står vid bytorget."
+      },
+      {
+        "site": "control",
+        "see": "Pumpens gamla axel ligger i två delar. Reservaxeln och nya fästen är fortfarande lastade på transporten. Delarna är för tunga för pumpmästaren ensam. Rena plankor, två stenbockar och en oljeduk ligger staplade vid väggen. Vattenförrådet och sex tomma 20-literstunnor finns intill pumpen. En stormpresenning, grova stöttor och två långa rep ligger i en egen hög."
+      },
+      {
+        "site": "witness",
+        "see": "Hjulspår leder mot Vagnsskjulet. Åkaren Shaar Saltvinge pekar ut platsen där lastvagnen väntar."
+      },
+      {
+        "site": "source",
+        "see": "Ett lossnat murblock har slagit sönder brons träramp. Färska stenflisor ligger bland trasigt trä."
+      },
+      {
+        "site": "reserve",
+        "see": "En hästdragen lastvagn väntar här. Hela lasten får plats. Ägaren följer med och sköter transporten."
+      }
+    ],
+    "actions": [
+      {
+        "id": "releaseA",
+        "label": "Stötta brunnen så att hantverkarna kan gå",
+        "action": "Använd de två reglarna och repet vid Reservbrunnen för att låsa infattningen. Be brunnsvakten Nesor Molnrygg prova stöttningen och släppa iväg hantverkarna.",
+        "cost": "Reglarna och repet blir kvar som stöttor och kan inte användas någon annanstans.",
+        "requires": {
+          "aAvailable": false,
+          "releaseAAllowed": true
+        },
+        "effects": {
+          "aAvailable": true,
+          "pressureActive": false
+        }
+      },
+      {
+        "id": "releaseB",
+        "label": "Lasta av pumpdelarna på en säker plats",
+        "action": "Lägg de rena plankorna på stenbockarna vid Bypumpen. Lyft av delarna från lastvagnen och täck dem med oljeduken. Be pumpmästaren Valel lämna transporten till gruppen.",
+        "cost": "Två personer behövs till lyftet. Plankorna, bockarna och oljeduken binds till förvaringen tills delarna monterats.",
+        "requires": {
+          "bAvailable": false
+        },
+        "effects": {
+          "bAvailable": true,
+          "pressureActive": false
+        }
+      },
+      {
+        "id": "workA",
+        "label": "Leverera sex tunnor med rent dricksvatten",
+        "action": "För sex tunnor med rent dricksvatten från reservbrunnen till byns gemensamma vattenförråd med en hästdragen lastvagn från pumpmästaren Valel.",
+        "cost": "Lasten behöver lastas, föras fram och tas emot.",
+        "requires": {
+          "peopleExposed": true,
+          "bAvailable": true,
+          "aAccess": true
+        },
+        "effects": {
+          "peopleExposed": false,
+          "aAvailable": true,
+          "pressureActive": false
+        }
+      },
+      {
+        "id": "workB",
+        "label": "Återställa byns vattenpump",
+        "action": "Byt den skadade delen på byns vattenpump med hjälp av två pumpkunniga hantverkare från brunnsvakten Nesor Molnrygg. Använd en reservaxel och nya fästen och prova funktionen efter monteringen.",
+        "cost": "Reservaxeln och de nya fästena används vid monteringen.",
+        "requires": {
+          "partnerWaiting": true,
+          "aAvailable": true,
+          "bStock": true,
+          "bAccess": true
+        },
+        "effects": {
+          "partnerWaiting": false,
+          "bAvailable": true,
+          "pressureActive": false,
+          "bStock": false
+        }
+      },
+      {
+        "id": "clear",
+        "label": "Säkra reservens passage",
+        "action": "Säkra det lösa murverket, avlasta blocket och bygg en bärande reparation av brons träramp. Prova med en lätt last innan en hästdragen lastvagn flyttas. Tillgängliga redskap: rep, pallningsvirke och en handvinsch.",
+        "cost": "Två personer arbetar med redskapen vid passagen.",
+        "requires": {
+          "routeBlocked": true
+        },
+        "effects": {
+          "routeBlocked": false
+        }
+      },
+      {
+        "id": "detour",
+        "label": "Ordna en annan väg för reserven",
+        "action": "Ta den högre gårdsvägen runt bäcken. Flytta lastpallarna som blockerar grannens gårdsport.",
+        "cost": "Gruppen röjer och provar omvägen tillsammans med åkaren Shaar Saltvinge.",
+        "requires": {
+          "routeBlocked": true
+        },
+        "effects": {
+          "routeBlocked": false
+        }
+      },
+      {
+        "id": "reserveA",
+        "label": "Använd en hästdragen lastvagn för att leverera sex tunnor med rent dricksvatten",
+        "action": "Avtala med åkaren Shaar Saltvinge. Ägaren vill ha 10 silver för lånet, eller hjälp med taket en halv dag efteråt. För sex tunnor med rent dricksvatten från reservbrunnen till byns gemensamma vattenförråd med en hästdragen lastvagn med åkaren Shaar Saltvinge.",
+        "cost": "Ägaren vill ha 10 silver för lånet, eller hjälp med taket en halv dag efteråt.",
+        "requires": {
+          "peopleExposed": true,
+          "reserveAvailable": true,
+          "routeBlocked": false,
+          "aAccess": true
+        },
+        "effects": {
+          "peopleExposed": false,
+          "aAvailable": true,
+          "reserveAvailable": false,
+          "needSecured": true,
+          "pressureActive": false
+        }
+      },
+      {
+        "id": "localA",
+        "label": "Fyll vattenförrådet från den lagade pumpen",
+        "action": "Fyll de sex tomma 20-literstunnorna vid Bypumpen och rulla dem till förrådet intill. Låt byborna ta emot vattnet.",
+        "cost": "Två personer behöver hjälpa till att pumpa, fylla och rulla tunnorna.",
+        "requires": {
+          "peopleExposed": true,
+          "partnerWaiting": false,
+          "bAccess": true
+        },
+        "effects": {
+          "peopleExposed": false,
+          "aAvailable": true,
+          "pressureActive": false
+        }
+      },
+      {
+        "id": "resistance-shelter_work",
+        "label": "Skydda arbetsplatsen",
+        "action": "Spänn upp stormpresenningen över arbetsytan vid Bypumpen och gräv en grund ränna som leder regnvattnet bort från mekaniken.",
+        "cost": "Stormpresenningen och ett av de långa repen binds till taket. En person behöver gräva avrinningen.",
+        "requires": {
+          "workProtected": false
+        },
+        "effects": {
+          "workProtected": true,
+          "bAccess": true
+        }
+      },
+      {
+        "id": "resistance-secure_route",
+        "label": "Ordna en skyddad väg för lasten",
+        "action": "Flytta vattenlasten till den högre gårdsvägen ovanför bäcken. Be åkaren Shaar Saltvinge öppna gårdsporten och lägg plankor över det mjuka partiet vid utfarten.",
+        "cost": "Åkaren Shaar Saltvinge släpper fram lasten om gruppen flyttar undan fyra tunga lastpallar vid gårdsporten.",
+        "requires": {
+          "routeProtected": false
+        },
+        "effects": {
+          "routeProtected": true,
+          "aAccess": true
+        }
+      }
+    ],
+    "npcs": [
+      {
+        "role": "guide",
+        "name": "Nesor Molnrygg",
+        "goal": "Fyll byns vattenförråd med 120 liter rent dricksvatten.",
+        "pressure": "Vid anklagelser blir personen tyst. Respekt för ett löfte får samtalet att öppna sig."
+      },
+      {
+        "role": "opponent",
+        "name": "Valel",
+        "goal": "Få byns vattenpump att fungera igen.",
+        "pressure": "Försök byta information mot en utväg. Ställ en lojalitetsfråga innan något känsligt avslöjas."
+      },
+      {
+        "role": "witness",
+        "name": "Shaar Saltvinge",
+        "goal": "Vill få betalt eller hjälp i utbyte mot transporten.",
+        "pressure": "Vid anklagelser blir personen tyst. Respekt för ett löfte får samtalet att öppna sig."
+      }
+    ]
+  },
+  {
+    "seed": "baseline-01",
+    "config": {
+      "skeleton": "missing_person",
+      "environment": "road",
+      "cause": "collapse",
+      "resistance": "unrest",
+      "identifier": "Slumpa",
+      "trail": "Slumpa",
+      "object": "Slumpa"
+    },
+    "start": "Izzak Skifferkrok har varit försvunnen sedan igår och sågs senast vid den övervuxna vägstenen. Personen bar en vinröd halsduk och hade en silverlykta med sig. Syskonet Dikik Låsvän visar gruppen platsen och ber dem ta reda på vad som har hänt.",
+    "goal": "Hitta Izzak Skifferkrok och hjälp personen levande till kolarnas raststuga.",
+    "cause": {
+      "truth": "Ett ras har stängt den inre trappan i den övergivna kvarnen. Izzak Skifferkrok är vid medvetande på andra sidan men har fått foten klämd under en lös sten. Silverlyktan används för att knacka efter hjälp.",
+      "rule": "Stenen vilar delvis mot en sprucken bjälke. Om bjälken rubbas utan stöttning faller mer murverk. Genom öppningen i sidan kan gruppen nå personen utan att röja hela trappan.",
+      "wish": "Vill komma ut. Kan peka ut bjälken som bär muren och hjälpa till att lägga en lina runt stenen.",
+      "aftermath": "Trappan är fortfarande skadad även efter räddningen. En varning eller avspärrning kan hindra nästa besökare från att gå in där."
+    },
+    "opposition": [
+      "De närstående fruktar att Izzak Skifferkrok rövats bort. En skara med facklor och yxor samlas vid den övervuxna vägstenen. De vill bränna ut det som gömmer sig i den övergivna kvarnen.",
+      "Ett färskt livstecken kan få dem att hjälpa till med räddningen. Gruppen kan också hitta vägen genom spår eller utsikten. Skaran får ingen automatisk tidsgräns; registrera ett ingripande när det faktiskt sker."
+    ],
+    "observations": [
+      {
+        "site": "entry",
+        "see": "Vid slånbusken har en vinröd tråd fastnat. Någon har nyligen pressat sig igenom slånbuskarna vid vägstenen. De närstående fruktar att Izzak Skifferkrok rövats bort. En skara med facklor och yxor samlas vid den övervuxna vägstenen. De vill bränna ut det som gömmer sig i den övergivna kvarnen. Liaira Naerthel hålls kvar för att leda skaran. Torra risknippen ligger vid deras fötter. Ingen där vet ännu om Izzak Skifferkrok lever."
+      },
+      {
+        "site": "outlook",
+        "see": "Landsvägen böjer av genom tät skog. Bakom en igenvuxen bäckfåra står en kvarn utan hjul, med fönster som vetter mot en kal höjd."
+      },
+      {
+        "site": "passage",
+        "see": "Landsvägen böjer av genom tät skog. Bakom en igenvuxen bäckfåra står en kvarn utan hjul, med fönster som vetter mot en kal höjd. Färska stenflisor ligger i dammet. Tre knackningar hörs, följda av en paus och tre nya slag."
+      },
+      {
+        "site": "refuge",
+        "see": "Övre golvet håller längs väggarna. Mittpartiet har gett vika, men en smal avsats förbinder luckan med trappan."
+      },
+      {
+        "site": "safe",
+        "see": "Här kan gruppen vila och lämna över en räddad person till de närstående."
+      }
+    ],
+    "actions": [
+      {
+        "id": "track",
+        "label": "Följ spåren från platsen där personen sågs senast",
+        "action": "Fram till kröken i bäckfåran finns vinröda trådar längs vägen. Därifrån leder bäckfåran till den övergivna kvarnen. Resterna sitter på de grenar som hänger ut över leden.",
+        "cost": "Spårandet syns för andra som följer efter.",
+        "requires": {
+          "routeKnown": false
+        },
+        "effects": {
+          "routeKnown": true
+        }
+      },
+      {
+        "id": "witness",
+        "label": "Fråga vittnet",
+        "action": "Liaira Naerthel såg en person med den vinröda halsduken gå in genom porten till den övergivna kvarnen. Personen gick ensam. Be vittnet peka ut vägen från utsikten.",
+        "cost": "Vittnet vill veta vad gruppen hittar, men håller inte inne med den grundläggande uppgiften.",
+        "requires": {
+          "routeKnown": false
+        },
+        "effects": {
+          "routeKnown": true
+        }
+      },
+      {
+        "id": "overlook",
+        "label": "Undersök platsen från utsikten",
+        "action": "Från höjden går det att urskilja den vinröda halsduken bakom den övre luckan i den övergivna kvarnen. Ett träd har fallit mot samma gavel. Jämför utsikten med stigarna och ingångarna.",
+        "cost": "Utsikten är exponerad. Någon vid platsen kan se dem lika tydligt.",
+        "requires": {
+          "routeKnown": false
+        },
+        "effects": {
+          "routeKnown": true
+        }
+      },
+      {
+        "id": "alternate",
+        "label": "Säkra vägen runt den vanliga ingången",
+        "action": "Gå runt genom den torra bäckfårans övre del. Använd det fallna trädet vid gaveln och en ledlina för att nå kvarnens övre lucka. Trädets bark lossnar under händerna. En person måste säkra linan inifrån innan resten av gruppen klättrar upp.",
+        "cost": "Gruppen behöver rep och någon som kan gå först och säkra vägen.",
+        "requires": {
+          "routeKnown": true,
+          "routeProtected": false
+        },
+        "effects": {
+          "aAccess": true,
+          "routeProtected": true
+        }
+      },
+      {
+        "id": "find",
+        "label": "Ta sig in och hitta personen",
+        "action": "Följ den öppna eller förberedda vägen till den övergivna kvarnen. Undersök rummen och nå fram till Izzak Skifferkrok.",
+        "cost": "Den som går först behöver kunna dra sig tillbaka. Trädets bark lossnar under händerna. En person måste säkra linan inifrån innan resten av gruppen klättrar upp.",
+        "requires": {
+          "routeKnown": true,
+          "aAccess": true,
+          "partnerWaiting": true
+        },
+        "effects": {
+          "partnerWaiting": false,
+          "proofKnown": true
+        }
+      },
+      {
+        "id": "return",
+        "label": "Hjälp personen tillbaka till säkerhet",
+        "action": "Låt Izzak Skifferkrok följa med av egen vilja. Hjälp personen längs den öppna eller förberedda återvägen till kolarnas raststuga och lämna över till Dikik Låsvän.",
+        "cost": "En skadad eller utmattad person kan behöva bäras. Avdela hjälp i stället för att lämna personen ensam.",
+        "requires": {
+          "partnerWaiting": false,
+          "personFree": true,
+          "bAccess": true,
+          "peopleExposed": true
+        },
+        "effects": {
+          "peopleExposed": false
+        }
+      },
+      {
+        "id": "guide",
+        "label": "Låt vittnet hjälpa till att säkra omvägen",
+        "action": "Be Liaira Naerthel följa med och visa vägen. Gå runt genom den torra bäckfårans övre del. Använd det fallna trädet vid gaveln och en ledlina för att nå kvarnens övre lucka.",
+        "cost": "Vittnet följer med och riskerar samma faror som gruppen. Trädets bark lossnar under händerna. En person måste säkra linan inifrån innan resten av gruppen klättrar upp.",
+        "requires": {
+          "releaseAAllowed": true,
+          "routeProtected": false
+        },
+        "effects": {
+          "routeKnown": true,
+          "routeProtected": true,
+          "aAccess": true
+        }
+      },
+      {
+        "id": "cause-brace",
+        "label": "Stötta bjälken och lyft undan stenen",
+        "action": "Lås den spruckna bjälken med stöttor och lossa stenen med en hävstång. Låt Izzak Skifferkrok dra undan foten innan lasten släpps ner.",
+        "cost": "Två personer måste hålla stöttningen medan en tredje hjälper till vid stenen. Rätt underlag behöver ordnas först.",
+        "requires": {
+          "partnerWaiting": false,
+          "personFree": false
+        },
+        "effects": {
+          "personFree": true,
+          "causeDanger": true
+        }
+      },
+      {
+        "id": "cause-side",
+        "label": "Arbeta genom öppningen i sidan",
+        "action": "Ta en lina genom sidoöppningen, säkra stenen från den sidan och dra undan den från foten. Hjälp sedan Izzak Skifferkrok genom öppningen utan att belasta den skadade trappan.",
+        "cost": "En person måste krypa genom en trång öppning. Mer utrustning än en lina och ett litet verktyg får inte plats samtidigt.",
+        "requires": {
+          "partnerWaiting": false,
+          "personFree": false
+        },
+        "effects": {
+          "personFree": true,
+          "causeDanger": true
+        }
+      },
+      {
+        "id": "resistance-relief_delivery",
+        "label": "Förmedla ett färskt livstecken",
+        "action": "Be Izzak Skifferkrok lämna några trådar ur halsduken och ett personligt besked till Dikik Låsvän. Ett bud kan följa den höga stigen från kvarngaveln till den övervuxna vägstenen, utan att gå över bron. Visa tecknet, låt de närstående bekräfta beskedet och få skaran att röja återvägen i stället för att bränna platsen.",
+        "cost": "En budbärare och någon ur skaran måste följa beskedet hela vägen och ordna hjälpen.",
+        "requires": {
+          "resistanceActive": true,
+          "reliefDelivered": false,
+          "aAccess": true,
+          "proofKnown": true
+        },
+        "effects": {
+          "resistanceActive": false,
+          "reliefDelivered": true,
+          "releaseAAllowed": true,
+          "bAccess": true
+        }
+      }
+    ],
+    "npcs": [
+      {
+        "role": "target",
+        "name": "Izzak Skifferkrok",
+        "goal": "Vill komma ut. Kan peka ut bjälken som bär muren och hjälpa till att lägga en lina runt stenen.",
+        "pressure": "Vid hot söker personen närmaste utgång. Konkret hjälp gör svaren raka och generösa."
+      },
+      {
+        "role": "sibling",
+        "name": "Dikik Låsvän",
+        "goal": "Vill få hem Izzak Skifferkrok och veta vad som har hänt.",
+        "pressure": "Kräv konkreta bevis vid press. Ett kontrollerbart faktum väger tyngre än smicker."
+      },
+      {
+        "role": "witness",
+        "name": "Liaira Naerthel",
+        "goal": "Vill hjälpa gruppen hitta en säker väg till Izzak Skifferkrok.",
+        "pressure": "Kräv konkreta bevis vid press. Ett kontrollerbart faktum väger tyngre än smicker."
+      }
+    ]
+  },
+  {
+    "seed": "baseline-01",
+    "config": {
+      "skeleton": "missing_person",
+      "environment": "mountain",
+      "cause": "shadow",
+      "resistance": "profiteer",
+      "identifier": "Slumpa",
+      "trail": "Slumpa",
+      "object": "Slumpa"
+    },
+    "start": "Izzak Skifferkrok har varit försvunnen sedan igår och sågs senast vid den spruckna milstenen. Personen bar en vinröd halsduk. Syskonet Dikik Låsvän visar gruppen platsen och ber dem ta reda på vad som har hänt.",
+    "goal": "Hitta Izzak Skifferkrok och hjälp personen levande till herdens stuga.",
+    "cause": {
+      "truth": "Izzak Skifferkrok sitter levande vid silverlyktan i det övergivna vakttornet. Skuggan ligger utsträckt över golvet och hålls fast av tre järnspikar. Personen kan tala och röra armarna men inte ta sig ur ljuscirkeln.",
+      "rule": "Bindningen finns bara där ljuset från silverlyktan träffar den fastspikade skuggan. Skym ljuset och skuggan löses upp. Dra ur spikarna och bindningen bryts även om silverlyktan fortsätter lysa. Skador på kroppen frigör inte skuggan.",
+      "wish": "Vill lämna platsen och varnar för ljuset, som fångar skuggan på den som står i det. Kan visa att handen kan passera ljuscirkelns kant när ljuskällan skärmas av.",
+      "aftermath": "Silverlyktan kan fånga en ny skugga om ljuset åter träffar de kvarvarande spikarna. Gruppen kan slå ut spikarna eller ta silverlyktan med sig."
+    },
+    "opposition": [
+      "Gravplundraren Men Löfte är ute efter silverlyktan men vågar inte gå in i det övergivna vakttornet. Fyra medhjälpare håller den smala hyllan framför torntrappan och tänker ta silverlyktan från den som kommer ut.",
+      "Rivalen erbjuder fri passage om gruppen lämnar ifrån sig silverlyktan efter räddningen. Medhjälparna vill ha byte och överlever hellre än håller ställningen till sista man. Lösa stenar kan rasa över hålet. En person behöver säkra kanten och en annan ta emot inne i tornet."
+    ],
+    "observations": [
+      {
+        "site": "entry",
+        "see": "Vid törnbusken har en vinröd tråd fastnat. En smal led lämnar passet och går mot ravinens kant."
+      },
+      {
+        "site": "outlook",
+        "see": "Vinden skrapar grus över passet. Ett vakttorn står på en avsats bortom ravinen; en smal hylla och en högre getstig leder dit."
+      },
+      {
+        "site": "passage",
+        "see": "Vinden skrapar grus över passet. Ett vakttorn står på en avsats bortom ravinen; en smal hylla och en högre getstig leder dit. På en sten nära ingången finns bilden av en människa vars skugga är fastspikad i golvet. Gravplundraren Men Löfte är ute efter silverlyktan men vågar inte gå in i det övergivna vakttornet. Fyra medhjälpare håller den smala hyllan framför torntrappan och tänker ta silverlyktan från den som kommer ut. Två står vid trappan, två har tagit skydd bakom stenarna ovanför klipphyllan. Ingen av dem har ännu nått Izzak Skifferkrok."
+      },
+      {
+        "site": "refuge",
+        "see": "Ett hål i tornväggen öppnar sig mot ravinen. Den inre trappan har rasat, men ett golv av hela stenplattor ligger kvar kring mittpelaren."
+      },
+      {
+        "site": "safe",
+        "see": "Här kan gruppen vila och lämna över en räddad person till de närstående."
+      }
+    ],
+    "actions": [
+      {
+        "id": "track",
+        "label": "Följ spåren från platsen där personen sågs senast",
+        "action": "Fram till avsatsen ovanför ravinen finns vinröda trådar längs vägen. Från avsatsen syns klipphyllan fram till det övergivna vakttornet. Resterna sitter på de grenar som hänger ut över leden.",
+        "cost": "Spårandet syns för andra som följer efter.",
+        "requires": {
+          "routeKnown": false
+        },
+        "effects": {
+          "routeKnown": true
+        }
+      },
+      {
+        "id": "witness",
+        "label": "Fråga vittnet",
+        "action": "Från utsikten såg Liaira Naerthel en person med den vinröda halsduken gå uppför trappan till det övergivna vakttornet. Ingen har kommit tillbaka över hyllan. Be vittnet peka ut vägen från utsikten.",
+        "cost": "Vittnet vill veta vad gruppen hittar, men håller inte inne med den grundläggande uppgiften.",
+        "requires": {
+          "routeKnown": false
+        },
+        "effects": {
+          "routeKnown": true
+        }
+      },
+      {
+        "id": "overlook",
+        "label": "Undersök platsen från utsikten",
+        "action": "Från den högre stigen går det att urskilja den vinröda halsduken genom hålet i tornväggen. En repögla i muren kan nås från avsatsen ovanför. Jämför utsikten med stigarna och ingångarna.",
+        "cost": "Utsikten är exponerad. Någon vid platsen kan se dem lika tydligt.",
+        "requires": {
+          "routeKnown": false
+        },
+        "effects": {
+          "routeKnown": true
+        }
+      },
+      {
+        "id": "alternate",
+        "label": "Säkra vägen runt den vanliga ingången",
+        "action": "Följ den högre getstigen bakom klippväggen och fira ner en ledlina från avsatsen till hålet i tornväggen. Lösa stenar kan rasa över hålet. En person behöver säkra kanten och en annan ta emot inne i tornet.",
+        "cost": "Gruppen behöver rep och någon som kan gå först och säkra vägen.",
+        "requires": {
+          "routeKnown": true,
+          "routeProtected": false
+        },
+        "effects": {
+          "aAccess": true,
+          "routeProtected": true
+        }
+      },
+      {
+        "id": "find",
+        "label": "Ta sig in och hitta personen",
+        "action": "Följ den öppna eller förberedda vägen till det övergivna vakttornet. Undersök rummen och nå fram till Izzak Skifferkrok.",
+        "cost": "Den som går först behöver kunna dra sig tillbaka. Lösa stenar kan rasa över hålet. En person behöver säkra kanten och en annan ta emot inne i tornet.",
+        "requires": {
+          "routeKnown": true,
+          "aAccess": true,
+          "partnerWaiting": true
+        },
+        "effects": {
+          "partnerWaiting": false,
+          "proofKnown": true
+        }
+      },
+      {
+        "id": "return",
+        "label": "Hjälp personen tillbaka till säkerhet",
+        "action": "Låt Izzak Skifferkrok följa med av egen vilja. Hjälp personen längs den öppna eller förberedda återvägen till herdens stuga och lämna över till Dikik Låsvän.",
+        "cost": "En skadad eller utmattad person kan behöva bäras. Avdela hjälp i stället för att lämna personen ensam.",
+        "requires": {
+          "partnerWaiting": false,
+          "personFree": true,
+          "bAccess": true,
+          "peopleExposed": true
+        },
+        "effects": {
+          "peopleExposed": false
+        }
+      },
+      {
+        "id": "guide",
+        "label": "Låt vittnet hjälpa till att säkra omvägen",
+        "action": "Be Liaira Naerthel följa med och visa vägen. Följ den högre getstigen bakom klippväggen och fira ner en ledlina från avsatsen till hålet i tornväggen.",
+        "cost": "Vittnet följer med och riskerar samma faror som gruppen. Lösa stenar kan rasa över hålet. En person behöver säkra kanten och en annan ta emot inne i tornet.",
+        "requires": {
+          "releaseAAllowed": true,
+          "routeProtected": false
+        },
+        "effects": {
+          "routeKnown": true,
+          "routeProtected": true,
+          "aAccess": true
+        }
+      },
+      {
+        "id": "cause-darken",
+        "label": "Skym ljuset och led personen ur cirkeln",
+        "action": "Täck silverlyktan med tät väv, en sköld eller ett annat ogenomskinligt skydd. Hjälp Izzak Skifferkrok förbi spikarna innan ljuset släpps fram igen.",
+        "cost": "Den som går in i ljuscirkeln för att hjälpa riskerar att själv bli fast. Prova skyddet från kanten först.",
+        "requires": {
+          "partnerWaiting": false,
+          "personFree": false
+        },
+        "effects": {
+          "personFree": true,
+          "causeDanger": true
+        }
+      },
+      {
+        "id": "cause-nails",
+        "label": "Dra ur skuggans järnspikar",
+        "action": "Använd ett brytjärn, en sten som hävstång eller annan lämplig utrustning för att lossa de tre spikarna. Izzak Skifferkrok kan visa var skuggan hålls fast.",
+        "cost": "När en spik lossnar rycker skuggan våldsamt. Den som står för nära kan slås mot golvet.",
+        "requires": {
+          "partnerWaiting": false,
+          "personFree": false
+        },
+        "effects": {
+          "personFree": true,
+          "causeDanger": false
+        }
+      },
+      {
+        "id": "resistance-deal",
+        "label": "Spela ut rivalen och medhjälparna",
+        "action": "Tala med gravplundraren Men Löfte från skydd vid den smala hyllan framför torntrappan. Silverlyktan är priset för fri passage. Gruppen kan erbjuda föremålet, visa varför det vore farligt att ta det eller få medhjälparna att överge rivalen.",
+        "cost": "Ett löfte om silverlyktan behöver hållas eller få följder. En bluff kan upptäckas när rivalen går in.",
+        "requires": {
+          "resistanceActive": true
+        },
+        "effects": {
+          "resistanceActive": false,
+          "aAccess": true
+        }
+      },
+      {
+        "id": "resistance-break_blockade",
+        "label": "Bryta eller smita förbi rivalens ställning",
+        "action": "Använd skydd och den alternativa vägen, eller driv bort de fyra medhjälparna från den smala hyllan framför torntrappan. Två står vid trappan, två har tagit skydd bakom stenarna ovanför klipphyllan.",
+        "cost": "En strid eller upptäckt kan skada gruppen och göra en senare återfärd farligare.",
+        "requires": {
+          "resistanceActive": true
+        },
+        "effects": {
+          "resistanceActive": false,
+          "aAccess": true
+        }
+      }
+    ],
+    "npcs": [
+      {
+        "role": "target",
+        "name": "Izzak Skifferkrok",
+        "goal": "Vill lämna platsen och varnar för ljuset, som fångar skuggan på den som står i det. Kan visa att handen kan passera ljuscirkelns kant när ljuskällan skärmas av.",
+        "pressure": "Vid hot söker personen närmaste utgång. Konkret hjälp gör svaren raka och generösa."
+      },
+      {
+        "role": "sibling",
+        "name": "Dikik Låsvän",
+        "goal": "Vill få hem Izzak Skifferkrok och veta vad som har hänt.",
+        "pressure": "Kräv konkreta bevis vid press. Ett kontrollerbart faktum väger tyngre än smicker."
+      },
+      {
+        "role": "witness",
+        "name": "Liaira Naerthel",
+        "goal": "Vill hjälpa gruppen hitta en säker väg till Izzak Skifferkrok.",
+        "pressure": "Kräv konkreta bevis vid press. Ett kontrollerbart faktum väger tyngre än smicker."
+      },
+      {
+        "role": "antagonist",
+        "name": "Men Löfte",
+        "goal": "Vill komma över silverlyktan.",
+        "pressure": "Vid hot söker personen närmaste utgång. Konkret hjälp gör svaren raka och generösa."
+      }
+    ]
+  },
+  {
+    "seed": "baseline-01",
+    "config": {
+      "skeleton": "missing_person",
+      "environment": "mountain",
+      "cause": "lost",
+      "resistance": "storm",
+      "identifier": "Slumpa",
+      "trail": "Slumpa",
+      "object": "Slumpa"
+    },
+    "start": "Izzak Skifferkrok har varit försvunnen sedan igår och sågs senast vid den spruckna milstenen. Personen bar en vinröd halsduk och hade en silverlykta med sig. Syskonet Dikik Låsvän visar gruppen platsen och ber dem ta reda på vad som har hänt.",
+    "goal": "Hitta Izzak Skifferkrok och hjälp personen levande till herdens stuga.",
+    "cause": {
+      "truth": "Izzak Skifferkrok vilar i det övergivna vakttornet efter en natt av misslyckade försök att hitta tillbaka. Personen är trött, vid medvetande och fullt rörlig.",
+      "rule": "Personen kan lämna platsen direkt men känner inte igen vägen ut. En utpekad färdväg, följeslagare eller tydliga vägmarkeringar räcker för att hjälpa personen hem.",
+      "wish": "Vill följa med till herdens stuga och kan berätta vilka återvändsgränder som redan har prövats.",
+      "aftermath": "Personen kan visa vilka vägmarkeringar som är missvisande. De kan rättas innan fler går vilse."
+    },
+    "opposition": [
+      "Byvindar driver grus över stigen. Molnen sluter sig kring de högre avsatserna. Gruppen kan hinna fram och tillbaka före ovädret, eller förbereda skyddade vägar in och ut.",
+      "Genomförda insatser för tiden framåt. Efter 30 minuter tilltar vinden, efter 90 stängs en oskyddad återväg och efter 150 även den oskyddade vägen in. Vid parallellt arbete registreras bara tid som ännu inte räknats."
+    ],
+    "observations": [
+      {
+        "site": "entry",
+        "see": "Vid törnbusken har en vinröd tråd fastnat. En smal led lämnar passet och går mot ravinens kant."
+      },
+      {
+        "site": "outlook",
+        "see": "Vinden skrapar grus över passet. Ett vakttorn står på en avsats bortom ravinen; en smal hylla och en högre getstig leder dit."
+      },
+      {
+        "site": "passage",
+        "see": "Vinden skrapar grus över passet. Ett vakttorn står på en avsats bortom ravinen; en smal hylla och en högre getstig leder dit. Små stenhögar markerar flera avtagsvägar. En av markeringarna har strukits över när personen märkte att vägen ledde tillbaka till samma plats. Byvindar driver grus över stigen. Molnen sluter sig kring de högre avsatserna. Gruppen kan hinna fram och tillbaka före ovädret, eller förbereda skyddade vägar in och ut. Vinden skrapar grus över passet. Ett vakttorn står på en avsats bortom ravinen; en smal hylla och en högre getstig leder dit."
+      },
+      {
+        "site": "refuge",
+        "see": "Ett hål i tornväggen öppnar sig mot ravinen. Den inre trappan har rasat, men ett golv av hela stenplattor ligger kvar kring mittpelaren."
+      },
+      {
+        "site": "safe",
+        "see": "Här kan gruppen vila och lämna över en räddad person till de närstående."
+      }
+    ],
+    "actions": [
+      {
+        "id": "track",
+        "label": "Följ spåren från platsen där personen sågs senast",
+        "action": "Fram till avsatsen ovanför ravinen finns vinröda trådar längs vägen. Från avsatsen syns klipphyllan fram till det övergivna vakttornet. Resterna sitter på de grenar som hänger ut över leden.",
+        "cost": "Spårandet syns för andra som följer efter.",
+        "requires": {
+          "routeKnown": false
+        },
+        "effects": {
+          "routeKnown": true
+        }
+      },
+      {
+        "id": "witness",
+        "label": "Fråga vittnet",
+        "action": "Från utsikten såg Liaira Naerthel en person med den vinröda halsduken gå uppför trappan till det övergivna vakttornet. Ingen har kommit tillbaka över hyllan. Be vittnet peka ut vägen från utsikten.",
+        "cost": "Vittnet vill veta vad gruppen hittar, men håller inte inne med den grundläggande uppgiften.",
+        "requires": {
+          "routeKnown": false
+        },
+        "effects": {
+          "routeKnown": true
+        }
+      },
+      {
+        "id": "overlook",
+        "label": "Undersök platsen från utsikten",
+        "action": "Från den högre stigen går det att urskilja den vinröda halsduken genom hålet i tornväggen. En repögla i muren kan nås från avsatsen ovanför. Jämför utsikten med stigarna och ingångarna.",
+        "cost": "Utsikten är exponerad. Någon vid platsen kan se dem lika tydligt.",
+        "requires": {
+          "routeKnown": false
+        },
+        "effects": {
+          "routeKnown": true
+        }
+      },
+      {
+        "id": "alternate",
+        "label": "Säkra vägen runt den vanliga ingången",
+        "action": "Följ den högre getstigen bakom klippväggen och fira ner en ledlina från avsatsen till hålet i tornväggen. Lösa stenar kan rasa över hålet. En person behöver säkra kanten och en annan ta emot inne i tornet.",
+        "cost": "Gruppen behöver rep och någon som kan gå först och säkra vägen.",
+        "requires": {
+          "routeKnown": true,
+          "routeProtected": false
+        },
+        "effects": {
+          "aAccess": true,
+          "routeProtected": true
+        }
+      },
+      {
+        "id": "find",
+        "label": "Ta sig in och hitta personen",
+        "action": "Följ den öppna eller förberedda vägen till det övergivna vakttornet. Undersök rummen och nå fram till Izzak Skifferkrok.",
+        "cost": "Den som går först behöver kunna dra sig tillbaka. Lösa stenar kan rasa över hålet. En person behöver säkra kanten och en annan ta emot inne i tornet.",
+        "requires": {
+          "routeKnown": true,
+          "aAccess": true,
+          "partnerWaiting": true
+        },
+        "effects": {
+          "partnerWaiting": false,
+          "proofKnown": true
+        }
+      },
+      {
+        "id": "return",
+        "label": "Hjälp personen tillbaka till säkerhet",
+        "action": "Låt Izzak Skifferkrok följa med av egen vilja. Hjälp personen längs den öppna eller förberedda återvägen till herdens stuga och lämna över till Dikik Låsvän.",
+        "cost": "En skadad eller utmattad person kan behöva bäras. Avdela hjälp i stället för att lämna personen ensam.",
+        "requires": {
+          "partnerWaiting": false,
+          "personFree": true,
+          "bAccess": true,
+          "peopleExposed": true
+        },
+        "effects": {
+          "peopleExposed": false
+        }
+      },
+      {
+        "id": "guide",
+        "label": "Låt vittnet hjälpa till att säkra omvägen",
+        "action": "Be Liaira Naerthel följa med och visa vägen. Följ den högre getstigen bakom klippväggen och fira ner en ledlina från avsatsen till hålet i tornväggen.",
+        "cost": "Vittnet följer med och riskerar samma faror som gruppen. Lösa stenar kan rasa över hålet. En person behöver säkra kanten och en annan ta emot inne i tornet.",
+        "requires": {
+          "releaseAAllowed": true,
+          "routeProtected": false
+        },
+        "effects": {
+          "routeKnown": true,
+          "routeProtected": true,
+          "aAccess": true
+        }
+      },
+      {
+        "id": "resistance-shelter_work",
+        "label": "Säkra en skyddad återväg",
+        "action": "Säkra en uppfirningslina från hålet i tornväggen till den högre avsatsen. Förbered en bärsele av rep och mantel för Izzak Skifferkrok om personen inte kan klättra själv.",
+        "cost": "Ett långt rep och en mantel binds till uppfirningen. Två personer behövs vid kanten.",
+        "requires": {
+          "workProtected": false,
+          "partnerWaiting": false
+        },
+        "effects": {
+          "workProtected": true,
+          "bAccess": true
+        }
+      },
+      {
+        "id": "resistance-secure_route",
+        "label": "Säkra en skyddad väg in",
+        "action": "Ta getstigen i lä bakom klippväggen och säkra en nedfirning genom hålet i tornet. Den öppna klipphyllan kan lämnas åt ovädret.",
+        "cost": "Ett långt rep måste lämnas som ledlina. Röj de lösa stenarna innan någon firas ner.",
+        "requires": {
+          "routeProtected": false,
+          "routeKnown": true
+        },
+        "effects": {
+          "routeProtected": true,
+          "aAccess": true
+        }
+      }
+    ],
+    "npcs": [
+      {
+        "role": "target",
+        "name": "Izzak Skifferkrok",
+        "goal": "Vill följa med till herdens stuga och kan berätta vilka återvändsgränder som redan har prövats.",
+        "pressure": "Vid hot söker personen närmaste utgång. Konkret hjälp gör svaren raka och generösa."
+      },
+      {
+        "role": "sibling",
+        "name": "Dikik Låsvän",
+        "goal": "Vill få hem Izzak Skifferkrok och veta vad som har hänt.",
+        "pressure": "Kräv konkreta bevis vid press. Ett kontrollerbart faktum väger tyngre än smicker."
+      },
+      {
+        "role": "witness",
+        "name": "Liaira Naerthel",
+        "goal": "Vill hjälpa gruppen hitta en säker väg till Izzak Skifferkrok.",
+        "pressure": "Kräv konkreta bevis vid press. Ett kontrollerbart faktum väger tyngre än smicker."
+      }
+    ]
+  },
+  {
+    "seed": "baseline-01",
+    "config": {
+      "skeleton": "dependency",
+      "environment": "mountain",
+      "resistance": "unrest",
+      "first": "water_supply",
+      "second": "village_pump"
+    },
+    "start": "Brunnsvakten Nesor Molnrygg behöver två stadiga packmulor för att leverera sex tunnor med rent dricksvatten. Hantverkarna håller brunnens spruckna infattning stadig medan vatten hämtas. De behövs här tills byn har vatten eller någon säkrat infattningen. Pumpmästaren Valel behöver två pumpkunniga hantverkare för att återställa byns vattenpump. Reservaxeln och fästena ligger lastade på transporten. De måste hållas rena och torra, och det saknas ett rent underlag att lasta av på. Transporten blir ledig när delarna monterats eller lagts i säkert förvar.",
+    "goal": "Fyll byns vattenförråd med 120 liter rent dricksvatten. Få byns vattenpump att fungera igen.",
+    "cause": null,
+    "opposition": [
+      "Byborna fruktar att barn och sjuka ska bli utan rent dricksvatten. De blockerar stentrappan upp till brunnsavsatsen och vägrar släppa iväg två pumpkunniga hantverkare innan de utsatta fått hjälp.",
+      "Kravet är en första leverans på 20 liter till sjukstugan vid bytorget. Någon behöver ordna bärare och kärl, hämta hjälpen och följa den hela vägen fram. En full försörjning löser också konflikten."
+    ],
+    "observations": [
+      {
+        "site": "entry",
+        "see": "Sex fyllda 20-literstunnor står vid brunnen. Två hantverkare håller den spruckna infattningen stadig medan vatten hämtas. Brunnsvakten sköter upptappningen. Ingen har fria händer att resa en fast stöttning med reglarna och repet som ligger bredvid. Reservbrunnen ligger på en avsats ovanför bytorget. Bypumpen och vattenförrådet ligger nere vid torget, på andra sidan ravinen. En folksamling blockerar stentrappan upp till brunnsavsatsen. Föräldrar kräver hjälp till sjukstugan vid bytorget."
+      },
+      {
+        "site": "control",
+        "see": "Pumpens gamla axel ligger i två delar. Reservaxeln och nya fästen är fortfarande lastade på transporten. Delarna är för tunga för pumpmästaren ensam. Rena plankor, två stenbockar och en oljeduk ligger staplade vid väggen. Vattenförrådet och sex tomma 20-literstunnor finns intill pumpen. En stormpresenning, grova stöttor och två långa rep ligger i en egen hög."
+      },
+      {
+        "site": "witness",
+        "see": "Hovavtryck leder mot Den skyddade fållan. Packdjursägaren Shaar Saltvinge pekar ut platsen där packmulorna väntar."
+      },
+      {
+        "site": "source",
+        "see": "Ett lossnat murblock har slagit sönder spångens påfart. Färska stenflisor ligger bland trasigt trä."
+      },
+      {
+        "site": "reserve",
+        "see": "Två stadiga packmulor väntar här. Hela lasten får plats. Ägaren följer med och sköter transporten."
+      }
+    ],
+    "actions": [
+      {
+        "id": "releaseA",
+        "label": "Stötta brunnen så att hantverkarna kan gå",
+        "action": "Använd de två reglarna och repet vid Reservbrunnen för att låsa infattningen. Be brunnsvakten Nesor Molnrygg prova stöttningen och släppa iväg hantverkarna.",
+        "cost": "Reglarna och repet blir kvar som stöttor och kan inte användas någon annanstans.",
+        "requires": {
+          "aAvailable": false,
+          "releaseAAllowed": true
+        },
+        "effects": {
+          "aAvailable": true,
+          "pressureActive": false
+        }
+      },
+      {
+        "id": "releaseB",
+        "label": "Lasta av pumpdelarna på en säker plats",
+        "action": "Lägg de rena plankorna på stenbockarna vid Bypumpen. Lyft av delarna från packmulorna och täck dem med oljeduken. Be pumpmästaren Valel lämna transporten till gruppen.",
+        "cost": "Två personer behövs till lyftet. Plankorna, bockarna och oljeduken binds till förvaringen tills delarna monterats.",
+        "requires": {
+          "bAvailable": false
+        },
+        "effects": {
+          "bAvailable": true,
+          "pressureActive": false
+        }
+      },
+      {
+        "id": "workA",
+        "label": "Leverera sex tunnor med rent dricksvatten",
+        "action": "För sex tunnor med rent dricksvatten från reservbrunnen till byns gemensamma vattenförråd med två stadiga packmulor från pumpmästaren Valel.",
+        "cost": "Lasten behöver lastas, föras fram och tas emot.",
+        "requires": {
+          "peopleExposed": true,
+          "bAvailable": true,
+          "aAccess": true
+        },
+        "effects": {
+          "peopleExposed": false,
+          "aAvailable": true,
+          "pressureActive": false
+        }
+      },
+      {
+        "id": "workB",
+        "label": "Återställa byns vattenpump",
+        "action": "Byt den skadade delen på byns vattenpump med hjälp av två pumpkunniga hantverkare från brunnsvakten Nesor Molnrygg. Använd en reservaxel och nya fästen och prova funktionen efter monteringen.",
+        "cost": "Reservaxeln och de nya fästena används vid monteringen.",
+        "requires": {
+          "partnerWaiting": true,
+          "aAvailable": true,
+          "bStock": true,
+          "bAccess": true
+        },
+        "effects": {
+          "partnerWaiting": false,
+          "bAvailable": true,
+          "pressureActive": false,
+          "bStock": false
+        }
+      },
+      {
+        "id": "clear",
+        "label": "Säkra reservens passage",
+        "action": "Säkra det lösa murverket, avlasta blocket och bygg en bärande reparation av spångens påfart. Prova med en lätt last innan två stadiga packmulor flyttas. Tillgängliga redskap: säkringsrep, stöttor och lösa plankor.",
+        "cost": "Två personer arbetar med redskapen vid passagen.",
+        "requires": {
+          "routeBlocked": true
+        },
+        "effects": {
+          "routeBlocked": false
+        }
+      },
+      {
+        "id": "detour",
+        "label": "Ordna en annan väg för reserven",
+        "action": "Led mulorna längs den övre boskapsstigen. Röj de lösa stenarna vid kröken.",
+        "cost": "Gruppen röjer och provar omvägen tillsammans med packdjursägaren Shaar Saltvinge.",
+        "requires": {
+          "routeBlocked": true
+        },
+        "effects": {
+          "routeBlocked": false
+        }
+      },
+      {
+        "id": "reserveA",
+        "label": "Använd två stadiga packmulor för att leverera sex tunnor med rent dricksvatten",
+        "action": "Avtala med packdjursägaren Shaar Saltvinge. Ägaren vill ha 10 silver för lånet, eller hjälp med taket en halv dag efteråt. För sex tunnor med rent dricksvatten från reservbrunnen till byns gemensamma vattenförråd med två stadiga packmulor med packdjursägaren Shaar Saltvinge.",
+        "cost": "Ägaren vill ha 10 silver för lånet, eller hjälp med taket en halv dag efteråt.",
+        "requires": {
+          "peopleExposed": true,
+          "reserveAvailable": true,
+          "routeBlocked": false,
+          "aAccess": true
+        },
+        "effects": {
+          "peopleExposed": false,
+          "aAvailable": true,
+          "reserveAvailable": false,
+          "needSecured": true,
+          "pressureActive": false
+        }
+      },
+      {
+        "id": "localA",
+        "label": "Fyll vattenförrådet från den lagade pumpen",
+        "action": "Fyll de sex tomma 20-literstunnorna vid Bypumpen och rulla dem till förrådet intill. Låt byborna ta emot vattnet.",
+        "cost": "Två personer behöver hjälpa till att pumpa, fylla och rulla tunnorna.",
+        "requires": {
+          "peopleExposed": true,
+          "partnerWaiting": false,
+          "bAccess": true
+        },
+        "effects": {
+          "peopleExposed": false,
+          "aAvailable": true,
+          "pressureActive": false
+        }
+      },
+      {
+        "id": "resistance-relief_delivery",
+        "label": "Ordna en första leverans till de utsatta",
+        "action": "Låna bärkärl av de samlade och fyll dem med 20 liter vid Reservbrunnen. Ordna bärare och följ leveransen till sjukstugan vid bytorget. Hjälpen behöver nå barn och sjuka innan två pumpkunniga hantverkare släpps fram.",
+        "cost": "En del av gruppen måste följa med leveransen och ordna utdelningen. Bärarna är upptagna tills hjälpen kommit fram.",
+        "requires": {
+          "resistanceActive": true,
+          "reliefDelivered": false,
+          "aAccess": true
+        },
+        "effects": {
+          "resistanceActive": false,
+          "reliefDelivered": true,
+          "releaseAAllowed": true,
+          "bAccess": true
+        }
+      }
+    ],
+    "npcs": [
+      {
+        "role": "guide",
+        "name": "Nesor Molnrygg",
+        "goal": "Fyll byns vattenförråd med 120 liter rent dricksvatten.",
+        "pressure": "Vid anklagelser blir personen tyst. Respekt för ett löfte får samtalet att öppna sig."
+      },
+      {
+        "role": "opponent",
+        "name": "Valel",
+        "goal": "Få byns vattenpump att fungera igen.",
+        "pressure": "Försök byta information mot en utväg. Ställ en lojalitetsfråga innan något känsligt avslöjas."
+      },
+      {
+        "role": "witness",
+        "name": "Shaar Saltvinge",
+        "goal": "Vill få betalt eller hjälp i utbyte mot transporten.",
+        "pressure": "Vid anklagelser blir personen tyst. Respekt för ett löfte får samtalet att öppna sig."
+      }
+    ]
+  }
+]

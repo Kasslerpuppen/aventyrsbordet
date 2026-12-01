@@ -1,0 +1,14 @@
+✔ the adapter executes the delivered HTML, matching the corresponding source modules for both skeletons (39.782299ms)
+✔ complete normalized outputs repeat with identical input, while another seed varies the NPCs (13.066599ms)
+✔ the reported coat regression updates start and clues while retaining the generated people (11.171893ms)
+✔ independent checks detect broken cast references, absent NPC fields and unresolved displayed text (6.033817ms)
+✔ structural signatures ignore identities and skins but distinguish causes and opposition effects (26.853546ms)
+✔ an unsupported bundle fails explicitly instead of falling back to another engine (1.015167ms)
+ℹ tests 6
+ℹ suites 0
+ℹ pass 6
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 268.350438

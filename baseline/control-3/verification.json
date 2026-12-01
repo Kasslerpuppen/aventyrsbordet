@@ -1,0 +1,23 @@
+{
+  "scope": "Vilda äventyr",
+  "source_revision": "55f7b41",
+  "html_sha256": "805eee17d162fef25edc8347ef606f2bcbd72b07047db6af0f07c30f62f3112e",
+  "rebuilt_html_matches": true,
+  "regression_tests": {
+    "tests": 45,
+    "passed": 45,
+    "failed": 0
+  },
+  "adapter_rerun": {
+    "tests": 6,
+    "passed": 6,
+    "failed": 0
+  },
+  "adapter_sha256": "607f4ef2a6c94088d3fda7bef43eb65360dc4691e8861ad208a8a64194608cb1",
+  "audit_sha256": "60dfd0e3999edd82fe0941b46f38ae07a6ba6fb8880ff566e75cb9d3beb6598f",
+  "portable_smoke": {
+    "generated": 164,
+    "passed": true,
+    "dom_or_dist_required": false
+  }
+}
