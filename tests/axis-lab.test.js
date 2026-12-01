@@ -52,6 +52,12 @@ test('resistance descriptions bind to a newly supplied need rather than carrying
   for(const resistance of ['profiteer','unrest']){
     const lab=make({first:extra.id,activities:[...labActivities,extra],resistance});
     assert.match(lab.resistance.intro,/mjöl/);assert.doesNotMatch(lab.resistance.intro,/dricksvatten|vattenhandlar/);assert.ok(checkAxisLab(lab).passed);
+    if(resistance==='profiteer'){
+      const motive=lab.npcs.find(n=>n.key==='antagonist').goal;
+      assert.match(motive,/tjäna pengar på bristen på mjöl/);
+      assert.doesNotMatch(motive,/dricksvatten|vattenhandlar/);
+      assert.notEqual(motive,lab.resistance.intro);
+    }
   }
   const noStake=clone(extra);delete noStake.task.stake;
   assert.throws(()=>make({first:noStake.id,activities:[...labActivities,noStake],resistance:'unrest'}),/konkret brist/);

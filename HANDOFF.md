@@ -1,5 +1,21 @@
 # Överlämning – Vilda äventyr, komplett källpaket
 
+## Aktuell kandidat 2026-12-01
+
+I den uppdaterade kandidat-ZIP:en har vattenhandlarens NPC-mål fått en egen,
+behovsbunden avsiktstext. `PROJECT_STATE.md`, `CHANGELOG.md` och
+`output/candidate-review.md` beskriver ändringen och proven. Källtester:
+188/188. Kandidatadapter: 2 684 genereringar, 54 reproducerbarhetskontroller,
+216 förväntade avvisningar, inga fel. Kandidaten har sparats på
+`experiment/miljo-motstand` via Sites-källkopplingen; fortsätt genom att hämta
+grenen och läsa `PROJECT_STATE.md`.
+
+Kandidatens första rad är den aktuella arbetskopian. Kör instruktionerna i
+START_HERE.md. `HANDOFF_PACKAGE.json` är medvetet kvar som integritetsmanifest
+för den ursprungliga, orörda Kontrollversion 3-leveransen; därför avvisar
+`verify-handoff.py` kandidatändringarna. Originalresultatet är sparat i
+`output/handoff-verification.json`. Kandidaten är inte Kontrollversion 4.
+
 ## Börja med filerna
 
 Läs START_HERE.md. ZIP-filen innehåller källmoduler, tester, byggskript och

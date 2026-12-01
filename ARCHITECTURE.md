@@ -31,10 +31,12 @@ Samma frö/val ska bevara resultatet; nytt frö kan ändra personer och slumpade
 
 ## Testgräns
 
-`scripts/test-adapter.mjs` kör den levererade HTML-filens verkliga modul-fabriker i
+`scripts/test-adapter.mjs` kör den byggda kandidatens verkliga modul-fabriker i
 Node VM. Endast startanropet byts i minnet för att exponera motorns exporter;
 HTML och motorkällor skrivs aldrig om. Ingen import av en annan motor används
-som reservväg. Okänt paketformat avvisas.
+som reservväg. Okänt paketformat avvisas. Källtestet bygger kandidaten i en
+temporär katalog så att det kan jämföra ändrade moduler utan att skriva över
+den frysta Kontrollversion 3-referensen.
 
 Adaptern återanvänder motorernas kontroller och det gemensamma världskontraktet,
 kompletterar med referens-/text-/NPC-kontroller och skriver fulla normaliserade

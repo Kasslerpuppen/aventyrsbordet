@@ -1,40 +1,44 @@
 # Projektstatus – Vilda äventyr
 
-Uppdaterad 2026-12-01. Gren: `experiment/miljo-motstand`.
-Ny chatt börjar i START_HERE.md och HANDOFF.md, med bifogat komplett källpaket.
-Ingen Git-inloggning behövs för att bygga och testa.
+Uppdaterad 2026-12-01. Gren: `experiment/miljo-motstand`. Källan hämtades via
+Sites-projektet `appgprj_6b0c3a7e610081919b08c0f7b95af3bd`. Fjärrgrenens bas före
+kandidatändringen var `9f135b293a3de8c32d1e83d572318a8c4decaaaa`.
 
 ## Versionsgräns
 
-Verifierad motor/HTML här: Kontrollversion 3, källrevision `55f7b41`.
-Fullt källunderlag före denna nya överlämning: `738ba61`.
-Paketets exakta revision står i HANDOFF_PACKAGE.json.
-Kontrollversion 4 har nämnts i annan chatt, men dess källa är inte verifierad
-eller inkluderad här. Skriv inte över den och anta inte att detta är version 4.
+Kandidaten bygger på verifierad Kontrollversion 3, källrevision `55f7b41`.
+Kontrollversion 4 från en annan chatt ingår inte i dessa källor. Denna ändring
+är inte märkt Kontrollversion 4 och ersätter inte någon senare version.
 
-Referens: `artifacts/aventyrsklubben-vilda-aventyr-kontroll-3.html`, 755 791 byte.
-SHA-256: `805eee17d162fef25edc8347ef606f2bcbd72b07047db6af0f07c30f62f3112e`.
+Den frysta referensen finns kvar i
+`artifacts/aventyrsklubben-vilda-aventyr-kontroll-3.html` (755 791 byte,
+SHA-256 `805eee17d162fef25edc8347ef606f2bcbd72b07047db6af0f07c30f62f3112e`).
 
-## Evidens
+## Senaste ändring
 
-Källpaketet innehåller `dist/`, `tests/`, `scripts/`, byggfiler och dokumentation.
-`python3 scripts/verify-handoff.py` verifierar filer, bygger HTML och kör 188
-tester. Paketets körresultat finns i PACKAGE_VERIFICATION.json och testloggen
-PACKAGE_TESTS.log. Efter egen körning sparas resultat under `output/`.
-Historiska 45 projektspecifika regressioner och integritetskontroller finns i
-`checkpoints/handoff-2026-12-01/`; dessa är inte hela källtestsuiten.
+Motståndarens NPC-mål hade återanvänt motståndets intro. Nu får aktören en egen
+avsikt: att fortsätta tjäna pengar på bristen genom att hindra hämtningen.
+Målet binds till `need`; andra motståndsmoduler utan `goal` behåller fallbacken.
+Regressionen provar ett nytt behov (mjöl), kontrollerar att vatten inte läcker
+in och att NPC-målet skiljer sig från introtexten.
 
-Baslinjen i `baseline/control-3/` är oförändrad: 2 684 genereringar,
-54 reproducerbarhetskontroller och 216 korrekt avvisade negativa fall.
-Två grundhistorier, 24 regel-/lösningssignaturer och 2 630 fulla utdata är olika
-mått. Åtta fall berättelsegranskade. UI-händelser ingår inte i baslinjeprovet.
+Adaptertestet bygger kandidat-HTML i temporär katalog så den frysta HTML-
+referensen förblir orörd. Begränsat texturval över tre miljöer och mjöl finns i
+`checkpoints/candidate-2026-12-01/candidate-review.md`.
+
+## Verifiering
+
+- `npm test`: 188/188 tester passerade i Sites-checkouten.
+- Kandidatbygge: 36 moduler, 755 900 byte.
+- Adapter: 2 684 genereringar, 54 reproducerbarhetskontroller, 216 förväntade
+  avvisningar, 24 regel-/lösningssignaturer; inga fel.
+- Kvitto och full regressionstestlogg: `checkpoints/candidate-2026-12-01/`.
+- Adapterkörningen provar inte DOM-händelser. Ingen UI-webbläsarkontroll eller
+  speltest vid bordet ingick.
 
 ## Nästa steg
 
-Kontrollera paket och version först. Föreslaget mindre motorarbete i version 3
-är vattenhandlarens "Vill just nu"; se baslinjens SANITYCHECK.md. Kontrollera
-om senare tillhandahållen version redan har åtgärdat detta. Ingen motorändring
-utförs i överlämningen. Vid ändring: regression före/efter och explicit
-kandidat-HTML till adaptern. Vid UI-arbete: verkligt webbläsarprov.
-Bevara DESIGN_RULES.md och håll webbversionen separat. Lokal Vilda-vy:
-`/wild-lab.html`. Publicering ingår inte i överlämningen.
+Ändringen är sparad på `experiment/miljo-motstand`; fortsätt genom att läsa
+denna status från grenen. Kontrollversion 4 är inget krav för arbetet.
+Publicering och överföring till webbversionens `main` ingår inte. Lokal Vilda-
+vy är `/wild-lab.html`.

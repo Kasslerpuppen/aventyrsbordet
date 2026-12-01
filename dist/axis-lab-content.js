@@ -43,7 +43,7 @@ export const labEnvironments=[
 
 export const labResistances=[
   {id:'profiteer',label:'En motarbetande tredje part',kind:'actor',clock:null,requiresStake:true,requiredFacts:['people','need','profiteerDefinite'],
-    actorRole:'{{profiteerDefinite}}',intro:'{{antagonist}} tjänar på bristen på {{need}} och har spärrat hämtningen vid {{siteA}}.',
+    actorRole:'{{profiteerDefinite}}',intro:'{{antagonist}} tjänar på bristen på {{need}} och har spärrat hämtningen vid {{siteA}}.',goal:'Vill fortsätta tjäna pengar på bristen på {{need}} genom att hindra hämtningen.',
     signs:'Fyra vakter bevakar {{approach}}: två vid ingången och två vid lasten. {{antagonist}} står bakom dem. De stoppar hämtning men låter människor lämna platsen.',
     details:'Handlaren begär 20 silver för att dra tillbaka vakterna. Vakterna är betalda för att avvisa folk, inte för att riskera livet. {{sideApproach}} går runt bevakningen. {{sideRisk}}',
     siteDetails:[{site:'entry',see:'Fyra vakter bevakar {{approach}}. {{antagonist}} står bakom dem.',resistance:'Vakterna stoppar hämtningen. Det går att tala med dem från ingången; {{sideApproach}} går runt bevakningen.'}],

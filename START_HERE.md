@@ -3,6 +3,27 @@
 Paketet innehåller hela källträdet för Vilda äventyr: `dist/`, `tests/`,
 `scripts/`, `package.json`, dokumentation och baslinje.
 
+## Om du har kandidatpaketet från 2026-12-01
+
+Detta paket innehåller en avsiktlig lokal kodändring efter den orörda
+överlämningskontrollen. `HANDOFF_PACKAGE.json` och
+`scripts/verify-handoff.py` beskriver den frysta originalleveransen och kommer
+att avvisa de ändrade filerna. Ursprungskontrollen finns sparad i
+`output/handoff-verification.json`. Fortsätt med den aktuella kandidaten så här:
+
+```bash
+npm test
+node scripts/build-axis-lab.mjs output/vilda-candidate.html wild-lab
+node scripts/test-adapter.mjs --html output/vilda-candidate.html --out output/candidate --seeds 20 --manual all
+```
+
+Kandidaten är inte Kontrollversion 4. Den finns på
+`experiment/miljo-motstand`, men är inte publicerad.
+
+## Orörd originalöverlämning
+
+För den ursprungliga, oförändrade ZIP-filen:
+
 1. Inventera bilagorna och packa upp ZIP-filen i den aktuella arbetsytan.
    Anta inte att tidigare chattars sökvägar finns kvar.
 2. Läs HANDOFF.md och PROJECT_STATE.md. Alla bevarade beslut finns i DESIGN_RULES.md.

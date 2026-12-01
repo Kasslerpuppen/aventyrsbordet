@@ -1,5 +1,19 @@
 # Ändringslogg – Vilda äventyr
 
+## 2026-12-01 – Konkretare mål för motparten
+
+- Motståndarens NPC-kort uttrycker nu sin avsikt att tjäna på den aktuella
+  bristen genom att hindra hämtningen. Texten binder till `need` och är skild
+  från beskrivningen av spärren i berättelsen.
+- Lade till en regression för ett nytt behov (mjöl): målet ska använda det
+  valda behovet, inte nämna vatten och inte duplicera motståndets intro.
+- Adaptertestet bygger kandidat-HTML i temporär katalog så källorna kan provas
+  utan att skriva över Kontrollversion 3-referensen.
+- Verifiering: 188/188 källtester; kandidatadapter 2 684 genereringar,
+  54 reproducerbarhetskontroller och 216 förväntade avvisningar; inga fel.
+- Kandidaten sparas på `experiment/miljo-motstand` via Sites-källkopplingen;
+  publicering eller ändring av webbgrenen ingår inte.
+
 ## 2026-12-01 – Tokenoptimerat utvecklingsflöde initierat
 
 - Dokumenterat befintlig arkitektur, designbeslut och separat grenstatus.

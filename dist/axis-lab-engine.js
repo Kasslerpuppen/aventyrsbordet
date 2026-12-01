@@ -77,7 +77,7 @@ export function generateAxisLab(options={}){
   Object.assign(person('guide'),{profession:a.role.toLocaleLowerCase('sv-SE'),goal:goalA,secret:a.local});
   Object.assign(person('opponent'),{profession:b.role.toLocaleLowerCase('sv-SE'),goal:goalB,secret:b.local});
   Object.assign(person('witness'),{profession:environment.helperRole.toLocaleLowerCase('sv-SE'),goal:'Vill få betalt eller hjälp i utbyte mot transporten.',secret:environment.routeDescription+' '+labTransportReserve.terms});
-  if(resistance.kind==='actor')Object.assign(person('antagonist'),{profession:fillTemplate(resistance.actorRole??'motpart',frame),goal:render(resistance.intro),secret:render(resistance.signs)});
+  if(resistance.kind==='actor')Object.assign(person('antagonist'),{profession:fillTemplate(resistance.actorRole??'motpart',frame),goal:render(resistance.goal??resistance.intro),secret:render(resistance.signs)});
   else npcs.splice(npcs.findIndex(n=>n.key==='antagonist'),1);
   s.experiment='environment-resistance-2';s.fingerprint+='|lab2|'+environment.id+'|'+resistance.id;
   s.goal=goalA+' '+goalB;s.story={...s.story,goalConditions:{peopleExposed:false,partnerWaiting:false}};

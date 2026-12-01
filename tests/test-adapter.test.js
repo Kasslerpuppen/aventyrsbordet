@@ -1,18 +1,24 @@
-import test from 'node:test';
+import test, {after} from 'node:test';
 import assert from 'node:assert/strict';
 import {mkdtempSync,readFileSync,writeFileSync,rmSync} from 'node:fs';
 import {tmpdir} from 'node:os';
 import {join} from 'node:path';
+import {execFileSync} from 'node:child_process';
+import {fileURLToPath} from 'node:url';
 import {generateWildLab} from '../dist/wild-lab-engine.js';
-import {loadHTML,defaultHTML,normalize,inspect,structureOf,hash} from '../scripts/test-adapter.mjs';
+import {loadHTML,normalize,inspect,structureOf,hash} from '../scripts/test-adapter.mjs';
 
-const {api,source}=loadHTML(defaultHTML);
+const directory=mkdtempSync(join(tmpdir(),'wild-adapter-build-'));
+const candidateHTML=join(directory,'candidate.html');
+execFileSync(process.execPath,[fileURLToPath(new URL('../scripts/build-axis-lab.mjs',import.meta.url)),candidateHTML,'wild-lab']);
+const {api,source}=loadHTML(candidateHTML);
+after(()=>rmSync(directory,{recursive:true,force:true}));
 const options={seed:'skugga-1',skeleton:'missing_person',environment:'canal',cause:'collapse',resistance:'profiteer',identifier:'wine_scarf',trail:'footprints',object:'copper_lantern'};
 const make=changes=>api.generateWildLab({...options,...changes});
 const canonical=x=>JSON.stringify(normalize(x));
 
-test('the adapter executes the delivered HTML, matching the corresponding source modules for both skeletons',()=>{
-  assert.equal(source.sha256,hash(readFileSync(defaultHTML)));
+test('the adapter executes a freshly built candidate, matching source modules for both skeletons',()=>{
+  assert.equal(source.sha256,hash(readFileSync(candidateHTML)));
   for(const config of [options,{skeleton:'dependency',seed:'baseline-01',environment:'road',resistance:'storm'}])assert.equal(canonical(api.generateWildLab(config)),canonical(generateWildLab(config)));
 });
 
