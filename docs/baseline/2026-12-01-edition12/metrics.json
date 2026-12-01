@@ -1,0 +1,73 @@
+{
+  "branch": "Äventyrsklubben – webbversionen",
+  "sourceCommit": "97c3677cbf7208eab84b51aeb7db3ecdc7f3d063",
+  "distSha256": "7f1355e3a206fbecad658a278b02dc75cf5b2420e7317a143b068d88ba6fd739",
+  "node": "v24.22.3",
+  "measuredAt": "2026-12-01T20:01:48.771Z",
+  "uniqueConfigurations": 90,
+  "coverage": {
+    "family": {
+      "recovery": 10,
+      "defense": 10,
+      "conflict": 10,
+      "menace": 10,
+      "dependency": 10,
+      "rescue": 10,
+      "spread": 10,
+      "expedition": 10,
+      "spread-legacy": 10
+    },
+    "terrain": {
+      "Skog": 36,
+      "Stad": 18,
+      "Ruin": 18,
+      "Kust": 18
+    },
+    "theme": {
+      "Mysterium": 30,
+      "Hjältedåd": 30,
+      "Intrig": 30
+    },
+    "danger": {
+      "Låg": 30,
+      "Medel": 30,
+      "Hög": 30
+    },
+    "length": {
+      "Kort äventyr": 54,
+      "Längre äventyr": 36
+    }
+  },
+  "runs": 99,
+  "runs_with_issues": 0,
+  "repeat_checks": 9,
+  "unique_outputs": 90,
+  "observed_structures": 90,
+  "stories": {
+    "recovery": 11,
+    "defense": 11,
+    "conflict": 11,
+    "menace": 11,
+    "dependency": 11,
+    "rescue": 11,
+    "spread": 11,
+    "expedition": 11,
+    "spread-legacy": 11
+  },
+  "field_coverage": {
+    "seed": 99,
+    "config": 99,
+    "story": 99,
+    "errors": 99,
+    "output": 99,
+    "npc": 99,
+    "start": 99,
+    "first_scene": 99,
+    "structure": 99,
+    "selected": 99,
+    "review": 99
+  },
+  "npc_multi_seed_groups": 9,
+  "npc_constant_groups": 0,
+  "issues": {}
+}

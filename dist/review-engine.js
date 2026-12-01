@@ -45,6 +45,7 @@ function reviewRecovery(data,v){
  Object.assign(plan('return'),{label:person?'Följ den försvunna hem':'För det saknade hem',action:'För '+focus+' tillbaka till [site.entry] längs den säkrade vägen.'});
  Object.assign(plan('restore'),{label:person?'Tyd brevet tillsammans':'Hjälp dem som väntar',action:t.finish});
  Object.assign(plan('alternative'),{label:'Hjälp byn på annat sätt',action:alternative??('Ordna '+t.backup+'. Genomför hjälpen och se att '+t.need+'.')});
+ if(t.backupAction)plan('alternative').requires={peopleExposed:true};
  for(const a of x.actors)a.resources=a.resources.replace('[object.records.definite]','egna iakttagelser och kontakter');
  delete x.requirements.objects.records;
  x.conditionLabels.informationKnown='Gruppen har följt ett spår till det som saknas';
@@ -209,6 +210,7 @@ export function reviewReading(a,scene,w){
 export function reviewConditionVisible(a,key){
  const s=a.situation,c=s.config;
  if(['deadlineActive','deadlineReached'].includes(key)&&!s.threat.steps.length)return false;
+ if(c.family==='recovery'&&c.catalog.reviewEdition>=12&&key==='alternativeReady')return false;
  if(c.family==='dependency')return key!=='deadlineActive';
  if(c.family==='defense')return !['deadlineReached','deadlineActive','alternativeReady','needSecured'].includes(key);
  if(c.family==='recovery'&&key==='consent')return s.synthesis.model.person;

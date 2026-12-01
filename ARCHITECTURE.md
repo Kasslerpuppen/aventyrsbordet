@@ -1,6 +1,6 @@
 # Arkitektur · webbversionen
 
-Källbas för denna kartläggning: `32ff446b27bb5a6e9dcf1a32b87590d5c21e0113`.
+Funktionsbas för aktuell router: `97c3677cbf7208eab84b51aeb7db3ecdc7f3d063`.
 Statisk ESM-app i `dist/`; `dist/index.html` laddar `dist/app.js`. Ingen build
 eller paketinstallation krävs. Detta är inte HTML-grenen Vilda äventyr.
 

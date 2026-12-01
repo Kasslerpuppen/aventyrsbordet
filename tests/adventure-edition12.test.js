@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import {chooseEdition11} from '../dist/adventure-edition11.js';
 import {chooseEdition12} from '../dist/adventure-edition12.js';
 import {reviewCatalogs} from '../dist/review-content.js';
-import {generateSituationAdventure,createInitialState,resolveText} from '../dist/model.js';
+import {generateSituationAdventure,createInitialState,resolveText,saveDraft,beginScene,recordSceneOutcome,validateState} from '../dist/model.js';
 import {checkSituation} from '../dist/causal-engine.js';
 
 const make=(contentVersion,options)=>generateSituationAdventure({engine:3,contentVersion,...options});
@@ -19,6 +19,10 @@ test('edition 12 gives recovery alternatives an accessible method and a verified
   assert.doesNotMatch(action,/\[(?:site|object|person)\./,target.id);
   assert.ok(checkSituation(a).passed,target.id);
  }
+ const state=createInitialState(),target='wardlight';state.draft=make(12,{family:'recovery',target,seed:'edition12-recovery-play'});const saved=saveDraft(state,state.activeCampaignId),plan=saved.situation.approaches.find(item=>item.id==='alternative'),scene=saved.scenes.find(item=>item.key===plan.sceneKey);
+ assert.deepEqual(plan.requires,{peopleExposed:true});beginScene(state,saved.campaignId,saved.id,scene.id);
+ recordSceneOutcome(state,saved.campaignId,saved.id,scene.id,{action:plan.action,consequence:'Lyktorna ställdes ut och höll de döda borta från husen.',kind:'success',approachId:plan.id,applyChanges:true});
+ assert.equal(state.campaigns[0].session.world.conditions.peopleExposed,false);assert.equal(state.campaigns[0].session.world.conditions.needSecured,true);assert.doesNotThrow(()=>validateState(state));
 });
 
 test('edition 12 gives the defense support room its own actionable material',()=>{

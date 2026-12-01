@@ -9,8 +9,8 @@ Site: `appgprj_6b0c3a7e610081919b08c0f7b95af3bd`.
 URL: https://aventyrsklubben.gullers-kspe-8861.chatgpt.site
 Checkout vid överlämning: `/workspace/sites/aventyrsklubben/.sites-checkout`.
 Öppna senaste repositorykälla via Site-arbetsflödet om checkout saknas.
-Funktionell källbas: `32ff446b27bb5a6e9dcf1a32b87590d5c21e0113`.
-Senare ändringar gäller dokumentation och testverktyg; motorn är oförändrad.
+Funktionell kod senast verifierad: `97c3677cbf7208eab84b51aeb7db3ecdc7f3d063`.
+Nya genereringar väljer router 12; äldre kompilatorer och sparade äventyr bevaras.
 
 ## Läs bara det som behövs
 
@@ -35,20 +35,17 @@ Om återkommande problem visar arkitekturbrister får designen omprövas uttryck
 
 ## Verifierat nuläge
 
-240/240 tester passerade senast. Baslinje: 99 genereringar, nio upprepningar,
-nio familjeval inklusive äldre spridning, inga automatiska fynd. 90
-struktursignaturer bevisar inte 90 märkbart olika äventyr. Nio berättelsefall
-har granskats fokuserat. Ingen ny manuell browser- eller produktions-QA.
-Sparade resultat och kontroll av oförändrad motor finns i `docs/baseline/`.
+244/244 tester passerade. Router 12-baslinje: 99 genereringar, nio
+reproducerbarhetskontroller och inga automatiska fynd. 90 struktursignaturer
+bevisar inte 90 märkbart olika äventyr. Nio berättelsefall granskades fokuserat.
+Se `docs/baseline/2026-12-01-edition12/`; ingen manuell browser-QA har gjorts.
 
 ## Nästa avgränsade arbete
 
-Återskapa upprepade scenblock med `web-baseline-defense-1` och undersök
-alternativets konkretion i `web-baseline-recovery-1`. Sök grundorsaken före
-språkputs eller nya moduler. Föreslå acceptanskriterium och minsta ändring;
-bevara äldre kompilatorer. Därefter berörda regressioner och ny baslinjekatalog.
-Expeditionens återkommande rum/upplägg är nästa större variationsfråga.
-Inga motorändringar har påbörjats i överlämningssteget.
+Ändringarna av scenblock och reservväg är genomförda och versionshanterade. Nästa
+större fråga är expeditionens återkommande rum/upplägg. Lågprioriterad syftning i
+räddningsfallet kvarstår som separat språkändring. Ingen kod har överförts till
+Vilda äventyr.
 
 Kör från repositoryts rot:
 

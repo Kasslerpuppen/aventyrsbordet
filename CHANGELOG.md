@@ -44,4 +44,5 @@ Detaljer: befintliga familjedokument i `docs/` och `AGENTS.md`.
   och låter försvarsplatsen för underlag bidra med en egen, spelbar handling.
 - Äldre router 11 och katalogutgåva 9 lämnas orörda; appens nya generering
   startar via router 12.
-- Tillagt fyra riktade regressionstester. Full baslinjekatalog inväntar körning.
+- Tillagt fyra riktade regressionstester; 244/244 passerar. Router 12-baslinjen
+  täcker 99 genereringar och har inga automatiska fynd.

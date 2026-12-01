@@ -124,8 +124,8 @@ skriver inte över senare världsförändringar.
 | `dist/modular-engine.js` | Kompilator för varje sparad innehållsutgåva. |
 
 Appen är statisk och serveras från `dist/`. Inga beroenden behöver installeras.
-Kör `npm test` med Node 24+. De nya proven finns i `tests/adventure-edition6.test.js` och
-`tests/blueprint-app.test.js`. Tidigare prov finns kvar i `tests/blueprint.test.js`. De omfattar varje val på samtliga axlar,
+Kör `npm test` med Node 24+. De senaste versionsproven finns i
+`tests/adventure-edition12.test.js`; övriga täcker varje val på samtliga axlar,
 sen rollbesättning, nya fristående byggdelar och profiler, spelade utfall,
 resurskontroll, omgenerering, import/export och gränssnittets verkliga
 händelsehanterare. Tidigare utgåvors tester körs samtidigt.
@@ -133,7 +133,7 @@ händelsehanterare. Tidigare utgåvors tester körs samtidigt.
 Nya äventyr väljer via router 12. Expedition använder innehållsutgåva 11;
 återförande och försvar behåller kompilator 9 med den nya katalogögonblicksbilden
 12. Resurskonflikt, hot och beroende använder 9, räddning 7 och spridning 8.
-Utgåvorna 1–9 behåller sina tidigare
+Utgåvorna 1–11 behåller sina tidigare
 kompilatorer, katalogögonblicksbilder och speldata.
 Äventyrsklubben använder sitt eget Site-projekt, sin egen Git-källa och
 lagringsnyckeln `aventyrsklubben-v1`.

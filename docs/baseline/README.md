@@ -54,3 +54,12 @@ Senast sparade resultat verifierades vid överlämningen mot oförändrad motor.
 resultatsammanfattning, kontrolltid och SHA-256 för samtliga bevisfiler. Det är
 verifiering av tidigare körningar, inte en ny testkörning. Se även `HANDOFF.md`
 i repositoryts rot för startordningen i nästa konversation.
+
+
+## Router 12 · 1 december 2026
+
+Ny mätning efter återhämtningens konkreta alternativ och försvarsplatsens egna
+handling: [metrics](2026-12-01-edition12/metrics.json),
+[berättelsegranskning](2026-12-01-edition12/REVIEW.md),
+[verifiering och testlogg](2026-12-01-edition12/verification.json).
+Baslinjekörningen använder aktuell router 12; äldre resultat är oförändrade.
