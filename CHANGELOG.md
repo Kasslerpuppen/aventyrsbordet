@@ -69,3 +69,14 @@ Detaljer: befintliga familjedokument i `docs/` och `AGENTS.md`.
   skapar egna spelval. Ingen motorändring.
 - Sparat kriterier för en liten versionsmärkt kantprototyp och uppdaterat
   projektstatus/överlämning. `checkSituation`: 36/36 godkända.
+
+## 2026-12-01 · expedition 12 och kartval
+
+- Nya expeditiongenereringar visar vid varje kartförbindelse de registrerbara
+  handlingarna som finns vid dess ändpunkter och vilka faktiska villkor de
+  ändrar. Scenerna kan fortfarande spelas i den ordning gruppens vägval motiverar.
+- Expedition 11:s kompilator och sparade berättelser är oförändrade. Nya
+  expedition 12-äventyr återanvänder dess faktiska spelregler med ett separat
+  kontrakt för kartlänkar och deras kontroller.
+- Tre nya regressioner täcker alla fyra syften och tre planlösningar,
+  registrerade världsföljder, kartvy och omgenerering. Full svit: 251/251.

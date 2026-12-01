@@ -1,6 +1,6 @@
 # Projektstatus · Äventyrsklubben, webbversionen
 
-Aktuell router 13: `bf358a491c97285ea9a7f9b5ed0a66661716780a`.
+Aktuell router 13 med expedition 12 för nya expeditionäventyr.
 
 ## Källa och avgränsning
 
@@ -12,32 +12,28 @@ hålls separat från Vilda äventyr.
 
 ## Senast verifierat · 1 december 2026
 
-- 248/248 tester passerade.
-- Router 13-baslinje: 99 genereringar, 90 konfigurationer och nio
-  reproducerbarhetskontroller.
-- Alla åtta aktuella familjer samt äldre spridning, fyra miljöer, tre speltoner,
-  tre farligheter och två längder ingår. Ingen fullständig korsprodukt.
-- Inga automatiska fynd. NPC-namn varierade i nio jämförbara grupper.
+- 251/251 tester passerade efter att expedition 12 lagts till.
+- Expedition 12-baslinje: 99 genereringar, 90 konfigurationer och nio
+  reproducerbarhetskontroller; noll automatiska fynd.
+- Sex expeditionfall lästes över fyra uppgifter och tre planformer. Inga
+  blockerande motsägelser hittades; samma lokala handling kan förekomma vid
+  flera kartkanter.
 - 90 struktursignaturer är proxyer, inte bevis på semantiskt unika äventyr.
-- Nio faktiska fall granskades fokuserat. Ingen manuell browser-QA denna omgång.
+- Ingen manuell browser-QA av expedition 12 ännu.
 
-Verifiering och underlag: `docs/baseline/2026-12-01-edition13/`. Router 12-
-och router 11-baslinjerna är bevarade i sina tidigare kataloger.
+Verifiering och underlag: `docs/baseline/2026-12-01-expedition12/`.
+Tidigare router 13-, router 12- och router 11-baslinjer är bevarade.
 
 ## Återanvändning
 
 Läs denna fil först. Se `ARCHITECTURE.md` och `DESIGN_RULES.md` för relevant del.
 Adapter: `scripts/engine-adapter.mjs`; körning: `scripts/baseline.mjs`.
-Resultat och berättelsegranskning: `docs/baseline/2026-12-01-edition13/`.
+Resultat och berättelsegranskning: `docs/baseline/2026-12-01-expedition12/`.
 
 ## Nästa steg
 
-1. Riktad uppföljning av expedition 11: 36 genereringar bekräftar fyra olika
-   uppgiftsförlopp och tre valbara rumsformer. Kartans kanter ändrar inte i sig
-   spelvärlden och har oftast generiska beskrivningar. Prototypa ett
-   versionsmärkt kantkontrakt med spelbara val och faktiska följder; bevara
-   fri rumsordning där gruppens vägval motiverar det. Kriterier och urval:
-   `docs/baseline/2026-12-01-edition13/expedition-room-followup.md`.
+1. Verifiera expedition 12:s kantval och faktiska följder i publicerad Site med
+   webbläsare när åtkomst finns.
 2. Kvarstående lågprioriterad språkfråga: räddningsstartens syftning i
    `web-baseline-rescue-1`; hantera separat i ny utgåva.
 3. Ingen kodöverföring till Vilda äventyr utan uttryckligt godkännande.

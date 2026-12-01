@@ -1,5 +1,6 @@
 import {supportsExpedition as supportsExpedition11,expeditionEligibility as expeditionEligibility11,expeditionThreatPreview as expeditionThreatPreview11,expeditionEffects as expeditionEffects11,expeditionSceneRoles as expeditionSceneRoles11} from './expedition11-engine.js';
 import {materializeExpedition as materializeExpedition11,validateExpeditionBindings as validateExpeditionBindings11,refreshExpeditionBindings as refreshExpeditionBindings11} from './expedition11-world.js';
+import {supportsExpedition12,expeditionEligibility12,expeditionThreatPreview12,expeditionEffects12,expeditionSceneRoles12} from './expedition12-engine.js';
 import {supportsExpedition,expeditionEligibility,expeditionThreatPreview,expeditionEffects,expeditionSceneRoles} from './expedition-engine.js';
 import {materializeExpedition,validateExpeditionBindings,refreshExpeditionBindings} from './expedition-world.js';
 import {supportsReview,reviewEligibility,reviewThreatPreview,reviewEffects} from './review-engine.js';
@@ -198,7 +199,7 @@ export function generateSituationAdventure(options={},history=[]){
   const config=chooseConfiguration(options,history),data=compileSituation(config);
   data.situation.generation={mode:options.seed?'seed':'history',recent:options.seed?[]:history.slice(-30).map(x=>typeof x==='string'?x:x.fingerprint),freeKeys:options.seed?[]:situationParts(data).filter(p=>!p.options.some(o=>o.id===options[p.key])).map(p=>p.key)};
   if(!checkSituation(data).passed)throw Error('Kombinationen upprepar en nyligen skapad situation. Ändra ett val eller ange ett frö för att återskapa den.');
-  if([5,6,7,8,9,10,11].includes(config.contentVersion))return materializeNewSituation(data,config,options);
+  if([5,6,7,8,9,10,11,12].includes(config.contentVersion))return materializeNewSituation(data,config,options);
   const rng=seededRandom(config.seed+'-presentation'),choose=items=>items[Math.floor(rng()*items.length)];
   const npcs=[],cast=castRoles.map(role=>{
     const actor=data.situation.actors.find(a=>a.key===role.key),npc=generateRoleNPC(role,[...(options.recentNames??[]),...npcs.map(n=>n.name)],{pick:choose,actor,...(actor.ancestry?{ancestry:actor.ancestry}:{})});
@@ -215,13 +216,13 @@ export function generateSituationAdventure(options={},history=[]){
 function materializeNewSituation(data,config,options){
   const rng=seededRandom(config.seed+'-presentation'),choose=items=>items[Math.floor(rng()*items.length)];
   const settlement=typeof options.settlement==='string'&&options.settlement.trim()&&options.settlement.length<=140?options.settlement:generateName({kind:'place',placeKind:'Ort',pick:choose,exclude:options.recentSettlements??[]}).name;
-  const world=(config.contentVersion===11?materializeExpedition11:config.contentVersion===10?materializeExpedition:config.contentVersion===9?materializeReview:config.contentVersion===8?materializeSpread:config.contentVersion===7?materializeRescue:materializeBlueprint)(data,{choose,makeId:uid,settlement,...(config.contentVersion===6?{profiles:profilesForEdition6(config.family)}:{}),recentNames:options.recentNames??[],npcFactory:(actor,exclude)=>generateRoleNPC({key:actor.key,label:actor.label,need:actor.goal,tags:actor.tags},exclude,{pick:choose,actor})});
+  const world=(config.contentVersion===12&&config.family==='expedition'||config.contentVersion===11?materializeExpedition11:config.contentVersion===10?materializeExpedition:config.contentVersion===9?materializeReview:config.contentVersion===8?materializeSpread:config.contentVersion===7?materializeRescue:materializeBlueprint)(data,{choose,makeId:uid,settlement,...(config.contentVersion===6?{profiles:profilesForEdition6(config.family)}:{}),recentNames:options.recentNames??[],npcFactory:(actor,exclude)=>generateRoleNPC({key:actor.key,label:actor.label,need:actor.goal,tags:actor.tags},exclude,{pick:choose,actor})});
   const scenes=data.scenes.map(scene=>({...scene,id:uid(),placeId:world.places.find(place=>place.fingerprint.endsWith('|'+scene.key)).id}));
   const partyMode=options.partyMode==='custom'?'custom':'campaign',partyLevels=partyMode==='custom'?parsePartyLevels(options.partyLevels??''):[];
   const adventure={id:uid(),campaignId:null,...data,title:data.title+' · '+settlement,settlement,scenes,cast:world.cast,bindings:world.bindings,partyMode,partyLevels,level:partyLevels.length&&new Set(partyLevels).size===1?partyLevels[0]:null,partySize:partyLevels.length,status:'Planerat',notes:'',createdAt:now()};
   const draft={adventure,npcs:world.npcs,places:world.places};
   for(const place of world.places){place.description=resolveText(place.description,adventure,{npcs:[],places:[]},draft);place.use=resolveText(place.use,adventure,{npcs:[],places:[]},draft);}
-  if([7,8,9,10,11].includes(config.contentVersion))adventure.title=resolveText(data.title,adventure,{npcs:[],places:[]},draft)+' · '+settlement;
+  if([7,8,9,10,11,12].includes(config.contentVersion))adventure.title=resolveText(data.title,adventure,{npcs:[],places:[]},draft)+' · '+settlement;
   return draft;
 }
 export function rememberSituation(state,adventure){
@@ -238,20 +239,20 @@ function rerollBlueprintAdventure(state,adventure,{keys,values,copy},draft){
   if(!selected.length)throw Error('Välj minst en del att slumpa om.');
   if(selected.some(key=>!parts.some(p=>p.key===key)||s.locks.includes(key)))throw Error('Lås upp de valda delarna först.');
   if(adventureHasPlayed(state,adventure)&&!copy)throw Error('Spelade äventyr behöver en ny variant.');
-  const rerollInput={...s.config,seed:uid(),settlement:adventure.settlement};if(s.contentVersion===9&&s.config.family==='dependency'&&selected.some(k=>['first','second'].includes(k))){delete rerollInput.aOffer;delete rerollInput.bOffer;}
+  const rerollInput={...s.config,seed:uid(),settlement:adventure.settlement,...(s.contentVersion===12&&s.config.family==='expedition'?{contentVersion:13}:{})};if(s.contentVersion===9&&s.config.family==='dependency'&&selected.some(k=>['first','second'].includes(k))){delete rerollInput.aOffer;delete rerollInput.bOffer;}
   let candidates=[rerollInput];
   for(const key of selected){
     const part=parts.find(p=>p.key===key),choices=Object.hasOwn(values,key)?[values[key]]:part.options.filter(o=>o.id!==part.value).map(o=>o.id);
     if(choices.some(id=>!part.options.some(o=>o.id===id)))throw Error('Valet saknas.');
     candidates=candidates.flatMap(config=>choices.map(id=>({...config,[key]:id})));
   }
-  candidates=candidates.filter(s.contentVersion===11?supportsExpedition11:s.contentVersion===10?supportsExpedition:s.contentVersion===9?supportsReview:s.contentVersion===8?supportsSpread:s.contentVersion===7?supportsRescue:s.contentVersion===6?supportsAdventure:supportsBlueprint);
+  candidates=candidates.filter(s.contentVersion===12&&s.config.family==='expedition'?supportsExpedition12:s.contentVersion===11?supportsExpedition11:s.contentVersion===10?supportsExpedition:s.contentVersion===9?supportsReview:s.contentVersion===8?supportsSpread:s.contentVersion===7?supportsRescue:s.contentVersion===6?supportsAdventure:supportsBlueprint);
   if(!candidates.length)throw Error('De valda byggdelarna passar inte ihop. Ändra fler delar tillsammans.');
   const fresh=generateSituationAdventure(pick(candidates)),a={...clone(adventure),...fresh.adventure,id:copy?uid():adventure.id,campaignId:adventure.campaignId,notes:adventure.notes,createdAt:copy?now():adventure.createdAt,partyMode:adventure.partyMode,partyLevels:clone(adventure.partyLevels)};
   const people=[...state.npcs,...(draft?.npcs??[])],newNPCs=[],newPlaces=[];
   for(const slot of a.cast){
     const old=adventure.cast.find(x=>x.key===slot.key),npc=people.find(n=>n.id===old?.npcId);
-    if(npc&&slot.tags.some(tag=>npc.tags.includes(tag))&&(![10,11].includes(s.contentVersion)||(npc.manifestation??'living')===a.situation.actors.find(x=>x.key===slot.key).form))slot.npcId=npc.id;
+    if(npc&&slot.tags.some(tag=>npc.tags.includes(tag))&&(![10,11,12].includes(s.contentVersion)||(npc.manifestation??'living')===a.situation.actors.find(x=>x.key===slot.key).form))slot.npcId=npc.id;
     else newNPCs.push(fresh.npcs.find(n=>n.id===slot.npcId));
   }
   for(const [key,need]of Object.entries(a.situation.requirements.objects)){
@@ -281,12 +282,13 @@ function rerollBlueprintAdventure(state,adventure,{keys,values,copy},draft){
   a.authoredOverview=adventure.authoredOverview??[];for(const key of a.authoredOverview)a[key]=adventure[key];
   if(copy){a.title+=' · variant';a.status='Planerat';}
   const allNPCs=[...people,...newNPCs],allPlaces=[...state.places,...(draft?.places??[]),...newPlaces];
-  if(s.contentVersion===11)refreshExpeditionBindings11(a,allPlaces);
+  if(s.contentVersion===12&&s.config.family==='expedition'||s.contentVersion===11)refreshExpeditionBindings11(a,allPlaces);
   if(s.contentVersion===10)refreshExpeditionBindings(a,allPlaces);
   if(s.contentVersion===9)refreshReviewBindings(a,allPlaces);
   if(s.contentVersion===8)refreshSpreadBindings(a,allPlaces);
   if(s.contentVersion===7)refreshRescueBindings(a,allPlaces);
-  if(!checkSituation(a).passed||!(s.contentVersion===11?validateExpeditionBindings11:s.contentVersion===10?validateExpeditionBindings:s.contentVersion===9?validateReviewBindings:s.contentVersion===8?validateSpreadBindings:s.contentVersion===7?validateRescueBindings:validateBlueprintBindings)(a,allNPCs,allPlaces))throw Error('Ändringen gav ogiltiga samband.');
+  const integrity=checkSituation(a),bindingsOK=(s.contentVersion===12&&s.config.family==='expedition'||s.contentVersion===11?validateExpeditionBindings11:s.contentVersion===10?validateExpeditionBindings:s.contentVersion===9?validateReviewBindings:s.contentVersion===8?validateSpreadBindings:s.contentVersion===7?validateRescueBindings:validateBlueprintBindings)(a,allNPCs,allPlaces);
+  if(!integrity.passed||!bindingsOK)throw Error('Ändringen gav ogiltiga samband: '+integrity.checks.filter(x=>!x.ok).map(x=>x.label).join(', ')+(bindingsOK?'':' plats- eller personkopplingar saknas.') );
   const context={adventure:a,npcs:allNPCs,places:allPlaces};
   if(s.contentVersion===8&&!a.authoredOverview.includes('title'))a.title=a.situation.synthesis.titleTemplate+' · '+a.settlement+(copy?' · variant':'');
   if(s.contentVersion===7&&!a.authoredOverview.includes('title'))a.title=resolveText('Räddningen [site.source.at]',a,state,context)+' · '+a.settlement+(copy?' · variant':'');
@@ -298,7 +300,7 @@ function rerollBlueprintAdventure(state,adventure,{keys,values,copy},draft){
   Object.assign(adventure,a);return adventure;
 }
 export function rerollSituationAdventure(state,adventure,{keys=[],values={},copy=false}={},draft=null){
-  if([5,6,7,8,9,10,11].includes(adventure.situation?.contentVersion))return rerollBlueprintAdventure(state,adventure,{keys,values,copy},draft);
+  if([5,6,7,8,9,10,11,12].includes(adventure.situation?.contentVersion))return rerollBlueprintAdventure(state,adventure,{keys,values,copy},draft);
   const s=adventure.situation,parts=situationParts(adventure),selected=[...new Set([...keys,...Object.keys(values)])];
   if(!parts.length||!selected.length)throw Error('Välj minst en del att slumpa om.');
   if(selected.some(key=>!parts.some(p=>p.key===key)||s.locks.includes(key)))throw Error('Lås upp de valda delarna först.');
@@ -348,7 +350,7 @@ export function advanceSituationThreat(state,campaignId,adventureId,trigger){
   if(!next)throw Error('Alla hotsteg är redan hanterade.');
   if(next.step.trigger!==trigger)throw Error('Det här hotsteget har en annan utlösare.');
   const status=next.blocked.length?'averted':'happened';
-  const preview=a.situation.contentVersion===11?expeditionThreatPreview11(a,next.step,world):a.situation.contentVersion===10?expeditionThreatPreview(a,next.step,world):a.situation.contentVersion===9?reviewThreatPreview(a,next.step,world):a.situation.contentVersion===8?spreadThreatPreview(a,next.step,world):a.situation.contentVersion===7?rescueThreatPreview(a,next.step,world):a.situation.contentVersion===6?adventureThreatPreview(a,next.step,world):a.situation.contentVersion===5?blueprintThreatPreview(a,next.step,world):null;
+  const preview=a.situation.contentVersion===12&&a.situation.config.family==='expedition'?expeditionThreatPreview12(a,next.step,world):a.situation.contentVersion===11?expeditionThreatPreview11(a,next.step,world):a.situation.contentVersion===10?expeditionThreatPreview(a,next.step,world):a.situation.contentVersion===9?reviewThreatPreview(a,next.step,world):a.situation.contentVersion===8?spreadThreatPreview(a,next.step,world):a.situation.contentVersion===7?rescueThreatPreview(a,next.step,world):a.situation.contentVersion===6?adventureThreatPreview(a,next.step,world):a.situation.contentVersion===5?blueprintThreatPreview(a,next.step,world):null;
   const labels=conditionLabelsFor(a);
   const consequence=resolveText(preview?.consequence??threatConsequence(a,next.step,world),a,state);
   if(status==='happened'&&preview)for(const [key,value]of Object.entries(preview.changes))setWorldCondition(state,campaignId,adventureId,key,value);
@@ -358,7 +360,7 @@ export function advanceSituationThreat(state,campaignId,adventureId,trigger){
 }
 export function personFor(state,adventure,slot,draft=null){const id=adventure.cast.find(s=>s.key===slot)?.npcId;return state.npcs.find(p=>p.id===id)??draft?.npcs.find(p=>p.id===id);}
 export function resolveText(text,adventure,state,draft=null){
-  if([7,8,9,10,11].includes(adventure.situation?.contentVersion)){
+  if([7,8,9,10,11,12].includes(adventure.situation?.contentVersion)){
     const b=adventure.bindings,people=adventure.cast.map(slot=>personFor(state,adventure,slot.key,draft)).filter(Boolean);
     for(let pass=0;pass<12;pass++){
       const before=String(text??'');
@@ -367,7 +369,7 @@ export function resolveText(text,adventure,state,draft=null){
         .replace(/\[site\.([a-zA-Z]+)(?:\.([a-zA-Z]+))?\]/g,(token,key,form)=>{
           const binding=b?.places?.[key],scene=adventure.scenes.find(x=>x.key===key),card=state.places?.find(x=>x.id===scene?.placeId)??draft?.places?.find(x=>x.id===scene?.placeId),name=card?.name??binding?.name;
           if(!binding||!name)return token;
-          return !form?name:form==='at'?binding.preposition+' '+([8,9,10,11].includes(adventure.situation.contentVersion)?name.replace(/^(Den|Det|De) /,s=>s.toLocaleLowerCase('sv-SE')):name):form==='near'?binding.geography:binding.features?.[form]??token;
+          return !form?name:form==='at'?binding.preposition+' '+([8,9,10,11,12].includes(adventure.situation.contentVersion)?name.replace(/^(Den|Det|De) /,s=>s.toLocaleLowerCase('sv-SE')):name):form==='near'?binding.geography:binding.features?.[form]??token;
         })
         .replace(/\[([a-zA-Z]+)\]/g,(token,key)=>adventure.cast.some(slot=>slot.key===key)?personFor(state,adventure,key,draft)?.name??token:token);
       if(text===before)break;
@@ -402,7 +404,7 @@ export function resolveText(text,adventure,state,draft=null){
   const flavour=flavourTokens(adventure);let rendered=String(text??'');
   for(let pass=0;pass<8;pass++){const next=rendered.replace(/\[(guide|witness|opponent|placeStart|placeRoute|placeEnd|placeDetail|placeEndDetail|placeAtmosphere|placeHazard|fl\.[a-zA-Z]+\.[a-zA-Z]+|ctx\.[a-zA-Z]+)\]/g,(token,key)=>key.startsWith('fl.')||key.startsWith('ctx.')?(flavour[key]??token):keys[key]?location[keys[key]]:personFor(state,adventure,key,draft)?.name??'Okänd NPC');if(next===rendered)break;rendered=next;}
   rendered=rendered.replace(/ {2,}/g,' ').trim();
-  return [7,8,9,10,11].includes(adventure.situation?.contentVersion)?rendered.replace(/(^|[.!?]\s+)([a-zåäö])/gu,(_,prefix,letter)=>prefix+letter.toLocaleUpperCase('sv-SE')):rendered;
+  return [7,8,9,10,11,12].includes(adventure.situation?.contentVersion)?rendered.replace(/(^|[.!?]\s+)([a-zåäö])/gu,(_,prefix,letter)=>prefix+letter.toLocaleUpperCase('sv-SE')):rendered;
 }
 export function parsePartyLevels(value){
   const levels=Array.isArray(value)?value.map(Number):String(value).trim().split(/\s*,\s*/).map(v=>/^(?:[1-9]|1\d|20)$/.test(v)?Number(v):NaN);
@@ -462,14 +464,14 @@ export function editScene(state,adventure,sceneId,values,draft=null){
   if(values.placeId&&!place)throw Error('Spara platskortet i biblioteket innan det används i ett annat äventyr.');
   const campaign=adventure.campaignId?state.campaigns.find(c=>c.id===adventure.campaignId):null;
   if(adventure.campaignId&&!campaign)throw Error('Kampanjen kunde inte hittas.');
-  if([5,6,7,8,9,10,11].includes(adventure.situation?.contentVersion)){
+  if([5,6,7,8,9,10,11,12].includes(adventure.situation?.contentVersion)){
     const need=adventure.situation.requirements.places[scene.key];
     if(!place||!profileFits({...place.blueprintProfile,kind:'place'},need))throw Error('Välj ett platskort som uppfyller platsens fysiska krav.');
     if(place.id!==scene.placeId)adventure.bindings.places[scene.key]={entityId:place.id,profileId:place.blueprintProfile.id,name:place.name,caps:[...place.blueprintProfile.caps],layout:need.layout,description:place.blueprintProfile.description,requirements:clone(need)};
   }
   if(isSituation(adventure))scene.authoredFields=[...new Set([...(scene.authoredFields??[]),...fields.filter(key=>values[key]!==scene[key])])];
   Object.assign(scene,Object.fromEntries(fields.map(key=>[key,values[key]])),{placeId:values.placeId,npcSlots:[...new Set(values.npcSlots)]});
-  if(adventure.situation?.contentVersion===11)refreshExpeditionBindings11(adventure,[...state.places,...(ownDraft?.places??[])]);
+  if(adventure.situation?.contentVersion===12&&adventure.situation.config.family==='expedition'||adventure.situation?.contentVersion===11)refreshExpeditionBindings11(adventure,[...state.places,...(ownDraft?.places??[])]);
   if(adventure.situation?.contentVersion===10)refreshExpeditionBindings(adventure,[...state.places,...(ownDraft?.places??[])]);
   if(adventure.situation?.contentVersion===9)refreshReviewBindings(adventure,[...state.places,...(ownDraft?.places??[])]);
   if(adventure.situation?.contentVersion===8)refreshSpreadBindings(adventure,[...state.places,...(ownDraft?.places??[])]);
@@ -478,7 +480,7 @@ export function editScene(state,adventure,sceneId,values,draft=null){
   if(campaign?.session?.adventureId===adventure.id&&!campaign.session.endedAt&&campaign.session.sceneId===sceneId&&campaign.session.records.some(r=>r.sceneId===sceneId))beginScene(state,campaign.id,adventure.id,sceneId);
   return scene;
 }
-export const sceneRoleKeys=(a,scene,world=null)=>a.situation?.contentVersion===11?expeditionSceneRoles11(a,scene,world):a.situation?.contentVersion===10?expeditionSceneRoles(a,scene,world):a.situation?.contentVersion===7?rescueSceneRoles(a,scene,world):scene.npcSlots;
+export const sceneRoleKeys=(a,scene,world=null)=>a.situation?.contentVersion===12&&a.situation.config.family==='expedition'?expeditionSceneRoles12(a,scene,world):a.situation?.contentVersion===11?expeditionSceneRoles11(a,scene,world):a.situation?.contentVersion===10?expeditionSceneRoles(a,scene,world):a.situation?.contentVersion===7?rescueSceneRoles(a,scene,world):scene.npcSlots;
 export function beginScene(state,campaignId,adventureId,sceneId){
   const c=state.campaigns.find(c=>c.id===campaignId),a=state.adventures.find(a=>a.id===adventureId&&a.campaignId===campaignId),s=a?.scenes.find(s=>s.id===sceneId);
   if(!c||!a||!s)throw Error('Scenen kunde inte hittas.');
@@ -530,6 +532,7 @@ export function recordSceneOutcome(state,campaignId,adventureId,sceneId,{action,
   if(applyChanges&&a.situation.contentVersion===4){const eligibility=compositionPlanEligibility(a,plan,c.session.world);if(!eligibility.ready)throw Error('Insatsens förutsättningar är inte registrerade: '+eligibility.missing.join('; ')+'.');}
   if(applyChanges&&a.situation.contentVersion===5){const eligibility=blueprintPlanEligibility(a,plan,c.session.world);if(!eligibility.ready)throw Error('Insatsens förutsättningar är inte uppfyllda: '+eligibility.missing.join('; ')+'.');}
   if(applyChanges&&a.situation.contentVersion===11){const eligibility=expeditionEligibility11(a,plan,c.session.world);if(!eligibility.ready)throw Error('Det återstår saker innan detta kan vara gjort: '+eligibility.missing.join('; ')+'.');}
+  if(applyChanges&&a.situation.contentVersion===12&&a.situation.config.family==='expedition'){const eligibility=expeditionEligibility12(a,plan,c.session.world);if(!eligibility.ready)throw Error('Det återstår saker innan detta kan vara gjort: '+eligibility.missing.join('; ')+'.');}
   if(applyChanges&&a.situation.contentVersion===10){const eligibility=expeditionEligibility(a,plan,c.session.world);if(!eligibility.ready)throw Error('Det återstår saker innan detta kan vara gjort: '+eligibility.missing.join('; ')+'.');}
   if(applyChanges&&a.situation.contentVersion===9){const eligibility=reviewEligibility(a,plan,c.session.world);if(!eligibility.ready)throw Error('Det återstår saker innan detta kan vara gjort: '+eligibility.missing.join('; ')+'.');}
   if(applyChanges&&a.situation.contentVersion===8){const eligibility=spreadEligibility(a,plan,c.session.world);if(!eligibility.ready)throw Error('Det återstår saker innan detta kan vara gjort: '+eligibility.missing.join('; ')+'.');}
@@ -538,7 +541,7 @@ export function recordSceneOutcome(state,campaignId,adventureId,sceneId,{action,
   const outcome={id:uid(),at:now(),action:action.trim(),consequence:consequence.trim(),kind,concludes:conclude,retracted:false};
   if(applyChanges){
     const {world}=activeWorld(state,campaignId,adventureId),beforeEvents=world.events.length;
-    outcome.worldChanges=Object.entries(a.situation.contentVersion===11?expeditionEffects11(a,plan,world):a.situation.contentVersion===10?expeditionEffects(a,plan,world):a.situation.contentVersion===9?reviewEffects(a,plan,world):a.situation.contentVersion===8?spreadEffects(a,plan,world):a.situation.contentVersion===7?rescueEffects(a,plan,world):a.situation.contentVersion===6?adventureEffects(a,plan,world):plan.effects).filter(([key,value])=>world.conditions[key]!==value).map(([key,value])=>({key,before:world.conditions[key],after:value}));
+    outcome.worldChanges=Object.entries(a.situation.contentVersion===12&&a.situation.config.family==='expedition'?expeditionEffects12(a,plan,world):a.situation.contentVersion===11?expeditionEffects11(a,plan,world):a.situation.contentVersion===10?expeditionEffects(a,plan,world):a.situation.contentVersion===9?reviewEffects(a,plan,world):a.situation.contentVersion===8?spreadEffects(a,plan,world):a.situation.contentVersion===7?rescueEffects(a,plan,world):a.situation.contentVersion===6?adventureEffects(a,plan,world):plan.effects).filter(([key,value])=>world.conditions[key]!==value).map(([key,value])=>({key,before:world.conditions[key],after:value}));
     for(const change of outcome.worldChanges)setWorldCondition(state,campaignId,adventureId,change.key,change.after);
     outcome.worldEventIds=world.events.slice(beforeEvents).map(event=>event.id);outcome.approachId=plan.id;
   }
@@ -811,7 +814,7 @@ export function validateState(raw){
   for(const c of raw.campaigns){if(typeof c.name!=='string'||typeof c.description!=='string'||typeof c.notes!=='string'||!Array.isArray(c.playerIds)||c.playerIds.some(id=>!pids.has(id))||!Array.isArray(c.encounters)||!c.combat||!Array.isArray(c.combat.entries)||!Number.isInteger(c.combat.round))fail();if(c.session&&(!Array.isArray(c.session.records)||!raw.adventures.some(a=>a.id===c.session.adventureId)))fail();for(const r of c.session?.records??[])if(!Array.isArray(r.npcIds)||r.npcIds.some(id=>!nids.has(id))||!Array.isArray(r.playerIds)||r.playerIds.some(id=>!pids.has(id)))fail();for(const e of c.combat.entries)if(typeof e.id!=='string'||typeof e.name!=='string'||!Number.isFinite(e.hp)||!Number.isFinite(e.maxHp)||!Number.isFinite(e.initiative))fail();}
   const validAdventure=(a,npcIds,allowedPlaces=placeIds)=>{
     if(!idOK(a.id)||typeof a.title!=='string'||!['hook','secret','stakes','reward','notes','status'].every(k=>typeof a[k]==='string')||!Array.isArray(a.cast)||!Array.isArray(a.scenes)||a.scenes.length<1)fail();
-    const roleKeys=[5,6,7,8,9,10,11].includes(a.situation?.contentVersion)?a.situation.actors.map(actor=>actor.key):['guide','witness','opponent'];
+    const roleKeys=[5,6,7,8,9,10,11,12].includes(a.situation?.contentVersion)?a.situation.actors.map(actor=>actor.key):['guide','witness','opponent'];
     if(a.cast.some(s=>!roleKeys.includes(s.key)||!npcIds.has(s.npcId)||!Array.isArray(s.tags)||typeof s.label!=='string')||new Set(a.cast.map(s=>s.key)).size!==roleKeys.length)fail();
     for(const s of a.scenes)if(!idOK(s.id)||!['title','read','text','clue','challenge','sessionNotes'].every(k=>typeof s[k]==='string')||!Array.isArray(s.npcSlots)||s.npcSlots.some(k=>!a.cast.some(slot=>slot.key===k))||(s.placeId&&!allowedPlaces.has(s.placeId))||(s.extraNpcIds&&(!Array.isArray(s.extraNpcIds)||s.extraNpcIds.some(id=>!nids.has(id))))||(s.notesSessionId!==undefined&&s.notesSessionId!==null&&!idOK(s.notesSessionId)))fail();
     if(new Set(a.scenes.map(s=>s.id)).size!==a.scenes.length)fail();
@@ -829,7 +832,7 @@ export function validateState(raw){
         }
       }catch{fail();}
       if(!checkSituation(a).passed||a.storyKey!==undefined||a.type!==a.situation.config.type||a.terrain!==a.situation.config.terrain||a.theme!==a.situation.config.theme)fail();
-      if([5,6,7,8,9,10,11].includes(a.situation.contentVersion)&&!(a.situation.contentVersion===11?validateExpeditionBindings11:a.situation.contentVersion===10?validateExpeditionBindings:a.situation.contentVersion===9?validateReviewBindings:a.situation.contentVersion===8?validateSpreadBindings:a.situation.contentVersion===7?validateRescueBindings:validateBlueprintBindings)(a,[...raw.npcs,...(raw.draft?.npcs??[])],[...raw.places,...(raw.draft?.places??[])]))fail();
+      if([5,6,7,8,9,10,11,12].includes(a.situation.contentVersion)&&!(a.situation.contentVersion===12&&a.situation.config.family==='expedition'||a.situation.contentVersion===11?validateExpeditionBindings11:a.situation.contentVersion===10?validateExpeditionBindings:a.situation.contentVersion===9?validateReviewBindings:a.situation.contentVersion===8?validateSpreadBindings:a.situation.contentVersion===7?validateRescueBindings:validateBlueprintBindings)(a,[...raw.npcs,...(raw.draft?.npcs??[])],[...raw.places,...(raw.draft?.places??[])]))fail();
       for(const scene of a.scenes)if(scene.authoredFields!==undefined&&(!Array.isArray(scene.authoredFields)||scene.authoredFields.some(key=>!['title','read','text','clue','challenge'].includes(key))))fail();
       if(a.authoredOverview!==undefined&&(!Array.isArray(a.authoredOverview)||a.authoredOverview.some(key=>!['title','hook','secret','stakes','reward'].includes(key))))fail();
     }else if(a.situation!==undefined){

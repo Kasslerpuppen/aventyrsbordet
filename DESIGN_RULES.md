@@ -20,7 +20,7 @@ kontrakt. De ska kunna omprövas uttryckligen när återkommande fel motiverar d
   handlingar uttryckligen i en aktiv scen; bevara senare förändringar när ett
   äldre utfall återtas. Bevara samtycke, löften, skador och resursmängder.
 - Bevara sparade äventyrs utgåva, fakta, identiteter, egna texter och historia.
-  Publicerade kompilatorer 1–11 är kontrakt; versionsmärk nytt innehåll och låt
+  Publicerade kompilatorer 1–12 är kontrakt; versionsmärk nytt innehåll och låt
   gamla katalogögonblicksbilder fortsätta kompilera oförändrat. Språkändringar
   får inte tyst skriva om sparade utfall. Spelade äventyr får nya varianter vid
   omgenerering.
@@ -32,6 +32,9 @@ kontrakt. De ska kunna omprövas uttryckligen när återkommande fel motiverar d
 - Nya reservvägar ska ge en konkret anskaffningsmetod och verifiera samma verkliga
   behov. Försvarsrum ska bidra med egen iakttagelse eller handling i stället för
   att upprepa ett helt handlingsblock från en annan plats.
+- Expedition 12:s kartlänkar visar registrerbara handlingar vid förbindelsens
+  ändrum och deras verkliga villkorsförändringar. Länkarna stöder spelarval men
+  låser inte scenordningen eller skapar spelhistoria utan en registrerad handling.
 
 Funktionella skillnader att bevara: spridning skiljer källa, överföring och bot;
 försvar skiljer skydd från besegrad angripare; beroenden följer kapacitet och

@@ -11,9 +11,9 @@ eller paketinstallation krävs. Detta är inte HTML-grenen Vilda äventyr.
 | UI | `app.js`: generatorformulär, editorer, kampanj och lokal lagring. |
 | Generering | `model.js`: `generateSituationAdventure(options, history)` ger `{adventure,npcs,places}`. |
 | Val | `causal-engine.js` / `modular-engine.js`: `chooseConfiguration`, utgåvedispatch och `compileSituation`. |
-| Aktuell router | `adventure-edition13.js`: aktuell spridning får katalogutgåva 9; utgåva 8 fortsätter kompilera sparat innehåll. Återförande/försvar använder utgåva 12-text; övriga går via router 12. Expedition 11; konflikt, hot och beroende 9; räddning 7; äldre spridning 6. |
+| Aktuell router | `adventure-edition13.js`: aktuell spridning får katalogutgåva 9; utgåva 8 fortsätter kompilera sparat innehåll. Återförande/försvar använder utgåva 12-text; expedition använder utgåva 12:s kantval med expedition 11:s spelregler; övriga går via router 12. Konflikt, hot och beroende 9; räddning 7; äldre spridning 6. |
 | Innehåll och regler | Familjernas `*-content.js` och `*-rules.js`: oberoende delar, behov/förmågor, frön och kompatibilitet. |
-| Kompilering | `review-engine.js` kompilerar katalogutgåvorna 9 och 12 utan att ändra äldre sparade kataloger; `rescue-engine.js`, `spread-engine.js`, `expedition11-engine.js`: fakta, funktionella roller, scener, handlingar, villkor och följder. |
+| Kompilering | `review-engine.js` kompilerar katalogutgåvorna 9 och 12 utan att ändra äldre sparade kataloger; `rescue-engine.js`, `spread-engine.js`, `expedition11-engine.js` och `expedition12-engine.js`: fakta, funktionella roller, scener, handlingar, villkor, följder och versionsmärkta kartlänkar till spelbara handlingar. |
 | Sen gestaltning | Familjernas `*-world.js`, gemensamma `blueprint-world.js` och befintlig NPC-generator i `model.js`: kompatibla identiteter och platskort efter handlingens krav. |
 | Presentation | `resolveText` i `model.js` binder referenser; `causal-view.js`, familjevyer och `situation-view.js` visar förberedelser och spelstöd. |
 | Kontroll | `checkSituation(adventure)` kontrollerar kompilatorns kontrakt; `validateState(state)` kontrollerar bland annat sparformat och bindningar. |

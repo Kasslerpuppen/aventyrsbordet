@@ -17,7 +17,7 @@ export const effectDescriptions = {
 
 export const effectDescriptionsFor=a=>a.situation?.effectDescriptions??effectDescriptions;
 export function effectText(a,plan,key){
-  if(![5,6,7,8,9,10,11].includes(a.situation?.contentVersion)||plan.effects[key])return effectDescriptionsFor(a)[key];
+  if(![5,6,7,8,9,10,11,12].includes(a.situation?.contentVersion)||plan.effects[key])return effectDescriptionsFor(a)[key];
   const negative={peopleExposed:'Det prioriterade behovet är tillgodosett.',controlHeld:'Det ursprungliga hindret eller angreppet är avbrutet.',pressureActive:'Den aktuella utvecklingen är stoppad.',turnReturned:'Den gemensamma kapaciteten är upptagen av den registrerade användningen.'};
   if(negative[key])return negative[key];
   if(/^link\d+$/.test(key))return 'Förbindelse '+(Number(key.slice(4))+1)+' kan inte längre föra påverkan vidare.';
@@ -40,7 +40,7 @@ export function interventionsMarkup(a, {text, esc}) {
     '<div class="intervention-grid">' + s.approaches.map(plan => {
       const scene = a.scenes.find(scene => scene.key === plan.sceneKey);
       return '<article class="intervention-card"><h4><a href="#scene-' + esc(scene.id) + '">' + text(plan.label) +
-        '</a></h4><p class="meta">'+([5,6,7,8,9,10,11].includes(s.contentVersion)?'Plats: ':'Vid ') + text('[site.' + plan.sceneKey + ']') + '</p><p>' + text([5,6,7,8,9,10,11].includes(s.contentVersion)?plan.action:plan.success) +
+        '</a></h4><p class="meta">'+([5,6,7,8,9,10,11,12].includes(s.contentVersion)?'Plats: ':'Vid ') + text('[site.' + plan.sceneKey + ']') + '</p><p>' + text([5,6,7,8,9,10,11,12].includes(s.contentVersion)?plan.action:plan.success) +
         '</p><ul>' + Object.keys(plan.effects).map(key => '<li>' + esc(effectText(a,plan,key)) + '</li>').join('') + '</ul></article>';
     }).join('') + '</div></section>';
 }
@@ -66,6 +66,7 @@ export function resolutionMarkup(a, world, {text, esc}) {
 export function readingMarkup(a, scene, world, {text}) {
   const s = a.situation;
   if(s?.contentVersion===11){const current=expeditionReading11(a,scene,world);return '<div class="read-aloud"><div class="eyebrow">'+(current?'LÄGET PÅ PLATSEN':'LÄS UPP')+'</div><p>'+text(current??scene.read)+'</p></div>';}
+  if(s?.contentVersion===12&&s.config.family==='expedition'){const current=expeditionReading11(a,scene,world);return '<div class="read-aloud"><div class="eyebrow">'+(current?'LÄGET PÅ PLATSEN':'LÄS UPP')+'</div><p>'+text(current??scene.read)+'</p></div>';}
   if(s?.contentVersion===10){const current=expeditionReading(a,scene,world);return '<div class="read-aloud"><div class="eyebrow">'+(current?'LÄGET PÅ PLATSEN':'LÄS UPP')+'</div><p>'+text(current??scene.read)+'</p></div>';}
   if(s?.contentVersion===9){const current=reviewReading(a,scene,world);return '<div class="read-aloud"><div class="eyebrow">'+(current?'LÄGET PÅ PLATSEN':'LÄS UPP')+'</div><p>'+text(current??scene.read)+'</p></div>';}
   if(s?.contentVersion===8){const current=spreadReading(a,scene,world);return '<div class="read-aloud"><div class="eyebrow">'+(current?'LÄGET PÅ PLATSEN':'LÄS UPP')+'</div><p>'+text(current??scene.read)+'</p></div>';}

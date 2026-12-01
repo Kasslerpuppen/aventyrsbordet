@@ -1,4 +1,5 @@
 import {chooseEdition13,edition13Configurations} from './adventure-edition13.js';
+import {compileExpedition12,checkExpedition12,expeditionParts12,expeditionFingerprint12,expeditionConsequence12} from './expedition12-engine.js';
 import {chooseEdition12,edition12Configurations} from './adventure-edition12.js';
 import {chooseEdition11,edition11Configurations} from './adventure-edition11.js';
 import {compileExpedition as compileExpedition11,checkExpedition as checkExpedition11,expeditionParts as expeditionParts11,expeditionFingerprint as expeditionFingerprint11,expeditionConsequence as expeditionConsequence11} from './expedition11-engine.js';
@@ -40,7 +41,7 @@ const tone = {
   Intrig: 'Låt varje part säga vad den faktiskt kan ge, behöver få och tänker göra om den nekas.'
 };
 const poolIds = key => modularPools[key].map(item => item.id);
-export const modularFingerprint = config => config.contentVersion===12?reviewFingerprint(config):config.contentVersion===11?expeditionFingerprint11(config):config.contentVersion===10?expeditionFingerprint(config):config.contentVersion===9?reviewFingerprint(config):config.contentVersion===8?spreadFingerprint(config):config.contentVersion===7?rescueFingerprint(config):config.contentVersion===6?adventureFingerprint(config):config.contentVersion===5?blueprintFingerprint(config):config.contentVersion===4?compositionFingerprint(config):config.contentVersion===3?storyFingerprint(config):config.contentVersion===1?v1.modularFingerprint(config):['v3.2', ...modularKeys.map(key => config[key])].join('|');
+export const modularFingerprint = config => config.contentVersion===12&&config.family==='expedition'?expeditionFingerprint12(config):config.contentVersion===12?reviewFingerprint(config):config.contentVersion===11?expeditionFingerprint11(config):config.contentVersion===10?expeditionFingerprint(config):config.contentVersion===9?reviewFingerprint(config):config.contentVersion===8?spreadFingerprint(config):config.contentVersion===7?rescueFingerprint(config):config.contentVersion===6?adventureFingerprint(config):config.contentVersion===5?blueprintFingerprint(config):config.contentVersion===4?compositionFingerprint(config):config.contentVersion===3?storyFingerprint(config):config.contentVersion===1?v1.modularFingerprint(config):['v3.2', ...modularKeys.map(key => config[key])].join('|');
 
 export function modularConfigurations(options = {}) {
   if(options.contentVersion===13)return edition13Configurations(options);
@@ -284,6 +285,7 @@ function buildModularSituation(config) {
 }
 
 export function compileModularSituation(config) {
+  if(config.contentVersion===12&&config.family==='expedition')return compileExpedition12(config);
   if(config.contentVersion===11)return compileExpedition11(config);
   if(config.contentVersion===10)return compileExpedition(config);
   if(config.contentVersion===9)return compileReview(config);
@@ -300,6 +302,7 @@ export function compileModularSituation(config) {
 }
 
 export function modularParts(adventure) {
+  if(adventure.situation?.contentVersion===12&&adventure.situation.config.family==='expedition')return expeditionParts12(adventure);
   if(adventure.situation?.contentVersion===11)return expeditionParts11(adventure);
   if(adventure.situation?.contentVersion===10)return expeditionParts(adventure);
   if(adventure.situation?.contentVersion===9)return reviewParts(adventure);
@@ -330,6 +333,7 @@ function reachable(s, removed = null) {
 }
 
 export function checkModularSituation(adventure) {
+  if(adventure.situation?.contentVersion===12&&adventure.situation.config.family==='expedition')return checkExpedition12(adventure);
   if(adventure.situation?.contentVersion===11)return checkExpedition11(adventure);
   if(adventure.situation?.contentVersion===10)return checkExpedition(adventure);
   if(adventure.situation?.contentVersion===9)return checkReview(adventure);
@@ -410,6 +414,7 @@ export function modularResolution(adventure, world) {
 
 // Played consequences are snapshots. Later condition changes must not rewrite them.
 export function threatConsequence(adventure, step, world) {
+  if(adventure.situation.contentVersion===12&&adventure.situation.config.family==='expedition')return expeditionConsequence12(adventure,step,world);
   if(adventure.situation.contentVersion===11)return expeditionConsequence11(adventure,step,world);
   if(adventure.situation.contentVersion===10)return expeditionConsequence(adventure,step,world);
   if(adventure.situation.contentVersion===9)return reviewConsequence(adventure,step,world);

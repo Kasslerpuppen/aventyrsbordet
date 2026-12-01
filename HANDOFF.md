@@ -31,8 +31,8 @@ som inte ändrar den publicerade appen behöver inte skapa en ny Site-version.
 Om senaste commit eller policy inte kan bekräftas ska överlämningen uttryckligen
 ange vad som endast finns lokalt.
 
-Router 13 källrevision: `bf358a491c97285ea9a7f9b5ed0a66661716780a`.
-Nya genereringar väljer router 13; äldre kompilatorer och sparade äventyr bevaras.
+Router 13 används fortsatt för nya genereringar; expedition har versionsmärkta
+kantval i utgåva 12. Äldre kompilatorer och sparade äventyr bevaras.
 
 ## Läs bara det som behövs
 
@@ -57,24 +57,22 @@ Om återkommande problem visar arkitekturbrister får designen omprövas uttryck
 
 ## Verifierat nuläge
 
-248/248 tester passerade. Router 13-baslinje: 99 genereringar, nio
-reproducerbarhetskontroller och inga automatiska fynd. 90 struktursignaturer
-bevisar inte 90 märkbart olika äventyr. Nio berättelsefall granskades fokuserat.
-En senare expeditionuppföljning körde 36 varianter och läste sex faktiska fall:
-de fyra uppgiftskedjorna skiljer sig, medan kartans tre former inte styr
-rumsförflyttning i spelmotorn och förbindelsebeskrivningarna ofta upprepas.
-Se `docs/baseline/2026-12-01-edition13/`; ingen manuell browser-QA har gjorts.
-Router 13 ger mellanplatser i aktuell spridning platsbundna spårhandlingar; den
-äldre router 12-versionen och utgåva 8 är bevarade.
+251/251 tester passerade efter expedition 12. Baslinjen omfattar 99
+genereringar, nio reproducerbarhetskontroller och inga automatiska fynd. 90
+struktursignaturer bevisar inte 90 märkbart olika äventyr. Sex faktiska
+expeditioner granskades manuellt över fyra uppgifter och tre planformer; inga
+blockerande motsägelser hittades. Se
+`docs/baseline/2026-12-01-expedition12/`. Manuell browser-QA av expedition 12
+återstår. Router 13 ger mellanplatser i aktuell spridning platsbundna
+spårhandlingar; äldre router 12 och utgåvorna bevaras.
 
 ## Nästa avgränsade arbete
 
-Ändringarna av scenblock, reservväg och spridningens platsbundna spårning är
-versionshanterade. Nästa tekniska steg är en liten expeditionprototyp med
-versionsmärkt kantkontrakt: minst två förbindelser ska ge spelbara vägval med
-konkreta risker/kostnader/följder. Behåll fri rumsordning och ändra inte sparade
-utgåvor. Se granskningen och kriterierna i
-`docs/baseline/2026-12-01-edition13/expedition-room-followup.md`.
+Expeditionprototypen är implementerad som utgåva 12. Kartlänkar visar
+registrerbara handlingar vid ändrummen och verkliga villkorsförändringar, utan
+att låsa scenordningen eller ändra utgåva 11. Nästa steg är att verifiera det
+nya UI-flödet i publicerad Site och bekräfta att platsgeneratorn fortsatt finns.
+Den kontrolleras i `dist/app.js` och är inte ändrad i denna utgåva.
 
 Lågprioriterad syftning i räddningsfallet kvarstår som separat språkändring.
 Ingen kod har överförts till Vilda äventyr.
