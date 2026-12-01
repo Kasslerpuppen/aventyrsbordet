@@ -32,8 +32,12 @@ Resultat och berättelsegranskning: `docs/baseline/2026-12-01-edition13/`.
 
 ## Nästa steg
 
-1. Fortsätt jämföra expeditionens rumsföljd över fler frön; avgör om valen
-   förändrar beslut mellan rum eller mest är olika metoder för samma uppgift.
+1. Riktad uppföljning av expedition 11: 36 genereringar bekräftar fyra olika
+   uppgiftsförlopp och tre valbara rumsformer. Kartans kanter ändrar inte i sig
+   spelvärlden och har oftast generiska beskrivningar. Prototypa ett
+   versionsmärkt kantkontrakt med spelbara val och faktiska följder; bevara
+   fri rumsordning där gruppens vägval motiverar det. Kriterier och urval:
+   `docs/baseline/2026-12-01-edition13/expedition-room-followup.md`.
 2. Kvarstående lågprioriterad språkfråga: räddningsstartens syftning i
    `web-baseline-rescue-1`; hantera separat i ny utgåva.
 3. Ingen kodöverföring till Vilda äventyr utan uttryckligt godkännande.

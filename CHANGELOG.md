@@ -58,3 +58,14 @@ Detaljer: befintliga familjedokument i `docs/` och `AGENTS.md`.
 - Fyra nya regressioner täcker lokal spårning, 15 kompatibla bärare/nätverk,
   edition 8-kompatibilitet och nuvarande genereringsrouter. 248/248 tester
   passerar; 99 genereringar har inga automatiska fynd.
+
+## 2026-12-01 · handoff och expedition 11-uppföljning
+
+- Förtydligat hur nästa chatt hämtar och verifierar `main` via Sites, återställer
+  kortlivad Git-åtkomst vid behov, pushar och kontrollerar fjärrcommitten.
+- Granskat 36 expeditioner över fyra syften, tre planlösningar och tre frön per
+  kombination; sex genererade fall lästes manuellt. Fyra uppgiftskedjor skiljer
+  sig, medan kartlinjerna är visuellt stöd och generiska kantbeskrivningar sällan
+  skapar egna spelval. Ingen motorändring.
+- Sparat kriterier för en liten versionsmärkt kantprototyp och uppdaterat
+  projektstatus/överlämning. `checkSituation`: 36/36 godkända.
