@@ -1,20 +1,22 @@
 # Projektstatus – Vilda äventyr
 
-Uppdaterad 2026-12-01. Gren: `experiment/miljo-motstand`. Källan hämtades via
-Sites-projektet `appgprj_6b0c3a7e610081919b08c0f7b95af3bd`. Fjärrgrenens bas före
-kandidatändringen var `9f135b293a3de8c32d1e83d572318a8c4decaaaa`.
+Uppdaterad 2026-12-01. Gren: `experiment/miljo-motstand`. Det som finns på
+grenen är projektets aktuella version. Källan hämtades via Sites-projektet
+`appgprj_6b0c3a7e610081919b08c0f7b95af3bd`. Fjärrgrenens bas före ändringen
+var `9f135b293a3de8c32d1e83d572318a8c4decaaaa`.
 
 ## Versionsgräns
 
-Kandidaten bygger på verifierad Kontrollversion 3, källrevision `55f7b41`.
-Kontrollversion 4 från en annan chatt ingår inte i dessa källor. Denna ändring
-är inte märkt Kontrollversion 4 och ersätter inte någon senare version.
+Aktuell version bygger på verifierad Kontrollversion 3, källrevision `55f7b41`.
+Användaren har meddelat att version 4 är raderad; den är inte längre en separat
+version eller ett hinder. Fortsätt från aktuell gren utan att vänta på en ny
+versionsbeteckning.
 
 Den frysta referensen finns kvar i
 `artifacts/aventyrsklubben-vilda-aventyr-kontroll-3.html` (755 791 byte,
 SHA-256 `805eee17d162fef25edc8347ef606f2bcbd72b07047db6af0f07c30f62f3112e`).
 
-## Senaste ändring
+## Senaste ändring i aktuell version
 
 Motståndarens NPC-mål hade återanvänt motståndets intro. Nu får aktören en egen
 avsikt: att fortsätta tjäna pengar på bristen genom att hindra hämtningen.
@@ -38,7 +40,6 @@ referensen förblir orörd. Begränsat texturval över tre miljöer och mjöl fi
 
 ## Nästa steg
 
-Ändringen är sparad på `experiment/miljo-motstand`; fortsätt genom att läsa
-denna status från grenen. Kontrollversion 4 är inget krav för arbetet.
+Fortsätt från denna version och status på `experiment/miljo-motstand`.
 Publicering och överföring till webbversionens `main` ingår inte. Lokal Vilda-
 vy är `/wild-lab.html`.

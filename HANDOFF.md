@@ -1,8 +1,8 @@
 # Överlämning – Vilda äventyr, komplett källpaket
 
-## Aktuell kandidat 2026-12-01
+## Aktuell version 2026-12-01
 
-I den uppdaterade kandidat-ZIP:en har vattenhandlarens NPC-mål fått en egen,
+Den aktuella versionen har vattenhandlarens NPC-mål fått en egen,
 behovsbunden avsiktstext. `PROJECT_STATE.md`, `CHANGELOG.md` och
 `output/candidate-review.md` beskriver ändringen och proven. Källtester:
 188/188. Kandidatadapter: 2 684 genereringar, 54 reproducerbarhetskontroller,
@@ -10,23 +10,24 @@ behovsbunden avsiktstext. `PROJECT_STATE.md`, `CHANGELOG.md` och
 `experiment/miljo-motstand` via Sites-källkopplingen; fortsätt genom att hämta
 grenen och läsa `PROJECT_STATE.md`.
 
-Kandidatens första rad är den aktuella arbetskopian. Kör instruktionerna i
+Hämta den aktuella arbetskopian från Git-grenen. Kör instruktionerna i
 START_HERE.md. `HANDOFF_PACKAGE.json` är medvetet kvar som integritetsmanifest
 för den ursprungliga, orörda Kontrollversion 3-leveransen; därför avvisar
 `verify-handoff.py` kandidatändringarna. Originalresultatet är sparat i
-`output/handoff-verification.json`. Kandidaten är inte Kontrollversion 4.
+`output/handoff-verification.json`. Användaren har meddelat att version 4 är
+raderad; fortsätt med denna version som den aktuella grenen utan att invänta en
+ny versionsbeteckning.
 
 ## Börja med filerna
 
-Läs START_HERE.md. ZIP-filen innehåller källmoduler, tester, byggskript och
-dokumentation. Packa upp innan du bedömer källåtkomsten och kör
-`python3 scripts/verify-handoff.py`. Ingen Git-inloggning krävs.
+Läs START_HERE.md. Fortsätt från Git-grenen via Sites-projektet; använd inte
+den äldre Kontrollversion 3-ZIP-filen som aktuell källa.
 
 Arbetet gäller `experiment/miljo-motstand`, separat från webbversionen.
-Motor/HTML är Kontrollversion 3, källrevision `55f7b41`; kompletta källor och
-tidigare dokumentation fanns i `738ba61`. Paketets exakta revision står i
-HANDOFF_PACKAGE.json. En senare Kontrollversion 4 har nämnts i annan chatt
-men ingår inte verifierat här. Förväxla inte versionerna eller skriv över den.
+Den frysta HTML-baslinjen är Kontrollversion 3, källrevision `55f7b41`; kompletta
+källor och tidigare dokumentation fanns i `738ba61`. Paketets ursprungliga
+revision står i HANDOFF_PACKAGE.json. Den nuvarande branchversionen har
+uppdaterats efteråt; håll baslinjen fryst.
 
 ## Beslut att bevara
 
