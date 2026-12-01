@@ -2,21 +2,20 @@
 
 ## Aktuell version 2026-12-01
 
-Den aktuella versionen har vattenhandlarens NPC-mål fått en egen,
-behovsbunden avsiktstext. `PROJECT_STATE.md`, `CHANGELOG.md` och
-`output/candidate-review.md` beskriver ändringen och proven. Källtester:
-188/188. Kandidatadapter: 2 684 genereringar, 54 reproducerbarhetskontroller,
-216 förväntade avvisningar, inga fel. Kandidaten har sparats på
-`experiment/miljo-motstand` via Sites-källkopplingen; fortsätt genom att hämta
-grenen och läsa `PROJECT_STATE.md`.
+Aktuell version innehåller både det behovsbundna NPC-målet och jämförelser som
+respekterar valt kännetecken/spår. Knappen **Slumpa äventyr** genererar utan att
+först välja byggdelar. `PROJECT_STATE.md`, `CHANGELOG.md` och
+`checkpoints/compare-random-2026-12-01/` beskriver ändringar och verifiering.
+Källtester: 189/189. Adapter: 2 684 genereringar, 54 reproducerbarhetskontroller,
+216 förväntade avvisningar, inga fel. Fortsätt från `experiment/miljo-motstand`.
 
 Hämta den aktuella arbetskopian från Git-grenen. Kör instruktionerna i
 START_HERE.md. `HANDOFF_PACKAGE.json` är medvetet kvar som integritetsmanifest
 för den ursprungliga, orörda Kontrollversion 3-leveransen; därför avvisar
 `verify-handoff.py` kandidatändringarna. Originalresultatet är sparat i
 `output/handoff-verification.json`. Användaren har meddelat att version 4 är
-raderad; fortsätt med denna version som den aktuella grenen utan att invänta en
-ny versionsbeteckning.
+raderad; fortsätt med denna som aktuell version utan att invänta en ny
+versionsbeteckning.
 
 ## Börja med filerna
 
@@ -44,18 +43,12 @@ NPC-generatorn används; samma frö behåller identiteter vid andra omval.
 
 ## Evidens och nästa steg
 
-Paketet ska ge 188 passerande källtester och ett bygge byte-identiskt med
-Kontrollversion 3. Baslinje: 2 684 genereringar, 54 reproducerbarhetskontroller,
-216 korrekt avvisade negativa fall. Två grundhistorier och 24 mekaniska
-signaturer är olika mått. Åtta fall berättelsegranskade. UI-händelser och
-speltest vid bordet omfattas inte av baslinjekörningen.
+Aktuella verifieringsresultat är 189/189 källtester och 2 684 adapterkörningar,
+54 reproducerbarhetskontroller och 216 förväntade avvisningar. Baslinjemåtten
+för Kontrollversion 3 finns kvar separat under `baseline/control-3/`.
+Webbläsarprov för den nya slumpknappen och jämförelsematrisen återstår; se
+`checkpoints/compare-random-2026-12-01/variant-review.md` för begränsningen.
 
-Föreslaget mindre motorarbete i Kontrollversion 3: konkretisera vattenhandlarens
-"Vill just nu" genom gemensam målbindning. Se baslinjens SANITYCHECK.md.
-Kontrollera om senare tillhandahållen källkod redan har åtgärdat detta.
-Ingen motorändring utförs som del av överlämningen.
-
-Använd de tre installerade Äventyrsklubben-flödena och läs PROJECT_STATE.md,
-ARCHITECTURE.md och WORKFLOW.md efter behov. Lägg regression före/efter ändring,
-prova kandidat-HTML explicit och uppdatera status/ändringslogg. Vid UI-arbete
-behövs dessutom verkligt webbläsarprov. Previewvägen är `/wild-lab.html`.
+Läs PROJECT_STATE.md först. Bevara designreglerna och håll webbversionen
+separat. När lokal webbläsare eller preview finns tillgänglig, prova UI-flödet
+via `/wild-lab.html`. Publicering ingår inte.

@@ -29,6 +29,11 @@ hämtas från den parallella utvecklingsgrenens aktuella motor.
 Samma frö/val ska bevara resultatet; nytt frö kan ändra personer och slumpade delar.
 Ändrat kännetecken ska uppdatera bevis och prosa utan att byta personidentiteter.
 
+I Vilda-vyn väljer `Slumpa äventyr` ett nytt frö och grundhistoria, och låter
+generatorn välja kompatibla delar; fröet visas så resultatet kan återskapas.
+Jämförelsegridden behåller valt kännetecken och spår genom alla kombinationer,
+medan varje föremål fortsatt väljs efter kompatibiliteten i respektive fall.
+
 ## Testgräns
 
 `scripts/test-adapter.mjs` kör den byggda kandidatens verkliga modul-fabriker i
@@ -54,5 +59,5 @@ Manifestkontrollen gäller den orörda leveransen; kandidatändringar får egna 
 
 Vilda-vyn är `dist/wild-lab.html`; `dist/index.html` är en annan, äldre vy.
 Använd lokal förhandsvisning när den finns. En privat publicerad preview
-ersätter inte tillgång till källkod. Kontrollversion 4 från annan chatt är
-inte verifierad i detta underlag; versionsgränsen måste respekteras.
+ersätter inte tillgång till källkod. Grenens aktuella version och status finns i
+PROJECT_STATE.md; den frysta Kontrollversion 3-HTML-filen är en testbaslinje.

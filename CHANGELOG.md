@@ -1,5 +1,19 @@
 # Ändringslogg – Vilda äventyr
 
+## 2026-12-01 – Jämförelse följer val och äventyr kan slumpas
+
+- Återskapade att standardfröet visade Vinröd halsduk i alla 45 jämförelser,
+  trots att formuläret visade Korpformat bronsspänne. Jämförelsen ignorerade
+  valt kännetecken och spår.
+- Jämförelsen behåller nu dessa val genom matrisen; föremål väljs fortsatt efter
+  varje kombinations kompatibilitet. Regression för 45 kombinationer tillagd.
+- Lade till knappen `Slumpa äventyr`, som väljer grundhistoria och kompatibla
+  delar från nytt synligt frö.
+- Uppdaterade vyns versionsetiketter så den visar aktuell version.
+- Verifiering: 189/189 tester; kandidatadapter 2 684 genereringar, 54
+  reproducerbarhetskontroller och 216 förväntade avvisningar utan fel.
+- Webbläsarprov ej tillgängligt i körmiljön; publicering ingår inte.
+
 ## 2026-12-01 – Aktuell version och konkretare mål för motparten
 
 - Motståndarens NPC-kort uttrycker nu sin avsikt att tjäna på den aktuella

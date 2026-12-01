@@ -20,6 +20,15 @@ test('all structural bindings preserve the missing-person start, goal and people
   }
 });
 
+test('comparison keeps the selected identifying feature and trail across all combinations',()=>{
+  const all=compareWildLab({seed:'skugga-1',identifier:'raven_clasp',trail:'broken_token'});
+  assert.equal(all.length,wildEnvironments.length*disappearanceCauses.length*labResistances.length);
+  assert.deepEqual(new Set(all.map(x=>x.identifier.id)),new Set(['raven_clasp']));
+  assert.deepEqual(new Set(all.map(x=>x.trail.id)),new Set(['broken_token']));
+  assert.ok(all.every(x=>x.adventure.hook.includes('korpformat bronsspänne')&&!/vinröd/i.test(x.adventure.hook)));
+  assert.ok(all.every(x=>checkWildLab(x).passed));
+});
+
 test('search and water really share resistance effects and the same outcome recorder',()=>{
   for(const r of labResistances){const lab=make({resistance:r.id}),s=lab.adventure.situation;
     assert.deepEqual(lab.pressureRules.initial,r.initial);

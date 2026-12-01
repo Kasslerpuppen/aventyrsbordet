@@ -2,6 +2,7 @@ import {generateWildLab,compareWildLab,wildText,wildEnvironments,disappearanceCa
 import {compareAxisLab,checkAxisLab,labResistances} from './axis-lab-engine.js';
 import {wildResistanceBindings} from './wild-lab-content.js';
 import {labNPCMarkup} from './lab-npc-view.js';
+import {seededRandom} from './random.js';
 const $=id=>document.getElementById(id),esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 let lab,world,comparison=[],timer;
 const text=value=>esc(wildText(lab,value));
@@ -36,6 +37,15 @@ function mode(){const search=$('skeleton').value==='missing_person';if(search){
 $('cause').disabled=!search;const environment=$('environment').value,resistance=$('resistance').value;$('environment').innerHTML=options(wildEnvironments,e=>search?e.wildLabel:e.label);$('resistance').innerHTML=options(labResistances,r=>search?wildResistanceBindings.find(b=>b.id===r.id).label:r.label);$('environment').value=environment;$('resistance').value=resistance;for(const label of document.querySelectorAll('[data-search-only]'))label.hidden=!search;$('component-help').hidden=!search;if(search)updateParts();}
 function load(next){lab=next;world=newAxisWorld(lab);render();}
 function generate(){try{load(generateWildLab({skeleton:$('skeleton').value,environment:$('environment').value,cause:$('cause').value,resistance:$('resistance').value,identifier:$('identifier').value,trail:$('trail').value,object:$('object').value,seed:$('seed').value}));$('form-error').hidden=true;$('comparison').innerHTML='';comparison=[];}catch(error){$('form-error').textContent=error.message;$('form-error').hidden=false;}}
+function randomAdventure(){try{
+  const entropy=crypto.getRandomValues(new Uint32Array(4)),seed='slump-'+Array.from(entropy,n=>n.toString(36)).join('-');
+  const skeleton=seededRandom(seed+'-grundhistoria')()<.5?'missing_person':'dependency';
+  $('skeleton').value=skeleton;$('seed').value=seed;mode();
+  const next=generateWildLab({skeleton,seed});
+  $('environment').value=next.environment.id;$('resistance').value=next.resistance.id;
+  if(next.cause){$('cause').value=next.cause.id;$('identifier').value=next.identifier.id;updateParts();$('object').value=next.object.id;$('trail').value=next.trail.id;}
+  load(next);$('form-error').hidden=true;$('comparison').innerHTML='';comparison=[];
+}catch(error){$('form-error').textContent=error.message;$('form-error').hidden=false;}}
 function recordOwnSolution(){if(!$('own-form').reportValidity())return;world=recordWildOutcome(lab,world,$('own-result').value,$('own-note').value.trim());render();notify('Den egna lösningen är registrerad.');}
 function requirement(key,value){
   if(key==='partnerWaiting')return isSearch()?(value?'Personen återstår att hitta':'Personen är hittad'):(value?'Pumpen återstår att laga':'Pumpen fungerar');
@@ -71,13 +81,13 @@ function render(){
   for(const id of open){const d=$(id);if(d)d.open=true;}
 }
 function compare(){try{
-  const search=$('skeleton').value==='missing_person';comparison=search?compareWildLab({seed:$('seed').value}):compareAxisLab({seed:$('seed').value});
+  const search=$('skeleton').value==='missing_person';comparison=search?compareWildLab({seed:$('seed').value,identifier:$('identifier').value,trail:$('trail').value}):compareAxisLab({seed:$('seed').value});
   $('comparison-title').textContent=search?wildEnvironments.length+' miljöer × '+disappearanceCauses.length+' orsaker × '+labResistances.length+' motstånd':'3 miljöer × 3 motstånd';
-  $('comparison').innerHTML='<p class="notice">'+comparison.length+' grundkombinationer med samma startstruktur, personnamn och mål. Kännetecken, spår och föremål väljs bland passande byggdelar.</p><div class="comparison-grid">'+comparison.map((x,i)=>'<article class="comparison-card"><div class="eyebrow">'+esc(search?x.environment.wildLabel:x.environment.label)+'</div><h3>'+esc(x.cause?.label??x.adventure.situation.story.label)+'</h3><p><strong>'+esc(x.resistance.label)+'</strong></p>'+(x.identifier?'<p class="mini muted">'+esc(x.identifier.label)+' · '+esc(x.trail.label)+' · '+esc(x.object.label)+'</p>':'')+'<p>'+esc(wildText(x,x.resistance.intro))+'</p><button type="button" data-action="open" data-index="'+i+'">Öppna kombinationen</button></article>').join('')+'</div>';
+  $('comparison').innerHTML='<p class="notice">'+comparison.length+' grundkombinationer med samma startstruktur, personnamn och mål. Kännetecken och spår följer dina val; föremålet väljs så det passar varje kombination.</p><div class="comparison-grid">'+comparison.map((x,i)=>'<article class="comparison-card"><div class="eyebrow">'+esc(search?x.environment.wildLabel:x.environment.label)+'</div><h3>'+esc(x.cause?.label??x.adventure.situation.story.label)+'</h3><p><strong>'+esc(x.resistance.label)+'</strong></p>'+(x.identifier?'<p class="mini muted">'+esc(x.identifier.label)+' · '+esc(x.trail.label)+' · '+esc(x.object.label)+'</p>':'')+'<p>'+esc(wildText(x,x.resistance.intro))+'</p><button type="button" data-action="open" data-index="'+i+'">Öppna kombinationen</button></article>').join('')+'</div>';
 }catch(error){notify(error.message);}}
 // Preview frames may block native form submission before a submit event fires.
 // Buttons and Enter therefore run the local generator directly.
-$('generate').addEventListener('click',generate);$('seed').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();generate();}});
+$('generate').addEventListener('click',generate);$('randomize').addEventListener('click',randomAdventure);$('seed').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();generate();}});
 $('wild-controls').addEventListener('change',e=>{if(e.target.id==='skeleton')mode();else if(['cause','identifier','resistance','environment'].includes(e.target.id)&&$('skeleton').value==='missing_person')updateParts();generate();});$('wild-controls').addEventListener('submit',e=>{e.preventDefault();generate();});$('compare').addEventListener('click',compare);
 document.addEventListener('submit',e=>{if(e.target.id!=='own-form')return;e.preventDefault();try{recordOwnSolution();}catch(error){notify(error.message);}});
 document.addEventListener('click',e=>{const b=e.target.closest('button[data-action]');if(!b||b.disabled)return;try{

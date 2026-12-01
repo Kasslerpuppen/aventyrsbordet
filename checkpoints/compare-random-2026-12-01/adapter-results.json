@@ -1,0 +1,102 @@
+{
+  "source": {
+    "file": "/tmp/vilda-compare-random.html",
+    "sha256": "9c48927d208d3ac3d720db13d78da4b9776d58a5fbd6eecdad30e796fd3f465b",
+    "bytes": 756917
+  },
+  "tooling": {
+    "adapter": "607f4ef2a6c94088d3fda7bef43eb65360dc4691e8861ad208a8a64194608cb1",
+    "audit": "60dfd0e3999edd82fe0941b46f38ae07a6ba6fb8880ff566e75cb9d3beb6598f"
+  },
+  "matrixSeeds": 20,
+  "uniqueGenerationSeeds": 22,
+  "baseConfigurations": 54,
+  "generated": 2684,
+  "manualRuns": 1548,
+  "expectedRejections": 216,
+  "failedRejections": 0,
+  "totalAttempts": 2900,
+  "engineChecks": 16104,
+  "coverage": {
+    "story": [
+      "dependency",
+      "missing_person"
+    ],
+    "environment": [
+      "canal",
+      "mountain",
+      "road"
+    ],
+    "cause": [
+      "collapse",
+      "echo",
+      "hiding",
+      "lost",
+      "shadow"
+    ],
+    "resistance": [
+      "profiteer",
+      "storm",
+      "unrest"
+    ],
+    "identifier": [
+      "green_coat",
+      "raven_clasp",
+      "wine_scarf"
+    ],
+    "trail": [
+      "broken_token",
+      "fibres",
+      "footprints"
+    ],
+    "object": [
+      "bronze_bell",
+      "candle",
+      "carved_staff",
+      "copper_lantern",
+      "map_case",
+      "moon_crystal",
+      "silver_bell",
+      "silver_lantern"
+    ]
+  },
+  "structuresByStory": {
+    "dependency": 4,
+    "missing_person": 20
+  },
+  "audit": {
+    "runs": 2684,
+    "runs_with_issues": 0,
+    "repeat_checks": 54,
+    "unique_outputs": 2630,
+    "observed_structures": 24,
+    "stories": {
+      "dependency": 189,
+      "missing_person": 2495
+    },
+    "field_coverage": {
+      "seed": 2684,
+      "config": 2684,
+      "output": 2684,
+      "story": 2684,
+      "structure": 2684,
+      "npc": 2684,
+      "start": 2684,
+      "first_scene": 2684,
+      "errors": 2684
+    },
+    "npc_multi_seed_groups": 56,
+    "npc_constant_groups": 0,
+    "issues": {}
+  },
+  "regressionErrors": [],
+  "sourceUnchanged": true,
+  "uiEventsTested": false,
+  "settingsNotExposed": [
+    "spelton",
+    "farlighet"
+  ],
+  "sanitySamples": 8,
+  "elapsedSeconds": 17.294,
+  "passed": true
+}
