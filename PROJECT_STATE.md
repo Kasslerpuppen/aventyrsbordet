@@ -1,7 +1,6 @@
 # Projektstatus · Äventyrsklubben, webbversionen
 
-Aktuell router 13 bygger på funktionsbasen
-`de0f38c9a7d734243291bfc28340e301ebded40b`.
+Aktuell router 13: `bf358a491c97285ea9a7f9b5ed0a66661716780a`.
 
 ## Källa och avgränsning
 

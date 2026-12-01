@@ -63,3 +63,11 @@ handling: [metrics](2026-12-01-edition12/metrics.json),
 [berättelsegranskning](2026-12-01-edition12/REVIEW.md),
 [verifiering och testlogg](2026-12-01-edition12/verification.json).
 Baslinjekörningen använder aktuell router 12; äldre resultat är oförändrade.
+
+## Router 13 · 1 december 2026
+
+Nya spridningsäventyr får platsbundna spårhandlingar utifrån nätverkets faktiska
+förbindelser. Äldre utgåva 8 och router 12 är bevarade:
+[mätning](2026-12-01-edition13/metrics.json),
+[berättelsegranskning](2026-12-01-edition13/REVIEW.md),
+[testlogg](2026-12-01-edition13/tests.log).

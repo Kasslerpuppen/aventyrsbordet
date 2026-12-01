@@ -9,7 +9,7 @@ Site: `appgprj_6b0c3a7e610081919b08c0f7b95af3bd`.
 URL: https://aventyrsklubben.gullers-kspe-8861.chatgpt.site
 Checkout vid överlämning: `/workspace/sites/aventyrsklubben/.sites-checkout`.
 Öppna senaste repositorykälla via Site-arbetsflödet om checkout saknas.
-Funktionsbas före router 13: `de0f38c9a7d734243291bfc28340e301ebded40b`.
+Router 13 källrevision: `bf358a491c97285ea9a7f9b5ed0a66661716780a`.
 Nya genereringar väljer router 13; äldre kompilatorer och sparade äventyr bevaras.
 
 ## Läs bara det som behövs

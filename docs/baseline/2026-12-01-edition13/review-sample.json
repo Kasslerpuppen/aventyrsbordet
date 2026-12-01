@@ -1,0 +1,2228 @@
+[
+  {
+    "seed": "web-baseline-recovery-1",
+    "config": {
+      "engine": 3,
+      "contentVersion": 13,
+      "family": "recovery",
+      "terrain": "Skog",
+      "theme": "Mysterium",
+      "danger": "Låg",
+      "length": "Kort äventyr"
+    },
+    "selected": {
+      "family": "recovery",
+      "target": "wardlight",
+      "cause": "order",
+      "clue": "message",
+      "place": "moving",
+      "contact": "need",
+      "complication": "route",
+      "clock": "none",
+      "engine": 3,
+      "contentVersion": 9,
+      "seed": "web-baseline-recovery-1",
+      "terrain": "Skog",
+      "theme": "Mysterium",
+      "length": "Kort äventyr",
+      "danger": "Låg",
+      "type": "Öppen situation"
+    },
+    "start": "Gravlyktan har försvunnit från Härdsgården. Sedan ljuset försvann har de döda börjat vandra in mellan husen om natten. Vanliga eldar skrämmer dem inte. Handelsombudet Rasaar ber gruppen hitta gravlyktan.",
+    "goal": "Ställ gravlyktan i den gamla härden och låt skenet nå vägarna mellan husen.",
+    "truth": "En fogde beordrade att gravlyktan skulle föras till Arbetsföljet. Kaiel Askhjärta tog emot följet där. Fogden reste vidare utan att berätta för byborna.",
+    "actors": [
+      {
+        "role": "Företrädare för dem som behöver hjälp",
+        "goal": "Hålla de döda borta från byn",
+        "knowledge": "Gravlyktan har försvunnit från Härdsgården. Sedan ljuset försvann har de döda börjat vandra in mellan husen om natten. Vanliga eldar skrämmer dem inte. Handelsombudet Rasaar ber gruppen hitta gravlyktan.",
+        "limit": "Kan visa spåren men behöver hjälp av andra för att följa dem"
+      },
+      {
+        "role": "Den som kan ordna åtkomst",
+        "goal": "Behålla hjälpen åt dem som behöver den här",
+        "knowledge": "En fogde beordrade att gravlyktan skulle föras till Arbetsföljet. Kaiel Askhjärta tog emot följet där. Fogden reste vidare utan att berätta för byborna.",
+        "limit": "Kaiel Askhjärta vill behålla det som saknas för ett annat verkligt behov. Människorna här behöver också ljuset för att hålla de döda borta från sina sovande."
+      },
+      {
+        "role": "Den som känner spåret",
+        "goal": "Hjälpa byn att följa spåret",
+        "knowledge": "Fogdens anslag anger den nya mottagningsplatsen och vem som ska kunna förklara beslutet. Uppgifterna pekar mot Arbetsföljet och kan kontrolleras mot dem som såg avfärden.",
+        "limit": "Kan berätta vad som setts men vet inte vad som hänt sedan dess"
+      }
+    ],
+    "scenes": [
+      {
+        "title": "Härdsgården",
+        "read": "Fogdens anslag anger den nya mottagningsplatsen och vem som ska kunna förklara beslutet. Uppgifterna pekar mot Arbetsföljet och kan kontrolleras mot dem som såg avfärden.",
+        "action": "Gravlyktan har försvunnit från Härdsgården. Sedan ljuset försvann har de döda börjat vandra in mellan husen om natten. Vanliga eldar skrämmer dem inte. Handelsombudet Rasaar ber gruppen hitta gravlyktan.",
+        "clue": "Rasaar beskriver vilka som behöver hjälp och vad som måste fungera. Ställ gravlyktan i den gamla härden och låt skenet nå vägarna mellan husen. Fogdens anslag anger den nya mottagningsplatsen och vem som ska kunna förklara beslutet. Uppgifterna pekar mot Arbetsföljet och kan kontrolleras mot dem som såg avfärden.",
+        "challenge": "Sedan ljuset försvann har de döda börjat vandra in mellan husen om natten. Vanliga eldar skrämmer dem inte."
+      },
+      {
+        "title": "Arbetsföljet",
+        "read": "Arbetsföljet förflyttar sig under dagen och stannar för natten vid kända rastplatser. Gruppen behöver hinna ikapp eller förutse var följet kan mötas. Att följa gamla hjulspår räcker inte hela vägen. En kortare ridstig följer leden. Vattenstället och färjeläget kan användas för ett möte. Ljuset håller de döda borta så långt dess sken når. En sluten kista stänger inne skenet.",
+        "action": "En tullpatrull har spärrat färjeläget på hemvägen. Ordna ett pass, förhandla om överfarten eller undersök en annan väg.",
+        "clue": "Gravlyktan finns här.",
+        "challenge": "En tullpatrull har spärrat färjeläget på hemvägen. Ordna ett pass, förhandla om överfarten eller undersök en annan väg."
+      },
+      {
+        "title": "Portbron",
+        "read": "Kaiel Askhjärta vill behålla det som saknas för ett annat verkligt behov. Människorna här behöver också ljuset för att hålla de döda borta från sina sovande.",
+        "action": "Tala med Kaiel Askhjärta om villkoren för åtkomst.",
+        "clue": "En fogde beordrade att gravlyktan skulle föras till Arbetsföljet. Kaiel Askhjärta tog emot följet där. Fogden reste vidare utan att berätta för byborna.",
+        "challenge": "Kaiel Askhjärta vill behålla det som saknas för ett annat verkligt behov. Människorna här behöver också ljuset för att hålla de döda borta från sina sovande."
+      },
+      {
+        "title": "Grusvadet",
+        "read": "Fogdens anslag anger den nya mottagningsplatsen och vem som ska kunna förklara beslutet. Uppgifterna pekar mot Arbetsföljet och kan kontrolleras mot dem som såg avfärden.",
+        "action": "Jämför spåren och uppgifterna med vad som faktiskt finns på plats.",
+        "clue": "En giltig order står i vägen för ett återförande som alla berörda kan acceptera.",
+        "challenge": "Den som såg spåren vet inte vad som hände efter att följet försvann."
+      }
+    ],
+    "approaches": [
+      {
+        "id": "locate",
+        "action": "Följ spåren till Arbetsföljet och leta efter gravlyktan.",
+        "requires": {
+          "located": false
+        },
+        "effects": {
+          "located": true,
+          "informationKnown": true
+        }
+      },
+      {
+        "id": "access",
+        "action": "Gruppen kan få ordern ändrad, hitta ett undantag, uppfylla dess syfte på annat sätt eller trotsa den och bära följderna. Kaiel Askhjärta vill behålla det som saknas för ett annat verkligt behov. Människorna här behöver också ljuset för att hålla de döda borta från sina sovande.",
+        "requires": {
+          "accessOpen": false
+        },
+        "effects": {
+          "accessOpen": true,
+          "controlHeld": false
+        }
+      },
+      {
+        "id": "route",
+        "action": "En kortare ridstig följer leden. Vattenstället och färjeläget kan användas för ett möte. En tullpatrull har spärrat färjeläget på hemvägen. Ordna ett pass, förhandla om överfarten eller undersök en annan väg. Välj en väg från Arbetsföljet till Härdsgården som de resande och det som ska föras hem klarar.",
+        "requires": {
+          "routeReady": false
+        },
+        "effects": {
+          "routeReady": true
+        }
+      },
+      {
+        "id": "return",
+        "action": "För gravlyktan tillbaka till Härdsgården längs den säkrade vägen.",
+        "requires": {
+          "located": true,
+          "accessOpen": true,
+          "routeReady": true,
+          "consent": true,
+          "returned": false
+        },
+        "effects": {
+          "returned": true
+        }
+      },
+      {
+        "id": "restore",
+        "action": "Ställ gravlyktan i den gamla härden och låt skenet nå vägarna mellan husen.",
+        "requires": {
+          "returned": true,
+          "functionReady": true,
+          "homeSafe": true,
+          "peopleExposed": true
+        },
+        "effects": {
+          "peopleExposed": false
+        }
+      },
+      {
+        "id": "alternative",
+        "action": "Låna nattväktarnas välsignade lyktor från gravkapellet vid Härdsgården. Ställ dem längs husvägen före mörkrets inbrott. Kontrollera att de döda hålls borta från byns hus.",
+        "requires": {
+          "peopleExposed": true
+        },
+        "effects": {
+          "peopleExposed": false,
+          "needSecured": true
+        }
+      }
+    ],
+    "pressure": {
+      "label": "Ingen förutbestämd upptrappning",
+      "steps": [],
+      "exposure": {
+        "requires": [
+          "peopleExposed"
+        ],
+        "consequence": "Ställ [object.focus.definite] i den gamla härden och låt skenet nå vägarna mellan husen."
+      }
+    },
+    "errors": []
+  },
+  {
+    "seed": "web-baseline-defense-1",
+    "config": {
+      "engine": 3,
+      "contentVersion": 13,
+      "family": "defense",
+      "terrain": "Skog",
+      "theme": "Hjältedåd",
+      "danger": "Medel",
+      "length": "Kort äventyr"
+    },
+    "selected": {
+      "family": "defense",
+      "target": "refuge",
+      "intent": "capture",
+      "method": "infiltration",
+      "layout": "changing",
+      "resources": "volunteers",
+      "constraint": "bystanders",
+      "event": "arrivals",
+      "engine": 3,
+      "contentVersion": 9,
+      "seed": "web-baseline-defense-1",
+      "terrain": "Skog",
+      "theme": "Hjältedåd",
+      "length": "Kort äventyr",
+      "danger": "Medel",
+      "type": "Öppen situation"
+    },
+    "start": "Värdshusvärden Meiel Karmosineld har samlat dem som kan försvara Slussgården. Reliksamlaren Piki Läderöra leder Älvryds fraktfölje och försöker ta kontroll över tillflykten. De skyddssökande behöver vila under tak. Några är ännu på väg och måste kunna släppas in.",
+    "goal": "Försvara skyddsrummet och dem som söker sig dit.",
+    "truth": "Piki Läderöra vill göra skyddsrummet till det egna följets fäste och driva bort dem som redan finns där. Infiltratörer tar sig in med dolda vapen och försöker slå ut vaktlaget vid skyddsrummet. Angriparen försöker bemanna skyddsrummet och tvinga försvararna därifrån.",
+    "actors": [
+      {
+        "role": "Företrädare för dem som behöver hjälp",
+        "goal": "Hålla de skyddssökande i säkerhet",
+        "knowledge": "Värdshusvärden Meiel Karmosineld har samlat dem som kan försvara Slussgården. Reliksamlaren Piki Läderöra leder Älvryds fraktfölje och försöker ta kontroll över tillflykten. De skyddssökande behöver vila under tak. Några är ännu på väg och måste kunna släppas in.",
+        "limit": "Utanför det nuvarande skyddet finns civila som inte ingår i den verksamhet gruppen försvarar. Breda fällor och urskillningslösa angrepp kan träffa dem."
+      },
+      {
+        "role": "Angriparens ledare",
+        "goal": "Ta kontroll över tillflykten",
+        "knowledge": "Piki Läderöra vill göra skyddsrummet till det egna följets fäste och driva bort dem som redan finns där. Infiltratörer tar sig in med dolda vapen och försöker slå ut vaktlaget vid skyddsrummet. Angriparen försöker bemanna skyddsrummet och tvinga försvararna därifrån.",
+        "limit": "Locka bort Piki Läderöras folk, skär av deras väg in eller få dem att dra sig tillbaka medan de skyddade kommer undan."
+      },
+      {
+        "role": "Den som känner försvarsvägarna",
+        "goal": "Visa var angriparen kan komma in",
+        "knowledge": "Vatten stiger och sjunker i det låga förfältet. Samma väg är framkomlig till fots vid lågvatten och med båt vid högvatten. Gamla vattenmärken visar växlingarna. Det finns två flatbottnade båtar och högt liggande fästpunkter. En möjlig sidoväg går via en ränna som blir farbar när vattnet stiger.",
+        "limit": "Kan visa vägarna men kan inte bevaka dem alla"
+      }
+    ],
+    "scenes": [
+      {
+        "title": "Tullgården",
+        "read": "Ett igenkänningstecken har hittats utanför försvarslinjen. Någon har försökt kopiera försvararnas kläder och signaler. En ny grupp civila syns vid den yttre vägen.",
+        "action": "Ett tjugotal frivilliga kan bära, vaka och bygga. De behöver tydliga uppgifter och fungerande samband för att hålla ihop under hot.",
+        "clue": "Meiel Karmosineld beskriver vilka som behöver hjälp och vad som måste fungera. Försvara skyddsrummet och dem som söker sig dit. Ett igenkänningstecken har hittats utanför försvarslinjen. Någon har försökt kopiera försvararnas kläder och signaler. En ny grupp civila syns vid den yttre vägen.",
+        "challenge": "Utanför det nuvarande skyddet finns civila som inte ingår i den verksamhet gruppen försvarar. Breda fällor och urskillningslösa angrepp kan träffa dem."
+      },
+      {
+        "title": "Slussgården",
+        "read": "Vatten stiger och sjunker i det låga förfältet. Samma väg är framkomlig till fots vid lågvatten och med båt vid högvatten. Gamla vattenmärken visar växlingarna. Det finns två flatbottnade båtar och högt liggande fästpunkter. En möjlig sidoväg går via en ränna som blir farbar när vattnet stiger.",
+        "action": "Fråga nyanlända vem de följer och låt dem visa att de inte bär dolda vapen. Följ misstänkta på avstånd för att se vem de söker upp.\nLocka bort Piki Läderöras folk, skär av deras väg in eller få dem att dra sig tillbaka medan de skyddade kommer undan.\nDela de frivilliga i bärare, vaktposter och ett lag som kan komma till undsättning. Bestäm ett enkelt larmtecken och vem som svarar på det.\nSkicka en vägvisare till de civila och håll en vakt vid deras väg in. Vänta med fällor där de behöver passera tills de är förbi.",
+        "clue": "Ett tjugotal frivilliga kan bära, vaka och bygga. De behöver tydliga uppgifter och fungerande samband för att hålla ihop under hot.",
+        "challenge": "Utanför det nuvarande skyddet finns civila som inte ingår i den verksamhet gruppen försvarar. Breda fällor och urskillningslösa angrepp kan träffa dem."
+      },
+      {
+        "title": "Lastgården",
+        "read": "Piki Läderöra vill göra skyddsrummet till det egna följets fäste och driva bort dem som redan finns där. Infiltratörer tar sig in med dolda vapen och försöker slå ut vaktlaget vid skyddsrummet. Angriparen försöker bemanna skyddsrummet och tvinga försvararna därifrån.",
+        "action": "Undersök förberedelserna och tala med Piki Läderöra om det konkreta kravet.",
+        "clue": "Piki Läderöra vill göra skyddsrummet till det egna följets fäste och driva bort dem som redan finns där. Infiltratörer tar sig in med dolda vapen och försöker slå ut vaktlaget vid skyddsrummet. Angriparen försöker bemanna skyddsrummet och tvinga försvararna därifrån.",
+        "challenge": "Utanför det nuvarande skyddet finns civila som inte ingår i den verksamhet gruppen försvarar. Breda fällor och urskillningslösa angrepp kan träffa dem."
+      },
+      {
+        "title": "Kvarngården",
+        "read": "Utanför det nuvarande skyddet finns civila som inte ingår i den verksamhet gruppen försvarar. Breda fällor och urskillningslösa angrepp kan träffa dem.",
+        "action": "Jämför Tinken Ljusfångares bild av försvarsvägarna med platsens faktiska ingångar. Markera var vakten kan se en ankomst och var de skyddssökande kan passera utan att möta angriparen.",
+        "clue": "Ett tjugotal frivilliga kan bära, vaka och bygga. De behöver tydliga uppgifter och fungerande samband för att hålla ihop under hot.",
+        "challenge": "Utanför det nuvarande skyddet finns civila som inte ingår i den verksamhet gruppen försvarar. Breda fällor och urskillningslösa angrepp kan träffa dem."
+      }
+    ],
+    "approaches": [
+      {
+        "id": "prepare",
+        "action": "Fråga nyanlända vem de följer och låt dem visa att de inte bär dolda vapen. Följ misstänkta på avstånd för att se vem de söker upp.\nLocka bort Piki Läderöras folk, skär av deras väg in eller få dem att dra sig tillbaka medan de skyddade kommer undan.\nDela de frivilliga i bärare, vaktposter och ett lag som kan komma till undsättning. Bestäm ett enkelt larmtecken och vem som svarar på det.\nSkicka en vägvisare till de civila och håll en vakt vid deras väg in. Vänta med fällor där de behöver passera tills de är förbi.",
+        "requires": {
+          "prepared": false
+        },
+        "effects": {
+          "prepared": true,
+          "routeReady": true
+        }
+      },
+      {
+        "id": "stop-attack",
+        "action": "Fråga nyanlända vem de följer och låt dem visa att de inte bär dolda vapen. Följ misstänkta på avstånd för att se vem de söker upp. Locka bort Piki Läderöras folk, skär av deras väg in eller få dem att dra sig tillbaka medan de skyddade kommer undan.",
+        "requires": {
+          "controlHeld": true
+        },
+        "effects": {
+          "controlHeld": false,
+          "pressureActive": false
+        }
+      },
+      {
+        "id": "keep-function",
+        "action": "Håll ingångarna säkra medan de skyddssökande vilar. Ordna en bevakad väg vidare eller gör platsen säker nog för dem att stanna. Se att de berörda verkligen är utom fara.",
+        "requires": {
+          "defenseComplete": true,
+          "functionLost": false,
+          "peopleExposed": true
+        },
+        "effects": {
+          "peopleExposed": false
+        }
+      },
+      {
+        "id": "complete-defense",
+        "action": "Håll ingångarna säkra medan de skyddssökande vilar. Ordna en bevakad väg vidare eller gör platsen säker nog för dem att stanna.",
+        "requires": {
+          "defenseComplete": false,
+          "functionLost": false
+        },
+        "effects": {
+          "defenseComplete": true
+        }
+      }
+    ],
+    "pressure": {
+      "label": "Om ingen ingriper",
+      "steps": [
+        {
+          "id": "warning",
+          "actorKey": "opponent",
+          "trigger": "plan",
+          "triggerText": "När förtruppen eller de nyanlända syns",
+          "requires": [
+            "clockRunning"
+          ],
+          "phase": 0,
+          "consequence": "En ny grupp civila syns vid den yttre vägen."
+        },
+        {
+          "id": "change",
+          "actorKey": "opponent",
+          "trigger": "plan",
+          "triggerText": "När angreppet byter läge",
+          "requires": [
+            "clockRunning"
+          ],
+          "phase": 1,
+          "consequence": "Gruppen når fram mitt under hotet. Nya människor, last och frågor om tillträde förändrar bevakningen."
+        },
+        {
+          "id": "deadline",
+          "actorKey": "opponent",
+          "trigger": "plan",
+          "triggerText": "När angriparen utnyttjar förändringen",
+          "requires": [
+            "clockRunning"
+          ],
+          "phase": 2,
+          "consequence": "Angriparen försöker dra nytta av den ökade trängseln och de ändrade vaktuppgifterna."
+        }
+      ],
+      "exposure": {
+        "requires": [
+          "peopleExposed"
+        ],
+        "consequence": "Angriparen försöker dra nytta av den ökade trängseln och de ändrade vaktuppgifterna."
+      }
+    },
+    "errors": []
+  },
+  {
+    "seed": "web-baseline-conflict-1",
+    "config": {
+      "engine": 3,
+      "contentVersion": 13,
+      "family": "conflict",
+      "terrain": "Skog",
+      "theme": "Intrig",
+      "danger": "Hög",
+      "length": "Kort äventyr"
+    },
+    "selected": {
+      "family": "conflict",
+      "resource": "transport",
+      "need": "harm",
+      "right": "protection",
+      "scarcity": "blocked",
+      "power": "operation",
+      "barrier": "meeting",
+      "event": "decision",
+      "engine": 3,
+      "contentVersion": 9,
+      "seed": "web-baseline-conflict-1",
+      "terrain": "Skog",
+      "theme": "Intrig",
+      "length": "Kort äventyr",
+      "danger": "Hög",
+      "type": "Öppen situation"
+    },
+    "start": "De strandsatta behöver sex platser för överfarten för att nå andra stranden. Herdarna behöver också sex platser för överfarten för att föra fåren bort från översvämningen. Åtta går att använda nu.",
+    "goal": "Hjälp båda grupperna så långt tillgången räcker. Pröva om samma platser för överfarten kan användas i flera omgångar.",
+    "truth": "Ett äldre skyddsavtal ger de strandsatta företräde genom deras utsedda företrädare. Herdarna kräver inflytande över en resurs som även deras säkerhet beror på. Åtta platser för överfarten går att använda. Sex till finns i en reservpråm som sitter fast bakom en blockerad brygga. Båda parter känner till dem men kommer inte åt dem.",
+    "actors": [
+      {
+        "role": "Företrädare för dem som behöver hjälp",
+        "goal": "Få sex platser för överfarten åt de strandsatta för att nå andra stranden",
+        "knowledge": "De strandsatta behöver sex platser för överfarten för att nå andra stranden. Herdarna behöver också sex platser för överfarten för att föra fåren bort från översvämningen. Åtta går att använda nu.",
+        "limit": "En bevakad spärr skiljer företrädarna åt. Vakterna släpper igenom en budbärare åt gången men stoppar större följen."
+      },
+      {
+        "role": "Den andra gruppens företrädare",
+        "goal": "Få sex platser för överfarten åt herdarna för att föra fåren bort från översvämningen",
+        "knowledge": "Herdarna är de enda på plats som kan föra färjan säkert genom strömmen. Ett beslag av själva resursen ger därför inte omedelbart fungerande användning.",
+        "limit": "En bevakad spärr skiljer företrädarna åt. Vakterna släpper igenom en budbärare åt gången men stoppar större följen."
+      },
+      {
+        "role": "Någon med relevant kunskap",
+        "goal": "Hjälpa grupperna utan att någon luras på sin del",
+        "knowledge": "Det krävs 12 platser för överfarten med de valda användningsvillkoren. 8 går säkert att använda nu; efter en möjlig reparation eller återfunnen reserv finns 14.",
+        "limit": "En bevakad spärr skiljer företrädarna åt. Vakterna släpper igenom en budbärare åt gången men stoppar större följen."
+      }
+    ],
+    "scenes": [
+      {
+        "title": "Slussgården",
+        "read": "Båda grupperna har kommit till Lastbryggan med sina listor och märken. Ett bud meddelar att rådets utsända kommer vid solnedgången för att verkställa fördelningen.",
+        "action": "Fåren kan inte gå lösa bland de resande. Utan avgränsning eller olika turer blir det farligt att använda alla platser samtidigt.",
+        "clue": "Irielia Faerlian beskriver vilka som behöver hjälp och vad som måste fungera. Hjälp båda grupperna så långt tillgången räcker. Pröva om samma platser för överfarten kan användas i flera omgångar. Båda grupperna har kommit till Lastbryggan med sina listor och märken. Ett bud meddelar att rådets utsända kommer vid solnedgången för att verkställa fördelningen.",
+        "challenge": "Kontrollera resurser och tillträde innan arbetet genomförs."
+      },
+      {
+        "title": "Lastbryggan",
+        "read": "Det krävs 12 platser för överfarten med de valda användningsvillkoren. 8 går säkert att använda nu; efter en möjlig reparation eller återfunnen reserv finns 14. Ett äldre skyddsavtal ger de strandsatta företräde genom deras utsedda företrädare. Herdarna kräver inflytande över en resurs som även deras säkerhet beror på. Åtta platser för överfarten går att använda. Sex till finns i en reservpråm som sitter fast bakom en blockerad brygga. Båda parter känner till dem men kommer inte åt dem.",
+        "action": "Skriv upp vilka som reser på varje tur och håll fåren i en avgränsad del av färjan.\nTa med företrädare för båda grupperna till en reservpråm som sitter fast bakom en blockerad brygga. Kom överens om vem som arbetar och hur det som räddas ska fördelas innan hindret röjs.\nBe herdarna visa hur de gör för att föra färjan säkert genom strömmen. Erbjud en bestämd andel eller hjälp med nästa arbete mot att de hjälper också den andra gruppen.\nTa med ett märkt avtalsutkast genom spärren. Låt företrädarna skriva sina ändringar på samma blad, så att ingen behöver lita på ett muntligt referat.",
+        "clue": "Det krävs 12 platser för överfarten med de valda användningsvillkoren. 8 går säkert att använda nu; efter en möjlig reparation eller återfunnen reserv finns 14.",
+        "challenge": "Kontrollera resurser och tillträde innan arbetet genomförs."
+      },
+      {
+        "title": "Våraltaret",
+        "read": "Fåren kan inte gå lösa bland de resande. Utan avgränsning eller olika turer blir det farligt att använda alla platser samtidigt. Herdarna är de enda på plats som kan föra färjan säkert genom strömmen. Ett beslag av själva resursen ger därför inte omedelbart fungerande användning.",
+        "action": "En bevakad spärr skiljer företrädarna åt. Vakterna släpper igenom en budbärare åt gången men stoppar större följen.",
+        "clue": "Ett äldre skyddsavtal ger de strandsatta företräde genom deras utsedda företrädare. Herdarna kräver inflytande över en resurs som även deras säkerhet beror på. Åtta platser för överfarten går att använda. Sex till finns i en reservpråm som sitter fast bakom en blockerad brygga. Båda parter känner till dem men kommer inte åt dem.",
+        "challenge": "Kontrollera resurser och tillträde innan arbetet genomförs."
+      },
+      {
+        "title": "Kvarngården",
+        "read": "En bevakad spärr skiljer företrädarna åt. Vakterna släpper igenom en budbärare åt gången men stoppar större följen.",
+        "action": "Skriv upp vilka som reser på varje tur och håll fåren i en avgränsad del av färjan.",
+        "clue": "Ett äldre skyddsavtal ger de strandsatta företräde genom deras utsedda företrädare. Herdarna kräver inflytande över en resurs som även deras säkerhet beror på. Åtta platser för överfarten går att använda. Sex till finns i en reservpråm som sitter fast bakom en blockerad brygga. Båda parter känner till dem men kommer inte åt dem.",
+        "challenge": "Kontrollera resurser och tillträde innan arbetet genomförs."
+      }
+    ],
+    "approaches": [
+      {
+        "id": "check",
+        "action": "Skriv upp vilka som reser på varje tur och håll fåren i en avgränsad del av färjan. Ta med ett märkt avtalsutkast genom spärren. Låt företrädarna skriva sina ändringar på samma blad, så att ingen behöver lita på ett muntligt referat.",
+        "requires": {
+          "informationKnown": false
+        },
+        "effects": {
+          "informationKnown": true
+        }
+      },
+      {
+        "id": "serveA",
+        "action": "Lämna sex platser för överfarten till de strandsatta och kontrollera att det angivna behovet verkligen möts.",
+        "requires": {
+          "peopleExposed": true,
+          "usesSeparated": true
+        },
+        "effects": {
+          "peopleExposed": false,
+          "turnReturned": false
+        }
+      },
+      {
+        "id": "serveB",
+        "action": "Lämna sex platser för överfarten till herdarna och kontrollera den verkliga användningen.",
+        "requires": {
+          "secondaryDone": false,
+          "newDemand": false,
+          "usesSeparated": true
+        },
+        "effects": {
+          "secondaryDone": true,
+          "turnReturned": false
+        }
+      },
+      {
+        "id": "serveBExpanded",
+        "action": "Lämna åtta platser för överfarten till den andra gruppen, inklusive de nya behövande.",
+        "requires": {
+          "secondaryDone": false,
+          "newDemand": true,
+          "usesSeparated": true
+        },
+        "effects": {
+          "secondaryDone": true,
+          "secondaryExtra": true,
+          "turnReturned": false
+        }
+      },
+      {
+        "id": "serveExtra",
+        "action": "Lämna ytterligare två platser för överfarten till dem som tillkommit. Den redan genomförda hjälpen räknas fortfarande.",
+        "requires": {
+          "secondaryDone": true,
+          "secondaryExtra": false,
+          "newDemand": true,
+          "usesSeparated": true
+        },
+        "effects": {
+          "secondaryExtra": true,
+          "turnReturned": false
+        }
+      },
+      {
+        "id": "recover-stock",
+        "action": "Röj den blockerade bryggan, lossa reservpråmens förtöjning och prova att den håller tätt.",
+        "requires": {
+          "informationKnown": true,
+          "stockRecovered": false
+        },
+        "effects": {
+          "stockRecovered": true
+        }
+      },
+      {
+        "id": "separate-use",
+        "action": "Skriv upp vilka som reser på varje tur och håll fåren i en avgränsad del av färjan.",
+        "requires": {
+          "usesSeparated": false
+        },
+        "effects": {
+          "usesSeparated": true
+        }
+      },
+      {
+        "id": "alternative",
+        "action": "Använd den fristående resurs som gruppen faktiskt har ordnat. Kontrollera samma konkreta slutvillkor som för den ursprungliga lösningen.",
+        "requires": {
+          "alternativeReady": true,
+          "peopleExposed": true
+        },
+        "effects": {
+          "peopleExposed": false,
+          "needSecured": true
+        }
+      }
+    ],
+    "pressure": {
+      "label": "Om ingen ingriper",
+      "steps": [
+        {
+          "id": "warning",
+          "actorKey": "opponent",
+          "trigger": "plan",
+          "triggerText": "När de första tecknen visar sig",
+          "requires": [
+            "clockRunning"
+          ],
+          "phase": 0,
+          "consequence": "Ett bud meddelar att rådets utsända kommer vid solnedgången för att verkställa fördelningen."
+        },
+        {
+          "id": "change",
+          "actorKey": "opponent",
+          "trigger": "plan",
+          "triggerText": "När faran faktiskt tilltar",
+          "requires": [
+            "clockRunning"
+          ],
+          "phase": 1,
+          "consequence": "Rådets utsända kommer för att låsa den nuvarande fördelningen."
+        },
+        {
+          "id": "deadline",
+          "actorKey": "opponent",
+          "trigger": "plan",
+          "triggerText": "När den sista förändringen inträffar",
+          "requires": [
+            "clockRunning"
+          ],
+          "phase": 2,
+          "consequence": "En ändring kräver därefter att ett verkställt beslut bryts eller omprövas."
+        }
+      ],
+      "exposure": {
+        "requires": [
+          "peopleExposed"
+        ],
+        "consequence": "En ändring kräver därefter att ett verkställt beslut bryts eller omprövas."
+      }
+    },
+    "errors": []
+  },
+  {
+    "seed": "web-baseline-menace-1",
+    "config": {
+      "engine": 3,
+      "contentVersion": 13,
+      "family": "menace",
+      "terrain": "Skog",
+      "theme": "Mysterium",
+      "danger": "Låg",
+      "length": "Kort äventyr"
+    },
+    "selected": {
+      "family": "menace",
+      "target": "occupation",
+      "foe": "conclave",
+      "barrier": "watch",
+      "asset": "ropes",
+      "lair": "buried",
+      "twist": "rival",
+      "clock": "reinforcements",
+      "engine": 3,
+      "contentVersion": 9,
+      "seed": "web-baseline-menace-1",
+      "terrain": "Skog",
+      "theme": "Mysterium",
+      "length": "Kort äventyr",
+      "danger": "Låg",
+      "type": "Öppen situation"
+    },
+    "start": "Vägarna runt Östervad bevakas. De som försöker lämna området förs till Jättesalen. På andra sidan spärrarna väntar anhöriga utan att veta vilka som lever. Besvärjarna håller till i Jättesalen.",
+    "goal": "Öppna en väg ut och bryt belägringen innan förstärkningarna når fram i kväll.",
+    "truth": "Besvärjarna för bort människor och stjäl kraftföremål till ett försök som redan gått fel. Vägen in bevakas. Larmtrådar löper genom bjällror och vidare till spända fjädrar. En avskuren tråd löser ut larmet.",
+    "actors": [
+      {
+        "role": "Den som ber om hjälp",
+        "goal": "Öppna en väg ut och bryta belägringen",
+        "knowledge": "Vägarna runt Östervad bevakas. De som försöker lämna området förs till Jättesalen. På andra sidan spärrarna väntar anhöriga utan att veta vilka som lever.",
+        "limit": "Tar hand om dem som redan skadats och kan inte lämna dem ensamma"
+      },
+      {
+        "role": "Den som känner en möjlig väg in",
+        "goal": "Hjälpa gruppen att komma förbi fienden",
+        "knowledge": "Förankra klätterutrustningen i den fasta järnöglan vid brunnskanten och fira er ner bakom den stora trappan.",
+        "limit": "Vet hur hjälpmedlet används men vågar inte gå till gömstället ensam"
+      },
+      {
+        "role": "Den som kom undan anfallet",
+        "goal": "Rädda dem som ännu är kvar och få slut på angreppen",
+        "knowledge": "Brända cirklar syns på marken. Mitt i varje cirkel ligger föremål som svävar en handsbredd över jorden.",
+        "limit": "Är skadad efter mötet med fienden och kan inte leda ett anfall"
+      }
+    ],
+    "scenes": [
+      {
+        "title": "Östervad",
+        "read": "Vakteldar syns vid vägarna ut ur byn. Lialas Faerlian håller en skadad återvändare under armarna och leder in personen bakom en stängd dörr.",
+        "action": "Tala med Lialas Faerlian, hjälp dem som har flytt hit och följ spåret mot Jättesalen.",
+        "clue": "Lialas Faerlian berättar vad som har hänt. Vägarna runt Östervad bevakas. De som försöker lämna området förs till Jättesalen. På andra sidan spärrarna väntar anhöriga utan att veta vilka som lever.",
+        "challenge": "De som väntar här kan berätta vad de sett men vet inte hur läget inne på platsen har förändrats."
+      },
+      {
+        "title": "Överfallsplatsen",
+        "read": "Brända cirklar syns på marken. Mitt i varje cirkel ligger föremål som svävar en handsbredd över jorden.",
+        "action": "Undersök spåren och det som blivit kvar. Låt Shar den lyssnande visa vad som hände vid mötet med fienden.",
+        "clue": "Brända cirklar syns på marken. Mitt i varje cirkel ligger föremål som svävar en handsbredd över jorden. Vägen in bevakas. Larmtrådar löper genom bjällror och vidare till spända fjädrar. En avskuren tråd löser ut larmet.",
+        "challenge": "Terrängen är farlig. Den som lämnar den upptrampade vägen behöver undersöka vart den leder."
+      },
+      {
+        "title": "Klätterlägret",
+        "read": "Värdshusvärden Nazar Fjällvandrare visar var repstegen med järnkrokarna finns. Nazar Fjällvandrare känner till klätterutrustning vid Klätterlägret. Den kan förankras vid en öppning som går att nå från utsidan av Jättesalen.",
+        "action": "Hämta repstegen med järnkrokarna ur packkistan på den låga klipphyllan vid Klätterlägret. Kontrollera fästen och linor innan ni tar utrustningen med er.",
+        "clue": "Nazar Fjällvandrare känner till klätterutrustning vid Klätterlägret. Den kan förankras vid en öppning som går att nå från utsidan av Jättesalen.",
+        "challenge": "Terrängen är farlig. Den som lämnar den upptrampade vägen behöver undersöka vart den leder."
+      },
+      {
+        "title": "Jättesalen",
+        "read": "En låg öppning i höjden leder ner till salar som är byggda för varelser större än människor.",
+        "action": "Ta er förbi vaktposterna, lägg om larmtrådarna eller dra bort bevakningen från ingången.",
+        "clue": "Vägen in bevakas. Larmtrådar löper genom bjällror och vidare till spända fjädrar. En avskuren tråd löser ut larmet.",
+        "challenge": "Vaktposterna står vid öppningen och där den stora trappan når ner till första salen. Brunnsschaktet ligger utanför deras sikt. Vägen in bevakas. Larmtrådar löper genom bjällror och vidare till spända fjädrar. En avskuren tråd löser ut larmet."
+      }
+    ],
+    "approaches": [
+      {
+        "id": "learn",
+        "action": "Spana på platsen från skydd. Vaktposterna står vid öppningen och där den stora trappan når ner till första salen. Brunnsschaktet ligger utanför deras sikt.",
+        "requires": {
+          "informationKnown": false
+        },
+        "effects": {
+          "informationKnown": true
+        }
+      },
+      {
+        "id": "get-counter",
+        "action": "Hämta repstegen med järnkrokarna ur packkistan på den låga klipphyllan vid Klätterlägret. Kontrollera fästen och linor innan ni tar utrustningen med er.",
+        "requires": {
+          "counterHeld": false
+        },
+        "effects": {
+          "counterHeld": true
+        }
+      },
+      {
+        "id": "enter",
+        "action": "Förankra klätterutrustningen i den fasta järnöglan vid brunnskanten och fira er ner bakom den stora trappan.",
+        "requires": {
+          "informationKnown": true,
+          "counterHeld": true,
+          "barrierCleared": false
+        },
+        "effects": {
+          "barrierCleared": true
+        }
+      },
+      {
+        "id": "escape-route",
+        "action": "Stötta valvet med bjälkar från första salen och dra ner de lösa blocken medan ingen står i passagen. Prova vägen innan någon bär ut ett tungt fynd eller för de befriade genom den.",
+        "requires": {
+          "routeReady": false
+        },
+        "effects": {
+          "routeReady": true
+        }
+      },
+      {
+        "id": "face-foe",
+        "action": "Anfall, fånga eller driv bort besvärjarna. Använd platsen, överraska fienden eller dra bort den från de människor ni vill skydda.",
+        "requires": {
+          "foeStopped": false
+        },
+        "effects": {
+          "foeStopped": true,
+          "controlHeld": false,
+          "pressureActive": false,
+          "barrierCleared": true
+        }
+      },
+      {
+        "id": "rivals",
+        "action": "Möt konkurrenterna innan de når fram. Dela på uppgifterna, vilseled dem eller nå fram före dem.",
+        "requires": {
+          "rivalSettled": false
+        },
+        "effects": {
+          "rivalSettled": true
+        }
+      },
+      {
+        "id": "finish",
+        "action": "Bryt spärrarna och för de instängda ut ur området.",
+        "requires": {
+          "foeStopped": true,
+          "localPeopleFree": true,
+          "peopleExposed": true
+        },
+        "effects": {
+          "peopleExposed": false
+        }
+      },
+      {
+        "id": "divert",
+        "action": "Skapa en avledning bortom ingången. Ta er in först när vakterna faktiskt lämnat en lucka i bevakningen.",
+        "requires": {
+          "informationKnown": true,
+          "barrierCleared": false
+        },
+        "effects": {
+          "barrierCleared": true
+        }
+      },
+      {
+        "id": "contain-foe",
+        "action": "Få ut dem som behöver räddas. Spärra sedan gömställets utgångar med sten och bjälkar och håll de andra öppningarna bevakade. Fienden måste verkligen vara förhindrad att ta sig ut eller angripa bygden.",
+        "requires": {
+          "barrierCleared": true,
+          "foeStopped": false,
+          "localPeopleFree": true
+        },
+        "effects": {
+          "foeStopped": true,
+          "controlHeld": false,
+          "pressureActive": false
+        }
+      },
+      {
+        "id": "rescue-locals",
+        "action": "Öppna fångarnas lås och bryt spärrarna mot bygden. För dem som behöver hjälp längs den säkrade vägen.",
+        "requires": {
+          "barrierCleared": true,
+          "routeReady": true,
+          "localPeopleFree": false
+        },
+        "effects": {
+          "localPeopleFree": true
+        }
+      }
+    ],
+    "pressure": {
+      "label": "Om ingen ingriper",
+      "steps": [
+        {
+          "id": "warning",
+          "actorKey": "opponent",
+          "trigger": "time",
+          "triggerText": "När de första tecknen visar sig",
+          "requires": [
+            "clockRunning"
+          ],
+          "phase": 0,
+          "consequence": "Eldar tänds som signaler längs vägen mot [site.source]. Fienden väntar fler av sina egna."
+        },
+        {
+          "id": "change",
+          "actorKey": "opponent",
+          "trigger": "time",
+          "triggerText": "När faran faktiskt tilltar",
+          "requires": [
+            "clockRunning"
+          ],
+          "phase": 1,
+          "consequence": "Förtruppen når gömstället. Nya vaktposter sätts ut vid de vägar som tidigare låg öppna."
+        },
+        {
+          "id": "deadline",
+          "actorKey": "opponent",
+          "trigger": "time",
+          "triggerText": "När den sista förändringen inträffar",
+          "requires": [
+            "clockRunning"
+          ],
+          "phase": 2,
+          "consequence": "Förstärkningarna slår läger runt [site.source]. Gruppen kan fortfarande försöka ta sig in, men vägen tillbaka är nu bevakad."
+        }
+      ],
+      "exposure": {
+        "requires": [
+          "peopleExposed"
+        ],
+        "consequence": "Förstärkningarna slår läger runt [site.source]. Gruppen kan fortfarande försöka ta sig in, men vägen tillbaka är nu bevakad."
+      }
+    },
+    "errors": []
+  },
+  {
+    "seed": "web-baseline-dependency-1",
+    "config": {
+      "engine": 3,
+      "contentVersion": 13,
+      "family": "dependency",
+      "terrain": "Skog",
+      "theme": "Hjältedåd",
+      "danger": "Medel",
+      "length": "Kort äventyr"
+    },
+    "selected": {
+      "first": "forge",
+      "second": "clinic",
+      "aOffer": "smiths",
+      "bOffer": "porters",
+      "reserve": "extra_porters",
+      "passage": "bridge",
+      "obstacle": "rubble",
+      "story": "dependency",
+      "engine": 3,
+      "contentVersion": 9,
+      "seed": "web-baseline-dependency-1",
+      "terrain": "Skog",
+      "theme": "Hjältedåd",
+      "length": "Kort äventyr",
+      "danger": "Medel",
+      "type": "Öppen situation",
+      "family": "dependency",
+      "pressure": "none"
+    },
+    "start": "Färjevakten Krikak Nattöra behöver två personer som kan hålla och resa takstöttorna för att återställa smedjans tak. Tempelvakten Malath Obsidianbrand har två bärare, men behöver först hjälp att behandla de febersjuka. Där behövs bärhjälp till den tunga läkemedelskistan. Krikak Nattöra har två smideskunniga arbetare, men kan inte avvara hjälpen förrän det egna arbetet är klart. Båda väntar på den andra.",
+    "goal": "Återställ smedjans tak. Behandla de febersjuka.",
+    "truth": "De smideskunniga arbetarna säkrar verkstaden och tar andra arbeten först när taket är återställt. Bärarna håller patienterna stabila och avvaras först när behandlingen är genomförd. Elian Krusekorg har en möjlig ersättning, men utlåningen har egna villkor.",
+    "actors": [
+      {
+        "role": "Smed",
+        "goal": "Återställa smedjans tak",
+        "knowledge": "Härden står kall. En avskild arbetsyta kan stöttas först, men hela taket behöver kontrolleras för att verkstaden ska räknas som återställd.",
+        "limit": "De smideskunniga arbetarna säkrar verkstaden och tar andra arbeten först när taket är återställt."
+      },
+      {
+        "role": "Vårdansvarig",
+        "goal": "Behandla de febersjuka",
+        "knowledge": "Patientlistan visar vilka som väntar på sin dos. Rena doseringskärl och en bår finns på plats.",
+        "limit": "Bärarna håller patienterna stabila och avvaras först när behandlingen är genomförd."
+      },
+      {
+        "role": "Arbetsförmedlare",
+        "goal": "Få en avgränsad och genomförbar utlåning",
+        "knowledge": "Kan ta ett avgränsat arbetspass men behöver därefter riktig avlösning.",
+        "limit": "Ordna mat och en överenskommen avlösning efter det första arbetspasset."
+      }
+    ],
+    "scenes": [
+      {
+        "title": "Bysmedjan",
+        "read": "En sprucken bärande bjälke syns på smedjans tak. På arbetsytan finns förberedda takstöttor och nytt virke. Härden står kall. En avskild arbetsyta kan stöttas först, men hela taket behöver kontrolleras för att verkstaden ska räknas som återställd.",
+        "action": "Undersök arbetet, tala med Krikak Nattöra och bedöm vilka resurser som kan avvaras.",
+        "clue": "Härden står kall. En avskild arbetsyta kan stöttas först, men hela taket behöver kontrolleras för att verkstaden ska räknas som återställd. Behovet är två personer som kan hålla och resa takstöttorna. Krikak Nattöra beskriver två smideskunniga arbetare. De smideskunniga arbetarna säkrar verkstaden och tar andra arbeten först när taket är återställt.",
+        "challenge": "De smideskunniga arbetarna säkrar verkstaden och tar andra arbeten först när taket är återställt."
+      },
+      {
+        "title": "Sjuklägret",
+        "read": "De febersjuka väntar på dagens rätta doser. I förrådet finns läkemedelskistan, som ännu inte förts till sjuklägret. Patientlistan visar vilka som väntar på sin dos. Rena doseringskärl och en bår finns på plats.",
+        "action": "Undersök arbetet, tala med Malath Obsidianbrand och bedöm möjligheten till ett första åtagande.",
+        "clue": "Malath Obsidianbrand beskriver två bärare. Bärarna håller patienterna stabila och avvaras först när behandlingen är genomförd. Patientlistan visar vilka som väntar på sin dos. Rena doseringskärl och en bår finns på plats. Behovet är bärhjälp till den tunga läkemedelskistan.",
+        "challenge": "Bärarna håller patienterna stabila och avvaras först när behandlingen är genomförd."
+      },
+      {
+        "title": "Bärarnas rastgård",
+        "read": "Stövelspår lämnar Bärarnas rastgård och fortsätter mot Reservens väntplats. Elian Krusekorg kan ange vilken resurs som lämnat gården.",
+        "action": "Fråga om två lediga bärare, kontrollera egenskaperna och förhandla om ett avgränsat lån.",
+        "clue": "Uppgifternas arbetslistor kan jämföras. Två personer som kan hålla och resa takstöttorna kan utföras med två bärare. Bärhjälp till den tunga läkemedelskistan kan utföras med två smideskunniga arbetare. Stövelspår lämnar Bärarnas rastgård och fortsätter mot Reservens väntplats.",
+        "challenge": "Ordna mat och en överenskommen avlösning efter det första arbetspasset."
+      },
+      {
+        "title": "Den gamla lastbron",
+        "read": "Ett lossnat murblock har slagit sönder brons träramp. Färska stenflisor ligger bland trasigt trä.",
+        "action": "Undersök brons träramp, använd rep, lösvirke och en handvinsch eller sök en annan väg.",
+        "clue": "Ett lossnat murblock har slagit sönder brons träramp. Färska stenflisor ligger bland trasigt trä.",
+        "challenge": "Två lediga bärare kan inte flyttas genom passagen innan hindret hanterats."
+      },
+      {
+        "title": "Reservens väntplats",
+        "read": "Två lediga bärare väntar på andra sidan det skadade partiet. Kan ta ett avgränsat arbetspass men behöver därefter riktig avlösning.",
+        "action": "Bedöm om två lediga bärare passar en av insatserna och kontrollera vad ägaren faktiskt går med på.",
+        "clue": "Två lediga bärare finns här. Kan ta ett avgränsat arbetspass men behöver därefter riktig avlösning.",
+        "challenge": "Ordna mat och en överenskommen avlösning efter det första arbetspasset. Reserven kan inte utföra två samtidiga insatser."
+      }
+    ],
+    "approaches": [
+      {
+        "id": "releaseA",
+        "action": "Be Krikak Nattöra låta två smideskunniga arbetare hjälpa till en kort stund. Ordna skydd eller avlösning för det som då lämnas obevakat.",
+        "requires": {
+          "aAvailable": false
+        },
+        "effects": {
+          "aAvailable": true,
+          "pressureActive": false
+        }
+      },
+      {
+        "id": "releaseB",
+        "action": "Be Malath Obsidianbrand låta två bärare hjälpa till en kort stund. Ordna skydd eller avlösning för det som då lämnas obevakat.",
+        "requires": {
+          "bAvailable": false
+        },
+        "effects": {
+          "bAvailable": true,
+          "pressureActive": false
+        }
+      },
+      {
+        "id": "workA",
+        "action": "Undersök en sprucken bärande bjälke på smedjans tak. Använd två bärare från Malath Obsidianbrand och förberedda takstöttor och nytt virke för en säker reparation under arbetsledarens ledning. Prova funktionen innan arbetet räknas som klart. Genomför ett belastnings- eller funktionsprov på den reparerade delen.",
+        "requires": {
+          "peopleExposed": true,
+          "bAvailable": true,
+          "aStock": true
+        },
+        "effects": {
+          "peopleExposed": false,
+          "aAvailable": true,
+          "pressureActive": false,
+          "aStock": false
+        }
+      },
+      {
+        "id": "workB",
+        "action": "För läkemedelskistan till sjuklägret med hjälp av två smideskunniga arbetare från Krikak Nattöra. Låt den vårdkunnige ge dagens rätta doser och kontrollera varje mottagare. Jämför mottagarlistan med de doser som faktiskt givits.",
+        "requires": {
+          "partnerWaiting": true,
+          "aAvailable": true,
+          "bStock": true
+        },
+        "effects": {
+          "partnerWaiting": false,
+          "bAvailable": true,
+          "pressureActive": false,
+          "bStock": false
+        }
+      },
+      {
+        "id": "clear",
+        "action": "Säkra det lösa murverket, avlasta blocket och bygg en bärande reparation av brons träramp. Prova med en lätt last innan två lediga bärare flyttas. Tillgängliga redskap: rep, lösvirke och en handvinsch.",
+        "requires": {
+          "routeBlocked": true
+        },
+        "effects": {
+          "routeBlocked": false
+        }
+      },
+      {
+        "id": "detour",
+        "action": "Undersök den längre stigen längs strandbrinken och ordna en säker transport i mindre omgångar. Kontrollera att vägen verkligen fungerar för två lediga bärare.",
+        "requires": {
+          "routeBlocked": true
+        },
+        "effects": {
+          "routeBlocked": false
+        }
+      },
+      {
+        "id": "reserveA",
+        "action": "Få ett frivilligt lån från Elian Krusekorg. Ordna mat och en överenskommen avlösning efter det första arbetspasset. Undersök en sprucken bärande bjälke på smedjans tak. Använd två lediga bärare från Elian Krusekorg och förberedda takstöttor och nytt virke för en säker reparation under arbetsledarens ledning. Prova funktionen innan arbetet räknas som klart. Genomför ett belastnings- eller funktionsprov på den reparerade delen.",
+        "requires": {
+          "peopleExposed": true,
+          "reserveAvailable": true,
+          "routeBlocked": false,
+          "aStock": true
+        },
+        "effects": {
+          "peopleExposed": false,
+          "aAvailable": true,
+          "reserveAvailable": false,
+          "needSecured": true,
+          "pressureActive": false,
+          "aStock": false
+        }
+      },
+      {
+        "id": "reserveB",
+        "action": "Få ett frivilligt lån från Elian Krusekorg. Ordna mat och en överenskommen avlösning efter det första arbetspasset. För läkemedelskistan till sjuklägret med hjälp av två lediga bärare från Elian Krusekorg. Låt den vårdkunnige ge dagens rätta doser och kontrollera varje mottagare. Jämför mottagarlistan med de doser som faktiskt givits.",
+        "requires": {
+          "partnerWaiting": true,
+          "reserveAvailable": true,
+          "routeBlocked": false,
+          "bStock": true
+        },
+        "effects": {
+          "partnerWaiting": false,
+          "bAvailable": true,
+          "reserveAvailable": false,
+          "needSecured": true,
+          "pressureActive": false,
+          "bStock": false
+        }
+      }
+    ],
+    "pressure": {
+      "label": "Ingen förutbestämd upptrappning",
+      "steps": [],
+      "exposure": {
+        "requires": [
+          "peopleExposed"
+        ],
+        "consequence": "Återställ smedjans tak. Behandla de febersjuka."
+      }
+    },
+    "errors": []
+  },
+  {
+    "seed": "web-baseline-rescue-1",
+    "config": {
+      "engine": 3,
+      "contentVersion": 13,
+      "family": "rescue",
+      "terrain": "Skog",
+      "theme": "Intrig",
+      "danger": "Hög",
+      "length": "Kort äventyr"
+    },
+    "selected": {
+      "family": "rescue",
+      "target": "healer",
+      "foe": "undying",
+      "barrier": "chasm",
+      "asset": "ropes",
+      "lair": "ruin",
+      "twist": "rival",
+      "pressure": "reinforcements",
+      "engine": 3,
+      "contentVersion": 7,
+      "seed": "web-baseline-rescue-1",
+      "terrain": "Skog",
+      "theme": "Intrig",
+      "length": "Kort äventyr",
+      "danger": "Hög",
+      "type": "Öppen situation"
+    },
+    "start": "Lichen i askmasken har rövat bort örtmästaren Ghorat Järnhand och håller fången i Borgspillran, ett par timmars färd norr om Daggmark. Människor i byn har börjat förstenas. Ghorat vet hur försteningen kan hejdas. Flodin Smörkorg har samlat de drabbade och ber gruppen rädda den som kan hjälpa dem.",
+    "goal": "Befria Ghorat och hjälp de drabbade att undkomma försteningen. Få ut fången innan förstärkningarna kommer fram i kväll.",
+    "truth": "Den odöda härskaren binder levande människors livskraft till sin egen. Fångarna hålls kvar för att försvaga dem innan kraften tas ifrån dem.",
+    "actors": [
+      {
+        "role": "Den som ber om hjälp",
+        "goal": "Rädda de drabbade från försteningen",
+        "knowledge": "Flodin såg Ghorat vid liv när fången fördes bort i går. Spåren vid bakhållet visar åt vilket håll följet gick. De säger inget säkert om hur fången mår nu.",
+        "limit": "Såg bortförandet men har inte varit inne i gömstället"
+      },
+      {
+        "role": "Den som känner en annan väg",
+        "goal": "Hjälpa gruppen att nå fram till fångarna",
+        "knowledge": "En förankrad klätterväg går att använda även på återvägen.",
+        "limit": "Känner till möjligheten men har ännu inte prövat den vid det nuvarande hindret"
+      },
+      {
+        "role": "Den bortrövade läkekunniga",
+        "goal": "Komma levande hem och hjälpa dem som väntar",
+        "knowledge": "Fången sitter i ett låst rum under tornet. Genom gallret går det att tala med den som sitter där. Fången har sett hur bevakningen rör sig utanför rummet.",
+        "limit": "Kan inte lämna rummet utan hjälp"
+      }
+    ],
+    "scenes": [
+      {
+        "title": "Daggmark",
+        "read": "Flodin väntar vid värdshusets trappa. Ett föremål från överfallet ligger på trappsteget: fångens trasiga mantelspänne.",
+        "action": "Lyssna på Flodin, undersök det som hittats vid överfallet och fråga efter vägen norrut.",
+        "clue": "Flodin såg fången vid liv under bortförandet i går. Uppdragsgivaren vet inte vad som har hänt inne i gömstället efteråt.",
+        "challenge": "Uppdragsgivaren kan berätta om bortförandet, men inte om det som hänt inne i gömstället sedan dess."
+      },
+      {
+        "title": "Bakhållet",
+        "read": "På marken ligger gravjord och avbrutna ben. Spåren fortsätter från vägen mot höjden där gömstället ligger.",
+        "action": "Följ spåren fram till gömstället och undersök ingången från skydd. Bron mellan gården och tornet har rasat. Under den öppna luckan ligger källarens stenlagda golv flera meter ner. Det går att ordna en övergång eller hitta en väg som leder förbi raset.",
+        "clue": "Stövelavtryck med släpspår mellan dem fortsätter mot gömstället. De visar färdvägen, men inte hur fången mår.",
+        "challenge": "Det går att bli upptäckt om gruppen visar sig på den öppna vägen."
+      },
+      {
+        "title": "Skogshyddan",
+        "read": "En tom hydda med ett vindskydd för dem som färdats genom skogen. Ereon visar var gruppen ska leta.",
+        "action": "Hämta de långa klätterrepen ur en timrad kista under hyddans golv vid Skogshyddan. Kontrollera fästen och linor innan ni tar utrustningen med er.",
+        "clue": "Den före detta vakten Ereon Ebenljus vet var de långa klätterrepen finns. Utrustningen ligger kvar vid Skogshyddan och kan användas för att säkra en väg förbi hindret. En förankrad klätterväg går att använda även på återvägen.",
+        "challenge": "Platsen har stått övergiven länge. Undersök golv och fästen innan någon börjar lyfta eller klättra."
+      },
+      {
+        "title": "Borgspillran",
+        "read": "Den yttre gården syns från stigen. En dörr under det trasiga tornet leder ner till fångarnas rum.",
+        "action": "Bron mellan gården och tornet har rasat. Under den öppna luckan ligger källarens stenlagda golv flera meter ner. Det går att ordna en övergång eller hitta en väg som leder förbi raset. Döda tjänare bevakar ingången. Bakom dem står fångarna fortfarande vid liv, men de blir svagare för varje dag.",
+        "clue": "Bron mellan gården och tornet har rasat. Under den öppna luckan ligger källarens stenlagda golv flera meter ner. Det går att ordna en övergång eller hitta en väg som leder förbi raset.",
+        "challenge": "Att besegra fångvaktaren gör inte den rasade vägen framkomlig."
+      }
+    ],
+    "approaches": [
+      {
+        "id": "learn",
+        "action": "Följ spåren fram till gömstället. Stanna i skydd och undersök vägen till fångarnas rum. Bron mellan gården och tornet har rasat. Under den öppna luckan ligger källarens stenlagda golv flera meter ner. Det går att ordna en övergång eller hitta en väg som leder förbi raset.",
+        "requires": {
+          "informationKnown": false
+        },
+        "effects": {
+          "informationKnown": true
+        }
+      },
+      {
+        "id": "get-counter",
+        "action": "Hämta de långa klätterrepen ur en timrad kista under hyddans golv vid Skogshyddan. Kontrollera fästen och linor innan ni tar utrustningen med er.",
+        "requires": {
+          "counterHeld": false
+        },
+        "effects": {
+          "counterHeld": true
+        }
+      },
+      {
+        "id": "enter",
+        "action": "Förankra en lina mellan brofästena. Lägg plank över gapet och låt någon säkra dem från tornsidan. En förankrad klätterväg går att använda även på återvägen.",
+        "requires": {
+          "informationKnown": true,
+          "counterHeld": true,
+          "barrierCleared": false
+        },
+        "effects": {
+          "barrierCleared": true,
+          "routeReady": true
+        }
+      },
+      {
+        "id": "escape-route",
+        "action": "Stötta trappan underifrån med bjälkar från gården och fäst en ledlina längs väggen. Prova vägen innan de befriade förs igenom.",
+        "requires": {
+          "routeReady": false
+        },
+        "effects": {
+          "routeReady": true
+        }
+      },
+      {
+        "id": "divert",
+        "action": "Skapa en avledning som passar lichen i askmasken. Låt någon föra oväsen bortom ingången medan resten håller sig undan. Försök inte föra fångarna förbi förrän det finns en verklig lucka i bevakningen.",
+        "requires": {
+          "informationKnown": true,
+          "foeDistracted": false
+        },
+        "effects": {
+          "foeDistracted": true
+        }
+      },
+      {
+        "id": "face-foe",
+        "action": "Fördriv de döda tjänarna och håll härskaren borta medan fångarna flyr. För att döda härskaren för gott måste den bundna själen först förstöras.",
+        "requires": {
+          "foeStopped": false,
+          "anchorBroken": true
+        },
+        "effects": {
+          "foeStopped": true,
+          "controlHeld": false,
+          "pressureActive": false
+        }
+      },
+      {
+        "id": "free",
+        "action": "Ta er fram till Ghorat och öppna låset, lossa bojorna eller bryt bindningen. Fången kan berätta vad som har hänt i rummet och vem som mer behöver hjälp.",
+        "requires": {
+          "barrierCleared": true,
+          "captiveFree": false
+        },
+        "effects": {
+          "captiveFree": true
+        }
+      },
+      {
+        "id": "agree",
+        "action": "Låt Ghorat berätta hur mycket kraft som finns kvar och vad som går att göra. Välj en väg som de befriade klarar och bestäm var ni möts om gruppen splittras.",
+        "requires": {
+          "captiveFree": true,
+          "consent": false
+        },
+        "effects": {
+          "consent": true
+        }
+      },
+      {
+        "id": "return",
+        "action": "Följ Ghorat tillbaka till byn. Håll ihop gruppen och använd den säkrade vägen. Räddningen är genomförd först när fången verkligen har kommit undan.",
+        "requires": {
+          "captiveFree": true,
+          "consent": true,
+          "routeReady": true,
+          "returned": false
+        },
+        "effects": {
+          "returned": true,
+          "pressureActive": false
+        }
+      },
+      {
+        "id": "finish",
+        "action": "För Ghorat till de drabbade och hjälp till med behandlingen.",
+        "requires": {
+          "returned": true,
+          "peopleExposed": true
+        },
+        "effects": {
+          "peopleExposed": false
+        }
+      },
+      {
+        "id": "find-anchor",
+        "action": "Fråga Ghorat om det föremål som tjänarna bär in till en nisch under tornets nedersta trappa. Undersök gömstället och förstör benkistan. Fiendens kropp kan därefter dödas för gott.",
+        "requires": {
+          "captiveFree": true,
+          "anchorBroken": false
+        },
+        "effects": {
+          "anchorBroken": true
+        }
+      },
+      {
+        "id": "rivals",
+        "action": "Möt det andra följet och samordna anfallet med flykten, eller övertyga dem om att vänta tills fångarna är ute.",
+        "requires": {
+          "rivalSettled": false
+        },
+        "effects": {
+          "rivalSettled": true
+        }
+      }
+    ],
+    "pressure": {
+      "label": "Förstärkningar på väg",
+      "steps": [
+        {
+          "id": "pressure-0",
+          "phase": 0,
+          "actorKey": null,
+          "trigger": "time",
+          "triggerText": "När budet når gömstället",
+          "requires": [
+            "pressureActive"
+          ],
+          "consequence": "Ett bud når gömstället med besked om att förstärkningarna är nära."
+        },
+        {
+          "id": "pressure-1",
+          "phase": 1,
+          "actorKey": null,
+          "trigger": "time",
+          "triggerText": "När förtruppen kommer fram",
+          "requires": [
+            "pressureActive"
+          ],
+          "consequence": "Förtruppen kommer fram och får veta vilka vägar som ska bevakas."
+        },
+        {
+          "id": "pressure-2",
+          "phase": 2,
+          "actorKey": null,
+          "trigger": "time",
+          "triggerText": "När resten av förstärkningen anländer",
+          "requires": [
+            "pressureActive"
+          ],
+          "consequence": "De nya vakterna ställs ut. Den vanliga utgången går inte längre att använda obemärkt."
+        }
+      ],
+      "exposure": {
+        "requires": [
+          "peopleExposed"
+        ],
+        "consequence": "Fången är kvar tills någon faktiskt befriar personen och för hem den."
+      }
+    },
+    "errors": []
+  },
+  {
+    "seed": "web-baseline-spread-1",
+    "config": {
+      "engine": 3,
+      "contentVersion": 13,
+      "family": "spread",
+      "terrain": "Skog",
+      "theme": "Mysterium",
+      "danger": "Låg",
+      "length": "Kort äventyr"
+    },
+    "selected": {
+      "family": "spread",
+      "effect": "memory",
+      "carrier": "water",
+      "network": "chain",
+      "discovery": "witness",
+      "actor": "unaware",
+      "remedy": "spring",
+      "pressure": "guard",
+      "engine": 3,
+      "contentVersion": 8,
+      "seed": "web-baseline-spread-1",
+      "terrain": "Skog",
+      "theme": "Mysterium",
+      "length": "Kort äventyr",
+      "danger": "Låg",
+      "type": "Öppen situation"
+    },
+    "start": "Folk i Älvstad känner inte längre igen sina närmaste. En förälder håller dörren stängd för sitt eget barn. De egna namnen håller på att blekna ur minnet. Förbannelsen följer vattnet. Vatten som förs vidare i rännor eller kärl kan smitta nästa plats. Vatten ska ledas eller bäras från de drabbade platserna till Ängsgården. Gilra Ljusfångare ber gruppen ge de drabbade deras minnen tillbaka.",
+    "goal": "Håll förbannelsen borta från Ängsgården. Ge de drabbade deras minnen tillbaka.",
+    "truth": "Gravkransen ligger i vattnet i Kryptkällan. En svart spegelbild rör sig runt föremålet även när vattnet ligger stilla. Örtmästaren Oliriel Celelian fann gravkransen och förde förbannelsen ut ur gömstället utan att förstå faran.",
+    "actors": [
+      {
+        "role": "Den som ber om hjälp",
+        "goal": "Ge de drabbade deras minnen tillbaka",
+        "knowledge": "Gilra såg när det första fallet började. De första fallen började efter att vattnet använts här. Det är ett spår att följa, men ingen har ännu sett vad som finns vid källan.",
+        "limit": "Kan inte nå källan och hjälpa de drabbade ensam"
+      },
+      {
+        "role": "Den som står nära källan",
+        "goal": "Rädda dem som drabbats och göra det ogjort",
+        "knowledge": "Örtmästaren Oliriel Celelian fann gravkransen och förde förbannelsen ut ur gömstället utan att förstå faran.",
+        "limit": "Behöver övertygas eller hindras från att föra förbannelsen vidare"
+      },
+      {
+        "role": "Den som känner ett sätt att bryta förbannelsen",
+        "goal": "Bryta förbannelsen och hjälpa dem som drabbats",
+        "knowledge": "Tvätta förbannelsens märke med källvattnet och håll det som ska renas stilla tills det svarta märket försvinner.",
+        "limit": "Kan visa riten men behöver hjälp att hämta det som krävs"
+      }
+    ],
+    "scenes": [
+      {
+        "title": "Älvstad",
+        "read": "En förälder håller dörren stängd för sitt eget barn och frågar gång på gång vad barnet heter. En svart ring har slutit sig runt den drabbades handled.",
+        "action": "Följ den svarta spegelbilden genom vattenrännorna. Fråga vilka kärl som har burits vidare och sök brunnen där spegelbilden först syntes.",
+        "clue": "En förälder håller dörren stängd för sitt eget barn och frågar gång på gång vad barnet heter. I det förbannade vattnet syns en mörk spegelbild även när ingen står framför det. Gilra såg när det första fallet började. De första fallen började efter att vattnet använts här. Det är ett spår att följa, men ingen har ännu sett vad som finns vid källan.",
+        "challenge": "Låt gruppen upptäcka hur det smittar innan någon riskerar att drabbas."
+      },
+      {
+        "title": "Kryptkällan",
+        "read": "Gravkransen ligger i vattnet i Kryptkällan. En svart spegelbild rör sig runt föremålet även när vattnet ligger stilla.",
+        "action": "Lyft gravkransen ur vattnet utan att dricka eller blöta ner utrustningen. Skilj redan fyllda kärl från rent vatten.",
+        "clue": "Gravkransen ligger i vattnet i Kryptkällan. En svart spegelbild rör sig runt föremålet även när vattnet ligger stilla.",
+        "challenge": "När någon försöker rubba gravkransen sluter svarta rötter sig runt den. En röst från källan talar med de namn som de drabbade glömt. Rösten lockar dem att gå dit."
+      },
+      {
+        "title": "Lindbrunnen",
+        "read": "Vid Lindbrunnen går en känd spridningsväg hit från Älvstad och vidare mot Källhuset. I det förbannade vattnet syns en mörk spegelbild även när ingen står framför det.",
+        "action": "Följ spåret hit från Älvstad genom Lindbrunnen och jämför med fortsättningen mot Källhuset. Kontrollera om samma överföring faktiskt sker.",
+        "clue": "Vid Lindbrunnen: I det förbannade vattnet syns en mörk spegelbild även när ingen står framför det. Spår hit från Älvstad.",
+        "challenge": "Låt gruppen upptäcka hur det smittar innan någon riskerar att drabbas."
+      },
+      {
+        "title": "Källhuset",
+        "read": "Vid Källhuset går en känd spridningsväg hit från Lindbrunnen och vidare mot Ängsgården. I det förbannade vattnet syns en mörk spegelbild även när ingen står framför det.",
+        "action": "Följ spåret hit från Lindbrunnen genom Källhuset och jämför med fortsättningen mot Ängsgården. Kontrollera om samma överföring faktiskt sker.",
+        "clue": "Vid Källhuset: I det förbannade vattnet syns en mörk spegelbild även när ingen står framför det. Spår hit från Lindbrunnen.",
+        "challenge": "Låt gruppen upptäcka hur det smittar innan någon riskerar att drabbas."
+      },
+      {
+        "title": "Ängsgården",
+        "read": "Här har de som ännu inte drabbats sökt skydd. Vatten ska ledas eller bäras från de drabbade platserna till Ängsgården.",
+        "action": "Möt dem som sökt skydd och håll det som smittar borta från gården.",
+        "clue": "I det förbannade vattnet syns en mörk spegelbild även när ingen står framför det.",
+        "challenge": "Låt gruppen upptäcka hur det smittar innan någon riskerar att drabbas."
+      },
+      {
+        "title": "Silverögat",
+        "read": "Tempelvakten Izzra Kartläsare känner till en källa som bryter gravförbannelser. Vattnet kan hämtas vid Silverögat.",
+        "action": "Fyll täta kärl med källvattnet vid Silverögat. Ta vattnet direkt ur källan; vatten i pölarna omkring har ingen kraft.",
+        "clue": "Tempelvakten Izzra Kartläsare känner till en källa som bryter gravförbannelser. Vattnet kan hämtas vid Silverögat. Tvätta förbannelsens märke med källvattnet och håll det som ska renas stilla tills det svarta märket försvinner.",
+        "challenge": "Undersök vägen till fyndet och säkra återvägen innan det hämtas."
+      }
+    ],
+    "approaches": [
+      {
+        "id": "trace",
+        "action": "Följ den svarta spegelbilden genom vattenrännorna. Fråga vilka kärl som har burits vidare och sök brunnen där spegelbilden först syntes. I det förbannade vattnet syns en mörk spegelbild även när ingen står framför det.",
+        "requires": {
+          "informationKnown": false
+        },
+        "effects": {
+          "informationKnown": true
+        }
+      },
+      {
+        "id": "reach-source",
+        "action": "Håll undan rötterna med stänger eller kilar så att en annan person kan nå föremålet.",
+        "requires": {
+          "sourceAccessible": false
+        },
+        "effects": {
+          "sourceAccessible": true
+        }
+      },
+      {
+        "id": "stop-source",
+        "action": "Lyft gravkransen ur vattnet utan att dricka eller blöta ner utrustningen. Skilj redan fyllda kärl från rent vatten. Andra drabbade platser behöver fortfarande befrias.",
+        "requires": {
+          "informationKnown": true,
+          "sourceAccessible": true,
+          "sourceStopped": false
+        },
+        "effects": {
+          "sourceStopped": true
+        }
+      },
+      {
+        "id": "get-remedy",
+        "action": "Fyll täta kärl med källvattnet vid Silverögat. Ta vattnet direkt ur källan; vatten i pölarna omkring har ingen kraft. Låt Izzra visa riten: Tvätta förbannelsens märke med källvattnet och håll det som ska renas stilla tills det svarta märket försvinner.",
+        "requires": {
+          "remedyHeld": false
+        },
+        "effects": {
+          "remedyHeld": true,
+          "remedyKnown": true
+        }
+      },
+      {
+        "id": "protect",
+        "action": "Håll det som smittar borta från Ängsgården. Kontrollera även vägar från andra drabbade platser, inte bara den ursprungliga graven.",
+        "requires": {
+          "informationKnown": true,
+          "havenSecured": false,
+          "affected4": false
+        },
+        "effects": {
+          "havenSecured": true
+        }
+      },
+      {
+        "id": "finish",
+        "action": "Se till att de befriade är i säkerhet. De drabbade minns sina namn och känner igen sina närmaste. Låt dem berätta vad de såg medan förbannelsen höll dem fångna.",
+        "requires": {
+          "peopleExposed": true,
+          "sourceStopped": true,
+          "havenSecured": true,
+          "affected0": false,
+          "affected1": false,
+          "affected2": false,
+          "affected3": false,
+          "affected4": false
+        },
+        "effects": {
+          "peopleExposed": false,
+          "pressureActive": false
+        }
+      },
+      {
+        "id": "cut-0",
+        "action": "Stäng rännan från Kryptkällan till Älvstad och hindra att fyllda kärl bärs samma väg.",
+        "requires": {
+          "link0": true
+        },
+        "effects": {
+          "link0": false
+        }
+      },
+      {
+        "id": "cut-1",
+        "action": "Stäng rännan från Älvstad till Lindbrunnen och hindra att fyllda kärl bärs samma väg.",
+        "requires": {
+          "link1": true
+        },
+        "effects": {
+          "link1": false
+        }
+      },
+      {
+        "id": "cut-2",
+        "action": "Stäng rännan från Lindbrunnen till Källhuset och hindra att fyllda kärl bärs samma väg.",
+        "requires": {
+          "link2": true
+        },
+        "effects": {
+          "link2": false
+        }
+      },
+      {
+        "id": "cut-3",
+        "action": "Stäng rännan från Källhuset till Ängsgården och hindra att fyllda kärl bärs samma väg.",
+        "requires": {
+          "link3": true
+        },
+        "effects": {
+          "link3": false
+        }
+      },
+      {
+        "id": "clean-0",
+        "action": "Tvätta gravkransen i källvattnet tills märkena slutar svärta av sig. En svart ring har slutit sig runt den drabbades handled. Tvätta förbannelsens märke med källvattnet och håll det som ska renas stilla tills det svarta märket försvinner. De drabbade minns sina namn och känner igen sina närmaste. Låt dem berätta vad de såg medan förbannelsen höll dem fångna.",
+        "requires": {
+          "remedyHeld": true,
+          "remedyKnown": true,
+          "affected0": true,
+          "sourceStopped": true
+        },
+        "effects": {
+          "affected0": false,
+          "cleared0": true
+        }
+      },
+      {
+        "id": "clean-1",
+        "action": "En svart ring har slutit sig runt den drabbades handled. Tvätta förbannelsens märke med källvattnet och håll det som ska renas stilla tills det svarta märket försvinner. De drabbade minns sina namn och känner igen sina närmaste. Låt dem berätta vad de såg medan förbannelsen höll dem fångna.",
+        "requires": {
+          "remedyHeld": true,
+          "remedyKnown": true,
+          "affected1": true
+        },
+        "effects": {
+          "affected1": false,
+          "cleared1": true
+        }
+      },
+      {
+        "id": "clean-2",
+        "action": "En svart ring har slutit sig runt den drabbades handled. Tvätta förbannelsens märke med källvattnet och håll det som ska renas stilla tills det svarta märket försvinner. De drabbade minns sina namn och känner igen sina närmaste. Låt dem berätta vad de såg medan förbannelsen höll dem fångna.",
+        "requires": {
+          "remedyHeld": true,
+          "remedyKnown": true,
+          "affected2": true
+        },
+        "effects": {
+          "affected2": false,
+          "cleared2": true
+        }
+      },
+      {
+        "id": "clean-3",
+        "action": "En svart ring har slutit sig runt den drabbades handled. Tvätta förbannelsens märke med källvattnet och håll det som ska renas stilla tills det svarta märket försvinner. De drabbade minns sina namn och känner igen sina närmaste. Låt dem berätta vad de såg medan förbannelsen höll dem fångna.",
+        "requires": {
+          "remedyHeld": true,
+          "remedyKnown": true,
+          "affected3": true
+        },
+        "effects": {
+          "affected3": false,
+          "cleared3": true
+        }
+      },
+      {
+        "id": "clean-4",
+        "action": "En svart ring har slutit sig runt den drabbades handled. Tvätta förbannelsens märke med källvattnet och håll det som ska renas stilla tills det svarta märket försvinner. De drabbade minns sina namn och känner igen sina närmaste. Låt dem berätta vad de såg medan förbannelsen höll dem fångna.",
+        "requires": {
+          "remedyHeld": true,
+          "remedyKnown": true,
+          "affected4": true
+        },
+        "effects": {
+          "affected4": false,
+          "cleared4": true
+        }
+      }
+    ],
+    "pressure": {
+      "label": "När förbannelsen förs vidare",
+      "steps": [
+        {
+          "id": "transfer-0",
+          "phase": 0,
+          "trigger": "plan",
+          "triggerText": "När vatten från en drabbad plats når nästa brunn eller vattenkärl",
+          "requires": [
+            "pressureActive"
+          ],
+          "consequence": "Förbannelsen kan nå nästa plats när vatten från en drabbad plats når nästa brunn eller vattenkärl."
+        },
+        {
+          "id": "transfer-1",
+          "phase": 1,
+          "trigger": "plan",
+          "triggerText": "När vatten från en drabbad plats når nästa brunn eller vattenkärl",
+          "requires": [
+            "pressureActive"
+          ],
+          "consequence": "Förbannelsen kan nå nästa plats när vatten från en drabbad plats når nästa brunn eller vattenkärl."
+        },
+        {
+          "id": "transfer-2",
+          "phase": 2,
+          "trigger": "plan",
+          "triggerText": "När vatten från en drabbad plats når nästa brunn eller vattenkärl",
+          "requires": [
+            "pressureActive"
+          ],
+          "consequence": "Förbannelsen kan nå nästa plats när vatten från en drabbad plats når nästa brunn eller vattenkärl."
+        }
+      ],
+      "exposure": {
+        "requires": [
+          "peopleExposed"
+        ],
+        "consequence": "De drabbade känner fortfarande inte igen sina närmaste och behöver hållas borta från farliga vägar."
+      }
+    },
+    "errors": []
+  },
+  {
+    "seed": "web-baseline-expedition-1",
+    "config": {
+      "engine": 3,
+      "contentVersion": 13,
+      "family": "expedition",
+      "terrain": "Skog",
+      "theme": "Hjältedåd",
+      "danger": "Medel",
+      "length": "Kort äventyr"
+    },
+    "selected": {
+      "family": "expedition",
+      "purpose": "beacon",
+      "law": "sand",
+      "resident": "claimant",
+      "layout": "levels",
+      "discovery": "reaction",
+      "pressure": "rivals",
+      "engine": 3,
+      "contentVersion": 11,
+      "seed": "web-baseline-expedition-1",
+      "terrain": "Skog",
+      "theme": "Hjältedåd",
+      "length": "Kort äventyr",
+      "danger": "Medel",
+      "type": "Öppen situation"
+    },
+    "start": "Resande kommer inte längre ut ur dimman kring Frostdal. Kriva har funnit en gammal avbildning av dimfyren i ruinens innersta sal. Ett riktat ljus därifrån ska kunna visa de förlorade vägen hem. Ragik har lagt beslag på den ristade ingången och vill bestämma vilka som får använda ruinen.",
+    "goal": "Tänd dimfyren och led de vilsekomna ut ur dimman.",
+    "truth": "Stengolvet i de inre rummen blir lös sand där en bar låga lyser på det. När lågan skärmas av blir golvet hårt igen. Dagsljus och ljus bakom glas påverkar inte stenen. Ragik har lagt beslag på den ristade ingången och vill bestämma vilka som får använda ruinen. Det tända ljusverket gör ruinen synlig på långt håll. Ruinen går då inte längre att använda som gömställe i dimman.",
+    "actors": [
+      {
+        "role": "Den som visar vägen till ruinen",
+        "goal": "Visa en väg hem för dem som försvunnit i dimman",
+        "knowledge": "Kriva har sett hur rummet reagerar och kan visa samma försök för gruppen. Sand rinner ur ett fotspår när en fackla förs fram. När lågan döljs bakom en sköld stelnar spåret till sten.",
+        "limit": "Har nått ingången men vet inte vad som väntar i de inre rummen"
+      },
+      {
+        "role": "Den som redan finns i ruinen",
+        "goal": "Behålla kontrollen över den ristade ingången och det som hittas innanför",
+        "knowledge": "Vet hur dörrarna reagerar men känner inte sidovägen",
+        "limit": "Bevakar bara den ristade vägen och vet inte var sidovägen går"
+      }
+    ],
+    "scenes": [
+      {
+        "title": "Frostdal",
+        "read": "Dimman ligger tät mellan husen. Vid Krivas dörr står lyktor som ingen längre vågar bära ut längs leden.",
+        "action": "Fråga Kriva vad som faktiskt har setts och välj hur färden ska förberedas.",
+        "clue": "Kriva har sett hur rummet reagerar och kan visa samma försök för gruppen. Sand rinner ur ett fotspår när en fackla förs fram. När lågan döljs bakom en sköld stelnar spåret till sten.",
+        "challenge": "Uppgifterna gäller ingången och det som står på spel hemma. De beskriver inte säkert läget inne i ruinen."
+      },
+      {
+        "title": "Schaktporten",
+        "read": "Ett djupt schakt delar ruinen. En avsats går över den ristade dörren och en balkong löper längs den inre salen. En gammal stenränna löper längs huvudvägen och mynnar i ett djupt schakt. Plankor och hävstänger ligger i förrådsnischen. Sand rinner ur ett fotspår när en fackla förs fram. När lågan döljs bakom en sköld stelnar spåret till sten.",
+        "action": "Pröva anordningen och välj en väg. Släck de öppna lågorna. Sätt kådljuset i den glaslykta som står i nischen och pröva golvet med staven innan alla går vidare. En våldsam möjlighet: Bryt upp den ristade stenrännan längs väggen med hävstängerna och låt sanden rinna ner i schaktet. Lägg förrådets plankor över rännan och förankra dem i murens järnringar.",
+        "clue": "Sand rinner ur ett fotspår när en fackla förs fram. När lågan döljs bakom en sköld stelnar spåret till sten.",
+        "challenge": "Stengolvet i de inre rummen blir lös sand där en bar låga lyser på det. När lågan skärmas av blir golvet hårt igen. Dagsljus och ljus bakom glas påverkar inte stenen."
+      },
+      {
+        "title": "Övre avsatsen",
+        "read": "En övre avsats går över den ristade dörren. Det finns järnringar för rep på båda sidor av schaktet. Sidovägen ligger bakom en tät stenmur och utanför den påverkade delen.",
+        "action": "Förankra de kvarlämnade repen i järnringarna och fira er ner till den innersta salens balkong.",
+        "clue": "En övre avsats går över den ristade dörren. Det finns järnringar för rep på båda sidor av schaktet. Sidovägen ligger bakom en tät stenmur och utanför den påverkade delen.",
+        "challenge": "Vägen är trång eller osäkrad. Det går att undersöka den före ett försök."
+      },
+      {
+        "title": "Djupsalen",
+        "read": "Dimfyren står på stenbordet under balkongen. Sot täcker glaset. En ljusstrimma från taket visar märken runt det vridbara fästet.",
+        "action": "Tänd brännaren med den torra kådan i nischen. Kontrollera från öppningen att skenet ligger längs leden och håll fästet stadigt.",
+        "clue": "Dimfyren står på stenbordet under balkongen. Sot täcker glaset. En ljusstrimma från taket visar märken runt det vridbara fästet. Det tända ljusverket gör ruinen synlig på långt håll. Ruinen går då inte längre att använda som gömställe i dimman.",
+        "challenge": "Ragik har lagt beslag på den ristade ingången och vill bestämma vilka som får använda ruinen. Det tända ljusverket gör ruinen synlig på långt håll. Ruinen går då inte längre att använda som gömställe i dimman."
+      },
+      {
+        "title": "Nedre valvet",
+        "read": "En låg öppning går ut bakom schaktets nedersta trappa. Ovanför den finns ett fönster och en hög berghylla som fortsätter till andra sidan höjden.",
+        "action": "Fäst en ledlina från balkongen till fönstret ovanför den bortre utgången. Därifrån går en hög hylla längs berget till stigen på andra sidan. Prova fästena med packningen.",
+        "clue": "Här kan gruppen pröva den sista sträckan i verkligheten.",
+        "challenge": "Låga partier kan fyllas med vatten. Det som går att krypa genom behöver inte fungera för alla som ska följa med."
+      }
+    ],
+    "approaches": [
+      {
+        "id": "study",
+        "action": "Undersök hur magin påverkar rummet och pröva den från en skyddad plats. Sand rinner ur ett fotspår när en fackla förs fram. När lågan döljs bakom en sköld stelnar spåret till sten.",
+        "requires": {
+          "lawKnown": false
+        },
+        "effects": {
+          "lawKnown": true
+        }
+      },
+      {
+        "id": "scout-side",
+        "action": "En övre avsats går över den ristade dörren. Det finns järnringar för rep på båda sidor av schaktet. Sidovägen ligger bakom en tät stenmur och utanför den påverkade delen. Undersök vart den leder innan hela gruppen följer efter.",
+        "requires": {
+          "sideWayFound": false
+        },
+        "effects": {
+          "sideWayFound": true
+        }
+      },
+      {
+        "id": "follow-rule",
+        "action": "Släck de öppna lågorna. Sätt kådljuset i den glaslykta som står i nischen och pröva golvet med staven innan alla går vidare.",
+        "requires": {
+          "lawKnown": true,
+          "markedBlocked": false,
+          "accessOpen": false
+        },
+        "effects": {
+          "accessOpen": true,
+          "exitReady": true
+        }
+      },
+      {
+        "id": "force-entry",
+        "action": "Bryt upp den ristade stenrännan längs väggen med hävstängerna och låt sanden rinna ner i schaktet. Lägg förrådets plankor över rännan och förankra dem i murens järnringar. Den gamla rännan brister med ett brak. Golvet blir fullt av vassa brottkanter.",
+        "requires": {
+          "accessOpen": false,
+          "markedBlocked": false
+        },
+        "effects": {
+          "accessOpen": true,
+          "exitReady": true,
+          "noiseMade": true,
+          "damageHere": true,
+          "everDamaged": true
+        }
+      },
+      {
+        "id": "use-side",
+        "action": "Förankra de kvarlämnade repen i järnringarna och fira er ner till den innersta salens balkong.",
+        "requires": {
+          "sideWayFound": true,
+          "accessOpen": false
+        },
+        "effects": {
+          "accessOpen": true,
+          "exitReady": true,
+          "sideWaySecured": true
+        }
+      },
+      {
+        "id": "secure-exit",
+        "action": "Fäst en ledlina från balkongen till fönstret ovanför den bortre utgången. Därifrån går en hög hylla längs berget till stigen på andra sidan. Prova fästena med packningen. Märk ut en sträcka som går ovanför den låga gången.",
+        "requires": {
+          "accessOpen": true,
+          "highExitReady": false
+        },
+        "effects": {
+          "highExitReady": true,
+          "exitReady": true,
+          "exitBlocked": false
+        }
+      },
+      {
+        "id": "secure-side-exit",
+        "action": "Förankra de kvarlämnade repen i järnringarna och fira er ner till den innersta salens balkong. Prova vägen även i motsatt riktning och lämna fästena kvar.",
+        "requires": {
+          "accessOpen": true,
+          "sideWayFound": true,
+          "sideWaySecured": false
+        },
+        "effects": {
+          "sideWaySecured": true,
+          "exitReady": true,
+          "exitBlocked": false
+        }
+      },
+      {
+        "id": "restore-exit",
+        "action": "Ställ tillbaka glaslyktan, staven, plankorna och hävstängerna och pröva anordningen igen. Släck de öppna lågorna. Sätt kådljuset i den glaslykta som står i nischen och pröva golvet med staven innan alla går vidare.",
+        "requires": {
+          "exitBlocked": true,
+          "lawKnown": true,
+          "markedBlocked": false
+        },
+        "effects": {
+          "exitReady": true,
+          "exitBlocked": false
+        }
+      },
+      {
+        "id": "settle-resident",
+        "action": "Låt följet hålla ingången mot att gruppen får fri passage och kan föra ut andra. Bestäm vilka som får komma igenom efteråt.",
+        "requires": {
+          "residentSettled": false
+        },
+        "effects": {
+          "residentSettled": true,
+          "markedBlocked": false,
+          "lawKnown": true
+        }
+      },
+      {
+        "id": "drive-off",
+        "action": "Överraska eller besegra motståndaren vid ingången. Lämna en väg undan för den som ger upp. Platsens magiska fara behöver fortfarande hanteras.",
+        "requires": {
+          "residentSettled": false
+        },
+        "effects": {
+          "residentSettled": true,
+          "residentDefeated": true,
+          "markedBlocked": false,
+          "noiseMade": true
+        }
+      },
+      {
+        "id": "align",
+        "action": "Rengör glaset och pröva fästet. Följ golvets riktmärken mot leden och kila fast det vridbara stativet.",
+        "requires": {
+          "accessOpen": true,
+          "beaconAligned": false
+        },
+        "effects": {
+          "beaconAligned": true
+        }
+      },
+      {
+        "id": "light",
+        "action": "Tänd brännaren med den torra kådan i nischen. Kontrollera från öppningen att skenet ligger längs leden och håll fästet stadigt. Det tända ljusverket gör ruinen synlig på långt håll. Ruinen går då inte längre att använda som gömställe i dimman.",
+        "requires": {
+          "beaconAligned": true,
+          "beaconLit": false
+        },
+        "effects": {
+          "beaconLit": true
+        }
+      },
+      {
+        "id": "finish",
+        "action": "Håll ljuset riktat medan de vilsekomna följer det. Ta emot dem vid ruinen och för dem vidare till byn.",
+        "requires": {
+          "beaconLit": true,
+          "exitReady": true,
+          "peopleExposed": true
+        },
+        "effects": {
+          "peopleExposed": false
+        }
+      },
+      {
+        "id": "decline",
+        "action": "Berätta för Kriva varför gruppen avstår. Behovet hemma eller ropet från ruinen finns fortfarande kvar.",
+        "requires": {
+          "accessOpen": false,
+          "abandoned": false
+        },
+        "effects": {
+          "abandoned": true
+        }
+      },
+      {
+        "id": "withdraw",
+        "action": "Ta er ut längs den säkrade vägen och berätta vad gruppen fick veta. Målet räknas fortfarande som ouppfyllt.",
+        "requires": {
+          "accessOpen": true,
+          "exitReady": true,
+          "peopleExposed": true,
+          "abandoned": false
+        },
+        "effects": {
+          "abandoned": true
+        }
+      }
+    ],
+    "pressure": {
+      "label": "Fler upptäcktsresande är på väg",
+      "steps": [
+        {
+          "id": "warning",
+          "phase": 0,
+          "actorKey": "guide",
+          "trigger": "plan",
+          "triggerText": "När andra upptäcktsresande når ingången",
+          "requires": [
+            "pressureActive"
+          ],
+          "consequence": "Ett annat upptäcktsfölje når den ristade ingången och undersöker redskapen."
+        },
+        {
+          "id": "change",
+          "phase": 1,
+          "actorKey": "guide",
+          "trigger": "plan",
+          "triggerText": "När de tar den ristade vägen i anspråk",
+          "requires": [
+            "pressureActive"
+          ],
+          "consequence": "De använder den ristade vägen och ber andra att vänta. Sidovägen är fortfarande fri."
+        },
+        {
+          "id": "deadline",
+          "phase": 2,
+          "actorKey": "guide",
+          "trigger": "plan",
+          "triggerText": "När de börjar flytta redskap och motvikter",
+          "requires": [
+            "pressureActive"
+          ],
+          "consequence": "Följet flyttar de lösa redskapen. Gruppen måste återställa anordningen, tala med dem eller använda en annan utgång."
+        }
+      ],
+      "exposure": {
+        "requires": [
+          "peopleExposed"
+        ],
+        "consequence": "Tänd [object.focus.definite] och led de vilsekomna ut ur dimman."
+      }
+    },
+    "errors": []
+  },
+  {
+    "seed": "web-baseline-spread-legacy-1",
+    "config": {
+      "engine": 3,
+      "contentVersion": 13,
+      "family": "spread-legacy",
+      "terrain": "Skog",
+      "theme": "Intrig",
+      "danger": "Hög",
+      "length": "Kort äventyr"
+    },
+    "selected": {
+      "family": "spread",
+      "effect": "memory",
+      "carrier": "objects",
+      "network": "chain",
+      "discovery": "false_source",
+      "actor": "unaware",
+      "cost": "safety",
+      "pace": "jump",
+      "engine": 3,
+      "contentVersion": 6,
+      "seed": "web-baseline-spread-legacy-1",
+      "terrain": "Skog",
+      "theme": "Intrig",
+      "length": "Kort äventyr",
+      "danger": "Hög",
+      "type": "Öppen situation"
+    },
+    "start": "En magisk påverkan finns vid Kvarngården vid Tornstad och Brunnsgården vid Södervik. Den förs vidare när påverkade föremål lämnas vidare mellan mottagare. Vägvisare och tidigare vittnen kan inte längre lita på sina minnen av färden.",
+    "goal": "Hindra att Tempelgården vid Vinterås drabbas; utan ingripande sker det om 8 timmar. Se samtidigt till att virket till skyddsvallen kommer fram före vårfloden.",
+    "truth": "Den brutna lagerstämpeln bär på en förbannelse. När märkta kollin öppnas tillsammans med andra varor förs märket vidare till deras packning. Det gör att människor glömmer färdvägar de tidigare kände väl.",
+    "actors": [
+      {
+        "role": "Företrädare för dem som behöver hjälp",
+        "goal": "skydda Tempelgården vid Vinterås och samtidigt ordna den nödvändiga hjälpen",
+        "knowledge": "En magisk påverkan finns vid Kvarngården vid Tornstad och Brunnsgården vid Södervik. Den förs vidare när påverkade föremål lämnas vidare mellan mottagare. Vägvisare och tidigare vittnen kan inte längre lita på sina minnen av färden.",
+        "limit": "Ett totalt stopp hindrar också leveranser av virke till vallen mot vårfloden. Gruppen behöver ordna ett annat skydd innan den vägen stängs."
+      },
+      {
+        "role": "Den som håller förbindelserna igång",
+        "goal": "hålla den vanliga verksamheten igång och förstå de oförklarliga fallen",
+        "knowledge": "Lia Hasselblad vet inte vad som orsakar fallen. I förteckningarna finns tider och namn som kan visa sambandet.",
+        "limit": "Lia Hasselblad vet inte vad som orsakar fallen. I förteckningarna finns tider och namn som kan visa sambandet."
+      },
+      {
+        "role": "Någon med relevant kunskap",
+        "goal": "hjälpa de berörda utan att föra påverkan vidare",
+        "knowledge": "Den brutna lagerstämpeln bär på en förbannelse. När märkta kollin öppnas tillsammans med andra varor förs märket vidare till deras packning. Det gör att människor glömmer färdvägar de tidigare kände väl.",
+        "limit": "hjälp behöver avgränsas och får inte räknas som redan utfört arbete"
+      }
+    ],
+    "scenes": [
+      {
+        "title": "Brunnsgården vid Södervik",
+        "read": "De första anmälda fallen där människor glömmer färdvägar de tidigare kände väl finns vid Brunnsgården vid Södervik. Den platsen pekas ut som källan, men förbindelserna för även dit påverkan utifrån.",
+        "action": "Leta efter samma märke på flera kollin. Följ försändelserna bakåt i förteckningarna.\nUndersök även vad som kommer in till den misstänkta platsen och följ påverkan uppströms.\nVisa Lia Hasselblad vilka tider och platser som hänger ihop. Be personen hjälpa till att spåra det som redan gått vidare.\nSkilj ut kollin som bär den brutna lagerstämpeln. Hindra att de öppnas bland andra varor och följ försändelserna i förteckningarna. Ett totalt stopp hindrar också leveranser av virke till vallen mot vårfloden. Gruppen behöver ordna ett annat skydd innan den vägen stängs.",
+        "clue": "Liara Elathel beskriver vilka som behöver hjälp och vad som måste fungera. Hindra att Tempelgården vid Vinterås drabbas; utan ingripande sker det om 8 timmar. Se samtidigt till att virket till skyddsvallen kommer fram före vårfloden. De första anmälda fallen där människor glömmer färdvägar de tidigare kände väl finns vid Brunnsgården vid Södervik. Den platsen pekas ut som källan, men förbindelserna för även dit påverkan utifrån.",
+        "challenge": "Visa den faktiska faran och en reträttväg. Registrera bara det som faktiskt har hänt."
+      },
+      {
+        "title": "Kvarngården vid Tornstad",
+        "read": "Den brutna lagerstämpeln bär på en förbannelse. När märkta kollin öppnas tillsammans med andra varor förs märket vidare till deras packning. Det gör att människor glömmer färdvägar de tidigare kände väl.",
+        "action": "Leta efter samma märke på flera kollin. Följ försändelserna bakåt i förteckningarna.\nUndersök även vad som kommer in till den misstänkta platsen och följ påverkan uppströms.\nVisa Lia Hasselblad vilka tider och platser som hänger ihop. Be personen hjälpa till att spåra det som redan gått vidare.\nSkilj ut kollin som bär den brutna lagerstämpeln. Hindra att de öppnas bland andra varor och följ försändelserna i förteckningarna. Ett totalt stopp hindrar också leveranser av virke till vallen mot vårfloden. Gruppen behöver ordna ett annat skydd innan den vägen stängs.",
+        "clue": "Den brutna lagerstämpeln bär på en förbannelse. När märkta kollin öppnas tillsammans med andra varor förs märket vidare till deras packning. Det gör att människor glömmer färdvägar de tidigare kände väl.",
+        "challenge": "Visa den faktiska faran och en reträttväg. Registrera bara det som faktiskt har hänt."
+      },
+      {
+        "title": "Tempelgården vid Ljusfors",
+        "read": "Den här platsen ingår i de kända förbindelserna. Kvarngården vid Tornstad → Brunnsgården vid Södervik; Brunnsgården vid Södervik → Tempelgården vid Ljusfors; Tempelgården vid Ljusfors → Vattenhuset vid Vintervad; Vattenhuset vid Vintervad → Tempelgården vid Vinterås. Påverkan når platserna i följd. En fördröjning kan ge tid, men redan passerade led behöver undersökas.",
+        "action": "Leta efter samma märke på flera kollin. Följ försändelserna bakåt i förteckningarna.\nUndersök även vad som kommer in till den misstänkta platsen och följ påverkan uppströms.\nVisa Lia Hasselblad vilka tider och platser som hänger ihop. Be personen hjälpa till att spåra det som redan gått vidare.\nSkilj ut kollin som bär den brutna lagerstämpeln. Hindra att de öppnas bland andra varor och följ försändelserna i förteckningarna. Ett totalt stopp hindrar också leveranser av virke till vallen mot vårfloden. Gruppen behöver ordna ett annat skydd innan den vägen stängs.",
+        "clue": "Kvarngården vid Tornstad → Brunnsgården vid Södervik; Brunnsgården vid Södervik → Tempelgården vid Ljusfors; Tempelgården vid Ljusfors → Vattenhuset vid Vintervad; Vattenhuset vid Vintervad → Tempelgården vid Vinterås. Påverkan når platserna i följd. En fördröjning kan ge tid, men redan passerade led behöver undersökas.",
+        "challenge": "Visa den faktiska faran och en reträttväg. Registrera bara det som faktiskt har hänt."
+      },
+      {
+        "title": "Vattenhuset vid Vintervad",
+        "read": "Den här platsen ingår i de kända förbindelserna. Kvarngården vid Tornstad → Brunnsgården vid Södervik; Brunnsgården vid Södervik → Tempelgården vid Ljusfors; Tempelgården vid Ljusfors → Vattenhuset vid Vintervad; Vattenhuset vid Vintervad → Tempelgården vid Vinterås. Påverkan når platserna i följd. En fördröjning kan ge tid, men redan passerade led behöver undersökas.",
+        "action": "Leta efter samma märke på flera kollin. Följ försändelserna bakåt i förteckningarna.\nUndersök även vad som kommer in till den misstänkta platsen och följ påverkan uppströms.\nVisa Lia Hasselblad vilka tider och platser som hänger ihop. Be personen hjälpa till att spåra det som redan gått vidare.\nSkilj ut kollin som bär den brutna lagerstämpeln. Hindra att de öppnas bland andra varor och följ försändelserna i förteckningarna. Ett totalt stopp hindrar också leveranser av virke till vallen mot vårfloden. Gruppen behöver ordna ett annat skydd innan den vägen stängs.",
+        "clue": "Kvarngården vid Tornstad → Brunnsgården vid Södervik; Brunnsgården vid Södervik → Tempelgården vid Ljusfors; Tempelgården vid Ljusfors → Vattenhuset vid Vintervad; Vattenhuset vid Vintervad → Tempelgården vid Vinterås. Påverkan når platserna i följd. En fördröjning kan ge tid, men redan passerade led behöver undersökas.",
+        "challenge": "Visa den faktiska faran och en reträttväg. Registrera bara det som faktiskt har hänt."
+      },
+      {
+        "title": "Tempelgården vid Vinterås",
+        "read": "Den här platsen ingår i de kända förbindelserna. Kvarngården vid Tornstad → Brunnsgården vid Södervik; Brunnsgården vid Södervik → Tempelgården vid Ljusfors; Tempelgården vid Ljusfors → Vattenhuset vid Vintervad; Vattenhuset vid Vintervad → Tempelgården vid Vinterås. Påverkan når platserna i följd. En fördröjning kan ge tid, men redan passerade led behöver undersökas.",
+        "action": "Leta efter samma märke på flera kollin. Följ försändelserna bakåt i förteckningarna.\nUndersök även vad som kommer in till den misstänkta platsen och följ påverkan uppströms.\nVisa Lia Hasselblad vilka tider och platser som hänger ihop. Be personen hjälpa till att spåra det som redan gått vidare.\nSkilj ut kollin som bär den brutna lagerstämpeln. Hindra att de öppnas bland andra varor och följ försändelserna i förteckningarna. Ett totalt stopp hindrar också leveranser av virke till vallen mot vårfloden. Gruppen behöver ordna ett annat skydd innan den vägen stängs.",
+        "clue": "Hindra att Tempelgården vid Vinterås drabbas; utan ingripande sker det om 8 timmar. Se samtidigt till att virket till skyddsvallen kommer fram före vårfloden.",
+        "challenge": "Visa den faktiska faran och en reträttväg. Registrera bara det som faktiskt har hänt."
+      },
+      {
+        "title": "Brunnsgården vid Salthed",
+        "read": "Aeis Celelian har ett avskilt förråd med mat, virke och skyddsamuletter som aldrig har öppnats bland de märkta kollina.",
+        "action": "Kontrollera packningen i det avskilda förrådet. För den nödvändiga hjälpen direkt till mottagarna utan att blanda den med de påverkade varorna. Ett totalt stopp hindrar också leveranser av virke till vallen mot vårfloden. Gruppen behöver ordna ett annat skydd innan den vägen stängs.",
+        "clue": "En kontrollerad ersättning kan hålla hjälpen igång utan den farliga förbindelsen.",
+        "challenge": "Visa den faktiska faran och en reträttväg. Registrera bara det som faktiskt har hänt."
+      }
+    ],
+    "approaches": [
+      {
+        "id": "trace",
+        "action": "Leta efter samma märke på flera kollin. Följ försändelserna bakåt i förteckningarna.\nUndersök även vad som kommer in till den misstänkta platsen och följ påverkan uppströms.\nVisa Lia Hasselblad vilka tider och platser som hänger ihop. Be personen hjälpa till att spåra det som redan gått vidare.\nSkilj ut kollin som bär den brutna lagerstämpeln. Hindra att de öppnas bland andra varor och följ försändelserna i förteckningarna.",
+        "requires": {
+          "informationKnown": false
+        },
+        "effects": {
+          "informationKnown": true
+        }
+      },
+      {
+        "id": "stop-source",
+        "action": "Skilj ut kollin som bär den brutna lagerstämpeln. Hindra att de öppnas bland andra varor och följ försändelserna i förteckningarna.",
+        "requires": {
+          "informationKnown": true,
+          "sourceStopped": false
+        },
+        "effects": {
+          "sourceStopped": true
+        }
+      },
+      {
+        "id": "safe-service",
+        "action": "Kontrollera packningen i det avskilda förrådet. För den nödvändiga hjälpen direkt till mottagarna utan att blanda den med de påverkade varorna.",
+        "requires": {
+          "safeService": false
+        },
+        "effects": {
+          "safeService": true
+        }
+      },
+      {
+        "id": "test-remedy",
+        "action": "Pröva en avgränsad åtgärd tillsammans med Aeis Celelian. Registrera bara ett fungerande resultat efter att det har kontrollerats; ett försök är inte ett belägg.",
+        "requires": {
+          "informationKnown": true,
+          "remedyKnown": false
+        },
+        "effects": {
+          "remedyKnown": true
+        }
+      },
+      {
+        "id": "protect",
+        "action": "Hindra att Tempelgården vid Vinterås drabbas; utan ingripande sker det om 8 timmar. Se samtidigt till att virket till skyddsvallen kommer fram före vårfloden.",
+        "requires": {
+          "safeService": true,
+          "everAffected": false,
+          "peopleExposed": true
+        },
+        "effects": {
+          "peopleExposed": false
+        }
+      },
+      {
+        "id": "cut-0",
+        "action": "Bryt den konkreta överföringen mellan Kvarngården vid Tornstad och Brunnsgården vid Södervik. Kontrollera även vad som redan förts vidare.",
+        "requires": {
+          "link0": true
+        },
+        "effects": {
+          "link0": false
+        }
+      },
+      {
+        "id": "cut-1",
+        "action": "Bryt den konkreta överföringen mellan Brunnsgården vid Södervik och Tempelgården vid Ljusfors. Kontrollera även vad som redan förts vidare.",
+        "requires": {
+          "link1": true
+        },
+        "effects": {
+          "link1": false
+        }
+      },
+      {
+        "id": "cut-2",
+        "action": "Bryt den konkreta överföringen mellan Tempelgården vid Ljusfors och Vattenhuset vid Vintervad. Kontrollera även vad som redan förts vidare.",
+        "requires": {
+          "link2": true
+        },
+        "effects": {
+          "link2": false
+        }
+      },
+      {
+        "id": "cut-3",
+        "action": "Bryt den konkreta överföringen mellan Vattenhuset vid Vintervad och Tempelgården vid Vinterås. Kontrollera även vad som redan förts vidare.",
+        "requires": {
+          "link3": true
+        },
+        "effects": {
+          "link3": false
+        }
+      },
+      {
+        "id": "cut-4",
+        "action": "Bryt den konkreta överföringen mellan Kvarngården vid Tornstad och Tempelgården vid Vinterås. Kontrollera även vad som redan förts vidare.",
+        "requires": {
+          "link4": true
+        },
+        "effects": {
+          "link4": false
+        }
+      },
+      {
+        "id": "clean-0",
+        "action": "Genomför den prövade reningen här. Håll inkommande förbindelser under kontroll så att platsen inte påverkas igen.",
+        "requires": {
+          "remedyKnown": true,
+          "affected0": true
+        },
+        "effects": {
+          "affected0": false
+        }
+      },
+      {
+        "id": "clean-1",
+        "action": "Genomför den prövade reningen här. Håll inkommande förbindelser under kontroll så att platsen inte påverkas igen.",
+        "requires": {
+          "remedyKnown": true,
+          "affected1": true
+        },
+        "effects": {
+          "affected1": false
+        }
+      },
+      {
+        "id": "clean-2",
+        "action": "Genomför den prövade reningen här. Håll inkommande förbindelser under kontroll så att platsen inte påverkas igen.",
+        "requires": {
+          "remedyKnown": true,
+          "affected2": true
+        },
+        "effects": {
+          "affected2": false
+        }
+      },
+      {
+        "id": "clean-3",
+        "action": "Genomför den prövade reningen här. Håll inkommande förbindelser under kontroll så att platsen inte påverkas igen.",
+        "requires": {
+          "remedyKnown": true,
+          "affected3": true
+        },
+        "effects": {
+          "affected3": false
+        }
+      },
+      {
+        "id": "clean-4",
+        "action": "Genomför den prövade reningen här. Håll inkommande förbindelser under kontroll så att platsen inte påverkas igen.",
+        "requires": {
+          "remedyKnown": true,
+          "affected4": true
+        },
+        "effects": {
+          "affected4": false
+        }
+      }
+    ],
+    "pressure": {
+      "label": "Utveckling om ingen ingriper",
+      "steps": [
+        {
+          "id": "wave-0",
+          "actorKey": "opponent",
+          "trigger": "time",
+          "triggerText": "När nästa angivna förändring faktiskt inträffar",
+          "requires": [
+            "pressureActive"
+          ],
+          "consequence": "Nästa användning av förbindelserna sker efter 4 timmar.",
+          "phase": 0
+        },
+        {
+          "id": "wave-1",
+          "actorKey": "opponent",
+          "trigger": "time",
+          "triggerText": "När nästa angivna förändring faktiskt inträffar",
+          "requires": [
+            "pressureActive"
+          ],
+          "consequence": "Nästa användning av förbindelserna sker efter 8 timmar.",
+          "phase": 1
+        },
+        {
+          "id": "wave-2",
+          "actorKey": "opponent",
+          "trigger": "time",
+          "triggerText": "När nästa angivna förändring faktiskt inträffar",
+          "requires": [
+            "pressureActive"
+          ],
+          "consequence": "Nästa användning av förbindelserna sker efter 12 timmar.",
+          "phase": 2
+        }
+      ],
+      "exposure": {
+        "requires": [
+          "peopleExposed"
+        ],
+        "consequence": "Efter 4 timmar: nya påverkade platser är [site.east].\nEfter 8 timmar: nya påverkade platser är [site.west], [site.source]. Ett nytt flöde tillkommer: en stor direktleverans går från [site.origin] till [site.source].\nEfter 12 timmar: inga nya platser drabbas just nu; den tidigare påverkan finns kvar."
+      }
+    },
+    "errors": []
+  }
+]
