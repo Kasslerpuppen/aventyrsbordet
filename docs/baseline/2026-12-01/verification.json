@@ -1,0 +1,75 @@
+{
+  "branch": "Äventyrsklubben – webbversionen",
+  "verifiedAt": "2026-12-01T19:36:43.998665+00:00",
+  "verifiedAgainstCommit": "b9d448310023cf9bd20838f84c45aa16c229c84e",
+  "functionalSourceCommit": "32ff446b27bb5a6e9dcf1a32b87590d5c21e0113",
+  "distSha256": "e8c0184fa750f83ea9d12c8df8fc9b6f885b7a113b43955ceead4ce899a2bc12",
+  "runtimeUnchanged": true,
+  "reranTests": false,
+  "reason": "Endast dokumentation ändras. Sparade godkända resultat och motorns oförändrade hash verifierades; ingen redundant testkörning.",
+  "tests": {
+    "original": {
+      "passed": 237,
+      "failed": 0,
+      "log": "tests-before.log"
+    },
+    "withAdapter": {
+      "passed": 240,
+      "failed": 0,
+      "log": "tests-after.log"
+    }
+  },
+  "generation": {
+    "runs": 99,
+    "uniqueConfigurations": 90,
+    "repeat_checks": 9,
+    "runs_with_issues": 0,
+    "coverage": {
+      "family": {
+        "recovery": 10,
+        "defense": 10,
+        "conflict": 10,
+        "menace": 10,
+        "dependency": 10,
+        "rescue": 10,
+        "spread": 10,
+        "expedition": 10,
+        "spread-legacy": 10
+      },
+      "terrain": {
+        "Skog": 36,
+        "Stad": 18,
+        "Ruin": 18,
+        "Kust": 18
+      },
+      "theme": {
+        "Mysterium": 30,
+        "Hjältedåd": 30,
+        "Intrig": 30
+      },
+      "danger": {
+        "Låg": 30,
+        "Medel": 30,
+        "Hög": 30
+      },
+      "length": {
+        "Kort äventyr": 54,
+        "Längre äventyr": 36
+      }
+    },
+    "npc_multi_seed_groups": 9,
+    "npc_constant_groups": 0
+  },
+  "limitations": [
+    "Ingen ny manuell browser- eller inloggad produktions-QA",
+    "Struktursignaturer är proxyer, inte semantiskt bevisad unikhet",
+    "Fokuserad berättelsegranskning av nio fall, inte alla resultat"
+  ],
+  "evidenceSha256": {
+    "metrics.json": "7dd64fb3e4483f4c2ace7a9c08d6f2b82a68da887a298eccd988fa1c397bb755",
+    "tests-before.log": "91a348cade20f827faaabc61027320da65c89d1807689980ec2d89102d869a0f",
+    "tests-after.log": "0a8788c9c091f99c11f0476eb15fc9d7705032f530a6b598fbed3d56e8ea455e",
+    "records.jsonl.gz": "3c90905e1c89896727be30b782cf3acfc67520c894cfd4e5442500424f9e791d",
+    "review-sample.json": "288305caa5174072f799c0f115ac75b7de237f93b25e7f46ab7a46827c016fab"
+  }
+}

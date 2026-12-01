@@ -45,3 +45,12 @@ Granskat urval: [review-sample.json](2026-12-01/review-sample.json).
 hashar sorterade relativa dist-sökvägar, NUL-avskiljare och filernas innehåll.
 Resultaten omfattar inte Vilda äventyr. Loggarna visar körtester i Node,
 inklusive simulerade UI-händelser, inte manuell browser-QA.
+
+
+## Överlämning
+
+Senast sparade resultat verifierades vid överlämningen mot oförändrad motor.
+[verification.json](2026-12-01/verification.json) anger källbas, motorhash,
+resultatsammanfattning, kontrolltid och SHA-256 för samtliga bevisfiler. Det är
+verifiering av tidigare körningar, inte en ny testkörning. Se även `HANDOFF.md`
+i repositoryts rot för startordningen i nästa konversation.

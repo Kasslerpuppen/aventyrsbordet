@@ -25,3 +25,14 @@ Detta är en sammanfattning av dokumenterade utgåvor, inte rekonstruerade
 - 11: miljömagi och möjligheten att använda uppvind som färdväg.
 
 Detaljer: befintliga familjedokument i `docs/` och `AGENTS.md`.
+
+
+## 2026-12-01 · kompakt överlämning
+
+- Lagt till `HANDOFF.md` med rätt gren/Site, startordning, centrala kontrakt,
+  verifierade resultat och avgränsade nästa steg.
+- Uppdaterat `PROJECT_STATE.md`; bevarat arkitektur, designregler och tidigare
+  ändringsposter. Sparat `verification.json` med hashvärden för mätunderlag.
+- Bekräftat oförändrad motor mot baslinjen och kontrollerat befintliga testloggar
+  (240/240) samt 99 genereringar. Ingen redundant testkörning, ny browser-QA
+  eller motorändring. Vilda äventyr är orört.

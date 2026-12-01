@@ -1,5 +1,7 @@
 # Projektstatus · Äventyrsklubben, webbversionen
 
+Överlämning: `HANDOFF.md`. Dokumentations-/testbas: `b9d448310023cf9bd20838f84c45aa16c229c84e`.
+
 ## Källa och avgränsning
 
 Funktionell källbas: `32ff446b27bb5a6e9dcf1a32b87590d5c21e0113`.
@@ -21,6 +23,9 @@ Vilda äventyr. Ingen källkod eller testdata har hämtats därifrån.
 - Berättelseurval: ett fall per val, nio totalt; fokuserad granskning av prosa
   och samband, ingen uttömmande bedömning av alla körningar.
 - Ingen ny manuell webbläsar- eller inloggad produktionskontroll denna omgång.
+
+Sparade resultat och oförändrad motorhash verifierade vid överlämningen; ingen
+ny testkörning behövdes. Se `docs/baseline/2026-12-01/verification.json`.
 
 ## Återanvändning
 
