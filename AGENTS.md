@@ -9,8 +9,8 @@ The app uses its own `aventyrsklubben-v1` browser storage namespace and export
 filenames. Do not read, migrate, replace, or clear `aventyrsbordet-v1`
 automatically. Users can explicitly export/import copies when they want to.
 
-New generation routes through `adventure-edition10.js`. Expedition uses edition
-10. Recovery, defense, conflict, menace and dependency use edition 9. Rescue remains 7;
+New generation routes through `adventure-edition11.js`. Expedition uses edition
+11. Recovery, defense, conflict, menace and dependency use edition 9. Rescue remains 7;
 spread remains 8, with the frozen spread-legacy selection retained. All earlier
 compiler paths remain available for saved adventures.
 Random generation samples all existing and added families. Keep the existing
@@ -126,3 +126,11 @@ including weak results. Keep before/after draws unedited and distinguish the
 first draw from reruns with the same seeds after fixes. See
 `docs/expedition-trial/README.md` for the ten-before/ten-after read-through,
 remaining limitations and raw results.
+
+Edition 11 lives in `expedition11-*.js` and adds environmental rules without
+changing the published edition 10 files. Laws declare their own physical
+features, tools, observations and accidents. Room hazards are not magical door
+locks: light can turn stone to sand, or wind can lift loose things. A declared
+lift capability enables an actual upper route. Keep safe passage, damage and
+upper escape as distinct recorded effects. Preserve edition 11 after publication.
+See `docs/expedition-trial/beyond-doors.md` for the latest sample and limits.

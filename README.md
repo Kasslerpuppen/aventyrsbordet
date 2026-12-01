@@ -1,5 +1,9 @@
 # Äventyrsklubben
 
+Utgåva 11 lägger till magi som påverkar rummen: eld gör sten till sand och
+uppvindar kan bära gruppen till en högre utgång. De tidigare reglerna finns kvar.
+Se [läsprovet](docs/expedition-trial/beyond-doors.md).
+
 **Grundhistorien kan slumpas.** Standardvalet är Slumpa grundhistoria, som
 väljer ur hela urvalet. Ett eget val ger tillgång till den grundhistoriens axlar.
 
@@ -124,7 +128,7 @@ sen rollbesättning, nya fristående byggdelar och profiler, spelade utfall,
 resurskontroll, omgenerering, import/export och gränssnittets verkliga
 händelsehanterare. Tidigare utgåvors tester körs samtidigt.
 
-Nya äventyr använder innehållsutgåva 10 för expedition, 9 för återförande,
+Nya äventyr använder innehållsutgåva 11 för expedition, 9 för återförande,
 försvar, resurskonflikt, hot och beroende, 7 för räddning och 8 för spridning.
 Utgåvorna 1–9 behåller sina tidigare
 kompilatorer, katalogögonblicksbilder och speldata.

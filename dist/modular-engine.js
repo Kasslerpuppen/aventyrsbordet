@@ -1,3 +1,5 @@
+import {chooseEdition11,edition11Configurations} from './adventure-edition11.js';
+import {compileExpedition as compileExpedition11,checkExpedition as checkExpedition11,expeditionParts as expeditionParts11,expeditionFingerprint as expeditionFingerprint11,expeditionConsequence as expeditionConsequence11} from './expedition11-engine.js';
 import {chooseEdition10,edition10Configurations} from './adventure-edition10.js';
 import {compileExpedition,checkExpedition,expeditionParts,expeditionFingerprint,expeditionConsequence} from './expedition-engine.js';
 import {chooseEdition9,edition9Configurations} from './adventure-edition9.js';
@@ -36,9 +38,10 @@ const tone = {
   Intrig: 'Låt varje part säga vad den faktiskt kan ge, behöver få och tänker göra om den nekas.'
 };
 const poolIds = key => modularPools[key].map(item => item.id);
-export const modularFingerprint = config => config.contentVersion===10?expeditionFingerprint(config):config.contentVersion===9?reviewFingerprint(config):config.contentVersion===8?spreadFingerprint(config):config.contentVersion===7?rescueFingerprint(config):config.contentVersion===6?adventureFingerprint(config):config.contentVersion===5?blueprintFingerprint(config):config.contentVersion===4?compositionFingerprint(config):config.contentVersion===3?storyFingerprint(config):config.contentVersion===1?v1.modularFingerprint(config):['v3.2', ...modularKeys.map(key => config[key])].join('|');
+export const modularFingerprint = config => config.contentVersion===11?expeditionFingerprint11(config):config.contentVersion===10?expeditionFingerprint(config):config.contentVersion===9?reviewFingerprint(config):config.contentVersion===8?spreadFingerprint(config):config.contentVersion===7?rescueFingerprint(config):config.contentVersion===6?adventureFingerprint(config):config.contentVersion===5?blueprintFingerprint(config):config.contentVersion===4?compositionFingerprint(config):config.contentVersion===3?storyFingerprint(config):config.contentVersion===1?v1.modularFingerprint(config):['v3.2', ...modularKeys.map(key => config[key])].join('|');
 
 export function modularConfigurations(options = {}) {
+  if(options.contentVersion===11)return edition11Configurations(options);
   if(options.contentVersion===10)return edition10Configurations(options);
   if(options.contentVersion===9)return edition9Configurations(options);
   if(options.contentVersion===8)return edition8Configurations(options);
@@ -56,6 +59,7 @@ export function modularConfigurations(options = {}) {
 }
 
 export function chooseModularConfiguration(options = {}, history = []) {
+  if(options.contentVersion===11)return chooseEdition11(options,history);
   if(options.contentVersion===10)return chooseEdition10(options,history);
   if(options.contentVersion===9)return chooseEdition9(options,history);
   if(options.contentVersion===8)return chooseEdition8(options,history);
@@ -274,6 +278,7 @@ function buildModularSituation(config) {
 }
 
 export function compileModularSituation(config) {
+  if(config.contentVersion===11)return compileExpedition11(config);
   if(config.contentVersion===10)return compileExpedition(config);
   if(config.contentVersion===9)return compileReview(config);
   if(config.contentVersion===8)return compileSpread(config);
@@ -289,6 +294,7 @@ export function compileModularSituation(config) {
 }
 
 export function modularParts(adventure) {
+  if(adventure.situation?.contentVersion===11)return expeditionParts11(adventure);
   if(adventure.situation?.contentVersion===10)return expeditionParts(adventure);
   if(adventure.situation?.contentVersion===9)return reviewParts(adventure);
   if(adventure.situation?.contentVersion===8)return spreadParts(adventure);
@@ -318,6 +324,7 @@ function reachable(s, removed = null) {
 }
 
 export function checkModularSituation(adventure) {
+  if(adventure.situation?.contentVersion===11)return checkExpedition11(adventure);
   if(adventure.situation?.contentVersion===10)return checkExpedition(adventure);
   if(adventure.situation?.contentVersion===9)return checkReview(adventure);
   if(adventure.situation?.contentVersion===8)return checkSpread(adventure);
@@ -397,6 +404,7 @@ export function modularResolution(adventure, world) {
 
 // Played consequences are snapshots. Later condition changes must not rewrite them.
 export function threatConsequence(adventure, step, world) {
+  if(adventure.situation.contentVersion===11)return expeditionConsequence11(adventure,step,world);
   if(adventure.situation.contentVersion===10)return expeditionConsequence(adventure,step,world);
   if(adventure.situation.contentVersion===9)return reviewConsequence(adventure,step,world);
   if(adventure.situation.contentVersion===8)return spreadConsequence(adventure,step,world);

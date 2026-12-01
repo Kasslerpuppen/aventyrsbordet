@@ -9,7 +9,7 @@ import {strengths,situationParts,triggerLabels,isSituation} from './causal-engin
 import {skeleton} from './composition-content.js';
 import {dependencyCatalog as defaultCatalog} from './review-content.js';
 import {compositionConfigurations} from './composition-rules.js';
-import {adventureFamilies,adventureFamily,supportsAdventure} from './adventure-edition10.js';
+import {adventureFamilies,adventureFamily,supportsAdventure} from './adventure-edition11.js';
 import {effectText,readingMarkup} from './modular-view.js';
 import {narrativeEditor} from './narrative-editor.js';
 import {sceneKindLabels,situationApproaches} from './situation.js';
@@ -21,10 +21,10 @@ let storageError='',initialError='',recoveryData=null;
 function load(){
   let raw;
   try{raw=localStorage.getItem(KEY);recoveryData=localStorage.getItem(KEY+'-recovery');}
-  catch{storageError='Sparandet på den här enheten är inte tillgängligt. Exportera för att behålla innehållet.';return createInitialState({engine:3,contentVersion:10});}
-  if(!raw){const initial=createInitialState({engine:3,contentVersion:10});try{localStorage.setItem(KEY,JSON.stringify(initial));}catch{storageError='Kunde inte spara på enheten. Exportera en säkerhetskopia.';}return initial;}
+  catch{storageError='Sparandet på den här enheten är inte tillgängligt. Exportera för att behålla innehållet.';return createInitialState({engine:3,contentVersion:11});}
+  if(!raw){const initial=createInitialState({engine:3,contentVersion:11});try{localStorage.setItem(KEY,JSON.stringify(initial));}catch{storageError='Kunde inte spara på enheten. Exportera en säkerhetskopia.';}return initial;}
   try{return validateState(JSON.parse(raw));}
-  catch{recoveryData=raw;try{localStorage.setItem(KEY+'-recovery',raw);}catch{}initialError='Det sparade innehållet kunde inte läsas. En ny arbetsyta visas; originalet kan hämtas under Säkerhetskopia.';return createInitialState({engine:3,contentVersion:10});}
+  catch{recoveryData=raw;try{localStorage.setItem(KEY+'-recovery',raw);}catch{}initialError='Det sparade innehållet kunde inte läsas. En ny arbetsyta visas; originalet kan hämtas under Säkerhetskopia.';return createInitialState({engine:3,contentVersion:11});}
 }
 let state=load();
 const ui={view:'generator',adventureId:null,search:'',npcFilter:'all',generator:{family:'Slumpa',first:'Slumpa',second:'Slumpa',reserve:'Slumpa',passage:'Slumpa',obstacle:'Slumpa',terrain:'Slumpa',theme:'Slumpa',length:'Kort äventyr',danger:'Medel',strengths:[]},causalSelections:{},causalExpanded:{},partSelections:{},variantChoices:{},lastAdventureChange:null,npcDraft:null,placeKind:'Slumpa',placeGeneratorKind:'Värdshus',placeArchived:false,encounter:{terrain:'Skog',kind:'Blandat',difficulty:'Medel'},toastTimer:null};
@@ -222,8 +222,8 @@ function adventureForm(id){
 function sceneForm(p){
   const draft=p.draft?state.draft:null,a=draft?.adventure??state.adventures.find(a=>a.id===p.adventureId),scene=a?.scenes.find(s=>s.id===p.sceneId);if(!scene)return;
   const editor=narrativeEditor(scene,['title','read','text','clue','challenge'],value=>resolveText(value,a,state,draft)),v=editor.values;
-  const places=[...state.places,...(draft?.places??[]).filter(p=>!state.places.some(saved=>saved.id===p.id))].filter(p=>!p.archived||p.id===scene.placeId).filter(p=>![5,6,7,8,9,10].includes(a.situation?.contentVersion)||p.id===scene.placeId||profileFits({...p.blueprintProfile,kind:'place'},a.situation.requirements.places[scene.key]));
-  showModal('Redigera scen',field('Scenens titel','title',v.title,'required maxlength="180"')+area('Läs upp','read',v.read)+area('Vad händer här?','text',v.text)+area('Ledtråd & sanning','clue',v.clue)+area('Att spela på','challenge',v.challenge)+select([5,6,7,8,9,10].includes(a.situation?.contentVersion)?'Platskort':'Platskort · valfritt','placeId',[...([5,6,7,8,9,10].includes(a.situation?.contentVersion)?[]:[['','Ingen kopplad plats']]),...places.map(p=>[p.id,p.name+' · '+p.kind])],scene.placeId||'')+'<div class="check-list">'+a.cast.map(slot=>'<label class="check-row"><input type="checkbox" name="npcSlots" value="'+slot.key+'"'+(scene.npcSlots.includes(slot.key)?' checked':'')+'>'+esc(slot.label)+' · '+esc(personFor(state,a,slot.key,draft)?.name)+'</label>').join('')+'</div><p class="field-help">Oredigerade fält följer äventyrets delar och platskort. Markerade NPC:er får mötesminnen när scenen spelas.</p>',(values,form)=>{
+  const places=[...state.places,...(draft?.places??[]).filter(p=>!state.places.some(saved=>saved.id===p.id))].filter(p=>!p.archived||p.id===scene.placeId).filter(p=>![5,6,7,8,9,10,11].includes(a.situation?.contentVersion)||p.id===scene.placeId||profileFits({...p.blueprintProfile,kind:'place'},a.situation.requirements.places[scene.key]));
+  showModal('Redigera scen',field('Scenens titel','title',v.title,'required maxlength="180"')+area('Läs upp','read',v.read)+area('Vad händer här?','text',v.text)+area('Ledtråd & sanning','clue',v.clue)+area('Att spela på','challenge',v.challenge)+select([5,6,7,8,9,10,11].includes(a.situation?.contentVersion)?'Platskort':'Platskort · valfritt','placeId',[...([5,6,7,8,9,10,11].includes(a.situation?.contentVersion)?[]:[['','Ingen kopplad plats']]),...places.map(p=>[p.id,p.name+' · '+p.kind])],scene.placeId||'')+'<div class="check-list">'+a.cast.map(slot=>'<label class="check-row"><input type="checkbox" name="npcSlots" value="'+slot.key+'"'+(scene.npcSlots.includes(slot.key)?' checked':'')+'>'+esc(slot.label)+' · '+esc(personFor(state,a,slot.key,draft)?.name)+'</label>').join('')+'</div><p class="field-help">Oredigerade fält följer äventyrets delar och platskort. Markerade NPC:er får mötesminnen när scenen spelas.</p>',(values,form)=>{
     editScene(state,a,scene.id,{...editor.merge(values),placeId:values.placeId,npcSlots:new FormData(form).getAll('npcSlots')},draft);closeModal();persist('Scenen uppdaterades.');
   });
 }
@@ -249,7 +249,7 @@ function sceneNPCForm(p){const a=state.adventures.find(a=>a.id===p.adventureId),
 function makeDraft(options={}){
   const campaignId=state.draft?.targetCampaignId??state.activeCampaignId;
   const seeded=!!options.seed?.trim();
-  state.draft=generateSituationAdventure({...options,engine:3,contentVersion:10,seed:options.seed?.trim()||undefined,recentNames:seeded?[]:recentNamesFor(state),recentSettlements:seeded?[]:[...state.adventures,...(state.draft?[state.draft.adventure]:[])].map(a=>a.settlement).filter(Boolean)},state.recentSituations??[]);state.draft.targetCampaignId=campaignId;
+  state.draft=generateSituationAdventure({...options,engine:3,contentVersion:11,seed:options.seed?.trim()||undefined,recentNames:seeded?[]:recentNamesFor(state),recentSettlements:seeded?[]:[...state.adventures,...(state.draft?[state.draft.adventure]:[])].map(a=>a.settlement).filter(Boolean)},state.recentSituations??[]);state.draft.targetCampaignId=campaignId;
   rememberNames(state,state.draft.npcs.map(n=>n.name));
   rememberSituation(state,state.draft.adventure);
   state.placeHistory=[...state.placeHistory,...state.draft.places].slice(-30);
