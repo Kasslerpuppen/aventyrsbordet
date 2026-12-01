@@ -1,3 +1,5 @@
+import {newAxisWorld,axisActionEligibility,performAxisAction,advanceAxisResistance} from './lab-world.js';
+export {newAxisWorld,axisActionEligibility,performAxisAction,advanceAxisResistance};
 import {defaultCatalog,operations} from './composition-content.js';
 import {chooseComposition,satisfies,compositionPlanEligibility} from './composition-rules.js';
 import {compileComposition,fillTemplate} from './composition-engine.js';
@@ -137,43 +139,6 @@ export function generateAxisLab(options={}){
 }
 
 export function labText(lab,text){return prose(String(text??'').replace(/\[(guide|opponent|witness)\]/g,(_,key)=>lab.displayNames[key]).replace(/\[site\.([a-z]+)\]/g,(token,key)=>lab.adventure.situation.locations.find(x=>x.key===key)?.name??token));}
-export function newAxisWorld(lab){return {fingerprint:lab.adventure.situation.fingerprint,conditions:clone(lab.adventure.situation.initialConditions),stage:0,elapsedMinutes:0,events:[]};}
-function checkWorld(lab,world){
-  const expected=lab.adventure.situation.initialConditions;
-  if(world.fingerprint!==lab.adventure.situation.fingerprint||Object.keys(world.conditions).length!==Object.keys(expected).length||!Object.keys(expected).every(k=>typeof world.conditions[k]==='boolean')||!Number.isInteger(world.stage)||world.stage<0||world.stage>(lab.resistance.clock?.length??0)||!Number.isInteger(world.elapsedMinutes)||world.elapsedMinutes<0||!Array.isArray(world.events)||world.stage!==(lab.resistance.clock??[]).filter(step=>step.atMinutes<=world.elapsedMinutes).length||(!lab.resistance.clock&&world.elapsedMinutes!==0))throw Error('Världsläget hör inte till det här provet.');
-}
-function log(world,event){world.events.push({id:'event-'+(world.events.length+1),atMinutes:world.elapsedMinutes,...event});}
-function reactions(lab,world){for(const r of lab.resistance.reactions)if(matches(world.conditions,r.when)&&Object.entries(r.effects).some(([k,v])=>world.conditions[k]!==v)){Object.assign(world.conditions,r.effects);log(world,{type:'reaction',text:r.text});}}
-function tick(lab,world,minutes){
-  if(!lab.resistance.clock)return;
-  const target=world.elapsedMinutes+minutes;
-  while(world.stage<lab.resistance.clock.length&&lab.resistance.clock[world.stage].atMinutes<=target){
-    const step=lab.resistance.clock[world.stage++];world.elapsedMinutes=step.atMinutes;Object.assign(world.conditions,step.effects);
-    const consequences=step.consequences.filter(c=>matches(world.conditions,c.when));for(const c of consequences)Object.assign(world.conditions,c.effects);
-    log(world,{type:'clock',text:step.text+' '+consequences.map(c=>c.text).join(' ')});reactions(lab,world);
-  }
-  world.elapsedMinutes=target;
-}
-export function axisActionEligibility(lab,world,id,minutes){
-  checkWorld(lab,world);const p=lab.adventure.situation.approaches.find(x=>x.id===id);if(!p)throw Error('Okänd insats.');
-  const base=compositionPlanEligibility(lab.adventure,p,world);if(!base.ready)return base;
-  const duration=minutes??p.minutes;if(!timeOK(duration))throw Error('Tiden behöver vara 0–600 hela minuter.');
-  const forecast=clone(world);tick(lab,forecast,duration);
-  const closed=Object.keys(accessDefaults).filter(key=>p.requires[key]===true&&!forecast.conditions[key]);
-  return closed.length?{ready:false,missing:['Insatsen hinner inte bli klar innan stormen stoppar den. Ordna skydd eller en annan metod.']}:base;
-}
-export function performAxisAction(lab,world,id,{minutes}={}){
-  const p=lab.adventure.situation.approaches.find(x=>x.id===id),eligibility=axisActionEligibility(lab,world,id,minutes);
-  if(!eligibility.ready)throw Error('Förutsättningar återstår: '+eligibility.missing.join('; '));
-  const next=clone(world);tick(lab,next,minutes??p.minutes);Object.assign(next.conditions,p.effects);
-  log(next,{type:'action',action:id,text:p.success,cost:p.cost});reactions(lab,next);return next;
-}
-export function advanceAxisResistance(lab,world,minutes){
-  checkWorld(lab,world);if(!world.conditions.peopleExposed&&!world.conditions.partnerWaiting)throw Error('Båda huvudmålen är redan uppnådda.');const next=clone(world),r=lab.resistance;
-  if(r.clock){const duration=minutes??((r.clock[world.stage]?.atMinutes??world.elapsedMinutes+15)-world.elapsedMinutes);if(!timeOK(duration)||duration===0)throw Error('Ange 1–600 minuter.');tick(lab,next,duration);}
-  else{if(!world.conditions.resistanceActive||!r.event||!matches(world.conditions,r.event.requires))throw Error('Händelsens förutsättningar gäller inte.');Object.assign(next.conditions,r.event.effects);log(next,{type:'opposition',text:r.event.text});reactions(lab,next);}
-  return next;
-}
 export function compareAxisLab(options={}){return (options.environments??labEnvironments).flatMap(e=>(options.resistances??labResistances).map(r=>generateAxisLab({...options,environment:e.id,resistance:r.id})));}
 export function canCompleteAxisLab(lab,conditions=lab.adventure.situation.initialConditions){
   const queue=[clone(conditions)],seen=new Set();while(queue.length){const state=queue.shift(),key=JSON.stringify(state);if(seen.has(key))continue;seen.add(key);if(!state.peopleExposed&&!state.partnerWaiting)return true;

@@ -7,6 +7,8 @@ import vm from 'node:vm';
 // All modules must use local named imports and named declaration/list exports.
 const root=resolve(dirname(fileURLToPath(import.meta.url)),'..');
 const destination=resolve(process.argv[2]??resolve(root,'../output/aventyrsklubben-miljo-motstand.html'));
+const pageName=process.argv[3]??'axis-lab';
+if(!/^[a-z-]+$/.test(pageName))throw Error('Unsupported page name.');
 const modules=new Map();
 const identifier=/^[A-Za-z_$][\w$]*$/;
 async function bundleModule(path){
@@ -30,11 +32,11 @@ async function bundleModule(path){
   modules.set(id,'function(module,exports,require){\n'+code+'\nObject.assign(exports,{'+[...exports].join(',')+'});\n}');
   return id;
 }
-const entry=await bundleModule(resolve(root,'dist/axis-lab-app.js'));
+const entry=await bundleModule(resolve(root,'dist/'+pageName+'-app.js'));
 const bundle='(()=>{\n"use strict";\nconst factories={'+[...modules].map(([id,factory])=>JSON.stringify(id)+':'+factory).join(',\n')+'};\nconst cache=Object.create(null);\nfunction require(id){if(cache[id])return cache[id].exports;if(!factories[id])throw Error("Unknown module: "+id);const module={exports:{}};cache[id]=module;factories[id](module,module.exports,require);return module.exports;}\nrequire('+JSON.stringify(entry)+');\n})();';
 new vm.Script(bundle,{filename:'axis-lab-bundle.js'});
-const source=await readFile(resolve(root,'dist/axis-lab.html'),'utf8');
-const marker='<script type="module" src="axis-lab-app.js"></script>';
+const source=await readFile(resolve(root,'dist/'+pageName+'.html'),'utf8');
+const marker='<script type="module" src="'+pageName+'-app.js"></script>';
 if(source.split(marker).length!==2)throw Error('Expected exactly one experiment entry point.');
 const html=source.replace(marker,()=>'<script>'+bundle.replace(/<\/script/gi,'<\\/script')+'</script>');
 if(/<(?:script|link)\b[^>]*(?:src|href)=/i.test(html))throw Error('Standalone file still has external assets.');

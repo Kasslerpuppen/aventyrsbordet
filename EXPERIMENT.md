@@ -52,3 +52,30 @@ bevaras i historiken även om gruppen senare löser problemet.
 Försöksformatet är nu `axis-lab-2`. Den publicerade version 4-motorn och dess
 sparformat är oförändrade. Bedömningen av en fri lösning och om en insats
 verkligen genomförts ligger hos spelledaren.
+
+## Prov 3: försvinnande, ruiner och magi
+
+`wild-lab.html` prövar ett andra skelett: en försvunnen person ska hittas,
+frigöras och komma i säkerhet. Tre oberoende ledtrådar kan visa vägen.
+Orsaken väljs separat: en fastnagad skugga, en lockande klockröst eller ett ras.
+Varje orsak har en observerbar regel och minst två ingrepp. Ett ingrepp kan
+lämna faran verksam; det registreras separat från personens räddning.
+
+De tre miljöerna får självständiga ruingeografier med verkliga omvägar.
+Motståndens villkor, effekter, reaktioner och stormtidpunkter återanvänds från
+`labResistances`. `wildResistanceBindings` binder text och nödvändiga lokala
+förutsättningar till sökäventyret. Det är inte en tabell med kompletta
+miljö–orsak–motståndsfall. Båda prototyper använder `lab-world.js` för
+registrering, följder och tid. Vattenprovet finns också i den nya sidans meny.
+
+Provet innehåller 1 nytt skelett med 27 bindingskombinationer, plus det tidigare
+skelettets 9. Det betyder 2 prövade skelett, inte 36 olika skelett. Namnbyten
+räknas inte som ytterligare variation. En spelgrupp avgör själv hur den går
+fram; verktyget kan registrera även andra öppnade vägar och frigörelser.
+
+Bygg fristående fil:
+
+`node scripts/build-axis-lab.mjs /absolut/sökväg/aventyrsklubben-vilda-aventyr.html wild-lab`
+
+Detta ligger kvar på försöksgrenen. Den andra chattens publicerade arbete ska
+fortfarande lämnas orört.
