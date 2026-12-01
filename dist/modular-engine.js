@@ -1,3 +1,4 @@
+import {chooseEdition12,edition12Configurations} from './adventure-edition12.js';
 import {chooseEdition11,edition11Configurations} from './adventure-edition11.js';
 import {compileExpedition as compileExpedition11,checkExpedition as checkExpedition11,expeditionParts as expeditionParts11,expeditionFingerprint as expeditionFingerprint11,expeditionConsequence as expeditionConsequence11} from './expedition11-engine.js';
 import {chooseEdition10,edition10Configurations} from './adventure-edition10.js';
@@ -38,9 +39,10 @@ const tone = {
   Intrig: 'Låt varje part säga vad den faktiskt kan ge, behöver få och tänker göra om den nekas.'
 };
 const poolIds = key => modularPools[key].map(item => item.id);
-export const modularFingerprint = config => config.contentVersion===11?expeditionFingerprint11(config):config.contentVersion===10?expeditionFingerprint(config):config.contentVersion===9?reviewFingerprint(config):config.contentVersion===8?spreadFingerprint(config):config.contentVersion===7?rescueFingerprint(config):config.contentVersion===6?adventureFingerprint(config):config.contentVersion===5?blueprintFingerprint(config):config.contentVersion===4?compositionFingerprint(config):config.contentVersion===3?storyFingerprint(config):config.contentVersion===1?v1.modularFingerprint(config):['v3.2', ...modularKeys.map(key => config[key])].join('|');
+export const modularFingerprint = config => config.contentVersion===12?reviewFingerprint(config):config.contentVersion===11?expeditionFingerprint11(config):config.contentVersion===10?expeditionFingerprint(config):config.contentVersion===9?reviewFingerprint(config):config.contentVersion===8?spreadFingerprint(config):config.contentVersion===7?rescueFingerprint(config):config.contentVersion===6?adventureFingerprint(config):config.contentVersion===5?blueprintFingerprint(config):config.contentVersion===4?compositionFingerprint(config):config.contentVersion===3?storyFingerprint(config):config.contentVersion===1?v1.modularFingerprint(config):['v3.2', ...modularKeys.map(key => config[key])].join('|');
 
 export function modularConfigurations(options = {}) {
+  if(options.contentVersion===12)return edition12Configurations(options);
   if(options.contentVersion===11)return edition11Configurations(options);
   if(options.contentVersion===10)return edition10Configurations(options);
   if(options.contentVersion===9)return edition9Configurations(options);
@@ -59,6 +61,7 @@ export function modularConfigurations(options = {}) {
 }
 
 export function chooseModularConfiguration(options = {}, history = []) {
+  if(options.contentVersion===12)return chooseEdition12(options,history);
   if(options.contentVersion===11)return chooseEdition11(options,history);
   if(options.contentVersion===10)return chooseEdition10(options,history);
   if(options.contentVersion===9)return chooseEdition9(options,history);

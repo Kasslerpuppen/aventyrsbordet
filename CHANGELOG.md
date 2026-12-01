@@ -36,3 +36,12 @@ Detaljer: befintliga familjedokument i `docs/` och `AGENTS.md`.
 - Bekräftat oförändrad motor mot baslinjen och kontrollerat befintliga testloggar
   (240/240) samt 99 genereringar. Ingen redundant testkörning, ny browser-QA
   eller motorändring. Vilda äventyr är orört.
+
+
+## 2026-12-01 · router 12 och berättelsefixar
+
+- Ny router 12 ger återhämtning en konkret reservhandling per fristående måltyp
+  och låter försvarsplatsen för underlag bidra med en egen, spelbar handling.
+- Äldre router 11 och katalogutgåva 9 lämnas orörda; appens nya generering
+  startar via router 12.
+- Tillagt fyra riktade regressionstester. Full baslinjekatalog inväntar körning.

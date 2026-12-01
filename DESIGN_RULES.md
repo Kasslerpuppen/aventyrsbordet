@@ -27,6 +27,9 @@ kontrakt. De ska kunna omprövas uttryckligen när återkommande fel motiverar d
 - Gröna tester bevisar inte berättelsekvalitet. Läs ett begränsat, stratifierat
   urval och skilj observation från hypotes. Dokumentera grundorsaker och
   acceptanskriterier före större förändringar.
+- Nya reservvägar ska ge en konkret anskaffningsmetod och verifiera samma verkliga
+  behov. Försvarsrum ska bidra med egen iakttagelse eller handling i stället för
+  att upprepa ett helt handlingsblock från en annan plats.
 
 Funktionella skillnader att bevara: spridning skiljer källa, överföring och bot;
 försvar skiljer skydd från besegrad angripare; beroenden följer kapacitet och

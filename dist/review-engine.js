@@ -25,12 +25,13 @@ function pressure(s,definition){
 }
 function reviewRecovery(data,v){
  const s=data.situation,t=v.target,person=t.kind==='person',focus=person?'[witness]':'[object.focus.definite]',old=blueprintNarrative('recovery',v).sections;
+ const alternative=t.backupAction?t.backupAction+' Kontrollera att '+t.need+'.':null;
  const p=v.clock.reviewPressure??(v.clock.id==='home'?{environmental:true,deadline:'',steps:['De första tecknen visar sig hemma. '+t.home,'[guide] skickar bud och ber om hjälp. '+t.home,t.home]}:v.clock.id==='rival'?{steps:['Ett annat följe följer samma spår.','Följet når [site.source] och gör anspråk på '+focus+'.','Följet försöker ge sig av med '+focus+'. Gruppen kan följa efter, stoppa det eller hitta en annan väg.']}:v.clock.id==='transfer'?{steps:['[opponent] gör sig redo att lämna [site.source].','Packningen lastas och de resande samlas.','Följet ger sig av med '+focus+'. Spåret går fortfarande att följa, men gruppen måste hinna ikapp.']}: {steps:['[opponent] får bud om att följet tänker bryta upp.','[opponent] packar och förbereder avfärden.','[opponent] lämnar platsen. Den nya vakten känner inte gruppen och vill få överlämningen förklarad.']});
  const opening=(person?'[person.witness.introduction]':'[object.focus.subject]')+' har försvunnit från [site.entry]. '+t.absence+' [person.guide.introduction] ber gruppen hitta '+focus+'.';
  const goal=person?'Hitta [witness] och få hjälp att tyda [object.document.definite].':t.finish;
  const replacements=[[data.hook,opening],[data.situation.goal,goal],[old.start,opening],[old.goal,goal],[old.clock,p.steps.join(' ')]];
  data=replaceText(data,replacements);const x=data.situation;
- data.hook=opening;x.goal=goal;x.cause.origin=opening;x.cause.relief=goal;x.cause.whyNow=p.steps[0]??t.absence;x.cause.alternative='En annan möjlig lösning är '+t.backup+'. Den behöver hjälpa dem som faktiskt drabbas.';
+ data.hook=opening;x.goal=goal;x.cause.origin=opening;x.cause.relief=goal;x.cause.whyNow=p.steps[0]??t.absence;x.cause.alternative=alternative??('En annan möjlig lösning är '+t.backup+'. Den behöver hjälpa dem som faktiskt drabbas.');
  data.title=t.label;
  x.actors[0].goal=t.purpose;x.actors[0].limit='kan visa spåren men behöver hjälp av andra för att följa dem';
  x.actors[1].goal=({trade:'få hjälp med arbetet vid [site.source]',help:'få avlösning så att det sjuka barnet kan vårdas',need:'behålla hjälpen åt dem som behöver den här',authority:'få någon med befogenhet att ta ansvar för överlämningen'})[v.contact.id]??'hitta ett sätt att hjälpa utan att överge dem som behöver det';
@@ -43,7 +44,7 @@ function reviewRecovery(data,v){
  Object.assign(plan('route'),{label:'Säkra hemvägen',action:join([v.place.affordances,['transport','route'].includes(v.complication.id)?old.complication:'','Välj en väg från [site.source] till [site.entry] som de resande och det som ska föras hem klarar.'])});
  Object.assign(plan('return'),{label:person?'Följ den försvunna hem':'För det saknade hem',action:'För '+focus+' tillbaka till [site.entry] längs den säkrade vägen.'});
  Object.assign(plan('restore'),{label:person?'Tyd brevet tillsammans':'Hjälp dem som väntar',action:t.finish});
- Object.assign(plan('alternative'),{label:'Hjälp byn på annat sätt',action:'Ordna '+t.backup+'. Genomför hjälpen och se att '+t.need+'.'});
+ Object.assign(plan('alternative'),{label:'Hjälp byn på annat sätt',action:alternative??('Ordna '+t.backup+'. Genomför hjälpen och se att '+t.need+'.')});
  for(const a of x.actors)a.resources=a.resources.replace('[object.records.definite]','egna iakttagelser och kontakter');
  delete x.requirements.objects.records;
  x.conditionLabels.informationKnown='Gruppen har följt ett spår till det som saknas';
@@ -162,7 +163,9 @@ function reviewDependency(config){
 export function compileReview(input){
  const config=chooseReview(input);let data;
  if(config.family==='dependency')data=reviewDependency(config);
- else {const v=reviewValues(config);data=compileAdventure({...config,contentVersion:6});data=isReviewedQuest(config.family)?reviewQuest(data,v):config.family==='recovery'?reviewRecovery(data,v):config.family==='defense'?reviewDefense(data,v):reviewConflict(data,v);}
+ else {const v=reviewValues(config);data=compileAdventure({...config,contentVersion:6});data=isReviewedQuest(config.family)?reviewQuest(data,v):config.family==='recovery'?reviewRecovery(data,v):config.family==='defense'?reviewDefense(data,v):reviewConflict(data,v);
+  if(config.family==='defense'&&config.catalog.reviewEdition>=12){const witness=data.situation.locations.find(site=>site.key==='witness');witness.do='Jämför [witness]s bild av försvarsvägarna med platsens faktiska ingångar. Markera var vakten kan se en ankomst och var de skyddssökande kan passera utan att möta angriparen.';}
+ }
  const s=data.situation;s.contentVersion=9;s.config=structuredClone(config);s.fingerprint=reviewFingerprint(config);
  // Layout references resolve against the chosen place, never an unrelated second settlement.
  for(const actor of s.actors)actor.functional=true;

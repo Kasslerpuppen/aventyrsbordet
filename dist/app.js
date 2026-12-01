@@ -21,10 +21,10 @@ let storageError='',initialError='',recoveryData=null;
 function load(){
   let raw;
   try{raw=localStorage.getItem(KEY);recoveryData=localStorage.getItem(KEY+'-recovery');}
-  catch{storageError='Sparandet på den här enheten är inte tillgängligt. Exportera för att behålla innehållet.';return createInitialState({engine:3,contentVersion:11});}
-  if(!raw){const initial=createInitialState({engine:3,contentVersion:11});try{localStorage.setItem(KEY,JSON.stringify(initial));}catch{storageError='Kunde inte spara på enheten. Exportera en säkerhetskopia.';}return initial;}
+  catch{storageError='Sparandet på den här enheten är inte tillgängligt. Exportera för att behålla innehållet.';return createInitialState({engine:3,contentVersion:12});}
+  if(!raw){const initial=createInitialState({engine:3,contentVersion:12});try{localStorage.setItem(KEY,JSON.stringify(initial));}catch{storageError='Kunde inte spara på enheten. Exportera en säkerhetskopia.';}return initial;}
   try{return validateState(JSON.parse(raw));}
-  catch{recoveryData=raw;try{localStorage.setItem(KEY+'-recovery',raw);}catch{}initialError='Det sparade innehållet kunde inte läsas. En ny arbetsyta visas; originalet kan hämtas under Säkerhetskopia.';return createInitialState({engine:3,contentVersion:11});}
+  catch{recoveryData=raw;try{localStorage.setItem(KEY+'-recovery',raw);}catch{}initialError='Det sparade innehållet kunde inte läsas. En ny arbetsyta visas; originalet kan hämtas under Säkerhetskopia.';return createInitialState({engine:3,contentVersion:12});}
 }
 let state=load();
 const ui={view:'generator',adventureId:null,search:'',npcFilter:'all',generator:{family:'Slumpa',first:'Slumpa',second:'Slumpa',reserve:'Slumpa',passage:'Slumpa',obstacle:'Slumpa',terrain:'Slumpa',theme:'Slumpa',length:'Kort äventyr',danger:'Medel',strengths:[]},causalSelections:{},causalExpanded:{},partSelections:{},variantChoices:{},lastAdventureChange:null,npcDraft:null,placeKind:'Slumpa',placeGeneratorKind:'Värdshus',placeArchived:false,encounter:{terrain:'Skog',kind:'Blandat',difficulty:'Medel'},toastTimer:null};
@@ -249,7 +249,7 @@ function sceneNPCForm(p){const a=state.adventures.find(a=>a.id===p.adventureId),
 function makeDraft(options={}){
   const campaignId=state.draft?.targetCampaignId??state.activeCampaignId;
   const seeded=!!options.seed?.trim();
-  state.draft=generateSituationAdventure({...options,engine:3,contentVersion:11,seed:options.seed?.trim()||undefined,recentNames:seeded?[]:recentNamesFor(state),recentSettlements:seeded?[]:[...state.adventures,...(state.draft?[state.draft.adventure]:[])].map(a=>a.settlement).filter(Boolean)},state.recentSituations??[]);state.draft.targetCampaignId=campaignId;
+  state.draft=generateSituationAdventure({...options,engine:3,contentVersion:12,seed:options.seed?.trim()||undefined,recentNames:seeded?[]:recentNamesFor(state),recentSettlements:seeded?[]:[...state.adventures,...(state.draft?[state.draft.adventure]:[])].map(a=>a.settlement).filter(Boolean)},state.recentSituations??[]);state.draft.targetCampaignId=campaignId;
   rememberNames(state,state.draft.npcs.map(n=>n.name));
   rememberSituation(state,state.draft.adventure);
   state.placeHistory=[...state.placeHistory,...state.draft.places].slice(-30);

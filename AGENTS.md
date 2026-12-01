@@ -14,8 +14,9 @@ The app uses its own `aventyrsklubben-v1` browser storage namespace and export
 filenames. Do not read, migrate, replace, or clear `aventyrsbordet-v1`
 automatically. Users can explicitly export/import copies when they want to.
 
-New generation routes through `adventure-edition11.js`. Expedition uses edition
-11. Recovery, defense, conflict, menace and dependency use edition 9. Rescue remains 7;
+New generation routes through `adventure-edition12.js`. Expedition uses edition
+11. Recovery, defense, conflict, menace and dependency use compiler 9; recovery
+and defense receive the edition 12 catalog snapshot. Rescue remains 7;
 spread remains 8, with the frozen spread-legacy selection retained. All earlier
 compiler paths remain available for saved adventures.
 Random generation samples all existing and added families. Keep the existing

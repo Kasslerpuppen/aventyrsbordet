@@ -100,7 +100,9 @@ skriver inte över senare världsförändringar.
 
 | Fil | Ansvar |
 | --- | --- |
-| `dist/adventure-edition10.js` | Väljer aktuell utgåva; bara nya expeditioner använder 10. |
+| `dist/adventure-edition12.js` | Ny router; för in konkretare återhämtningsvägar och unikt försvarsunderlag. |
+| `dist/adventure-edition11.js` | Behåller expedition 11 och äldre familjerutter. |
+| `dist/adventure-edition10.js` | Behåller expeditionsutgåva 10. |
 | `dist/expedition-*.js` | Expeditionens sex delar, skilda uppgifter, rum, regler och faktiska följder. |
 | `dist/adventure-edition9.js` | Behåller utgåva 9 och tidigare sparade format. |
 | `dist/review-*.js` | Genomgångna byggdelar, språk, samband, slutmål och lokal geografi för de övriga sex familjerna. |
@@ -128,8 +130,9 @@ sen rollbesättning, nya fristående byggdelar och profiler, spelade utfall,
 resurskontroll, omgenerering, import/export och gränssnittets verkliga
 händelsehanterare. Tidigare utgåvors tester körs samtidigt.
 
-Nya äventyr använder innehållsutgåva 11 för expedition, 9 för återförande,
-försvar, resurskonflikt, hot och beroende, 7 för räddning och 8 för spridning.
+Nya äventyr väljer via router 12. Expedition använder innehållsutgåva 11;
+återförande och försvar behåller kompilator 9 med den nya katalogögonblicksbilden
+12. Resurskonflikt, hot och beroende använder 9, räddning 7 och spridning 8.
 Utgåvorna 1–9 behåller sina tidigare
 kompilatorer, katalogögonblicksbilder och speldata.
 Äventyrsklubben använder sitt eget Site-projekt, sin egen Git-källa och
