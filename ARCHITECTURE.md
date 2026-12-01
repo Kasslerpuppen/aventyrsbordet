@@ -41,11 +41,16 @@ kompletterar med referens-/text-/NPC-kontroller och skriver fulla normaliserade
 JSONL-resultat, komprimerade som XZ. `scripts/audit.py` är en oförändrad kopia
 från den installerade testskillen. VM-provet kör inte DOM-händelser.
 
-## Överlämningspaket
+## Aktuell överlämning
 
-`HANDOFF.md` pekar ut referensversion, läsordning och nästa föreslagna uppdrag.
-Aktuella regressionsresultat och integritetskontroller finns separat i
-`checkpoints/handoff-2026-12-01/`; den historiska baslinjen lämnas orörd.
-Det portabla paketet innehåller HTML, adapter och dokumentation. Modulutveckling
-och projektets källjämförande tester kräver också källgrenen; `dist/` ingår inte
-i paketet och ersätts inte med webbversionens källor.
+START_HERE.md och HANDOFF.md beskriver ett komplett källpaket: `dist/`, tester,
+byggskript, dokumentation och fryst HTML ingår. Det tidigare dokumentpaketets
+saknade källmoduler är inte en begränsning i den nya leveransen.
+HANDOFF_PACKAGE.json låser alla spårade filer. `scripts/verify-handoff.py`
+verifierar dem, bygger HTML och kör källtesterna utan Git eller nätanslutning.
+Manifestkontrollen gäller den orörda leveransen; kandidatändringar får egna prov.
+
+Vilda-vyn är `dist/wild-lab.html`; `dist/index.html` är en annan, äldre vy.
+Använd lokal förhandsvisning när den finns. En privat publicerad preview
+ersätter inte tillgång till källkod. Kontrollversion 4 från annan chatt är
+inte verifierad i detta underlag; versionsgränsen måste respekteras.

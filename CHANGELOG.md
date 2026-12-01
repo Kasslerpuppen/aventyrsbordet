@@ -31,3 +31,16 @@
   audit-skript matchar baslinjens kontrollsummor. Baslinjen har inte skrivits över.
 - DESIGN_RULES.md är oförändrad. Ingen motor-, innehålls-, HTML- eller UI-ändring;
   ingen överföring till webbversionen. Inga nya UI- eller berättelseprov påstås.
+
+## 2026-12-01 – Ny komplett överlämning utan Git-beroende
+
+- Ny START_HERE.md och omskriven HANDOFF.md: börja med faktisk bilaga,
+  uppackning och verifiering av källor innan eventuell extern åtkomst diskuteras.
+- Hela källträdet följer med, inklusive moduler, tester och byggfiler.
+- Ny verifierare kontrollerar alla paketfiler, bygger HTML och kör 188 källtester.
+  Resultat från den uppackade leveransen bifogas separat.
+- Versionsgräns klargjord: verifierad Kontrollversion 3; Kontrollversion 4 från
+  annan chatt saknar verifierade källor i detta underlag.
+- Lokal previewväg dokumenterad som `/wild-lab.html`; ingen publicering eller
+  inloggningskrävande Site införs som del av överlämningen.
+- Motor, innehåll, designbeslut och projektinstruktioner är oförändrade.

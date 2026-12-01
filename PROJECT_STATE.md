@@ -1,45 +1,40 @@
 # Projektstatus – Vilda äventyr
 
-Uppdaterad 2026-12-01. Gren: `experiment/miljo-motstand`. Webbversionens status
-förvaltas separat.
+Uppdaterad 2026-12-01. Gren: `experiment/miljo-motstand`.
+Ny chatt börjar i START_HERE.md och HANDOFF.md, med bifogat komplett källpaket.
+Ingen Git-inloggning behövs för att bygga och testa.
 
-Överlämning: `HANDOFF.md`. Flöde och baslinje etablerades i `5cc7e7c`;
-motorns/HTML-filens källrevision är fortsatt `55f7b41`.
+## Versionsgräns
 
-## Verifierad startpunkt
+Verifierad motor/HTML här: Kontrollversion 3, källrevision `55f7b41`.
+Fullt källunderlag före denna nya överlämning: `738ba61`.
+Paketets exakta revision står i HANDOFF_PACKAGE.json.
+Kontrollversion 4 har nämnts i annan chatt, men dess källa är inte verifierad
+eller inkluderad här. Skriv inte över den och anta inte att detta är version 4.
 
-- HTML: `artifacts/aventyrsklubben-vilda-aventyr-kontroll-3.html` (755 791 byte).
-- SHA-256: `805eee17d162fef25edc8347ef606f2bcbd72b07047db6af0f07c30f62f3112e`.
-- Källrevision: `55f7b41`. Användaren har bekräftat att denna version fungerar.
-  Bilagan med äldre, oförkortat filnamn var den gamla versionen och används inte.
-- Två grundhistorier: `missing_person` och `dependency`. Motor och HTML är
-  oförändrade under initieringen av detta arbetsflöde.
+Referens: `artifacts/aventyrsklubben-vilda-aventyr-kontroll-3.html`, 755 791 byte.
+SHA-256: `805eee17d162fef25edc8347ef606f2bcbd72b07047db6af0f07c30f62f3112e`.
 
-## Baslinje
+## Evidens
 
-`baseline/control-3/summary.json`: 20 frön i 54 grundkonfigurationer;
-1 548 explicita giltiga delkombinationer, 54 identiska omkörningar och två
-regressionsfall. Totalt 2 684 genereringar samt 216 korrekt avvisade negativa
-fall. Inga automatiska avvikelser. 45 projektspecifika regressioner passerar.
+Källpaketet innehåller `dist/`, `tests/`, `scripts/`, byggfiler och dokumentation.
+`python3 scripts/verify-handoff.py` verifierar filer, bygger HTML och kör 188
+tester. Paketets körresultat finns i PACKAGE_VERIFICATION.json och testloggen
+PACKAGE_TESTS.log. Efter egen körning sparas resultat under `output/`.
+Historiska 45 projektspecifika regressioner och integritetskontroller finns i
+`checkpoints/handoff-2026-12-01/`; dessa är inte hela källtestsuiten.
 
-Observerat: två grundhistorier, 24 regel-/lösningssignaturer och 2 630 unika
-normaliserade utdata. Dessa är olika mått, inte 24 bevisat olika äventyr.
-Åtta fall är berättelsegranskade. Ett lågt prioriterat NPC-målfynd är dokumenterat;
-inga motorändringar har gjorts. UI-händelser ingår inte i denna baslinjekörning.
+Baslinjen i `baseline/control-3/` är oförändrad: 2 684 genereringar,
+54 reproducerbarhetskontroller och 216 korrekt avvisade negativa fall.
+Två grundhistorier, 24 regel-/lösningssignaturer och 2 630 fulla utdata är olika
+mått. Åtta fall berättelsegranskade. UI-händelser ingår inte i baslinjeprovet.
 
-Inför överlämningen har de 45 projektspecifika testerna körts om. Logg och
-versionsbundna resultat finns i `checkpoints/handoff-2026-12-01/`.
-Samtliga 2 684 sparade JSONL-poster och källornas kontrollsummor är kontrollerade;
-baslinjen är bevarad, inte omgenererad. Se `test-results.json` och `integrity.json`.
+## Nästa steg
 
-## Nästa arbetspass
-
-1. Läs denna fil; slå sedan upp berörd modul i ARCHITECTURE.md och dess regler
-   i DESIGN_RULES.md. Använd de tre installerade projektflödena efter uppgift.
-2. Återanvänd `scripts/test-adapter.mjs`; kommandon finns i WORKFLOW.md.
-3. Bevara denna baslinje och skriv nya resultat till en ny katalog.
-4. Förslag till nästa motoruppdrag: konkretisera vattenhandlarens "Vill just nu"
-   genom gemensam målbindning, med regression före/efter. Fynd och acceptanskriterium
-   finns i `baseline/control-3/SANITYCHECK.md`; ingen ändring är ännu utförd.
-5. Vid UI-arbete: komplettera med ett sparat webbläsarprov för omval, Generera,
-   NPC-kort och begränsad förhandsvisning. Uppdatera status och ändringslogg.
+Kontrollera paket och version först. Föreslaget mindre motorarbete i version 3
+är vattenhandlarens "Vill just nu"; se baslinjens SANITYCHECK.md. Kontrollera
+om senare tillhandahållen version redan har åtgärdat detta. Ingen motorändring
+utförs i överlämningen. Vid ändring: regression före/efter och explicit
+kandidat-HTML till adaptern. Vid UI-arbete: verkligt webbläsarprov.
+Bevara DESIGN_RULES.md och håll webbversionen separat. Lokal Vilda-vy:
+`/wild-lab.html`. Publicering ingår inte i överlämningen.

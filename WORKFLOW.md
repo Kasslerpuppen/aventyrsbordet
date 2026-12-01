@@ -4,8 +4,9 @@ Kräver Node.js 24+ och Python 3, inga extra paket eller nätanslutningar.
 
 ## Börja här
 
-Vid ny konversation: börja med HANDOFF.md och kontrollera att rätt gren och
-Kontrollversion 3 används. Aktuellt testkvitto finns i PROJECT_STATE.md.
+Vid ny konversation: packa först upp källpaketet, läs START_HERE.md och
+HANDOFF.md och kör `python3 scripts/verify-handoff.py`. Versionsgräns och
+aktuellt testkvitto finns i PROJECT_STATE.md. Git behövs inte för paketet.
 
 Läs PROJECT_STATE.md först. Läs endast berörd del av ARCHITECTURE.md,
 DESIGN_RULES.md och senast relevanta CHANGELOG-post. Använd installerade
