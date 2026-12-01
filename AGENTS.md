@@ -1,5 +1,10 @@
 # Äventyrsklubben
 
+Read `PROJECT_STATE.md` first. Use `ARCHITECTURE.md` and `DESIGN_RULES.md` for
+the relevant subsystem; record changes in `CHANGELOG.md`. Reuse
+`scripts/engine-adapter.mjs` and existing tests before expanding context.
+These files describe the web branch only, never Vilda äventyr.
+
 This checkout belongs to **Äventyrsklubben**, a separate Site forked from the
 published Äventyrsbordet prototype. Continue work here. Preserve the destination
 project ID in `.openai/hosting.json`; never replace it with the source Site ID.
