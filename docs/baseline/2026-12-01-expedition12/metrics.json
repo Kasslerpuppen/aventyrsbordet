@@ -1,9 +1,9 @@
 {
   "branch": "Äventyrsklubben – webbversionen",
-  "sourceCommit": "0f0edffdc6b2309d87d22a998fe6539c4db0cfd8",
+  "sourceCommit": "3b7498f0590a7b0480580e3eaf214709fb581b95",
   "distSha256": "405469690909b488a91a487b9db3c13c8a0bc03b116d5c6aa056ffdef8cc5a5e",
   "node": "v24.22.3",
-  "measuredAt": "2026-12-01T22:13:54.757Z",
+  "measuredAt": "2026-12-01T22:20:06.150Z",
   "uniqueConfigurations": 90,
   "coverage": {
     "family": {
