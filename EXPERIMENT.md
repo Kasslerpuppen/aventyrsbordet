@@ -32,3 +32,23 @@ Knapparna registrerar det gruppen faktiskt genomfört. Förslag till insatser
 är exempel, och egna lösningar kan registreras. Att hantera motståndet
 uppfyller inget av huvudmålen. Stormsteg och andra uttryckliga följder
 bevaras i historiken även om gruppen senare löser problemet.
+
+## Bearbetning efter spelbarhetsgranskning
+
+- Målet är ett fyllt förråd. En lagad pump med utdata `drinking_water` ger en
+  alternativ lokal metod att fylla det, utan en onödig resa till reservbrunnen.
+  Sambandet följer funktioner som byggdelarna deklarerar, inte aktivitetsnamn.
+- Pumpdelarna håller transporten upptagen. Avlastning och stöttning har egna
+  arbetsinsatser, utrustning och kostnader från respektive lokal byggdel.
+- Motståndet syns på den berörda platsen. Vakternas placering, krav och väg runt
+  bevakningen binds till miljön. Oroligheterna kräver en ordnad hjälpleverans.
+- Endast stormen räknar tid. Insatser har uppskattad tidsåtgång, och steg utlöses
+  efter 30, 90 och 150 minuter. En insats som skulle avbrytas av vädret kräver
+  skydd först. Faktiskt förfluten tid kan anges vid registreringen; parallellt
+  arbete som redan räknats tillför inte samma tid en gång till.
+- Arbetsplatsens skydd öppnar endast arbetsplatsen. En separat skyddad väg kan
+  öppna transporten. Tidigare väderföljder ligger kvar i historiken.
+
+Försöksformatet är nu `axis-lab-2`. Den publicerade version 4-motorn och dess
+sparformat är oförändrade. Bedömningen av en fri lösning och om en insats
+verkligen genomförts ligger hos spelledaren.
