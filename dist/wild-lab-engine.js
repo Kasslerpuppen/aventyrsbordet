@@ -1,8 +1,7 @@
 import {labResistances,generateAxisLab} from './axis-lab-engine.js';
 import {wildEnvironments,disappearanceCauses,missingPersonSkeleton,wildResistanceBindings} from './wild-lab-content.js';
 import {newAxisWorld,axisActionEligibility,performAxisAction,advanceAxisResistance,labGoalReached} from './lab-world.js';
-import {seededRandom} from './random.js';
-import {generateName} from './names.js';
+import {generateLabNPCs} from './lab-npcs.js';
 import {fillTemplate} from './composition-engine.js';
 import {personIdentifiers,relevantObjects,searchTrails} from './wild-lab-components.js';
 import {hasLabTags,selectLabComponent,compileLabAction,validateLabSituation} from './lab-components.js';
@@ -60,9 +59,13 @@ export function generateWildLab(options={}){
   if(!textOK(object.indefinite)||!textOK(object.definite)||!Array.isArray(object.tags))throw Error('Föremålet saknar ordformer eller egenskaper.');
   const trail=pick(trails,options.trail,'spår',item=>hasLabTags(identifier,item.requiresTags)&&textOK(item.byMedium?.[e.trailMedium]));
   if(!textOK(trail.entry)||!textOK(trail.follow))throw Error('Spåret saknar en iakttagelse eller riktning.');
-  const skeleton=clone(missingPersonSkeleton),nameRng=seededRandom(seed+'-wild-people'),used=[];
-  const name=()=>{const n=generateName({style:'human',kind:'person',pick:items=>items[Math.floor(nameRng()*items.length)],exclude:used}).name;used.push(n);return n;};
-  const names={target:name(),sibling:name(),witness:name(),antagonist:name()};
+  const skeleton=clone(missingPersonSkeleton),npcs=generateLabNPCs(seed,'missing-person',[
+    {key:'target',label:'Den försvunna personen',tags:['natur','kunskap','historia']},
+    {key:'sibling',label:'Syskonet',tags:['lokalkännedom','kontakter'],sameAncestryAs:'target'},
+    {key:'witness',label:'Vittnet',tags:['vägvisare','lokalkännedom']},
+    {key:'antagonist',label:'Motparten',tags:['inflytande','hemligheter','förhandling']}
+  ]);
+  const names=Object.fromEntries(npcs.map(n=>[n.key,n.name]));
   const frame={...names,entry:'[site.entry]',outlook:'[site.outlook]',refuge:'[site.refuge]',safe:'[site.safe]',approach:e.approach,position:e.position,landscape:e.landscape,weatherSigns:e.weatherSigns,
     lastSeen:identifier.lastSeen,visual:identifier.visual,fragment:identifier.fragment,fragments:identifier.fragments,footprints:identifier.footprints,objectIndef:object.indefinite,objectDef:object.definite,
     trailSurface:e.trailSurface,snagPoint:e.snagPoint,trailJunction:e.trailJunction};
@@ -74,6 +77,12 @@ export function generateWildLab(options={}){
   frame.witnessClue=fillTemplate(e.witness,frame);frame.overlookClue=fillTemplate(e.overlook,frame);
   if(binding.role)frame.antagonist=binding.role+' '+names.antagonist;
   const render=t=>prose(fillTemplate(t,frame));
+  const person=key=>npcs.find(n=>n.key===key);
+  Object.assign(person('target'),{appearance:prose('Personen '+identifier.lastSeen+'.'),goal:render(cause.targetWish),secret:render(cause.truth)});
+  Object.assign(person('sibling'),{goal:'Vill få hem '+names.target+' och veta vad som har hänt.',secret:render('{{target}} sågs senast vid {{entry}}. Personen {{lastSeenClause}}.')});
+  Object.assign(person('witness'),{goal:'Vill hjälpa gruppen hitta en säker väg till '+names.target+'.',secret:render(e.witness)});
+  if(r.kind==='actor')Object.assign(person('antagonist'),{profession:binding.role??'motpart',goal:render('Vill komma över {{objectDef}}.'),secret:render(binding.intro)+' '+render(binding.signs)});
+  else npcs.splice(npcs.findIndex(n=>n.key==='antagonist'),1);
   const conditions={...skeleton.initial,personFree:cause.personFree,causeDanger:cause.danger,...clone(r.initial)};
   const location=(key,name,see,action,resistance)=>({key,name,proseName:e.proseNames?.[key]??name,see,do:action,resistance});
   const locations=[
@@ -95,7 +104,7 @@ export function generateWildLab(options={}){
   const goal=render(skeleton.goal),fingerprint=['wild-v2',skeleton.id,e.id,cause.id,r.id,identifier.id,trail.id,object.id,seed].join('|');
   const s={story:{id:skeleton.id,label:skeleton.label,goalConditions:clone(skeleton.goals)},goal,fingerprint,initialConditions:conditions,conditionLabels:{peopleExposed:'Personen behöver komma i säkerhet',partnerWaiting:'Personen behöver hittas',routeKnown:'Vägen till platsen är känd',personFree:'Personen kan lämna bindningen eller hindret',causeDanger:'Faran finns kvar på platsen',proofKnown:'Ett färskt livstecken finns',aAccess:'En väg in är öppen',bAccess:'Återvägen är öppen',releaseAAllowed:'Vittnet kan följa med',workProtected:'Återvägen är förberedd för ovädret',routeProtected:'En skyddad väg in är förberedd',reliefDelivered:'Livstecknet har nått de närstående',resistanceActive:'Motståndet kan fortfarande ingripa'},approaches,locations};
   validateLabSituation(s);
-  const lab={schema:'wild-lab-2',baseCommit:'1cb2ab18326250dd91440faf039b8a1e84eb1ea8',seed,objectRequirements,environment:clone(e),identifier:clone(identifier),object:clone(object),trail:clone(trail),cause:{...clone(cause),departure:render(cause.departure),truth:render(cause.truth),rule:render(cause.rule),targetWish:render(cause.targetWish),aftermath:render(cause.aftermath)},resistance,names,displayNames:{},accessKeys:['aAccess','bAccess','releaseAAllowed'],adventure:{title:render(cause.label)+' · '+e.wildLabel,hook:render(skeleton.start),stakes:render(cause.departure),situation:s},modules:{environments,causes,resistances,bindings,identifiers,objects,trails},pressureRules:{initial:clone(r.initial),actions:r.actions.map(a=>({id:a.id,requires:clone(a.requires),effects:clone(a.effects)})),clock:clone(r.clock)}};
+  const lab={schema:'wild-lab-2',baseCommit:'1cb2ab18326250dd91440faf039b8a1e84eb1ea8',seed,objectRequirements,environment:clone(e),identifier:clone(identifier),object:clone(object),trail:clone(trail),cause:{...clone(cause),departure:render(cause.departure),truth:render(cause.truth),rule:render(cause.rule),targetWish:render(cause.targetWish),aftermath:render(cause.aftermath)},resistance,names,npcs,displayNames:{},accessKeys:['aAccess','bAccess','releaseAAllowed'],adventure:{title:render(cause.label)+' · '+e.wildLabel,hook:render(skeleton.start),stakes:render(cause.departure),cast:npcs.map(n=>({key:n.key,label:n.roleLabel,npcId:n.id})),situation:s},modules:{environments,causes,resistances,bindings,identifiers,objects,trails},pressureRules:{initial:clone(r.initial),actions:r.actions.map(a=>({id:a.id,requires:clone(a.requires),effects:clone(a.effects)})),clock:clone(r.clock)}};
   const report=checkWildLab(lab);if(!report.passed)throw Error('Äventyrsprovet höll inte: '+report.checks.filter(x=>!x.ok).map(x=>x.label).join(', '));return lab;
 }
 export function compareWildLab(options={}){return (options.environments??wildEnvironments).flatMap(e=>(options.causes??disappearanceCauses).flatMap(c=>(options.resistances??labResistances).map(r=>generateWildLab({...options,skeleton:'missing_person',environment:e.id,cause:c.id,resistance:r.id}))));}

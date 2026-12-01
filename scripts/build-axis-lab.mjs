@@ -4,7 +4,7 @@ import {fileURLToPath} from 'node:url';
 import vm from 'node:vm';
 
 // Small, deliberately restricted packager for this isolated static experiment.
-// All modules must use local named imports and named declaration/list exports.
+// Only local named/namespace imports and named exports are supported.
 const root=resolve(dirname(fileURLToPath(import.meta.url)),'..');
 const destination=resolve(process.argv[2]??resolve(root,'../output/aventyrsklubben-miljo-motstand.html'));
 const pageName=process.argv[3]??'axis-lab';
@@ -21,15 +21,29 @@ async function bundleModule(path){
   for(const match of imports){
     if(!match[2].startsWith('./'))throw Error('Only local named imports are supported.');
     const dependency=await bundleModule(resolve(dirname(path),match[2]));
+    const bindings=match[1].split(',').map(x=>x.trim().split(/\s+as\s+/));
+    if(!bindings.every(names=>names.length<=2&&names.every(name=>identifier.test(name))))throw Error('Unsupported import binding in '+id);
+    code=code.replace(match[0],'const {'+bindings.map(names=>names.join(':')).join(',')+'}=require('+JSON.stringify(dependency)+');');
+  }
+  for(const match of [...code.matchAll(/^import\s+\*\s+as\s+([A-Za-z_$][\w$]*)\s+from\s*['"]([^'"]+)['"];?\s*$/gm)]){
+    if(!match[2].startsWith('./'))throw Error('Only local imports are supported.');
+    const dependency=await bundleModule(resolve(dirname(path),match[2]));
+    code=code.replace(match[0],'const '+match[1]+'=require('+JSON.stringify(dependency)+');');
+  }
+  const forwarded=[];
+  for(const match of [...code.matchAll(/^export\s*\{([^}]+)\}\s*from\s*['"]([^'"]+)['"];?\s*$/gm)]){
+    if(!match[2].startsWith('./'))throw Error('Only local exports are supported.');
+    const dependency=await bundleModule(resolve(dirname(path),match[2]));
     const names=match[1].split(',').map(x=>x.trim());
-    if(!names.every(x=>identifier.test(x)))throw Error('Unsupported import binding.');
-    code=code.replace(match[0],'const {'+names.join(',')+'}=require('+JSON.stringify(dependency)+');');
+    if(!names.every(x=>identifier.test(x)))throw Error('Unsupported export binding.');
+    forwarded.push(...names.map(name=>name+':require('+JSON.stringify(dependency)+').'+name));
+    code=code.replace(match[0],'');
   }
   const exports=new Set();
   code=code.replace(/^export\s+(const|let|function|class)\s+([A-Za-z_$][\w$]*)/gm,(_,kind,name)=>{exports.add(name);return kind+' '+name;});
   code=code.replace(/^export\s*\{([^}]+)\};?\s*$/gm,(_,list)=>{for(const name of list.split(',').map(x=>x.trim())){if(!identifier.test(name))throw Error('Unsupported export binding.');exports.add(name);}return '';});
   if(/^\s*(import|export)\b/m.test(code))throw Error('Unsupported module syntax in '+id);
-  modules.set(id,'function(module,exports,require){\n'+code+'\nObject.assign(exports,{'+[...exports].join(',')+'});\n}');
+  modules.set(id,'function(module,exports,require){\n'+code+'\nObject.assign(exports,{'+[...exports,...forwarded].join(',')+'});\n}');
   return id;
 }
 const entry=await bundleModule(resolve(root,'dist/'+pageName+'-app.js'));

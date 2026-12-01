@@ -14,7 +14,7 @@
   <main>
     <header class="brand"><div class="brand-name">Äventyrsklubben</div><span class="pill">Byggdelar · fakta och språk</span></header>
     <div class="eyebrow">Start och mål · spelarnas väg</div>
-    <h1 id="lab-heading">En människa saknas.</h1>
+    <h1 id="lab-heading">Någon saknas.</h1>
     <p class="lead" id="lab-intro">Följ spåren in i ruinerna. Ta reda på vad som har hänt och hitta en väg hem. Kännetecken, spår och föremål väljs efter sina egenskaper.</p>
     <form id="wild-controls" class="controls">
       <label>Grundhistoria<select aria-label="Grundhistoria" id="skeleton"><option value="missing_person">En försvunnen person</option><option value="dependency">Vattenförrådet · tidigare prov</option></select></label>
@@ -25,7 +25,8 @@
       <label data-search-only>Spår<select aria-label="Spår" id="trail"></select></label>
       <label data-search-only>Föremål<select aria-label="Föremål" id="object"></select></label>
       <label>Frö<input id="seed" value="skugga-1" maxlength="100"></label>
-      <button class="primary" type="submit">Generera äventyr</button>
+      <button class="primary" id="generate" type="button">Generera äventyr</button>
+      <p class="mini muted" style="grid-column:1/-1;margin:0">Äventyret uppdateras direkt när du ändrar ett val. Samma frö ger samma personer.</p>
       <p id="component-help" class="mini muted" style="grid-column:1/-1;margin:0">Spåret behöver stämma med kännetecknet. Föremålet behöver passa orsaken och motståndet.</p>
       <p class="error" id="form-error" role="alert" hidden></p>
     </form>

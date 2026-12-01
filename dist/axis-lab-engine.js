@@ -4,8 +4,7 @@ export {newAxisWorld,axisActionEligibility,performAxisAction,advanceAxisResistan
 import {defaultCatalog,operations} from './composition-content.js';
 import {chooseComposition,satisfies,compositionPlanEligibility} from './composition-rules.js';
 import {compileComposition,fillTemplate} from './composition-engine.js';
-import {seededRandom} from './random.js';
-import {generateName} from './names.js';
+import {generateLabNPCs} from './lab-npcs.js';
 import {labActivities,labTransportReserve,labEnvironments,labResistances,labObjectiveTemplates,labWorkText} from './axis-lab-content.js';
 export {labActivities,labEnvironments,labResistances};
 
@@ -62,15 +61,24 @@ export function generateAxisLab(options={}){
   const data=compileComposition(config),s=data.situation,a=catalog.activities.find(x=>x.id===first),b=catalog.activities.find(x=>x.id===second);
   const aOffer=a.offers.find(x=>x.id===config.aOffer),bOffer=b.offers.find(x=>x.id===config.bOffer),stake=a.task.stake??b.task.stake;
   if(resistance.requiresStake&&(!stake||!(resistance.requiredFacts??['people','need','atRisk','failure']).every(key=>textOK(stake[key]))))throw Error('Det här motståndet behöver en konkret brist, drabbade och följder.');
-  const rng=seededRandom(seed+'-people'),draw=items=>items[Math.floor(rng()*items.length)],used=[];
-  const name=()=>{const n=generateName({style:'human',kind:'person',pick:draw,exclude:used}).name;used.push(n);return n;};
-  const names={guide:name(),opponent:name(),witness:name(),antagonist:name()};
+  const npcs=generateLabNPCs(seed,'dependency',[
+    {key:'guide',label:'Uppdragsgivaren',tags:['lokalkännedom','skydd']},
+    {key:'opponent',label:'Den andra parten',tags:['kunskap','kontakter']},
+    {key:'witness',label:'Transportägaren',tags:['transport','lokalkännedom']},
+    {key:'antagonist',label:'Motparten',tags:['inflytande','förhandling']}
+  ]),names=Object.fromEntries(npcs.map(n=>[n.key,n.name]));
   const goalA=a.task.objective??fillTemplate(labObjectiveTemplates[a.task.operation],a.task.params),goalB=b.task.objective??fillTemplate(labObjectiveTemplates[b.task.operation],b.task.params);
   const displayNames={guide:(a.proseRole??a.role.toLocaleLowerCase('sv-SE'))+' '+names.guide,opponent:(b.proseRole??b.role.toLocaleLowerCase('sv-SE'))+' '+names.opponent,witness:(environment.helperProseRole??environment.helperRole.toLocaleLowerCase('sv-SE'))+' '+names.witness};
   const frame={...Object.fromEntries(Object.entries(stake??{}).filter(([,v])=>typeof v==='string')),siteA:'[site.entry]',siteB:'[site.control]',helper:'[witness]',resourceA:aOffer.label,resourceB:bOffer.label,vehicle:environment.vehicle.label,vehicleDefinite:environment.vehicle.definite,taskA:activityInfinitive(a),taskB:activityInfinitive(b),objectiveA:goalA,objectiveB:goalB};
   for(const key of ['setting','approach','sideApproach','sideRisk','weatherSigns','workImpact','routeImpact','workProtection','routeProtection','protectionCost','routeCost'])frame[key]=fillTemplate(environment[key],frame);
   frame.antagonist=(resistance.actorRole?fillTemplate(resistance.actorRole,frame)+' ':'')+names.antagonist;
   const render=t=>prose(fillTemplate(t,frame));
+  const person=key=>npcs.find(n=>n.key===key);
+  Object.assign(person('guide'),{profession:a.role.toLocaleLowerCase('sv-SE'),goal:goalA,secret:a.local});
+  Object.assign(person('opponent'),{profession:b.role.toLocaleLowerCase('sv-SE'),goal:goalB,secret:b.local});
+  Object.assign(person('witness'),{profession:environment.helperRole.toLocaleLowerCase('sv-SE'),goal:'Vill få betalt eller hjälp i utbyte mot transporten.',secret:environment.routeDescription+' '+labTransportReserve.terms});
+  if(resistance.kind==='actor')Object.assign(person('antagonist'),{profession:fillTemplate(resistance.actorRole??'motpart',frame),goal:render(resistance.intro),secret:render(resistance.signs)});
+  else npcs.splice(npcs.findIndex(n=>n.key==='antagonist'),1);
   s.experiment='environment-resistance-2';s.fingerprint+='|lab2|'+environment.id+'|'+resistance.id;
   s.goal=goalA+' '+goalB;s.story={...s.story,goalConditions:{peopleExposed:false,partnerWaiting:false}};
   s.cause.origin='[guide] behöver '+bOffer.label+' för att '+frame.taskA+'. '+aOffer.limit+' [opponent] behöver '+aOffer.label+' för att '+frame.taskB+'. '+bOffer.limit;
@@ -140,7 +148,8 @@ export function generateAxisLab(options={}){
   for(const scene of data.scenes){const place=site(scene.key);scene.read=place.see;scene.text=place.do+' '+place.resistance;}
   data.title=a.label+' och '+b.label;data.hook=s.cause.origin;data.stakes=s.cause.stakes;
   validateLabSituation(s);
-  const lab={schema:'axis-lab-2',baseCommit:'1cb2ab18326250dd91440faf039b8a1e84eb1ea8',seed,environment:clone(environment),resistance:opposition,adventure:data,names,displayNames,frame,objective:{first:goalA,second:goalB},stake:clone(stake??null),modules:{activities,environments,resistances}};
+  data.cast=npcs.map(n=>({key:n.key,label:n.roleLabel,npcId:n.id}));
+  const lab={schema:'axis-lab-2',baseCommit:'1cb2ab18326250dd91440faf039b8a1e84eb1ea8',seed,environment:clone(environment),resistance:opposition,adventure:data,names,npcs,displayNames,frame,objective:{first:goalA,second:goalB},stake:clone(stake??null),modules:{activities,environments,resistances}};
   const report=checkAxisLab(lab);if(!report.passed)throw Error('Provet höll inte: '+report.checks.filter(x=>!x.ok).map(x=>x.label).join(', '));return lab;
 }
 
