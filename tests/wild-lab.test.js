@@ -1,18 +1,18 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {generateWildLab,compareWildLab,wildText,wildEnvironments,disappearanceCauses,newAxisWorld,axisActionEligibility,performAxisAction,advanceAxisResistance,labGoalReached,checkWildLab,recordWildOutcome,canCompleteWildLab} from '../dist/wild-lab-engine.js';
+import {generateWildLab,compareWildLab,wildText,wildEnvironments,disappearanceCauses,newAxisWorld,axisActionEligibility,performAxisAction,advanceAxisResistance,labGoalReached,checkWildLab,recordWildOutcome,canCompleteWildLab,personIdentifiers,relevantObjects,searchTrails,wildComponentChoices} from '../dist/wild-lab-engine.js';
 import {labResistances,generateAxisLab} from '../dist/axis-lab-engine.js';
 import {wildResistanceBindings} from '../dist/wild-lab-content.js';
 const clone=x=>structuredClone(x);
 const make=o=>generateWildLab({seed:'skugga-1',environment:'mountain',cause:'shadow',resistance:'profiteer',...o});
 const perform=(lab,ids,world=newAxisWorld(lab))=>ids.reduce((w,id)=>performAxisAction(lab,w,id),world);
 
-test('all 27 bindings preserve the missing-person start, goal and people while independent axes change rules, places and opposition',()=>{
-  const all=compareWildLab({seed:'skugga-1'});assert.equal(all.length,27);
+test('all structural bindings preserve the missing-person start, goal and people while independent axes change rules, places and opposition',()=>{
+  const all=compareWildLab({seed:'skugga-1'});assert.equal(all.length,wildEnvironments.length*disappearanceCauses.length*labResistances.length);
   assert.equal(new Set(all.map(x=>JSON.stringify(x.names))).size,1);
   assert.equal(new Set(all.map(x=>x.adventure.situation.goal)).size,1);
   assert.equal(new Set(all.map(x=>x.adventure.situation.story.id)).size,1);
-  assert.equal(new Set(all.map(x=>x.cause.rule)).size,3);
+  assert.equal(new Set(all.map(x=>x.cause.id)).size,disappearanceCauses.length);
   assert.equal(new Set(all.map(x=>x.environment.refuge)).size,3);
   for(const lab of all){assert.ok(checkWildLab(lab).passed);assert.equal(Boolean(lab.resistance.clock),lab.resistance.id==='storm');
     const s=lab.adventure.situation,shown=[lab.adventure.hook,s.goal,lab.cause.truth,lab.cause.rule,lab.resistance.intro,lab.resistance.details,...s.locations.flatMap(p=>[p.see,p.do,p.resistance]),...s.approaches.flatMap(p=>[p.label,p.action,p.success,p.cost])].map(t=>wildText(lab,t)).join('\n');
@@ -37,7 +37,7 @@ test('any one of three independent clues locates the route, but neither a clue n
   }
 });
 
-test('every cause has two workable interventions with separate finding, freeing and safe-return outcomes in all places and opposition kinds',()=>{
+test('every binding cause has two workable interventions with separate finding, freeing and safe-return outcomes in all places and opposition kinds',()=>{
   for(const e of wildEnvironments)for(const cause of disappearanceCauses)for(const r of labResistances)for(const method of cause.actions){
     const lab=make({environment:e.id,cause:cause.id,resistance:r.id});let world=newAxisWorld(lab);
     assert.throws(()=>performAxisAction(lab,world,'cause-'+method.id));
@@ -73,11 +73,11 @@ test('a late storm preserves the found person and completed release while requir
   assert.ok(labGoalReached(lab,world.conditions));assert.deepEqual(world.events.slice(0,snapshots.length),snapshots);
 });
 
-test('a new place or cause adds nine bindings as data without adding renderer branches or complete stories',()=>{
+test('new places and causes extend the grid as data without adding renderer branches or complete stories',()=>{
   const e=clone(wildEnvironments[0]);e.id='marsh';e.wildLabel='Vasshavet';e.refuge='Den gamla fyrbåken';e.proseNames.refuge='den gamla fyrbåken';e.landscape='Vass och grått vatten omger en gammal fyrbåk.';
-  const extraPlaces=compareWildLab({environments:[...wildEnvironments,e],seed:'skugga-1'});assert.equal(extraPlaces.length,36);assert.equal(extraPlaces.filter(x=>x.environment.id==='marsh').length,9);
+  const extraPlaces=compareWildLab({environments:[...wildEnvironments,e],seed:'skugga-1'});assert.equal(extraPlaces.length,(wildEnvironments.length+1)*disappearanceCauses.length*labResistances.length);assert.equal(extraPlaces.filter(x=>x.environment.id==='marsh').length,disappearanceCauses.length*labResistances.length);
   const c=clone(disappearanceCauses[0]);c.id='mirror';c.label='Spegelns skugga';c.rule='Spegelns täckta yta bryter ljuset. Skuggans spikar kan fortfarande lossas.';
-  const extraCauses=compareWildLab({causes:[...disappearanceCauses,c],seed:'skugga-1'});assert.equal(extraCauses.length,36);assert.equal(extraCauses.filter(x=>x.cause.id==='mirror').length,9);
+  const extraCauses=compareWildLab({causes:[...disappearanceCauses,c],seed:'skugga-1'});assert.equal(extraCauses.length,wildEnvironments.length*(disappearanceCauses.length+1)*labResistances.length);assert.equal(extraCauses.filter(x=>x.cause.id==='mirror').length,9);
 });
 
 test('module injections cannot forge a rescue, hide a clock or grant success through cause data',()=>{
@@ -91,4 +91,67 @@ test('own solutions record completed work without inventing a found person or re
   assert.throws(()=>recordWildOutcome(lab,world,'free','Vi bröt bindningen.'));assert.throws(()=>recordWildOutcome(lab,world,'route',''));
   let next=recordWildOutcome(lab,world,'route','Gruppen följde lyktans ljus från en annan utsiktspunkt.');next=recordWildOutcome(lab,next,'entry','Vi tog oss in genom ett hål i muren.');next=performAxisAction(lab,next,'find');
   next=recordWildOutcome(lab,next,'free','Vi skärmade av lyktan med en sköld och hjälpte personen ur cirkeln.');assert.equal(next.conditions.peopleExposed,true);assert.equal(next.events.filter(e=>e.type==='own').length,3);next=performAxisAction(lab,next,'return');assert.ok(labGoalReached(lab,next.conditions));
+});
+
+test('lost and voluntarily hiding people need no release operation, while finding them still does not count as a safe return',()=>{
+  for(const cause of ['lost','hiding'])for(const e of wildEnvironments)for(const r of labResistances){
+    const lab=make({cause,environment:e.id,resistance:r.id}),s=lab.adventure.situation;
+    assert.equal(s.initialConditions.personFree,true);assert.equal(s.initialConditions.causeDanger,false);assert.equal(s.approaches.filter(a=>a.id.startsWith('cause-')).length,0);
+    let world=perform(lab,['track','alternate','find']);assert.equal(world.conditions.peopleExposed,true);assert.ok(!world.events.at(-1).text.includes('bunden eller instängd'));
+    if(r.id==='storm')world=performAxisAction(lab,world,'resistance-shelter_work');
+    world=performAxisAction(lab,world,'return');assert.ok(labGoalReached(lab,world.conditions));assert.ok(!world.events.some(e=>e.action?.startsWith('cause-')));
+  }
+});
+
+test('identifiers, traces and objects vary independently while names, places, goal and opposition stay fixed',()=>{
+  const base=make({identifier:'wine_scarf',trail:'footprints',object:'moon_crystal'});
+  const clothes=make({identifier:'green_coat',trail:'footprints',object:'moon_crystal'});
+  const trace=make({identifier:'wine_scarf',trail:'fibres',object:'moon_crystal'});
+  const item=make({identifier:'wine_scarf',trail:'footprints',object:'copper_lantern'});
+  for(const other of [clothes,trace,item]){assert.deepEqual(other.names,base.names);assert.equal(other.adventure.situation.goal,base.adventure.situation.goal);assert.equal(other.environment.id,base.environment.id);assert.equal(other.resistance.id,base.resistance.id);}
+  assert.notEqual(clothes.adventure.hook,base.adventure.hook);assert.equal(trace.adventure.hook,base.adventure.hook);assert.notEqual(trace.adventure.situation.locations[0].see,base.adventure.situation.locations[0].see);
+  assert.equal(item.adventure.hook,base.adventure.hook);assert.notEqual(item.cause.rule,base.cause.rule);
+  const display=wildText(base,[base.adventure.hook,base.cause.rule,base.resistance.intro,...base.adventure.situation.approaches.map(a=>a.action)].join('\n'));
+  assert.match(display,/månkristallen/);assert.doesNotMatch(display,/silverlykt|röd mantel|sista säkra platsen/);
+});
+
+test('objects and clues must possess the properties their selected cause, opposition and identifier use',()=>{
+  assert.throws(()=>make({object:'carved_staff'}),/passar inte/);
+  assert.throws(()=>make({cause:'echo',object:'moon_crystal'}),/passar inte/);
+  assert.throws(()=>make({identifier:'raven_clasp',trail:'fibres'}),/passar inte/);
+  assert.throws(()=>make({identifier:'wine_scarf',trail:'broken_token'}),/passar inte/);
+  assert.throws(()=>make({object:'candle'}),/passar inte/);
+  const candle=make({resistance:'storm',object:'candle'});assert.match(candle.cause.rule,/ljuset/);
+  for(const object of ['bronze_bell','silver_bell'])assert.ok(checkWildLab(make({cause:'echo',object})).passed);
+  const choices=wildComponentChoices({cause:'shadow',identifier:'raven_clasp',resistance:'profiteer',environment:'canal'});
+  assert.equal(choices.trails.find(t=>t.id==='fibres').compatible,false);assert.equal(choices.trails.find(t=>t.id==='broken_token').compatible,true);
+  assert.equal(choices.objects.find(o=>o.id==='moon_crystal').compatible,true);assert.equal(choices.objects.find(o=>o.id==='bronze_bell').compatible,false);
+});
+
+test('the same trace uses terrain facts instead of footprints across water or a fixed red cloth',()=>{
+  for(const e of wildEnvironments)for(const identifier of personIdentifiers)for(const trail of searchTrails){
+    if(!trail.requiresTags.every(t=>identifier.tags.includes(t)))continue;
+    const lab=make({environment:e.id,identifier:identifier.id,trail:trail.id,object:'moon_crystal'}),action=lab.adventure.situation.approaches.find(a=>a.id==='track');
+    const view=wildText(lab,lab.adventure.situation.locations[0].see+' '+action.action);
+    assert.doesNotMatch(view,/röd mantel|silverlykt|sista säkra/);
+    if(e.trailMedium==='water')assert.match(view,/båt|brygg|vattenled/);
+    else assert.doesNotMatch(action.action,/båtköl|vattenleden|bryggan där båtar/);
+  }
+});
+
+test('a new compatible object and a new identifier each compose existing prose without adding story or renderer code',()=>{
+  const object={id:'star_stone',label:'Stjärnsten',tags:['light','rigid','portable','valued'],indefinite:'en blå stjärnsten',definite:'stjärnstenen'};
+  const identifier={id:'feather_hat',label:'Hatt med vita fjädrar',tags:['token','footwear'],lastSeen:'bar en bred hatt med vita fjädrar',visual:'hatten med de vita fjädrarna',fragment:'en avbruten vit fjäder',fragments:'vita fjädrar',footprints:'stövelavtryck med ett runt hål i sulan',proof:'Be {{target}} lämna en vit fjäder och ett besked till {{sibling}}.'};
+  for(const e of wildEnvironments)for(const r of labResistances){
+    const lab=make({environment:e.id,resistance:r.id,object:object.id,objects:[...relevantObjects,object],identifier:identifier.id,identifiers:[...personIdentifiers,identifier],trail:'broken_token'});
+    const view=wildText(lab,[lab.adventure.hook,lab.cause.truth,lab.cause.rule,lab.resistance.intro,...lab.adventure.situation.approaches.map(a=>a.action)].join('\n'));
+    assert.match(view,/stjärnstenen/);assert.match(view,/vita fjädrar|vit fjäder/);assert.doesNotMatch(view,/bronsbit|silverlykt|vinröd|röd mantel/);assert.ok(checkWildLab(lab).passed);
+  }
+});
+
+test('the corrected Swedish opening distinguishes where somebody was last seen from where they will be safe',()=>{
+  for(const e of wildEnvironments){const lab=make({environment:e.id,identifier:'raven_clasp',trail:'footprints',object:'moon_crystal'}),opening=wildText(lab,lab.adventure.hook);
+    assert.match(opening,/sågs senast vid/);assert.match(opening,/Personen bar ett stort korpformat bronsspänne/);assert.doesNotMatch(opening,/Då bar en|sista säkra|röd mantel|silverlykt/);
+    assert.ok(opening.includes(e.proseNames.entry));assert.ok(!opening.includes(e.proseNames.safe));assert.ok(wildText(lab,lab.adventure.situation.goal).includes(e.proseNames.safe));
+  }
 });

@@ -79,3 +79,38 @@ Bygg fristående fil:
 
 Detta ligger kvar på försöksgrenen. Den andra chattens publicerade arbete ska
 fortfarande lämnas orört.
+
+## Nuvarande bearbetning: gemensam modell och lösa kännetecken
+
+Båda skeletten använder nu `lab-components.js` för val av byggdelar, bindning
+av handlingar och kontroll av startvillkor, mål och följder. `lab-world.js`
+registrerar fortsatt vad som genomförts. De publicerade kompilatorerna är
+orörda; detta gäller försöksgrenen.
+
+Sökskelettet innehåller bara en försvunnen person och ett konkret mål.
+Kännetecken, spår och föremål kommer från `wild-lab-components.js`:
+
+- Kännetecknet äger ordformer, igenkänning och möjliga kvarlämnade tecken.
+- Spåret använder de egenskaper som finns: tygrester kräver tyg, delar av ett
+  kännetecken kräver ett föremål som kan lämna sådana delar.
+- Miljön anger underlag och färdväg. Ett spår över vatten binds till bryggor,
+  pålar och båtmärken, inte en rad fotspår över kanalen.
+- Orsaken anger föremålets nödvändiga egenskaper och om personen är fast.
+  Skuggan kräver ljus, rösten kräver ljud och kläpp, raset ett hårt föremål.
+- Motståndet kan också kräva egenskaper. Rivalen är ute efter något värdefullt;
+  ett vanligt ljus kan därför användas med andra motstånd men inte den rivalen.
+
+Vilsna personer och personer som håller sig undan börjar fria. Inga
+frigörandeinsatser läggs till för dem, och vyn kräver inget sådant mellansteg.
+Återfärden registreras fortfarande separat och förutsätter personens medverkan.
+
+Det finns fortfarande 2 prövade skelett. Det ena har 9 miljö–motståndsval,
+det andra 45 miljö–orsak–motståndsval före variation i kännetecken och föremål.
+Det är inte ett mått på antalet märkbart olika äventyr. Namn och färger räknas
+inte som ytterligare grundhistorier.
+
+Samma fristående `aventyrsklubben-vilda-aventyr.html` uppdateras. Vyn visar
+valbara kännetecken, spår och föremål och gråar ut värden som saknar nödvändiga
+egenskaper. Frasen om den sista säkra platsen har ersatts med platsen där
+personen sågs senast. Ett urval av fem kompletta kombinationer granskas även
+språkligt, vid sidan av testerna av samband och faktiska följder.

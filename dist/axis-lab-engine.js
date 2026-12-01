@@ -1,3 +1,4 @@
+import {selectLabComponent,compileLabAction,validateLabSituation} from './lab-components.js';
 import {newAxisWorld,axisActionEligibility,performAxisAction,advanceAxisResistance} from './lab-world.js';
 export {newAxisWorld,axisActionEligibility,performAxisAction,advanceAxisResistance};
 import {defaultCatalog,operations} from './composition-content.js';
@@ -54,10 +55,8 @@ export function generateAxisLab(options={}){
   const environments=clone(options.environments??labEnvironments),resistances=clone(options.resistances??labResistances),activities=clone(options.activities??labActivities);
   if(!environments.length||!resistances.length||environments.length>15||resistances.length>15||new Set(environments.map(x=>x.id)).size!==environments.length||new Set(resistances.map(x=>x.id)).size!==resistances.length)throw Error('Urvalet av byggdelar är ogiltigt.');
   environments.forEach(validateEnvironment);resistances.forEach(validateResistance);
-  const choose=seededRandom(seed+'-axes'),pick=items=>items[Math.floor(choose()*items.length)];
-  const environment=options.environment&&options.environment!=='Slumpa'?environments.find(x=>x.id===options.environment):pick(environments);
-  const resistance=options.resistance&&options.resistance!=='Slumpa'?resistances.find(x=>x.id===options.resistance):pick(resistances);
-  if(!environment||!resistance)throw Error('Okänd miljö eller okänt motstånd.');
+  const environment=selectLabComponent({pool:environments,chosen:options.environment,seed,slot:'miljö'});
+  const resistance=selectLabComponent({pool:resistances,chosen:options.resistance,seed,slot:'motstånd'});
   const catalog=bindEnvironment(environment,activities),first=options.first??'water_supply',second=options.second??'village_pump';
   const config=chooseComposition({catalog,first,second,reserve:'extra_transport',terrain:environment.terrain,seed,length:'Kort äventyr',theme:'Hjältedåd',danger:'Medel'});
   const data=compileComposition(config),s=data.situation,a=catalog.activities.find(x=>x.id===first),b=catalog.activities.find(x=>x.id===second);
@@ -128,12 +127,19 @@ export function generateAxisLab(options={}){
   const opposition={id:resistance.id,label:resistance.label,kind:resistance.kind,intro:render(resistance.intro),signs:render(resistance.signs),details:resistance.details?render(resistance.details):'',actor:resistance.kind==='actor'?{name:names.antagonist,role:fillTemplate(resistance.actorRole??'motpart',frame)}:null,
     clock:resistance.clock?.map(step=>({...clone(step),text:render(step.text),consequences:(step.consequences??[]).map(renderConsequence)}))??null,
     event:resistance.event?{...clone(resistance.event),text:render(resistance.event.text)}:null,reactions:(resistance.reactions??[]).map(renderConsequence)};
-  for(const action of resistance.actions){if(!site(action.site))throw Error('Motståndets insats hänvisar till en okänd plats.');s.approaches.push({id:'resistance-'+action.id,label:render(action.label),sceneKey:action.site,siteKeys:[action.site],action:render(action.action),success:render(action.success),cost:render(action.cost),setback:'Insatsen avbryts. Notera tiden och det som blev gjort.',requires:clone(action.requires),effects:clone(action.effects),minutes:action.minutes,requiresCapabilities:[]});}
+  for(const action of resistance.actions){
+    if(!site(action.site))throw Error('Motståndets insats hänvisar till en okänd plats.');
+    const p=compileLabAction(action,frame,{id:'resistance-'+action.id});
+    for(const key of ['label','action','success','cost'])p[key]=prose(p[key]);
+    p.setback='Insatsen avbryts. Notera tiden och det som blev gjort.';s.approaches.push(p);
+  }
+
   s.threat={label:resistance.label,steps:[],exposure:{requires:['peopleExposed'],consequence:s.cause.stakes}};
   s.endings=s.endings.filter(x=>x.id!=='late').map(x=>({...x,text:x.id==='complete'?s.goal:x.id==='first'?goalA+' Återstår: '+goalB:goalB+' Återstår: '+goalA}));
   s.synthesis.environment={id:environment.id,vehicle:clone(environment.vehicle),passage:config.passage};s.synthesis.resistance={id:resistance.id,hasClock:Boolean(opposition.clock),initial:clone(resistance.initial)};
   for(const scene of data.scenes){const place=site(scene.key);scene.read=place.see;scene.text=place.do+' '+place.resistance;}
   data.title=a.label+' och '+b.label;data.hook=s.cause.origin;data.stakes=s.cause.stakes;
+  validateLabSituation(s);
   const lab={schema:'axis-lab-2',baseCommit:'1cb2ab18326250dd91440faf039b8a1e84eb1ea8',seed,environment:clone(environment),resistance:opposition,adventure:data,names,displayNames,frame,objective:{first:goalA,second:goalB},stake:clone(stake??null),modules:{activities,environments,resistances}};
   const report=checkAxisLab(lab);if(!report.passed)throw Error('Provet höll inte: '+report.checks.filter(x=>!x.ok).map(x=>x.label).join(', '));return lab;
 }
