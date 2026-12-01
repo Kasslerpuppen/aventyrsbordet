@@ -48,3 +48,13 @@ Detaljer: befintliga familjedokument i `docs/` och `AGENTS.md`.
   startar via router 12.
 - Tillagt fyra riktade regressionstester; 244/244 passerar. Router 12-baslinjen
   täcker 99 genereringar och har inga automatiska fynd.
+
+## 2026-12-01 · router 13 och spridningsplatser
+
+- Mellanplatser i nya spridningsäventyr visar nu den inkommande och fortsatta
+  förbindelsen och får en lokal spårhandling från det valda nätverket.
+- Äldre katalogutgåva 8 fortsätter använda sin tidigare kompilering; router 12
+  finns kvar för redan valda och sparade berättelser.
+- Fyra nya regressioner täcker lokal spårning, 15 kompatibla bärare/nätverk,
+  edition 8-kompatibilitet och nuvarande genereringsrouter. 248/248 tester
+  passerar; 99 genereringar har inga automatiska fynd.

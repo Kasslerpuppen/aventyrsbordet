@@ -1,4 +1,4 @@
-import {chooseSpread,spreadValues,spreadFingerprint,spreadParts,supportsSpread,spreadRows} from './spread-rules.js';
+import {chooseSpread,spreadValues,spreadFingerprint,spreadParts,supportsSpread,spreadRows,spreadFamily} from './spread-rules.js';
 import {reach,spreadStep} from './blueprint-narrative.js';
 export {chooseSpread,spreadFingerprint,spreadParts,supportsSpread,spreadRows};
 const keys=['origin','entry','east','west','source'];
@@ -28,7 +28,29 @@ function build(config){
   const conditionLabels={peopleExposed:'Någon drabbad behöver fortfarande befrias',pressureActive:'Förbannelsen kan fortfarande spridas',informationKnown:'Gruppen har funnit ett säkert spår till källan',sourceStopped:'Det ursprungliga föremålet är avskärmat eller tystat',sourceAccessible:'Gruppen kan nå föremålet utan att avbrytas',remedyHeld:'Det som behövs för riten har hämtats',remedyKnown:'Gruppen vet hur riten ska genomföras',havenSecured:'Skyddsplatsen är fri från förbannelsen och inga kända smittvägar når dit',everAffected:'Skyddsplatsen har tidigare drabbats'};
   keys.forEach((key,i)=>{initialConditions['affected'+i]=context.initial.includes(i);initialConditions['cleared'+i]=false;conditionLabels['affected'+i]='Förbannelsen finns [site.'+key+'.at]';conditionLabels['cleared'+i]='Platsen har befriats [site.'+key+'.at]';});
   context.planned.forEach(([a,b],i)=>{initialConditions['link'+i]=true;conditionLabels['link'+i]='Smittvägen från '+siteRef(a)+' till '+siteRef(b)+' är fortfarande öppen';});
-  const locations=keys.map((key,i)=>({key,name:key==='entry'?'Byn':key==='origin'?'Graven':key==='source'?'Skyddsplatsen':'Gården',function:i===0?'Föremålet som håller förbannelsen vid liv':i===4?'Människorna som ännu kan skyddas':'Människor och spår efter förbannelsen',see:i===1?effect.seen+' '+effect.mark:i===0?carrier.source:i===4?'Här har de som ännu inte drabbats sökt skydd. '+carrier.next:'Människor färdas mellan gårdarna. Här har ingen ännu visat tecken på förbannelsen.',do:i===0?carrier.stop:i===4?'Möt dem som sökt skydd och håll det som smittar borta från gården.':carrier.traceAction??carrier.trail,resistance:i===0?obstacle:'Låt gruppen upptäcka hur det smittar innan någon riskerar att drabbas.',gain:i===0?secret:i===1?known:carrier.trail,change:'Platsen kan befrias genom den funna riten. Redan öppna smittvägar kan föra hit förbannelsen på nytt.',physical:'',npcSlots:i===1?['guide']:i===0?['opponent',...(pressure.extraActor?['ally']:[])]:[]}));
+  const localRoute=(i)=>{
+    const incoming=context.planned.filter(([,to])=>to===i).map(([from])=>siteRef(from));
+    const outgoing=context.planned.filter(([from])=>from===i).map(([,to])=>siteRef(to));
+    const join=items=>items.length>1?items.slice(0,-1).join(', ')+' och '+items.at(-1):items[0];
+    const arrival=incoming.length?`hit från ${join(incoming)}`:'hit utan en känd föregående förbindelse';
+    const continuation=outgoing.length?`vidare mot ${join(outgoing)}`:'inte vidare längs någon känd förbindelse';
+    return {
+      see:`Vid ${siteRef(i)} går en känd spridningsväg ${arrival} och ${continuation}. ${carrier.trail}`,
+      do:`Följ spåret ${arrival} genom ${siteRef(i)} och jämför med ${outgoing.length?`fortsättningen mot ${join(outgoing)}`:'var påverkan tar slut här'}. Kontrollera om samma överföring faktiskt sker.`,
+      gain:`Vid ${siteRef(i)}: ${carrier.trail} Spår hit från ${join(incoming.length?incoming:[siteRef(i)])}.`
+    };
+  };
+  const edition9=spreadFamily(config.catalog).edition===9;
+  const locations=keys.map((key,i)=>{
+    const route=edition9&&(i===2||i===3)?localRoute(i):null;
+    return {key,name:key==='entry'?'Byn':key==='origin'?'Graven':key==='source'?'Skyddsplatsen':'Gården',
+      function:i===0?'Föremålet som håller förbannelsen vid liv':i===4?'Människorna som ännu kan skyddas':'Människor och spår efter förbannelsen',
+      see:route?.see??(i===1?effect.seen+' '+effect.mark:i===0?carrier.source:i===4?'Här har de som ännu inte drabbats sökt skydd. '+carrier.next:'Människor färdas mellan gårdarna. Här har ingen ännu visat tecken på förbannelsen.'),
+      do:i===0?carrier.stop:i===4?'Möt dem som sökt skydd och håll det som smittar borta från gården.':route?.do??(carrier.traceAction??carrier.trail),
+      resistance:i===0?obstacle:'Låt gruppen upptäcka hur det smittar innan någon riskerar att drabbas.',
+      gain:i===0?secret:i===1?known:route?.gain??carrier.trail,change:'Platsen kan befrias genom den funna riten. Redan öppna smittvägar kan föra hit förbannelsen på nytt.',
+      physical:'',npcSlots:i===1?['guide']:i===0?['opponent',...(pressure.extraActor?['ally']:[])]:[]};
+  });
   locations.sort((a,b)=>a.key==='entry'?-1:b.key==='entry'?1:0);
   locations.push({key:'reserve',name:'Ritens redskap',function:'Det som kan bryta förbannelsen',see:remedy.lead,do:remedy.get,resistance:'Undersök vägen till fyndet och säkra återvägen innan det hämtas.',gain:remedy.rite,change:'När föremålet är hämtat och riten förstådd går det att hjälpa de drabbade.',physical:'',npcSlots:['witness']});
   const approaches=[

@@ -29,3 +29,23 @@ De sju övriga fallen behåller tydliga mål och olika former av motstånd. Det
 låga språkfyndet i räddning kvarstår: formuleringen ”håller fången i
 Borgspillran” har otydlig syftning. Det är en fristående, versionshanterad
 språkändring och ingick inte i denna kodändring.
+
+## Uppföljande sanitycheck · 1 december 2026
+
+Ny körning: 99 genereringar över nio familjer, nio reproducerbarhetskontroller,
+inga automatiska fynd; `npm test` passerade 244/244.
+
+- **Spridning · medel, bekräftat:** `web-baseline-spread-1` återanvänder samma
+  spårningshandling i Älvstad, Lindbrunnen och Källhuset. Mellanplatserna får
+  också samma generiska lägesbeskrivning. Grundorsaken är platsmallen i
+  `dist/spread-engine.js`, som återanvänder `carrier.traceAction` och samma
+  `see`-text för alla mellanliggande noder. Acceptanskriterium: varje plats
+  tillför en egen iakttagelse eller följd och visar en relevant handling där;
+  redan använd spårning ska inte presenteras som ett nytt platsval.
+- **Expedition · medel, risk kvarstår:** urvalet har flera sätt att ta sig in
+  och ut, men rumsföljden kretsar fortfarande kring åtkomst, ljusverket och
+  återvägen. Jämför fler frön innan det avgörs om alternativen ändrar beslut
+  mellan rum eller främst erbjuder olika sätt att klara samma följd.
+
+Fullständiga resultat från uppföljningen finns i
+`../2026-12-01-edition12-followup/`.

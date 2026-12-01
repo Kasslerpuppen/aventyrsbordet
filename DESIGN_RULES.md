@@ -20,8 +20,10 @@ kontrakt. De ska kunna omprövas uttryckligen när återkommande fel motiverar d
   handlingar uttryckligen i en aktiv scen; bevara senare förändringar när ett
   äldre utfall återtas. Bevara samtycke, löften, skador och resursmängder.
 - Bevara sparade äventyrs utgåva, fakta, identiteter, egna texter och historia.
-  Publicerade kompilatorer 1–11 är kontrakt; språkändringar får inte tyst skriva
-  om dem. Spelade äventyr får nya varianter vid omgenerering.
+  Publicerade kompilatorer 1–11 är kontrakt; versionsmärk nytt innehåll och låt
+  gamla katalogögonblicksbilder fortsätta kompilera oförändrat. Språkändringar
+  får inte tyst skriva om sparade utfall. Spelade äventyr får nya varianter vid
+  omgenerering.
 - Skriv idiomatisk svenska och konkret fysisk handling. Användarens exempel
   visar normalt en princip eller önskad bredd, inte en beställning på en mall.
 - Gröna tester bevisar inte berättelsekvalitet. Läs ett begränsat, stratifierat

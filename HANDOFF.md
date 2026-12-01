@@ -9,8 +9,8 @@ Site: `appgprj_6b0c3a7e610081919b08c0f7b95af3bd`.
 URL: https://aventyrsklubben.gullers-kspe-8861.chatgpt.site
 Checkout vid överlämning: `/workspace/sites/aventyrsklubben/.sites-checkout`.
 Öppna senaste repositorykälla via Site-arbetsflödet om checkout saknas.
-Funktionell kod senast verifierad: `de0f38c9a7d734243291bfc28340e301ebded40b`.
-Nya genereringar väljer router 12; äldre kompilatorer och sparade äventyr bevaras.
+Funktionsbas före router 13: `de0f38c9a7d734243291bfc28340e301ebded40b`.
+Nya genereringar väljer router 13; äldre kompilatorer och sparade äventyr bevaras.
 
 ## Läs bara det som behövs
 
@@ -35,17 +35,19 @@ Om återkommande problem visar arkitekturbrister får designen omprövas uttryck
 
 ## Verifierat nuläge
 
-244/244 tester passerade. Router 12-baslinje: 99 genereringar, nio
+248/248 tester passerade. Router 13-baslinje: 99 genereringar, nio
 reproducerbarhetskontroller och inga automatiska fynd. 90 struktursignaturer
 bevisar inte 90 märkbart olika äventyr. Nio berättelsefall granskades fokuserat.
-Se `docs/baseline/2026-12-01-edition12/`; ingen manuell browser-QA har gjorts.
+Se `docs/baseline/2026-12-01-edition13/`; ingen manuell browser-QA har gjorts.
+Router 13 ger mellanplatser i aktuell spridning platsbundna spårhandlingar; den
+äldre router 12-versionen och utgåva 8 är bevarade.
 
 ## Nästa avgränsade arbete
 
-Ändringarna av scenblock och reservväg är genomförda och versionshanterade. Nästa
-större fråga är expeditionens återkommande rum/upplägg. Lågprioriterad syftning i
-räddningsfallet kvarstår som separat språkändring. Ingen kod har överförts till
-Vilda äventyr.
+Ändringarna av scenblock, reservväg och spridningens platsbundna spårning är
+versionshanterade. Nästa större fråga är expeditionens rum över fler frön.
+Lågprioriterad syftning i räddningsfallet kvarstår som separat språkändring.
+Ingen kod har överförts till Vilda äventyr.
 
 Kör från repositoryts rot:
 

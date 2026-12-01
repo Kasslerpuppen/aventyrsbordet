@@ -1,6 +1,6 @@
 import {spreadCatalog} from './spread-content.js';
 import {seededRandom} from './random.js';
-export const spreadFamily=catalog=>catalog?.id==='spread'&&catalog.edition===8?catalog:spreadCatalog;
+export const spreadFamily=catalog=>catalog?.id==='spread'&&[8,9].includes(catalog.edition)?catalog:spreadCatalog;
 export const spreadValues=c=>Object.fromEntries(c.catalog.axes.map(a=>[a.key,a.options.find(x=>x.id===c[a.key])]));
 const fixed=x=>typeof x==='string'&&x&&x!=='Slumpa';
 export function supportsSpreadValues(v){
@@ -14,7 +14,7 @@ export function* spreadRows(options={}){
   yield* visit(0,{},{});
 }
 export const supportsSpread=options=>!spreadRows(options).next().done;
-export const spreadFingerprint=c=>['v3.8','spread',...spreadFamily(c.catalog).axes.map(a=>c[a.key])].join('|');
+export const spreadFingerprint=c=>[spreadFamily(c.catalog).edition===9?'v3.9':'v3.8','spread',...spreadFamily(c.catalog).axes.map(a=>c[a.key])].join('|');
 export function chooseSpread(options={},history=[]){
   const catalog=spreadFamily(options.catalog);if(catalog.axes.length!==7||new Set(catalog.axes.map(a=>a.key)).size!==7||catalog.axes.some(a=>!a.options.length||a.options.length>40))throw Error('Välj sju giltiga byggdelar.');
   const seed=String(options.seed??crypto.randomUUID()).trim();if(!seed||seed.length>120)throw Error('Fröet behöver 1–120 tecken.');

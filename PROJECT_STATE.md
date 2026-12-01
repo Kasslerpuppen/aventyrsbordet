@@ -1,37 +1,40 @@
 # Projektstatus · Äventyrsklubben, webbversionen
 
-Funktionell router 12: `de0f38c9a7d734243291bfc28340e301ebded40b`.
+Aktuell router 13 bygger på funktionsbasen
+`de0f38c9a7d734243291bfc28340e301ebded40b`.
 
 ## Källa och avgränsning
 
-Entré: `dist/index.html` / `dist/app.js`; aktuell router `adventure-edition12.js`.
-Router 12 ger återhämtning och försvar ny, versionsmärkt katalogtext. Äldre
-router 11 och katalogutgåva 9 är oförändrade. Webbversionen hålls separat från
-Vilda äventyr.
+Entré: `dist/index.html` / `dist/app.js`; aktuell router `adventure-edition13.js`.
+Router 13 ger aktuell spridning katalogutgåva 9 med lokala spår per förbindelse.
+Spridningens kompilator 8 och äldre katalogögonblicksbilder bevaras. Router 12
+fortsätter ge återhämtning och försvar versionsmärkt katalogtext. Webbversionen
+hålls separat från Vilda äventyr.
 
 ## Senast verifierat · 1 december 2026
 
-- 244/244 tester passerade.
-- 99 genereringar: 90 konfigurationer och nio reproducerbarhetskontroller.
+- 248/248 tester passerade.
+- Router 13-baslinje: 99 genereringar, 90 konfigurationer och nio
+  reproducerbarhetskontroller.
 - Alla åtta aktuella familjer samt äldre spridning, fyra miljöer, tre speltoner,
   tre farligheter och två längder ingår. Ingen fullständig korsprodukt.
 - Inga automatiska fynd. NPC-namn varierade i nio jämförbara grupper.
 - 90 struktursignaturer är proxyer, inte bevis på semantiskt unika äventyr.
 - Nio faktiska fall granskades fokuserat. Ingen manuell browser-QA denna omgång.
 
-Verifiering och underlag: `docs/baseline/2026-12-01-edition12/`. Den tidigare
-router 11-baslinjen är bevarad i `docs/baseline/2026-12-01/`.
+Verifiering och underlag: `docs/baseline/2026-12-01-edition13/`. Router 12-
+och router 11-baslinjerna är bevarade i sina tidigare kataloger.
 
 ## Återanvändning
 
 Läs denna fil först. Se `ARCHITECTURE.md` och `DESIGN_RULES.md` för relevant del.
 Adapter: `scripts/engine-adapter.mjs`; körning: `scripts/baseline.mjs`.
-Resultat och berättelsegranskning: `docs/baseline/2026-12-01-edition12/`.
+Resultat och berättelsegranskning: `docs/baseline/2026-12-01-edition13/`.
 
 ## Nästa steg
 
-1. Undersök återkommande rum/upplägg i expeditionen som nästa större
-   variationsfråga. Bevara samtliga äldre kompilatorer och sparade utfall.
+1. Fortsätt jämföra expeditionens rumsföljd över fler frön; avgör om valen
+   förändrar beslut mellan rum eller mest är olika metoder för samma uppgift.
 2. Kvarstående lågprioriterad språkfråga: räddningsstartens syftning i
    `web-baseline-rescue-1`; hantera separat i ny utgåva.
 3. Ingen kodöverföring till Vilda äventyr utan uttryckligt godkännande.

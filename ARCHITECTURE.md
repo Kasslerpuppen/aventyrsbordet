@@ -11,7 +11,7 @@ eller paketinstallation krävs. Detta är inte HTML-grenen Vilda äventyr.
 | UI | `app.js`: generatorformulär, editorer, kampanj och lokal lagring. |
 | Generering | `model.js`: `generateSituationAdventure(options, history)` ger `{adventure,npcs,places}`. |
 | Val | `causal-engine.js` / `modular-engine.js`: `chooseConfiguration`, utgåvedispatch och `compileSituation`. |
-| Aktuell router | `adventure-edition12.js`: återförande och försvar får versionerad katalogtext; övriga går via edition 11. Expedition 11; konflikt, hot och beroende 9; räddning 7; spridning 8. Explicit äldre spridning använder 6. |
+| Aktuell router | `adventure-edition13.js`: aktuell spridning får katalogutgåva 9; utgåva 8 fortsätter kompilera sparat innehåll. Återförande/försvar använder utgåva 12-text; övriga går via router 12. Expedition 11; konflikt, hot och beroende 9; räddning 7; äldre spridning 6. |
 | Innehåll och regler | Familjernas `*-content.js` och `*-rules.js`: oberoende delar, behov/förmågor, frön och kompatibilitet. |
 | Kompilering | `review-engine.js` kompilerar katalogutgåvorna 9 och 12 utan att ändra äldre sparade kataloger; `rescue-engine.js`, `spread-engine.js`, `expedition11-engine.js`: fakta, funktionella roller, scener, handlingar, villkor och följder. |
 | Sen gestaltning | Familjernas `*-world.js`, gemensamma `blueprint-world.js` och befintlig NPC-generator i `model.js`: kompatibla identiteter och platskort efter handlingens krav. |
