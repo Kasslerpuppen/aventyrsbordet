@@ -9,6 +9,7 @@ import {generatePlaceStaff,staffCatalog} from '../dist/place-staff.js';
 import {seededRandom} from '../dist/random.js';
 const pick=seed=>{const r=seededRandom(seed);return xs=>xs[Math.floor(r()*xs.length)];};
 const withoutId=({id,...npc})=>npc;
+const withoutPlaceIds=items=>items.map(({id,...item})=>item);
 const json=JSON.stringify;
 function loadHTML(file){const source=readFileSync(new URL(file,import.meta.url),'utf8').match(/<script id="engine">([\s\S]*?)<\/script>/)[1];const mod={exports:{}};runInNewContext(source,{module:mod});return mod.exports;}
 const old=loadHTML('./fixtures/place-0.2.html');
@@ -50,17 +51,23 @@ test('standalone workplace duties, identities and complete fields',()=>{
   }
   console.log('standalone combinations:',count);
 });
-test('hierarchy, economy and staff counts unchanged from 0.2; expansion order independent',()=>{
+test('hierarchy and staff remain compatible with 0.2; city districts do not generate farms',()=>{
   let worlds=0,people=0,places=0,travelInns=0,farmInns=0;
   for(let i=0;i<20;i++)for(const type of ['village','city'])for(const size of sizes)for(const setting of settings){
     const seed='test-'+i,opts={type,size,setting},e=E.create(seed,opts),f=old.create(seed,opts),g=E.create(seed,opts);const all=[];
     const traverse=n=>{all.push(n);for(const x of e.children(n))traverse(x);};traverse(e.root);
     const ids=new Set(all.map(x=>x.id));assert.equal(ids.size,all.length);const npcIds=new Set();
     for(const n of [...all].reverse()){
-      assert.equal(json(e.children(n)),json(f.children(n)));assert.equal(json(e.economy(n)),json(f.economy(n)));assert.equal(json(e.links(n)),json(f.links(n)));assert.equal(json(e.staff(n)),json(g.staff(n)));
+      const currentChildren=e.children(n),legacyChildren=f.children(n);
+      if(type==='city'&&n.type==='district'){assert.equal(json(withoutPlaceIds(currentChildren.filter(x=>x.type!=='farm'))),json(withoutPlaceIds(legacyChildren.filter(x=>x.type!=='farm'))));assert.equal(currentChildren.filter(x=>x.type==='farm').length,0);}
+      else assert.equal(json(currentChildren),json(legacyChildren));
+      const currentEconomy=e.economy(n),legacyEconomy=f.economy(n);
+      if(type==='city'&&(n.type==='city'||n.type==='district')){assert.equal(currentEconomy.travel,legacyEconomy.travel);assert.ok(currentEconomy.workers<=legacyEconomy.workers);}
+      else assert.equal(json(currentEconomy),json(legacyEconomy));
+      assert.equal(json(e.links(n).map(x=>x.good)),json(f.links(n).map(x=>x.good)));assert.equal(json(e.staff(n)),json(g.staff(n)));
       if(n.type==='city')assert.equal(e.children(n).reduce((a,x)=>a+x.population,0),n.population);
       if(n.type==='district'||n.type==='village')assert.ok(e.economy(n).workers<=Math.floor(n.population*.45));
-      for(const l of e.links(n))if(l.supplierId){assert.ok(ids.has(l.supplierId));assert.notEqual(l.supplierId,n.id);}
+      for(const l of e.links(n)){if(l.supplierId){assert.ok(ids.has(l.supplierId));assert.notEqual(l.supplierId,n.id);const supplier=all.find(x=>x.id===l.supplierId);assert.equal(l.supplier,supplier.name);}else assert.equal(l.supplier,'Omgivande bygd eller extern handel');assert.ok(!l.supplier.includes('root/'));}
       const staff=e.staff(n);assert.equal(staff.length,f.staff(n).length);assert.equal(new Set(staff.map(x=>x.name.toLocaleLowerCase('sv-SE'))).size,staff.length);
       for(const p of staff){assert.equal(p.profession,staffCatalog[n.type][p.roleLabel].name);assert.equal(p.placeId,n.id);assert.ok(!npcIds.has(p.id));npcIds.add(p.id);people++;}
     }
@@ -68,6 +75,14 @@ test('hierarchy, economy and staff counts unchanged from 0.2; expansion order in
     places+=all.length;worlds++;
   }
   assert.ok(travelInns>farmInns);console.log(json({worlds,places,people,travelInns,farmInns}));
+});
+test('city districts source farm goods from the surrounding region, not internal farms',()=>{
+  for(let i=0;i<10;i++)for(const size of sizes)for(const setting of settings){
+    const e=E.create('city-supply-'+i,{type:'city',size,setting}),nodes=[];
+    const walk=n=>{nodes.push(n);for(const child of e.children(n))walk(child);};walk(e.root);
+    assert.equal(nodes.filter(n=>n.type==='farm').length,0);
+    for(const n of nodes)for(const link of e.links(n))if(link.good==='livsmedel')assert.equal(link.supplier,'Omgivande bygd eller extern handel');
+  }
 });
 test('workplace offers, needs and capacities cover every business and setting',()=>{
   for(const type of Object.keys(staffCatalog)){

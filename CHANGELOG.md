@@ -5,4 +5,5 @@
 - 0.3: ursprunglig NPC-logik som egen modul; utbyggbar katalog och strikt yrke, arbetsplats, uppgifter, lokala villkor och stabila identiteter. Återanvändning av namn och personlighet. Kompatibilitetstest och offlinebygge. Separat gren.
 - 0.4: webbmodellens NPC- och rollgenerering delegerar till den fristående modulen; standardkatalog, exportformat och start-NPC-data bevaras. Hela testsviten passerar.
 - 0.5: verksamheter får tjänster, resurser, insatsbehov och kapacitetsbeskrivningar för tre storlekar. Lokal kontext visas i gränssnittet; äldre ekonomi-, leverantörs- och personalutdata bevaras.
+- 0.6: leverantörstexter visar namn utan interna plats-ID:n. Stadens stadsdelar får inte längre gårdar; jordbruksvaror kommer från omgivande bygd eller extern handel.
 

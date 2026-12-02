@@ -1,4 +1,4 @@
-# Platsgeneratorns kontrakt 0.4
+# Platsgeneratorns kontrakt 0.6
 
 - `PlaceEngine.create(seed,{type,size,setting},npc=generatePlaceStaff)` behåller 0.2:s modell. `children`, `economy`, `links`, `staff` och root utgör plats-API:t. Plats-ID:n är lokala sökvägar, NPC-ID:n innehåller seed, rotval och lokal personalplats. Identitet stabil vid samma inställningar/seed/version; ändring av rotval ger ny värld. Namn hålls unika inom verksamheten, inte globalt.
 - `generateNPC(options)`: befintliga fält och defaultkatalog; `catalog` med profiler `{name,tags,goal}`, `strictProfession` för obligatoriskt exakt yrke, `pick`, `id`, `secrets`, `work` (placeId, workplace, workplaceType, workplaceSize, setting, roleLabel, duties). Inga nya fält i äldre anrop utan work. `generateRoleNPC` använder samma personlogik och befintligt rollkontrakt. `looks`/`portrayals` exporteras för äldre startdata.
@@ -7,5 +7,5 @@
 
 `dist/model.js` importerar och återexporterar `generateNPC`, `generateRoleNPC` och `professionNames` från `dist/npc-generator.js`. Den återanvänder `looks` och `portrayals` från samma modul för sin förskapade start-NPC. Modellens tidigare dubblerade NPC-funktioner och yrkeskatalog är borttagna; standardkatalog, namngenerering och äldre anropsformat bevaras. `tests/generators.test.js` låser att modellens export är samma funktion som den delade modulen.
 
-`PlaceEngine.operations(node)` ger en separat, ytlig arbetsprofil för verksamheter: tjänster, tillhandahållna resurser, insatsbehov, personalantal, kapacitetsbeskrivning och lokal kontext. Den returnerar `null` för platser utan verksamhetsprofil. Profilen är beskrivande och ändrar inte 0.2:s `children`, `economy`, `links` eller personalidentiteter; den modellerar inga varuflöden eller lagerbalanser.
+`PlaceEngine.operations(node)` ger en separat, ytlig arbetsprofil för verksamheter: tjänster, tillhandahållna resurser, insatsbehov, personalantal, kapacitetsbeskrivning och lokal kontext. Den returnerar `null` för platser utan verksamhetsprofil och modellerar inga varuflöden eller lagerbalanser. Stadsdelar genererar inte gårdar; livsmedel utan lokal leverantör kommer från omgivande bygd eller extern handel. I `links`, är `supplierId` den interna referensen och `supplier` endast det läsbara namnet.
 

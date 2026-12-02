@@ -57,3 +57,15 @@ ok 5 - offline HTML bundle produces same data as ESM source
 # operations coverage: 8 verksamhetstyper x 3 storlekar x 4 lägen = 96 kombinationer
 # UI browser verification: not run; no local Site/server started
 
+# Platsgenerator 0.6: läsbara leverantörsnamn och stad utan gårdar i stadsdelar
+# Bas: 3bc7a5c5ef76d06f9ee06d28d3402eb4217bfc82
+# node scripts/build-place.mjs: passed
+# node --test tests/place-npc.test.js: 7 passed, 0 failed
+# legacy comparison calls: 1050
+# standalone combinations: 1920
+# worlds: 480; places: 33959; people: 69380
+# operations coverage: 8 verksamhetstyper x 3 storlekar x 4 lägen = 96 kombinationer
+# city coverage: 10 seeds x 3 storlekar x 4 lägen = 120 konfigurationer; 0 gårdar
+# supplier text: only place name or external-source label; IDs remain in supplierId
+# UI browser verification: not run; no local Site/server started
+
