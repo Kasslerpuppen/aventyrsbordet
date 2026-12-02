@@ -1,8 +1,8 @@
 import {labEnvironments,labResistances} from './axis-lab-content.js';
 
-// Geography supplies usable places and routes; it contains no disappearance.
+// Geography supplies usable places and routes; scenario facts live separately.
 const geography=[
-  {id:'canal',wildLabel:'De dränkta ruinerna',proseNames:{entry:'den brustna kajen',outlook:'lotsens utsikt',refuge:'det sjunkna klockrummet',safe:'den höga kajen',passage:'vattenporten'},entry:'Den brustna kajen',outlook:'Lotsens utsikt',refuge:'Det sjunkna klockrummet',safe:'Den höga kajen',
+  {id:'canal',wildLabel:'De dränkta ruinerna',proseNames:{entry:'den brustna kajen',outlook:'lotsens utsikt',refuge:'det sjunkna klockrummet',safe:'den höga kajen',passage:'vattenporten'},entry:'Den brustna kajen',outlook:'Lotsens utsikt',refuge:'Det sjunkna klockrummet',safe:'Den höga kajen',phenomenonAnchor:'den svartpolerade stenen vid den yttre bryggan',
     landscape:'Svart vatten står mellan husgavlarna. En smal led löper mellan de sjunkna taken till ett klocktorn med en torr övervåning.',
     entryView:'{{trailEntry}} En låg roddbåt med två åror ligger vid den höga delen av kajen.',
     trace:'{{trailFollow}} {{mediumEvidence}}',
@@ -18,7 +18,7 @@ const geography=[
     protectRoute:'Dra båten genom bakrännan i lä av den höga muren. Fäst ledlinor där strömmen går över de sjunkna taken.',
     protectionCost:'Två rep binds till trappan och båten. En person behöver stanna i båten under överföringen.',routeCost:'En person måste vada först med säkerhetslina. Gruppen riskerar att tappa utrustning i det svarta vattnet.',
     proofJourney:'Från tornfönstret kan ett bud ropa till utsikten. Därifrån går en skyddad stig till {{entry}}.'},
-  {id:'road',wildLabel:'Den övergivna landsvägen',proseNames:{entry:'den övervuxna vägstenen',outlook:'kolarnas höjd',refuge:'den övergivna kvarnen',safe:'kolarnas raststuga',passage:'kvarnbron'},entry:'Den övervuxna vägstenen',outlook:'Kolarnas höjd',refuge:'Den övergivna kvarnen',safe:'Kolarnas raststuga',
+  {id:'road',wildLabel:'Den övergivna landsvägen',proseNames:{entry:'den övervuxna vägstenen',outlook:'kolarnas höjd',refuge:'den övergivna kvarnen',safe:'kolarnas raststuga',passage:'kvarnbron'},entry:'Den övervuxna vägstenen',outlook:'Kolarnas höjd',refuge:'Den övergivna kvarnen',safe:'Kolarnas raststuga',phenomenonAnchor:'den svartpolerade stenen vid kvarnbron',
     landscape:'Landsvägen böjer av genom tät skog. Bakom en igenvuxen bäckfåra står en kvarn utan hjul, med fönster som vetter mot en kal höjd.',
     entryView:'{{trailEntry}} Någon har nyligen pressat sig igenom slånbuskarna vid vägstenen.',
     trace:'{{trailFollow}} {{mediumEvidence}}',
@@ -34,7 +34,7 @@ const geography=[
     protectRoute:'Följ den höga skogskanten till kvarngaveln och säkra klättringen med en lina. Gruppen behöver inte gå över den översvämmade bron.',
     protectionCost:'Ett långt rep lämnas vid luckan. En person behöver hjälpa till vid nedfirningen.',routeCost:'Röj taggbuskarna vid gaveln och lämna en ledlina. Arbetet hörs in i kvarnen.',
     proofJourney:'Ett bud kan följa den höga stigen från kvarngaveln till {{entry}}, utan att gå över bron.'},
-  {id:'mountain',wildLabel:'Bergspasset',proseNames:{entry:'den spruckna milstenen',outlook:'herdens utsikt',refuge:'det övergivna vakttornet',safe:'herdens stuga',passage:'tornets klipphylla'},entry:'Den spruckna milstenen',outlook:'Herdens utsikt',refuge:'Det övergivna vakttornet',safe:'Herdens stuga',
+  {id:'mountain',wildLabel:'Bergspasset',proseNames:{entry:'den spruckna milstenen',outlook:'herdens utsikt',refuge:'det övergivna vakttornet',safe:'herdens stuga',passage:'tornets klipphylla'},entry:'Den spruckna milstenen',outlook:'Herdens utsikt',refuge:'Det övergivna vakttornet',safe:'Herdens stuga',phenomenonAnchor:'den svartpolerade stenen på klipphyllan',
     landscape:'Vinden skrapar grus över passet. Ett vakttorn står på en avsats bortom ravinen; en smal hylla och en högre getstig leder dit.',
     entryView:'{{trailEntry}} En smal led lämnar passet och går mot ravinens kant.',
     trace:'{{trailFollow}} {{mediumEvidence}}',
@@ -116,6 +116,98 @@ export const missingPersonSkeleton={id:'missing_person',label:'En försvunnen pe
     {id:'find',label:'Ta sig in och hitta personen',site:'refuge',minutesFrom:'approachMinutes',requires:{routeKnown:true,aAccess:true,partnerWaiting:true},effects:{partnerWaiting:false,proofKnown:true},action:'Följ den öppna eller förberedda vägen till {{refuge}}. Undersök rummen och nå fram till {{target}}.',success:'{{target}} är hittad och vid liv. {{foundState}} Återfärden till {{safe}} återstår.',cost:'Den som går först behöver kunna dra sig tillbaka. {{alternateRisk}}'},
     {id:'return',label:'Hjälp personen tillbaka till säkerhet',site:'safe',minutesFrom:'returnMinutes',requires:{partnerWaiting:false,personFree:true,bAccess:true,peopleExposed:true},effects:{peopleExposed:false},action:'Låt {{target}} följa med av egen vilja. Hjälp personen längs den öppna eller förberedda återvägen till {{safe}} och lämna över till {{sibling}}.',success:'{{target}} är i säkerhet vid {{safe}}. Notera de föremål, löften och faror som gruppen lämnat efter sig.',cost:'En skadad eller utmattad person kan behöva bäras. Avdela hjälp i stället för att lämna personen ensam.'}
   ]
+};
+
+export const investigationSkeleton={
+  id:'investigation',
+  label:'Undersök ett fenomen',
+  start:'Sedan gårdagen leder stigen från {{entry}} tillbaka till samma plats, fast de som går den minns att de fortsatte framåt. {{witness}} ber gruppen ta reda på vad som sluter vägen innan fler försöker passera.',
+  goal:'Bekräfta vad som får vägen att sluta sig och bryt slingan.',
+  truth:'{{anchor}} har en polerad svart yta som fångar den fallande solens ljus. En ristad båge kastar tillbaka skenet mot stigen. När bågen träffar stigen viker vägen in i sig själv och för den som passerar tillbaka till {{entry}}. En tygskärm stoppar slingan under ett prov. Att täcka ytan eller vrida den ur riktning bryter den verksamma bindningen.',
+  initial:{
+    traceKnown:false,witnessClueKnown:false,patternSeen:false,ruleKnown:false,phenomenonStopped:false,
+    proofKnown:false,causeDanger:true,peopleExposed:true,partnerWaiting:false,routeKnown:false,
+    aAccess:true,bAccess:true,releaseAAllowed:true,workProtected:false,routeProtected:false,reliefDelivered:false,
+    resistanceActive:true
+  },
+  goals:{ruleKnown:true,phenomenonStopped:true},
+  actions:[
+    {id:'trace_loop',label:'Lämna ett märke och följ stigen',site:'entry',minutes:20,requires:{traceKnown:false,aAccess:true},effects:{traceKnown:true},
+      action:'Ritsa ett tydligt märke vid {{entry}} och låt en person följa stigen förbi {{anchor}} medan de andra följer tiden och riktningen. När vandraren kommer tillbaka kan ni jämföra märket och det som hänt under tiden.',
+      success:'Ni har sett att leden verkligen sluter sig. Orsaken är fortfarande okänd.',
+      cost:'Den som går först riskerar att skiljas från gruppen om de tappar synkontakten.'},
+    {id:'ask_witness',label:'Hör vad den återvändande vägfararen minns',site:'outlook',minutes:15,requires:{witnessClueKnown:false},effects:{witnessClueKnown:true},
+      action:'Be {{witness}} beskriva resan steg för steg och rita ut var solen och {{anchor}} syntes när stigen vände tillbaka.',
+      success:'Vägfararens minne pekar mot en skarp ljusreflex vid {{anchor}}. Det behöver prövas.',
+      cost:'Vittnet är rädd för att gå leden igen, men berättar vad som faktiskt hände.'},
+    {id:'watch_the_path',label:'Följ en vandring från utsikten',site:'outlook',minutes:20,requires:{patternSeen:false},effects:{patternSeen:true},
+      action:'Låt en person följa stigen medan resten håller uppsikt från {{outlook}}. Följ vandraren hela vägen förbi {{anchor}} och notera var hen åter syns.',
+      success:'Från höjden ser ni vandraren försvinna vid {{anchor}} och återkomma vid {{entry}} utan att ha vänt.',
+      cost:'Utsikten är exponerad. En annan iakttagare kan se gruppen lika tydligt.'},
+    {id:'test_reflection',label:'Prova om en skärm bryter slingan',site:'passage',minutes:20,requires:{traceKnown:true,aAccess:true,ruleKnown:false},effects:{ruleKnown:true,proofKnown:true},
+      action:'Skärma av {{anchor}} med tät väv medan en person går över den punkt där vägen brukar vika. Ta bort skärmen efter provet och upprepa samma sträcka.',
+      success:'Med ytan täckt går vandraren vidare. När skärmen tas bort sluts vägen igen. Ni har bekräftat vad som utlöser fenomenet.',
+      cost:'Den som håller skärmen måste stå nära den verksamma reflexen.'},
+    {id:'test_shadow',label:'Ändra ljusets vinkel under ett prov',site:'passage',minutes:20,requires:{witnessClueKnown:true,aAccess:true,ruleKnown:false},effects:{ruleKnown:true,proofKnown:true},
+      action:'Låt {{witness}} rikta en sköld mot {{anchor}} medan en annan person följer stigen. Flytta skölden stegvis och jämför var vägen sluter sig.',
+      success:'Slingan uppstår bara när den polerade ytan kastar sin reflex över stigen. Vittnets minne stämmer med det ni själva ser.',
+      cost:'Den som följer stigen behöver en medhjälpare som kan kalla tillbaka gruppen.'},
+    {id:'test_marker',label:'Jämför markören med återvägen',site:'passage',minutes:20,requires:{patternSeen:true,aAccess:true,ruleKnown:false},effects:{ruleKnown:true,proofKnown:true},
+      action:'Märk {{anchor}} tillfälligt och låt en person följa stigen medan ni vrider markören en liten bit. Se om vandraren återkommer på samma plats.',
+      success:'När markören vrids flyttar sig punkten där stigen sluter sig. Ni har bekräftat att reflexen styr slingan.',
+      cost:'Markören är tung och står nära en osäker kant.'},
+    {id:'cover_anchor',label:'Täck den polerade ytan',site:'refuge',minutes:20,requires:{ruleKnown:true,aAccess:true,phenomenonStopped:false},effects:{phenomenonStopped:true,causeDanger:true},
+      action:'Fäst en tät, matt väv över {{anchor}} och säkra kanterna så att vinden inte lyfter den.',
+      success:'Vägen går att färdas igen. Bindningen kan återkomma om täckningen lossnar.',
+      cost:'Täckningen behöver kontrolleras efter oväder och varje gång någon flyttar markören.'},
+    {id:'turn_anchor',label:'Vrid markören ur solens riktning',site:'refuge',minutes:30,requires:{ruleKnown:true,aAccess:true,phenomenonStopped:false},effects:{phenomenonStopped:true,causeDanger:false},
+      action:'Lossa markörens fästen och vrid den polerade ytan mot berget. Fäst den i det nya läget så att solstrålen inte längre träffar stigen.',
+      success:'Slingan har brutits. Markören kan stå kvar utan att styra vägen tillbaka.',
+      cost:'Den gamla riktningen var ristad som en vägvisare. Att ändra den kan kräva att ni förklarar beslutet för dem som vårdar platsen.'}
+  ]
+};
+
+export const investigationResistanceBindings={
+  profiteer:{
+    label:'En samlare bevakar markören',
+    role:'stensamlaren',
+    intro:'{{antagonist}} vill åt den polerade stenen och låter ingen undersöka den utan att först lova bort fyndet.',
+    signs:'Fyra medhjälpare står vid {{approach}}. De kan hindra gruppen från att nå {{anchor}}, men de vill helst slippa ett slagsmål.',
+    details:'Samlaren tänker ta stenen när vägen öppnas. Medhjälparna vill ha betalt och kan lämna uppdraget om de får en rimlig väg därifrån.',
+    event:{label:'Medhjälparna spärrar vägen till markören',text:'Två medhjälpare ställer sig vid {{approach}} och hindrar gruppen från att nå {{anchor}}.'},
+    reactions:['När slingan är bruten förlorar samlaren sitt övertag. Kravet på stenen kan finnas kvar.'],
+    actions:{
+      deal:{label:'Övertyga samlaren att släppa fram gruppen',site:'entry',action:'Tala med {{antagonist}} vid {{approach}}. Förhandla om vad gruppen får undersöka och vilka villkor som gäller för stenen.',success:'Medhjälparna släpper fram gruppen till {{anchor}}.',cost:'Ett löfte om stenen eller en annan eftergift behöver följas upp.'},
+      break_blockade:{label:'Ta sig förbi bevakningen',site:'entry',action:'Använd en omväg förbi {{approach}} eller få medhjälparna att lämna ställningen.',success:'Gruppen har en väg fram till {{anchor}}.',cost:'Ett öppet bråk kan skada någon eller göra återvägen svårare.'}
+    }
+  },
+  storm:{
+    label:'Stormen hotar leden och markören',
+    intro:'Stormen närmar sig. Gruppen behöver hinna undersöka slingan eller förbereda skyddade vägar in och ut.',
+    signs:'{{weatherSigns}}',
+    details:'Räkna tid för genomförda insatser. Vinden tilltar efter 30 minuter, den oskyddade arbetsplatsen utsätts efter 90 minuter och den vanliga vägen stängs efter 150 minuter.',
+    clock:[
+      {label:'Första vindstötarna',text:'Vinden tilltar. Leden är ännu öppen.'},
+      {label:'Arbetsplatsen utsätts',text:'{{workImpact}}',consequences:['Undersökningen måste avbrytas tills arbetsplatsen fått skydd.','Skyddet håller. Arbetet kan fortsätta.']},
+      {label:'Den vanliga vägen stängs',text:'{{routeImpact}}',consequences:['Gruppen behöver ordna en skyddad väg.','Den förberedda omvägen ligger i lä och går att använda.']}
+    ],
+    reactions:['Både arbetsplatsen och färdvägen är skyddade. Stormen fortsätter, men stoppar inte längre undersökningen.'],
+    actions:{
+      shelter_work:{label:'Skydda platsen där slingan undersöks',site:'refuge',action:'{{workProtection}}',success:'Arbetsplatsen är skyddad. Färdvägen behöver fortfarande säkras.',cost:'{{protectionCost}}'},
+      secure_route:{label:'Ordna en skyddad väg förbi slingan',site:'entry',action:'{{routeProtection}}',success:'En skyddad väg går förbi den farliga passagen. Arbetsplatsen behöver eget skydd.',cost:'{{routeCost}}'}
+    }
+  },
+  unrest:{
+    label:'En orolig skara vill förstöra markören',
+    intro:'Vägfararna fruktar att slingan ska fånga fler. En skara samlas vid {{entry}} och kräver att {{anchor}} slås sönder.',
+    signs:'{{witness}} vet att ingen har undersökt markören ordentligt. Flera i skaran håller redan verktyg och facklor.',
+    details:'Ett tydligt prov kan visa hur slingan fungerar. Skaran får ingen automatisk tidsgräns. Registrera ett ingripande först när det händer i spelet.',
+    event:{label:'Skaran spärrar återvägen',text:'Skaran ställer sig vid {{approach}} och vill inte släppa fram någon innan de fått se bevis.'},
+    reactions:['När slingan är bruten lugnar skaran sig. Skador på platsen och löften som redan getts finns kvar.'],
+    actions:{
+      relief_delivery:{label:'Visa skaran ett kontrollerat prov',site:'entry',action:'Visa hur skärmen bryter slingan och låt en vägfarare bekräfta vad som hände. Be skaran hjälpa till att hålla vägen fri.',success:'Skaran har sett provet och släpper fram gruppen. Markören är fortfarande orörd.',cost:'Vittnet utsätter sig för samma risk som gruppen.'}
+    }
+  }
 };
 
 // Bind the SAME resistance rules to a new domain. These are lexical/context

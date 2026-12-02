@@ -17,9 +17,9 @@
     <h1 id="lab-heading">Någon saknas.</h1>
     <p class="lead" id="lab-intro">Följ spåren in i ruinerna. Ta reda på vad som har hänt och hitta en väg hem. Kännetecken, spår och föremål väljs efter sina egenskaper.</p>
     <form id="wild-controls" class="controls">
-      <label>Grundhistoria<select aria-label="Grundhistoria" id="skeleton"><option value="missing_person">En försvunnen person</option><option value="dependency">Vattenförrådet · tidigare prov</option></select></label>
+      <label>Grundhistoria<select aria-label="Grundhistoria" id="skeleton"><option value="missing_person">En försvunnen person</option><option value="investigation">Undersök ett fenomen</option></select></label>
       <label>Miljö<select aria-label="Miljö" id="environment"></select></label>
-      <label>Orsak<select aria-label="Orsak" id="cause"></select></label>
+      <label data-search-only>Orsak<select aria-label="Orsak" id="cause"></select></label>
       <label>Motstånd<select aria-label="Motstånd" id="resistance"></select></label>
       <label data-search-only>Kännetecken<select aria-label="Kännetecken" id="identifier"></select></label>
       <label data-search-only>Spår<select aria-label="Spår" id="trail"></select></label>
@@ -37,7 +37,7 @@
       <div class="compare-head"><div><div class="eyebrow">Byt en axel i taget</div><h2 id="comparison-title">Samma försvinnande, olika äventyr</h2></div><button id="compare" type="button">Jämför varianter</button></div>
       <div id="comparison"></div>
     </section>
-    <footer class="bottom">Välj själv eller slumpa ett äventyr. Det tidigare vattenprovet finns under Grundhistoria. Vyerna visar förberedelser; insatser registreras när de genomförts i spelet.</footer>
+    <footer class="bottom">Välj själv eller slumpa ett äventyr. Vyerna visar förberedelser; insatser registreras när de genomförts i spelet.</footer>
   </main>
   <div id="toast" role="status" aria-live="polite"></div>
   <script type="module" src="wild-lab-app.js"></script>

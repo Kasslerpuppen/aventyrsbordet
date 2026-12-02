@@ -1,5 +1,21 @@
 # Ändringslogg – Vilda äventyr
 
+## 2026-12-02 – Ny undersökande grundhistoria
+
+- Tog bort vattenprovet från den valbara listan. Beroende- och transportmotorn
+  finns kvar som intern regression.
+- Lade till en grundhistoria där vägen sluter sig kring en markör. Gruppen kan
+  välja mellan tre fristående observationer, göra ett motsvarande kontrollerat
+  prov och bryta slingan genom att täcka eller vrida markören. Valen lämnar olika
+  risker efter sig.
+- Historien fungerar i tre miljöer och med de tre befintliga motstånden.
+- Verifiering: 191/191 källtester; adapterkörningen omfattade 2 684 genereringar,
+  54 reproducerbarhetskontroller, 216 förväntade avvisningar och 16 104
+  motorkontroller. Inga fel; källan var oförändrad.
+- Berättelseprov: åtta stratifierade fall granskade, med tre varianter av den nya
+  historien. Öppning, ledtrådar, provåtgärder och motstånd fungerar i de tre
+  miljöerna. Webbläsarprov av gränssnittet återstår.
+
 ## 2026-12-02 – Återskapa slumpade äventyr
 
 - Med **Återskapa från frö** räcker samma frö och grundhistoria för att

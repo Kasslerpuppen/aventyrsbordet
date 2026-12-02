@@ -44,7 +44,7 @@ export function presented(api,lab){
 
 export function inspect(api,lab){
   const errors=[],s=lab.adventure.situation,world=api.newAxisWorld(lab),before=canonical({lab,world});
-  const report=lab.cause?api.checkWildLab(lab):api.checkAxisLab(lab);
+  const report=lab.cause||lab.investigation?api.checkWildLab(lab):api.checkAxisLab(lab);
   if(!report.passed)errors.push('ENGINE_CHECK_FAILED');
   try{api.validateLabSituation(s);}catch{errors.push('SITUATION_CONTRACT');}
   if(![lab.seed,lab.adventure.hook,s.goal,s.story.id,s.fingerprint].every(x=>typeof x==='string'&&x.trim()))errors.push('REQUIRED_FIELD');
@@ -66,7 +66,7 @@ export function inspect(api,lab){
 export function configurations(api){
   const configs=[];
   for(const environment of api.wildEnvironments)for(const resistance of api.labResistances){
-    configs.push({skeleton:'dependency',environment:environment.id,resistance:resistance.id,first:'water_supply',second:'village_pump'});
+    configs.push({skeleton:'investigation',environment:environment.id,resistance:resistance.id});
     for(const cause of api.disappearanceCauses)configs.push({skeleton:'missing_person',environment:environment.id,cause:cause.id,resistance:resistance.id,identifier:'Slumpa',trail:'Slumpa',object:'Slumpa'});
   }
   return configs;
@@ -81,7 +81,7 @@ export async function runBaseline({html=defaultHTML,out=join(root,'baseline/cont
   const tooling={adapter:hash(readFileSync(fileURLToPath(import.meta.url))),audit:hash(readFileSync(join(root,'scripts/audit.py')))};
   const raw=join(out,'results.jsonl'),fd=openSync(raw,'w'),negativeFD=openSync(join(out,'rejections.jsonl'),'w');
   const coverage={story:new Set(),environment:new Set(),cause:new Set(),resistance:new Set(),identifier:new Set(),trail:new Set(),object:new Set()},samples=[],extraErrors=[],acceptedSeeds=new Set(),structureGroups=new Map();
-  const sampleKeys=new Set(['missing_person|shadow|mountain|profiteer','missing_person|echo|canal|storm','missing_person|collapse|road|unrest','missing_person|lost|mountain|storm','missing_person|hiding|canal|profiteer','dependency||canal|profiteer','dependency||road|storm','dependency||mountain|unrest']);
+  const sampleKeys=new Set(['missing_person|shadow|mountain|profiteer','missing_person|echo|canal|storm','missing_person|collapse|road|unrest','missing_person|lost|mountain|storm','missing_person|hiding|canal|profiteer','investigation||canal|profiteer','investigation||road|storm','investigation||mountain|unrest']);
   let runs=0,negatives=0,negativeFailures=0,engineChecks=0,manualRuns=0;
   const run=(seed,config)=>{
     let record={seed,config};runs++;acceptedSeeds.add(seed);

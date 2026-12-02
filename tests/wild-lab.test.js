@@ -1,11 +1,34 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {generateWildLab,compareWildLab,wildText,wildEnvironments,disappearanceCauses,newAxisWorld,axisActionEligibility,performAxisAction,advanceAxisResistance,labGoalReached,checkWildLab,recordWildOutcome,canCompleteWildLab,personIdentifiers,relevantObjects,searchTrails,wildComponentChoices} from '../dist/wild-lab-engine.js';
+import {generateWildLab,compareWildLab,compareInvestigationLab,wildText,wildEnvironments,disappearanceCauses,newAxisWorld,axisActionEligibility,performAxisAction,advanceAxisResistance,labGoalReached,checkWildLab,recordWildOutcome,canCompleteWildLab,personIdentifiers,relevantObjects,searchTrails,wildComponentChoices} from '../dist/wild-lab-engine.js';
 import {labResistances,generateAxisLab} from '../dist/axis-lab-engine.js';
 import {wildResistanceBindings} from '../dist/wild-lab-content.js';
 const clone=x=>structuredClone(x);
 const make=o=>generateWildLab({seed:'skugga-1',environment:'mountain',cause:'shadow',resistance:'profiteer',...o});
 const perform=(lab,ids,world=newAxisWorld(lab))=>ids.reduce((w,id)=>performAxisAction(lab,w,id),world);
+
+test('the investigation story tests a route loop before breaking it and preserves distinct consequences',()=>{
+  const rows=compareInvestigationLab({seed:'undersokning-1'});
+  assert.equal(rows.length,wildEnvironments.length*labResistances.length);
+  for(const lab of rows){
+    const s=lab.adventure.situation;
+    assert.equal(s.story.id,'investigation');assert.ok(checkWildLab(lab).passed);
+    for(const [clue,testId] of [['trace_loop','test_reflection'],['ask_witness','test_shadow'],['watch_the_path','test_marker']]){
+      let world=newAxisWorld(lab);
+      if(lab.resistance.id==='profiteer')world=perform(lab,['resistance-deal'],world);
+      world=perform(lab,[clue],world);
+      assert.equal(world.conditions.ruleKnown,false);
+      world=perform(lab,[testId],world);
+      assert.equal(world.conditions.ruleKnown,true);
+      assert.equal(world.conditions.proofKnown,true);
+      const covered=perform(lab,['cover_anchor'],world),turned=perform(lab,['turn_anchor'],world);
+      assert.equal(labGoalReached(lab,covered.conditions),true);
+      assert.equal(labGoalReached(lab,turned.conditions),true);
+      assert.equal(covered.conditions.causeDanger,true);
+      assert.equal(turned.conditions.causeDanger,false);
+    }
+  }
+});
 
 test('all structural bindings preserve the missing-person start, goal and people while independent axes change rules, places and opposition',()=>{
   const all=compareWildLab({seed:'skugga-1'});assert.equal(all.length,wildEnvironments.length*disappearanceCauses.length*labResistances.length);

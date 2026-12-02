@@ -21,6 +21,8 @@ test('a random adventure can be recreated from its seed and story after changing
     });
   }
   const get = id => elements.get(id);
+  assert.match(html,/value="investigation"/);
+  assert.doesNotMatch(html,/value="dependency"/);
   get('skeleton').value = 'missing_person';
   get('seed').value = 'skugga-1';
   t.mock.method(globalThis.crypto, 'getRandomValues', array => array.fill(12));
@@ -38,11 +40,11 @@ test('a random adventure can be recreated from its seed and story after changing
   const rendered = () => get('result').innerHTML;
   get('randomize').click();
   const seed = get('seed').value;
-  const story = seededRandom(seed + '-grundhistoria')() < .5 ? 'missing_person' : 'dependency';
+  const story = seededRandom(seed + '-grundhistoria')() < .5 ? 'missing_person' : 'investigation';
   assert.equal(get('skeleton').value, story);
   const original = rendered();
   get('seed').value = 'ett-annat-frö';
-  changeStory(story === 'dependency' ? 'missing_person' : 'dependency');
+  changeStory(story === 'investigation' ? 'missing_person' : 'investigation');
   changeStory(story);
   assert.notEqual(rendered(), original);
 
@@ -51,7 +53,7 @@ test('a random adventure can be recreated from its seed and story after changing
   get('recreate').click();
   assert.equal(rendered(), original);
 
-  for (const skeleton of ['missing_person', 'dependency']) {
+  for (const skeleton of ['missing_person', 'investigation']) {
     changeStory(skeleton);
     get('seed').value = ' återskapa-42 ';
     const expected = generateWildLab({seed: 'återskapa-42', skeleton});
