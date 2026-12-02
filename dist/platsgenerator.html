@@ -1,0 +1,242 @@
+<!doctype html><html lang="sv"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Platsgenerator – prototyp 0.3</title><style>body{font:16px system-ui;background:#f4f1e9;color:#292e29;max-width:900px;margin:32px auto;padding:0 18px}h1{font-family:Georgia}label{display:inline-grid;gap:6px;margin:8px}input,select,button{font:inherit;padding:9px;border:1px solid #aaa;border-radius:6px;background:white}button{background:#315c4d;color:white;cursor:pointer}details,article{background:white;border:1px solid #ddd6c9;border-radius:8px;padding:12px;margin:8px 0}summary{cursor:pointer;font-weight:600}small{color:#59645b}p{margin:8px 0}.variants{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px}</style><h1>Platsgenerator</h1><p>Fristående prototyp 0.3 · utforska samhällen, verksamheter och personal från Äventyrsklubbens NPC-generator.</p><label>Plats<select id="type"><option value="village">By</option><option value="city">Stad</option><option value="inn">Värdshus</option><option value="shop">Handelsbod</option><option value="smith">Smedja</option><option value="farm">Gård</option><option value="fish">Fiskbod</option><option value="mine">Gruvförråd</option><option value="bakery">Bageri</option><option value="warehouse">Magasin</option></select></label><label>Storlek<select id="size"><option value="1">Liten</option><option value="2" selected>Medel</option><option value="3">Stor</option></select></label><label>Läge<select id="setting"><option value="farm">Jordbruksbygd</option><option value="trade">Handelsväg</option><option value="coast">Kust</option><option value="mine">Gruvbygd</option></select></label><label>Seed<input id="seed" value="plats-1"></label><p><button id="go">Generera</button> <button id="compare">Jämför varianter</button> <button id="fresh">Ny seed</button></p><main id="out"></main><script id="engine">
+const Names=(()=>{
+
+// Original fantasy names. Each tradition has its own sounds and family forms.
+// The styles are inspiration for a campaign, not claims about official D&D lore.
+const words=s=>s.split('|');
+const tradition=(id,label,starts,ends,families,titles)=>({id,label,starts:words(starts),ends:words(ends),families:words(families),titles:words(titles)});
+const nameStyles=[
+  tradition('human','Människonamn','Al|Am|An|Bel|Da|Ed|El|Em|Er|Es|Id|Il|Jo|Kar|Le|Lin|Mar|Mi|Na|Nor|Ot|Ra|Ro|Sa|Si|Ta|Te|Tor|Ul|Vi','a|an|ar|da|el|en|er|ia|in|is|la|na|o|on|ra|ri|sa|va','Ask|Björk|Bäck|Ek|Falk|Gran|Hassel|Holm|Lind|Lund|Myr|Ravn|Sten|Sälg|Tistel|Vass|Vide|Vinter','den stilla|den röda|den sköna|den envisa|den fåordiga|den långväga|Repslagaren|Slaktardotter|Målarson|Kopparhand|Sjuvägar|Sömnlös'),
+  tradition('elf','Alviska namn','Ae|Ai|Al|Ara|Bel|Cael|Cele|Ela|Eli|Fael|Fera|Ili|Iri|Lae|Lia|Lue|Mae|Nael|Nim|Oli|Sael|Sha|Tha|Vael','a|ael|alas|an|ara|ath|elia|en|eth|iel|ien|ion|ira|is|ith|ora|riel|uin','Ael|Cele|Ela|Faer|Leth|Lora|Moon|Naer|Sila|Thal|Vael|Yl','Daggvandrare|Gryningsröst|Lövlyssnare|Månskådare|Senvår|Stjärnbärare|den återvända|den vintervakna'),
+  tradition('dwarf','Dvärgiska namn','Bal|Bar|Bel|Bof|Bor|Dag|Dar|Dor|Dra|Dur|Far|Gar|Gim|Grun|Hal|Har|Hild|Kar|Mor|Or|Thar|Tor|Ur|Val','a|ak|ar|dis|dur|gan|grim|i|ik|in|li|or|ra|rik|run|vi','Berg|Brons|Flint|Glim|Granit|Järn|Kisel|Koppar|Malm|Stål|Sten|Tenn','Bergsdotter|Stenson|Smedshand|Rostskägg|den tålmodiga|Edsbärare|Niohammare|Svartförkläde'),
+  tradition('orc','Orciska namn','Ag|Ark|Ash|Bor|Brak|Drog|Dur|Gar|Ghor|Gor|Grak|Gur|Hag|Kar|Kor|Krag|Lok|Mor|Naz|Or|Rag|Shag|Thar|Ur','a|ag|ak|ar|ash|at|ga|gor|ha|ik|ka|og|ra|rak|sha|uk','Ar|Brak|Dru|Ghar|Gor|Kra|Mog|Rag|Shar|Thur|Urg|Vrak','Brobyggare|Edsfast|Fjällvandrare|Gråfläta|Järnhand|Nattvakt|Sköldbärare|den sista|Stenröst|Stormdotter'),
+  tradition('halfling','Halvlingsnamn','Bel|Bil|Bo|Bri|Da|Del|Eli|Fen|Flo|Hal|Jo|Kel|Li|Lin|Lo|Mer|Mil|Nor|Per|Ro|Ros|Sam|Te|Wil','a|an|bo|da|din|do|el|en|i|in|la|lo|na|ra|ri|sa','Björnbär|Dill|Hassel|Honung|Klöver|Kruse|Lingon|Mandel|Rönn|Smör|Sol|Äppel','Bagardotter|Fjärrfot|Gästvän|Klockräknare|Långfrukost|Trevisor|den nyfikna|den välkomna'),
+  tradition('gnome','Gnomiska namn','Bim|Bip|Bod|Brim|Fizz|Fli|Fon|Gil|Glim|Igg|Jip|Kel|Lilli|Mim|Nim|Nip|Ori|Pim|Quil|Rim|Tink|Wim','a|bel|bin|bo|da|el|en|i|ik|in|ip|la|li|ra|rik|zin','Bärnsten|Fjäder|Glim|Glitter|Klock|Koppar|Kugge|Kvarts|Lins|Mässing|Nål|Skruv','Sjunde försöket|Ljusfångare|Snabbtänkt|den noggranna|Klick|Tick|Lillstorm|Tusenfrågor'),
+  tradition('goblin','Goblinska namn','Bik|Briz|Dik|Drik|Fiz|Gak|Gik|Grib|Izz|Jik|Kib|Klik|Krik|Lug|Mik|Nik|Pik|Rik|Snik|Tik|Vik|Zik','a|ak|ba|et|ga|i|ik|in|it|ka|ki|la|na|ra|ri|ut','Blek|Brons|Dagg|Glöd|Kork|Ljus|Läder|Mossa|Natt|Rep|Skiffer|Vass','Fyraknop|Kartläsare|Långöra|Låsvän|Nattbud|Sjuöre|Tunnelfot|den vaksamma'),
+  tradition('tiefling','Tieflingsnamn','Aki|Ama|Az|Dae|Dam|Eki|Ere|Ish|Ka|Kal|Le|Lil|Mal|Me|Na|Ne|Ori|Rav|Sa|Sha|Val|Ze','a|ah|an|ara|ash|ath|el|en|ia|iel|ira|is|ith|on|ra|za','Ask|Eben|Glas|Glöd|Karmosin|Koppar|Natt|Obsidian|Rök|Sot|Spegel|Svavel','Gryning|Hopp|Löfte|Minnet|Nåd|Sanning|Tålamod|Vägvisaren|den friköpta|den ljusa'),
+  tradition('dragonborn','Drakföddas namn','Ar|Bal|Bel|Dar|Dra|Gar|Hes|Khar|Kor|Kriv|Med|Nar|Nes|Per|Ras|Rho|Sar|Sha|Tor|Ver|Vor|Zar','a|aar|adan|ak|ar|ash|axis|esh|eth|ian|is|ith|or|ra|rix|ul','Akra|Balas|Daard|Draar|Heshi|Kalar|Khar|Nork|Shesh|Tarn|Vora|Yar','Eldväktare|Klanröst|Kopparfjäll|Molnrygg|Saltvinge|Stjärnöga|den edsvurna|den lyssnande'),
+  tradition('demon','Demoniska namn','Az|Bael|Draz|Ekh|Ghaz|Ish|Khar|Kraz|Mal|Maz|Nekh|Orz|Rhaz|Sha|Thaz|Urz|Vaz|Vhar|Xal|Xez|Yaz|Zhar','aal|akar|ath|az|ek|esh|gor|iel|ith|ok|oth|rak|raz|ul|uun|zeth','Azar|Bel|Draz|Ghaz|Khar|Mal|Nekh|Rhaz|Thar|Vhar|Xal|Zhar','Asklöftet|De sju rösterna|Den namnlösa|Edsätaren|Glödögat|Sista viskningen|Spegelbrottet|Tystnadens arvtagare')
+];
+const ancestryStyles={'Människa':'human','Alv':'elf','Dvärg':'dwarf','Orc':'orc','Halvorc':'orc','Halvling':'halfling','Gnom':'gnome','Goblin':'goblin','Tiefling':'tiefling','Drakfödd':'dragonborn','Demon':'demon'};
+const npcAncestries=Object.keys(ancestryStyles).filter(x=>!['Halvorc','Demon'].includes(x));
+const styleForAncestry=ancestry=>ancestryStyles[ancestry]??'human';
+const nameForms=['Blandat','Efternamn','Tillmäle','Bara förnamn'];
+const placeNameKinds=['Ort','Värdshus','Affär','Skog','Ruin','Berg','Vatten'];
+const placeStarts=words('Al|Ask|Björk|Bred|Brun|Dagg|Djup|Ek|Falk|Frost|Gran|Grå|Hassel|Hav|Hjort|Järn|Korp|Kvarn|Lind|Ljus|Malm|Myr|Mån|Norr|Rönn|Salt|Skiffer|Sol|Sten|Storm|Säv|Söder|Tistel|Torn|Vass|Vide|Vind|Vinter|Älv|Öster');
+const placeEnds={Ort:words('by|dal|fors|hamn|hed|hult|köping|lund|mark|näs|ryd|stad|torp|vad|vik|ås'),Skog:words('dungen|gläntan|lunden|marken|skogen|snåret'),Ruin:words('borgen|fästet|gården|hallen|tornet|valvet'),Berg:words('berget|branten|fjället|höjden|klippan|åsen'),Vatten:words('bäcken|fjärden|forsen|källan|sjön|strömmen')};
+const surnameEnds={human:words('berg|blad|bäck|dal|gren|holm|kvist|lund|mark|näs|vik|åker'),elf:words('driel|lian|neth|rien|thel|viel'),dwarf:words('hammare|hjärta|näve|sköld|städ|yx'),orc:words('gar|gash|grim|nak|ruk|thar'),halfling:words('blad|bulle|fot|gren|korg|steg'),gnome:words('hjul|knäpp|kugge|skimmer|spiral|verk'),goblin:words('blad|fot|krok|steg|tand|öra'),tiefling:words('brand|eld|hjärta|ljus|spegel|vind'),dragonborn:words('akas|daar|esh|naar|thas|vash'),demon:words('arax|ekhet|orath|uth|zahar|zeth')};
+const capital=s=>s.charAt(0).toLocaleUpperCase('sv-SE')+s.slice(1);
+function defaultPick(items){const v=new Uint32Array(1),limit=2**32-2**32%items.length;do{crypto.getRandomValues(v);}while(v[0]>=limit);return items[v[0]%items.length];}
+const join=(a,b)=>{const last=a.slice(-1).toLocaleLowerCase('sv-SE'),first=b.charAt(0).toLocaleLowerCase('sv-SE');return last===first&&(/[aeiouyåäö]/u.test(last)||a.toLocaleLowerCase('sv-SE').endsWith(first+first))?a+b.slice(1):a+b;};
+function generateName({style='human',form='Blandat',kind='person',placeKind='Ort',pick=defaultPick,exclude=[]}={}){
+  const profile=nameStyles.find(s=>s.id===style);if(!profile||!nameForms.includes(form)||!['person','place'].includes(kind)||!placeNameKinds.includes(placeKind))throw Error('Välj en giltig namntradition och namnform.');
+  const excluded=exclude.filter(x=>typeof x==='string'),used=new Set(excluded.map(x=>x.toLocaleLowerCase('sv-SE'))),givenUsed=new Set([...used].map(x=>x.split(' ')[0]));
+  const draw=(items,attempt=0)=>items[(items.indexOf(pick(items))+attempt)%items.length];
+  for(let attempt=0;attempt<240;attempt++){
+    let name;
+    if(kind==='place'){
+      if(placeKind==='Värdshus')name=draw(words('Den stilla|Den svarta|Den röda|Den sista|Den gyllene|Den blå|Den sjungande|Den haltande|Den vilande|Den gröna|Den glada|Den vandrande'),attempt)+' '+draw(words('hägern|hjorten|gäddan|kitteln|korpen|lyktan|räven|svanen|tunneln|vesslan|vargen|tranan|getabocken'),attempt);
+      else if(placeKind==='Affär')name=draw(words('Bärnsten &|Koppar &|Läder &|Nål &|Rep &|Salt &|Skruv &|Vax &|Järn &|Ljus &|Lins &|Kryddor &'),attempt)+' '+draw(words('linne|järn|silver|sten|glas|garn|böcker|tjära|silke|stål|såpa|skinn|papper'),attempt);
+      else name=join(draw(placeStarts,attempt),draw(placeEnds[placeKind],Math.floor(attempt/3)));
+    }else{
+      const first=draw(profile.starts,attempt),short=pick(Array.from({length:40},(_,i)=>i))===0;
+      const given=capital(short?first:join(first,draw(profile.ends,Math.floor(attempt/2))));
+      const selected=form==='Blandat'?draw(['Efternamn','Efternamn','Efternamn','Efternamn','Tillmäle','Tillmäle','Tillmäle','Tillmäle','Bara förnamn'],Math.floor(attempt/10)):form;
+      const ages=profile.titles.map(title=>({title,last:excluded.findLastIndex(n=>n.endsWith(' '+title))})),oldest=Math.min(...ages.map(x=>x.last));
+      const titles=ages.filter(x=>x.last===oldest).map(x=>x.title);
+      name=given+(selected==='Bara förnamn'?'':selected==='Tillmäle'?' '+draw(titles.length?titles:profile.titles,attempt):' '+capital(join(draw(profile.families,attempt),draw(surnameEnds[style],Math.floor(attempt/3)))));
+    }
+    if(!used.has(name.toLocaleLowerCase('sv-SE'))&&(kind==='place'||!givenUsed.has(name.split(' ')[0].toLocaleLowerCase('sv-SE'))||attempt>120))return {name,style,kind,form,placeKind};
+  }
+  throw Error('Namnrymden är tillfälligt uttömd. Välj en annan tradition eller namnform.');
+}
+function nameBatch(options={},count=8){
+  if(!Number.isInteger(count)||count<1||count>20)throw Error('Skapa mellan 1 och 20 namn åt gången.');
+  const result=[],exclude=[...(options.exclude??[])];for(let i=0;i<count;i++){const item=generateName({...options,exclude});result.push(item);exclude.push(item.name);}return result;
+}
+const validNameResult=n=>!!n&&typeof n.name==='string'&&n.name.trim().length>0&&n.name.length<=180&&nameStyles.some(s=>s.id===n.style)&&['person','place'].includes(n.kind)&&nameForms.includes(n.form)&&placeNameKinds.includes(n.placeKind);
+
+return {generateName,styleForAncestry,npcAncestries};
+})();
+const NPC=(()=>{
+const {generateName,styleForAncestry,npcAncestries}=Names;
+
+const uid = () => crypto.randomUUID();
+function roll(sides) {
+  const value = new Uint32Array(1), limit = 2**32 - 2**32 % sides;
+  do { crypto.getRandomValues(value); } while (value[0] >= limit);
+  return value[0] % sides + 1;
+}
+const pick = items => items[roll(items.length)-1];
+
+const professions = [
+  {name:'färjevakt',tags:['vägvisare','lokalkännedom','transport'],goal:'få hem en lärling som inte kom tillbaka från sitt senaste uppdrag'},
+  {name:'örtmästare',tags:['läkekonst','natur','kunskap'],goal:'säkra en sällsynt ört innan den enda växtplatsen förstörs'},
+  {name:'arkivarie',tags:['kunskap','historia','hemligheter'],goal:'återfå ett utlånat dokument innan någon upptäcker att det saknas'},
+  {name:'värdshusvärd',tags:['lokalkännedom','kontakter','rykten'],goal:'hålla gästerna trygga utan att förlora sitt värdshus'},
+  {name:'kurir',tags:['transport','kontakter','hemligheter'],goal:'leverera ett brev till rätt person utan att avslöja avsändaren'},
+  {name:'stigfinnare',tags:['vägvisare','natur','lokalkännedom'],goal:'hitta en försvunnen följeslagare innan spåren kallnar'},
+  {name:'handelsombud',tags:['förhandling','kontakter','inflytande'],goal:'rädda ett avtal som annars lämnar hela byn utan vinterförråd'},
+  {name:'tidigare vakt',tags:['strid','lokalkännedom','skydd'],goal:'skydda ett vittne utan att dra in sin gamla arbetsgivare'},
+  {name:'reliksamlare',tags:['historia','hemligheter','inflytande'],goal:'komma över en släktklenod innan en rival säljer den vidare'},
+  {name:'tempelvakt',tags:['skydd','historia','kunskap'],goal:'bryta ett gammalt löfte utan att någon annan behöver betala priset'}
+];
+const looks = [
+  'En senig gestalt i en alldeles för stor oljerock. En grå fläta är sammanbunden med koppartråd och stövlarna bär spår av torkad lera.',
+  'En kortväxt person med breda axlar och en omsorgsfullt lagad väst. Tre olika mässingsknappar glänser mot det mörka tyget.',
+  'En lång, rakryggad gestalt med rakat huvud och en grön sidensjal. En handskriven lapp sticker upp ur varje ficka.',
+  'En väderbiten person med mörka lockar och uppkavlade ärmar. Ett ensamt silverörhänge föreställer en trasig måne.',
+  'En äldre gestalt i vinröd mantel med nötta kanter. Fingrarna är bläckfläckiga och en gul tråd sitter runt vänster ringfinger.',
+  'En bredaxlad person med fräknigt ansikte och flätat, vitt hår. Ett litet snidat träd hänger vid halsen ovanpå en enkel linneskjorta.',
+  'En spenslig gestalt med kortklippt hår och ljusa handskar. En knuten tygpåse dinglar från bältet och doftar starkt av rosmarin.',
+  'En kraftig person med rundbågade glasögon och en sliten sammetsrock. Ett lapptäcke av färgglada stygn täcker ena armbågen.'
+];
+const portrayals = [
+  {voice:'Tala lågt och bestämt. Låt varje svar följas av en kort paus.',manner:'Kontrollera en tänkt knop medan andra pratar.',pressure:'Vid hot söker personen närmaste utgång. Konkret hjälp gör svaren raka och generösa.',line:'Vi kan säkert hjälpa varandra. Men börja med att säga vad ni faktiskt behöver.'},
+  {voice:'Tala snabbt och vänligt. Ställ en motfråga innan du svarar.',manner:'Räkna upp detaljer på fingrarna och börja sedan om.',pressure:'Under press rabblas praktiska invändningar. En tydlig arbetsfördelning lugnar personen.',line:'Vänta, vänta. Vem av er bestämmer, och vem av er tänker faktiskt göra jobbet?'},
+  {voice:'Använd få ord, med torr humor och jämnt tonfall.',manner:'Vrid på en tänkt ring när samtalet blir personligt.',pressure:'Vid anklagelser blir personen tyst. Respekt för ett löfte får samtalet att öppna sig.',line:'Det finns en kort version och en sann version. Hur mycket tid har ni?'},
+  {voice:'Tala varmt, långsamt och med noggrant uttalade namn.',manner:'Skjut fram en tänkt kopp till den som verkar mest orolig.',pressure:'Skydda först den mest utsatta. Erbjuder gruppen trygghet delas även obekväma sanningar.',line:'Sätt er. Ingen fattar kloka beslut stående med kallt vatten i stövlarna.'},
+  {voice:'Tala formellt och precist. Rätta dina egna ord mitt i meningen.',manner:'Räta ut ett tänkt papper mot bordskanten.',pressure:'Kräv konkreta bevis vid press. Ett kontrollerbart faktum väger tyngre än smicker.',line:'Jag lovade att lyssna. Övertyga mig nu om att jag ska göra mer än så.'},
+  {voice:'Tala mjukt och en aning förtroligt, som om ni redan delar en hemlighet.',manner:'Luta dig fram och kasta en snabb blick över axeln.',pressure:'Försök byta information mot en utväg. Ställ en lojalitetsfråga innan något känsligt avslöjas.',line:'Säg inte mitt namn när ni berättar det här vidare.'}
+];
+
+function generateNPC(options={}) {
+  const choose=options.pick??pick;
+  const catalog=options.catalog??professions;
+  if(!Array.isArray(catalog)||!catalog.length)throw Error('Yrkeslistan är tom.');
+  const exact=catalog.find(p=>p.name===options.profession);
+  if(options.strictProfession&&!exact)throw Error('Yrket finns inte i vald katalog: '+options.profession);
+  const job=exact??choose(catalog);
+  const style = choose(portrayals);
+  const ancestry=options.ancestry||choose(npcAncestries);
+  const name=generateName({style:options.nameStyle??styleForAncestry(ancestry),form:options.nameForm??'Blandat',pick:choose,exclude:options.excludeNames??[]}).name;
+  return {id:options.id??uid(),name,ancestry,profession:job.name,tags:[...job.tags],appearance:choose(looks),voice:style.voice,manner:style.manner,goal:'Vill '+job.goal+'.',pressure:style.pressure,line:style.line,secret:choose(options.secrets??['Har lovat någon att tiga och vill hitta ett sätt att hålla löftet utan att ljuga.','Vet vem som kom tillbaka ensam förra natten.','Har en skuld till en person som gruppen ännu inte träffat.','Bär på en halv karta och vet inte vem som har den andra halvan.']),notes:'',memories:[],reactions:[],archived:false,...(options.work?{placeId:options.work.placeId,workplace:options.work.workplace,workplaceType:options.work.workplaceType,workplaceSize:options.work.workplaceSize,setting:options.work.setting,roleLabel:options.work.roleLabel,duties:[...options.work.duties]}:{})};
+}
+const professionNames = professions.map(p=>p.name);
+function generateRoleNPC(slot,excludedNames=[],options={}){
+  const choose=options.pick??pick;
+  const jobs=(options.catalog??professions).filter(job=>job.tags.some(tag=>slot.tags.includes(tag)));
+  const npc=generateNPC({...options,excludeNames:excludedNames,...(jobs.length?{profession:choose(jobs).name}:{})});
+  const actor=options.actor;
+  // A functional assignment is not a profession. Let the NPC generator choose
+  // a compatible person; the adventure retains the assignment and its facts.
+  if(actor?.form)npc.manifestation=actor.form;
+  if(actor?.functional)return npc;
+  if(actor)Object.assign(npc,{profession:actor.label.toLocaleLowerCase('sv-SE'),tags:[...slot.tags],goal:'Vill '+actor.goal,secret:'Vet att '+actor.knowledge,pressure:actor.limit+'.'});
+  return npc;
+}
+
+return {generateNPC};
+})();
+const Random=(()=>{
+
+// Stable across engines so saved seeds keep their meaning.
+function seededRandom(seed) {
+  let h = 2166136261;
+  for (const c of String(seed)) h = Math.imul(h ^ c.charCodeAt(0), 16777619);
+  return () => {
+    h += 0x6D2B79F5;
+    let t = h;
+    t = Math.imul(t ^ t >>> 15, t | 1);
+    t ^= t + Math.imul(t ^ t >>> 7, t | 61);
+    return ((t ^ t >>> 14) >>> 0) / 4294967296;
+  };
+}
+
+return {seededRandom};
+})();
+const Staff=(()=>{
+const {generateNPC}=NPC; const {seededRandom}=Random;
+
+
+// A workplace defines the job and duties. The existing NPC generator provides
+// identity, appearance, voice, manner and reaction; no adventure-specific facts.
+const job=(name,tags,goal,duties)=>({name,tags,goal,duties});
+const staffCatalog={
+  inn:{
+    'Värdshusvärd':job('värdshusvärd',['kontakter','lokalkännedom','rykten'],'ha nöjda gäster och ordning på rummen',['Ta emot gäster','Sköta bokningar och inköp']),
+    'Kock':job('kock',['matlagning','hushållning'],'laga god mat med det som finns att köpa',['Planera måltider','Laga mat']),
+    'Serveringspersonal':job('servitör',['kontakter','servering'],'ge gästerna ett gott bemötande',['Servera mat och dryck','Hålla ordning i matsalen']),
+    'Stallskötare':job('stallskötare',['djurhållning','transport'],'hålla gästers riddjur välskötta',['Utfodra och vattna djur','Sköta stallet'])
+  },
+  shop:{
+    'Handlare':job('handlare',['förhandling','kontakter'],'hålla varulagret i skick och få handeln att löna sig',['Köpa in och sälja varor','Sköta räkenskaper']),
+    'Biträde':job('butiksbiträde',['handel','kontakter'],'bli skicklig på att hjälpa kunder',['Betjäna kunder','Fylla på varulagret'])
+  },
+  smith:{
+    'Smed':job('smed',['hantverk','metallarbete'],'leverera hållbara verktyg i tid',['Smida och reparera metallföremål','Sköta ässjan']),
+    'Lärling':job('smedslärling',['hantverk','metallarbete'],'lära sig smedens hantverk',['Förbereda material','Hjälpa till vid enklare smidesarbeten'])
+  },
+  farm:{
+    'Jordbrukare':job('jordbrukare',['odling','natur'],'få en tillräcklig skörd för hushållet och försäljning',['Planera sådd och skörd','Sköta mark och förråd']),
+    'Gårdsarbetare':job('gårdsarbetare',['odling','natur'],'göra gårdens arbete väl och trygga sin försörjning',['Arbeta på åkrarna','Underhålla gården'])
+  },
+  fish:{
+    'Fiskhandlare':job('fiskhandlare',['handel','lokalkännedom'],'sälja färsk fisk och minska svinnet',['Köpa in och sälja fisk','Kontrollera färskhet']),
+    'Biträde':job('fiskbodbiträde',['handel','matberedning'],'lära sig ta vara på dagens fångst',['Rensa och förvara fisk','Hjälpa kunder'])
+  },
+  mine:{
+    'Förrådsförvaltare':job('förrådsförvaltare',['logistik','kontakter'],'se till att gruvarbetet har rätt utrustning',['Hålla reda på verktyg och material','Lämna ut utrustning']),
+    'Arbetare':job('förrådsarbetare',['logistik','transport'],'hålla materialet i ordning',['Ta emot och flytta material','Kontrollera förrådet'])
+  },
+  bakery:{
+    'Bagare':job('bagare',['matlagning','hantverk'],'baka bröd av jämn kvalitet',['Baka bröd','Planera inköp av mjöl']),
+    'Lärling':job('bagarlärling',['matlagning','hantverk'],'lära sig baka självständigt',['Förbereda deg','Sköta bakredskap'])
+  },
+  warehouse:{
+    'Magasinsförvaltare':job('magasinsförvaltare',['logistik','handel'],'hålla varorna torra och leveranserna i ordning',['Registrera varor','Planera lagring']),
+    'Lastare':job('lastare',['logistik','transport'],'få varorna säkert till rätt plats',['Lasta och lossa','Flytta varor i magasinet'])
+  }
+};
+const everydaySecrets=['Vill gärna lära sig ett nytt hantverk men har inte berättat det för någon.','Är orolig för sin privatekonomi men vill inte prata om det.','Drömmer om att någon gång arbeta mindre och få mer tid för sig själv.','Tycker att det är svårt att säga nej till den som ber om hjälp.'];
+function generatePlaceStaff({role,id,seed,used=[],place}){
+  const profile=staffCatalog[place.type]?.[role];
+  if(!profile)throw Error('Ingen personalkatalog för '+place.type+'/'+role);
+  const rng=seededRandom(seed),choose=items=>items[Math.floor(rng()*items.length)];
+  const duties=[...profile.duties];
+  // Fewer employees cover additional services; no fictitious extra person.
+  if(place.type==='inn'&&role==='Värdshusvärd'){
+    if(place.size===1)duties.push('Laga mat','Servera mat och dryck');
+    if(place.size===2)duties.push('Servera mat och dryck');
+  }
+  const work={placeId:place.id,workplace:place.name,workplaceType:place.type,workplaceSize:place.size,setting:place.setting,duties,roleLabel:role};
+  return generateNPC({profession:profile.name,catalog:[profile],strictProfession:true,pick:choose,excludeNames:used,id,secrets:everydaySecrets,work});
+}
+
+return {generatePlaceStaff};
+})();
+const Engine=(()=>{
+const {generatePlaceStaff}=Staff;
+
+const PlaceEngine=(()=>{
+const labels={village:'By',city:'Stad',district:'Stadsdel',inn:'Värdshus',shop:'Handelsbod',smith:'Smedja',farm:'Gård',fish:'Fiskbod',mine:'Gruvförråd',bakery:'Bageri',warehouse:'Magasin',well:'Brunn',home:'Bostadskvarter'};
+const profiles={farm:['farm','bakery'],trade:['inn','warehouse'],coast:['fish','warehouse'],mine:['smith','mine']};
+const roles={inn:['Värdshusvärd','Kock','Serveringspersonal','Stallskötare'],shop:['Handlare','Biträde'],smith:['Smed','Lärling'],farm:['Jordbrukare','Gårdsarbetare'],fish:['Fiskhandlare','Biträde'],mine:['Förrådsförvaltare','Arbetare'],bakery:['Bagare','Lärling'],warehouse:['Magasinsförvaltare','Lastare']};
+function rng(s){let h=2166136261;for(const c of s){h=Math.imul(h^c.charCodeAt(0),16777619)}return ()=>{h=(h+0x6D2B79F5)|0;let t=Math.imul(h^h>>>15,1|h);t^=t+Math.imul(t^t>>>7,61|t);return ((t^t>>>14)>>>0)/4294967296}}
+const pick=(r,a)=>a[Math.floor(r()*a.length)];
+function create(seed,{type='village',size=2,setting='farm'}={},npc=generatePlaceStaff){if(!['village','city',...Object.keys(roles)].includes(type)||!profiles[setting]||![1,2,3].includes(size))throw Error('Ogiltiga platsval');const root={id:'root',type,size,setting,population:type==='city'?[1200,3600,9000][size-1]:type==='village'?[65,220,650][size-1]:null};
+function describe(n){const r=rng(seed+'|'+n.id+'|name');return {...n,name:n.type==='village'||n.type==='city'?pick(r,['Al','Björk','Ek','Kvarn','Sten','Rönn'])+pick(r,['vik','by','dal','lund','fors','holm']):n.type==='district'?({farm:'Bostadskvarter',trade:'Handelskvarter',coast:'Hamnkvarter',mine:'Hantverkskvarter'}[n.setting]):labels[n.type]}}
+const goods={farm:'livsmedel',bakery:'bröd',fish:'fisk',mine:'malm och verktyg',smith:'metallarbete',warehouse:'lagerutrymme',shop:'handelsvaror',inn:'mat och logi'};
+const rules={farm:{unit:90,local:1,setting:{farm:2}},bakery:{unit:280,local:1},fish:{unit:180,setting:{coast:3}},mine:{unit:220,setting:{mine:3}},smith:{unit:420,local:1,setting:{mine:3}},warehouse:{unit:550,setting:{trade:3,coast:2,mine:1}},shop:{unit:220,local:1,setting:{trade:1}},inn:{unit:650,local:1,travel:1}};
+function traffic(n){return Math.round(n.population*({farm:.025,trade:.55,coast:.25,mine:.12}[n.setting]));}
+function demand(n,t){const q=rules[t];return n.population*((q.local||0)+(q.setting?.[n.setting]||0))+(q.travel?traffic(n)*5:0);}
+function districts(n){const r=rng(seed+'|'+n.id+'|children'),count=n.size+2,base=Math.floor(n.population/count);return Array.from({length:count},(_,i)=>describe({id:n.id+'/district-'+i,type:'district',size:n.size,setting:i===0?n.setting:pick(r,n.setting==='coast'?Object.keys(profiles):['farm','trade','mine']),population:base+(i===0?n.population%count:0)}));}
+function allocation(n){const areas=n.type==='city'?districts(n):[n],out=new Map(areas.map(a=>[a.id,[]]));for(const [t,q] of Object.entries(rules)){const scores=areas.map(a=>demand(a,t)),total=scores.reduce((a,b)=>a+b,0);let count=Math.floor(total/q.unit);const r=rng(seed+'|'+n.id+'|economy|'+t);if(r()<total/q.unit-count)count++;if(n.type==='village'&&t==='farm'&&n.setting==='farm')count=Math.max(1,count);if(t==='inn'&&areas.some(a=>a.setting==='trade'&&traffic(a)>=30))count=Math.max(1,count);const assigned=areas.map(()=>0);for(let i=0;i<count;i++){let best=0;for(let j=1;j<areas.length;j++)if(scores[j]/(assigned[j]+1)>scores[best]/(assigned[best]+1))best=j;if(!scores[best])break;assigned[best]++;out.get(areas[best].id).push(t);}}return out;}
+const plans=allocation(root);
+function children(n){const child=(type,i,extra={})=>describe({id:n.id+'/'+type+'-'+i,type,size:n.size,setting:n.setting,population:null,...extra});if(n.type==='city')return districts(n);if(n.type==='district'||n.type==='village'){const p=n.population,list=[n.type==='village'?'well':'home',...(plans.get(n.id)||[])];let budget=Math.floor(p*.45),used=0;return list.map((t,i)=>{const wanted=p>=600?3:p>=150?2:1;const size=roles[t]?Math.max(1,Math.min(wanted,budget-used)):1;const k=child(t,i,{size});if(roles[t]){const jobs=staffCount(k);if(used+jobs>budget)return null;used+=jobs;}return k;}).filter(Boolean);}return []}
+function staffCount(n){return n.type==='inn'?[1,2,4][n.size-1]:Math.min(roles[n.type]?.length||0,n.size);}
+let businessCache;function businesses(){return businessCache??=(root.type==='city'?children(root).flatMap(children):root.type==='village'?children(root):[describe(root)]);}
+const needs={inn:['farm','bakery','fish','shop'],bakery:['farm'],smith:['mine','warehouse'],shop:['farm','fish','warehouse','smith'],warehouse:['farm','fish','mine'],mine:['smith'],farm:['smith'],fish:['smith']};
+let supplierIndex;function links(n){return (needs[n.type]||[]).map(t=>{const candidates=(supplierIndex??=businesses().reduce((a,x)=>((a[x.type]??=[]).push(x),a),{}))[t]||[];const r=rng(seed+'|'+n.id+'|supplier|'+t);const target=candidates.length?pick(r,candidates):null;return {good:goods[t],supplierId:target?.id||null,supplier:target?target.name+' ('+target.id+')':'Omgivande bygd eller extern handel'};});}
+function economy(n){if(n.population)return {travel:traffic(n),workers:children(n).flatMap(x=>x.type==='district'?children(x):[x]).reduce((a,x)=>a+staffCount(x),0)};return null;}
+function staff(n){const jobs=roles[n.type];if(!jobs)return [];const count=staffCount(n);const used=[];return jobs.slice(0,count).map((role,i)=>{const localId=n.id+'/npc-'+i;const id=JSON.stringify(['place-npc',String(seed),type,size,setting,localId]);const person=npc({role,id,seed:id,used:[...used],place:n});used.push(person.name);return {...person,id,localId,roles:n.type==='inn'&&n.size===1?[role,'Matlagning','Servering']:n.type==='inn'&&n.size===2&&i===0?[role,'Servering']:[role]}})}return {root:describe(root),children,staff,links,economy};}return {create,labels};})();
+
+return {PlaceEngine};
+})();
+const PlaceEngine=Engine.PlaceEngine;
+if(typeof module!=='undefined')module.exports=PlaceEngine;
+
+</script><script>
+const el=id=>document.getElementById(id);function txt(tag,text,parent){const x=document.createElement(tag);x.textContent=text;parent.append(x);return x}function render(e,n,parent){const d=document.createElement('details');parent.append(d);txt('summary',n.name+' · '+PlaceEngine.labels[n.type]+(n.population?' · '+n.population+' invånare':''),d);d.addEventListener('toggle',()=>{if(!d.open||d.dataset.loaded)return;d.dataset.loaded='1';const kids=e.children(n),staff=e.staff(n),eco=e.economy(n);if(eco)txt('p','Beräknad genomströmning: '+eco.travel+' resenärer per dag · '+eco.workers+' genererade arbetsroller',d);for(const l of e.links(n))txt('p','Behöver '+l.good+' från '+l.supplier,d);for(const k of kids)render(e,k,d);for(const p of staff){const a=document.createElement('article');d.append(a);txt('strong',p.name,a);txt('p',p.ancestry+' · '+p.profession,a);txt('p','Arbetsuppgifter: '+p.duties.join('; '),a);txt('p',p.goal,a);const card=document.createElement('details');a.append(card);txt('summary','NPC-kort',card);for(const [label,value] of [['Utseende',p.appearance],['Röst',p.voice],['Manér',p.manner],['Under press',p.pressure],['Replik',p.line],['Personlig hemlighet',p.secret]])txt('p',label+': '+value,card)}if(!kids.length&&!staff.length)txt('p','Ingen fast personal genereras för denna plats.',d)});return d}function run(count){const o=el('out');o.replaceChildren();o.className=count>1?'variants':'';for(let i=0;i<count;i++){const seed=el('seed').value+(i?' / '+(i+1):'');const e=PlaceEngine.create(seed,{type:el('type').value,size:Number(el('size').value),setting:el('setting').value});const a=document.createElement('section');o.append(a);txt('small','Seed: '+seed,a);render(e,e.root,a).open=true}}el('go').onclick=()=>run(1);el('compare').onclick=()=>run(3);el('fresh').onclick=()=>{el('seed').value=crypto.getRandomValues(new Uint32Array(1))[0].toString(36);run(1)};run(1);
+
+</script></html>

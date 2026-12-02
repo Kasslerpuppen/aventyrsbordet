@@ -1,40 +1,8 @@
-# Arkitektur · webbversionen
+# Platsgeneratorns kontrakt 0.3
 
-Funktionsbas för aktuell router: `bf358a491c97285ea9a7f9b5ed0a66661716780a`.
-Statisk ESM-app i `dist/`; `dist/index.html` laddar `dist/app.js`. Ingen build
-eller paketinstallation krävs. Detta är inte HTML-grenen Vilda äventyr.
+- `PlaceEngine.create(seed,{type,size,setting},npc=generatePlaceStaff)` behåller 0.2:s modell. `children`, `economy`, `links`, `staff` och root utgör plats-API:t. Plats-ID:n är lokala sökvägar, NPC-ID:n innehåller seed, rotval och lokal personalplats. Identitet stabil vid samma inställningar/seed/version; ändring av rotval ger ny värld. Namn hålls unika inom verksamheten, inte globalt.
+- `generateNPC(options)`: befintliga fält och defaultkatalog; `catalog` med profiler `{name,tags,goal}`, `strictProfession` för obligatoriskt exakt yrke, `pick`, `id`, `secrets`, `work` (placeId, workplace, workplaceType, workplaceSize, setting, roleLabel, duties). Inga nya fält i äldre anrop utan work. `generateRoleNPC` använder samma personlogik och befintligt rollkontrakt. `looks`/`portrayals` exporteras för äldre startdata.
+- `generatePlaceStaff({role,id,seed,used,place})`: platsens uppdrag omvandlas till exakt yrkesprofil och arbetskontext. Egna vardagshemligheter och arbetsmål; namn, utseende, röst, manér och reaktion återanvänds. Katalog kan utökas utan ändring av den gamla standardkatalogen. Separata frön per person. Arbetsförutsättningar lagras som strukturerad kontext, inte som en djup ekonomisk simulering.
+- UI använder samma ESM-källor genom en liten lokal bundle, inga externa beroenden. Testfixture `tests/fixtures/place-0.2.html` är fryst.
 
-## Dataflöde och gränssnitt
-
-| Steg | Faktisk modul och ansvar |
-| --- | --- |
-| UI | `app.js`: generatorformulär, editorer, kampanj och lokal lagring. |
-| Generering | `model.js`: `generateSituationAdventure(options, history)` ger `{adventure,npcs,places}`. |
-| Val | `causal-engine.js` / `modular-engine.js`: `chooseConfiguration`, utgåvedispatch och `compileSituation`. |
-| Aktuell router | `adventure-edition13.js`: aktuell spridning får katalogutgåva 9; utgåva 8 fortsätter kompilera sparat innehåll. Återförande/försvar använder utgåva 12-text; expedition använder utgåva 12:s kantval med expedition 11:s spelregler; övriga går via router 12. Konflikt, hot och beroende 9; räddning 7; äldre spridning 6. |
-| Innehåll och regler | Familjernas `*-content.js` och `*-rules.js`: oberoende delar, behov/förmågor, frön och kompatibilitet. |
-| Kompilering | `review-engine.js` kompilerar katalogutgåvorna 9 och 12 utan att ändra äldre sparade kataloger; `rescue-engine.js`, `spread-engine.js`, `expedition11-engine.js` och `expedition12-engine.js`: fakta, funktionella roller, scener, handlingar, villkor, följder och versionsmärkta kartlänkar till spelbara handlingar. |
-| Sen gestaltning | Familjernas `*-world.js`, gemensamma `blueprint-world.js` och befintlig NPC-generator i `model.js`: kompatibla identiteter och platskort efter handlingens krav. |
-| Presentation | `resolveText` i `model.js` binder referenser; `causal-view.js`, familjevyer och `situation-view.js` visar förberedelser och spelstöd. |
-| Kontroll | `checkSituation(adventure)` kontrollerar kompilatorns kontrakt; `validateState(state)` kontrollerar bland annat sparformat och bindningar. |
-| Faktiskt spel | `beginScene`, `recordSceneOutcome`, `advanceSituationThreat`, `retractSceneOutcome` i `model.js`; senare registrerade förändringar skyddas vid återtagning. |
-
-## Frö, identitet och lagring
-
-`random.js` har `seededRandom`. Samma frö och samma val ger reproducerbart
-innehåll i samma utgåva/katalog och med samma historik. Lagrings-UUID:n och
-tidsstämplar skapas separat och är inte berättelsevariation. Utan uttryckligt
-frö används ny slump och senaste historiken kan påverka urvalet.
-
-Appen använder `aventyrsklubben-v1` i webbläsaren samt export/import. Den läser
-eller migrerar inte automatiskt `aventyrsbordet-v1`. Ingen serverdatabas ingår.
-Publicerade utgåvor behåller kompilatorer; katalogögonblicksbilder följer sparade
-äventyr där formatet stöder detta. Se `DESIGN_RULES.md` före versionsändringar.
-
-## Testlager
-
-`npm test` kör Node-testfiler i `tests/`: äldre kontrakt, familjer, NPC/namn,
-kompatibilitet, omgenerering, faktiskt spel, import/export och UI-händelser i en
-simulerad DOM. `scripts/engine-adapter.mjs` återanvänder verklig generering och
-kontroller; `scripts/baseline.mjs` skriver mätdata. `scripts/audit.py` är kopian
-av Testa motorns analysverktyg. Det kör inte motorn och bedömer inte prosa.
+Den äldre webbmodellens kod är ännu oförändrad från basen. Utbrytningen är verifierad i platsgeneratorn, men `model.js` måste delegera till den gemensamma modulen före påstående om en enda NPC-implementation inom grenen.

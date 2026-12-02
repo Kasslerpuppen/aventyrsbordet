@@ -1,0 +1,74 @@
+import {test} from 'node:test';
+import assert from 'node:assert/strict';
+import {readFileSync} from 'node:fs';
+import {runInNewContext} from 'node:vm';
+import {generateNPC,generateRoleNPC,professionNames} from '../dist/npc-generator.js';
+import * as legacy from './legacy-npc.fixture.js';
+import {PlaceEngine as E} from '../dist/place-engine.js';
+import {generatePlaceStaff,staffCatalog} from '../dist/place-staff.js';
+import {seededRandom} from '../dist/random.js';
+const pick=seed=>{const r=seededRandom(seed);return xs=>xs[Math.floor(r()*xs.length)];};
+const withoutId=({id,...npc})=>npc;
+const json=JSON.stringify;
+function loadHTML(file){const source=readFileSync(new URL(file,import.meta.url),'utf8').match(/<script id="engine">([\s\S]*?)<\/script>/)[1];const mod={exports:{}};runInNewContext(source,{module:mod});return mod.exports;}
+const old=loadHTML('./fixtures/place-0.2.html');
+const bundled=loadHTML('../dist/platsgenerator.html');
+const types=['village','city',...Object.keys(staffCatalog)],sizes=[1,2,3],settings=['farm','trade','coast','mine'];
+test('original NPC and adventure-role output preserved for seeded choices',()=>{
+  assert.deepEqual(professionNames,legacy.professionNames);let calls=0;
+  for(let i=0;i<50;i++){
+    for(const profession of [undefined,'unknown',...professionNames]){
+      const opts={profession,excludeNames:['Ala','Belo Askmark']};
+      assert.deepEqual(withoutId(generateNPC({...opts,pick:pick('npc-'+i)})),withoutId(legacy.generateNPC({...opts,pick:pick('npc-'+i)})));calls++;
+    }
+    for(const tags of [['transport'],['kunskap'],['nonexistent']])for(const actor of [undefined,{functional:true,form:'person'},{label:'Företrädare',goal:'hjälpa grannen.',knowledge:'vägen är öppen.',limit:'Ont om tid'}]){
+      const opts={actor};const slot={tags};
+      assert.deepEqual(withoutId(generateRoleNPC(slot,[],{...opts,pick:pick('role-'+i)})),withoutId(legacy.generateRoleNPC(slot,[],{...opts,pick:pick('role-'+i)})));calls++;
+    }
+  }
+  console.log('legacy comparison calls:',calls);
+});
+test('explicit occupation is strict and original catalog remains default',()=>{
+  assert.throws(()=>generateNPC({profession:'smed',strictProfession:true}),/Yrket finns inte/);
+  assert.throws(()=>generateNPC({catalog:[]}),/Yrkeslistan är tom/);
+  assert.ok(professionNames.includes(generateNPC({profession:'smed',pick:pick('fallback')}).profession));
+  const a=generateNPC({catalog:[{name:'skräddare',tags:['hantverk'],goal:'sy kläder'}],profession:'skräddare',strictProfession:true,id:'stable',pick:pick('custom')});
+  assert.equal(a.id,'stable');assert.equal(a.profession,'skräddare');
+  assert.throws(()=>generatePlaceStaff({role:'Kock',id:'x',seed:'x',place:{type:'smith'}}),/Ingen personalkatalog/);
+});
+test('standalone workplace duties, identities and complete fields',()=>{
+  let count=0;
+  for(const type of Object.keys(staffCatalog))for(const size of sizes)for(const setting of settings)for(let i=0;i<20;i++){
+    const opts={type,size,setting};const e=E.create('direct-'+i,opts),f=E.create('direct-'+i,opts);const staff=e.staff(e.root);
+    assert.deepEqual(staff,f.staff(f.root));
+    const g=E.create('other-'+i,opts);assert.notEqual(staff[0].id,g.staff(g.root)[0].id);
+    assert.equal(new Set(staff.map(p=>p.id)).size,staff.length);
+    assert.equal(new Set(staff.map(p=>p.name.toLocaleLowerCase('sv-SE'))).size,staff.length);
+    for(const p of staff){const profile=staffCatalog[type][p.roleLabel];assert.ok(profile);assert.equal(p.profession,profile.name);assert.equal(p.placeId,e.root.id);assert.equal(p.workplace,e.root.name);assert.equal(p.setting,setting);assert.equal(p.workplaceSize,size);assert.ok(profile.duties.every(x=>p.duties.includes(x)));for(const k of ['name','ancestry','appearance','voice','manner','goal','pressure','line','secret'])assert.ok(typeof p[k]==='string'&&p[k].length>0);}
+    if(type==='inn'){const duties=staff.flatMap(p=>p.duties);assert.ok(duties.includes('Laga mat'));assert.ok(duties.includes('Servera mat och dryck'));assert.equal(staff.length,[1,2,4][size-1]);}
+    count++;
+  }
+  console.log('standalone combinations:',count);
+});
+test('hierarchy, economy and staff counts unchanged from 0.2; expansion order independent',()=>{
+  let worlds=0,people=0,places=0,travelInns=0,farmInns=0;
+  for(let i=0;i<20;i++)for(const type of ['village','city'])for(const size of sizes)for(const setting of settings){
+    const seed='test-'+i,opts={type,size,setting},e=E.create(seed,opts),f=old.create(seed,opts),g=E.create(seed,opts);const all=[];
+    const traverse=n=>{all.push(n);for(const x of e.children(n))traverse(x);};traverse(e.root);
+    const ids=new Set(all.map(x=>x.id));assert.equal(ids.size,all.length);const npcIds=new Set();
+    for(const n of [...all].reverse()){
+      assert.equal(json(e.children(n)),json(f.children(n)));assert.equal(json(e.economy(n)),json(f.economy(n)));assert.equal(json(e.links(n)),json(f.links(n)));assert.equal(json(e.staff(n)),json(g.staff(n)));
+      if(n.type==='city')assert.equal(e.children(n).reduce((a,x)=>a+x.population,0),n.population);
+      if(n.type==='district'||n.type==='village')assert.ok(e.economy(n).workers<=Math.floor(n.population*.45));
+      for(const l of e.links(n))if(l.supplierId){assert.ok(ids.has(l.supplierId));assert.notEqual(l.supplierId,n.id);}
+      const staff=e.staff(n);assert.equal(staff.length,f.staff(n).length);assert.equal(new Set(staff.map(x=>x.name.toLocaleLowerCase('sv-SE'))).size,staff.length);
+      for(const p of staff){assert.equal(p.profession,staffCatalog[n.type][p.roleLabel].name);assert.equal(p.placeId,n.id);assert.ok(!npcIds.has(p.id));npcIds.add(p.id);people++;}
+    }
+    if(type==='village'&&size===1){const inns=all.filter(x=>x.type==='inn').length;if(setting==='trade')travelInns+=inns;if(setting==='farm')farmInns+=inns;}
+    places+=all.length;worlds++;
+  }
+  assert.ok(travelInns>farmInns);console.log(json({worlds,places,people,travelInns,farmInns}));
+});
+test('offline HTML bundle produces same data as ESM source',()=>{
+  for(const type of types)for(const size of sizes){const opts={type,size,setting:'trade'};const a=E.create('bundle',opts),b=bundled.create('bundle',opts);const walk=n=>{assert.equal(json(a.children(n)),json(b.children(n)));assert.equal(json(a.staff(n)),json(b.staff(n)));assert.equal(json(a.links(n)),json(b.links(n)));for(const k of a.children(n))walk(k);};walk(a.root);}
+});

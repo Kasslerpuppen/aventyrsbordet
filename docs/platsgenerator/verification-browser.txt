@@ -1,0 +1,1 @@
+PASS: in-memory HTML; 4 staff; NPC card; deterministic regenerate; small inn multi-duty; comparison; nested city/district/business; fresh seed; no pageerror

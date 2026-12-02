@@ -1,0 +1,43 @@
+TAP version 13
+# legacy comparison calls: 1050
+# standalone combinations: 1920
+# {"worlds":480,"places":53912,"people":109286,"travelInns":20,"farmInns":3}
+# Subtest: original NPC and adventure-role output preserved for seeded choices
+ok 1 - original NPC and adventure-role output preserved for seeded choices
+  ---
+  duration_ms: 42.593503
+  type: 'test'
+  ...
+# Subtest: explicit occupation is strict and original catalog remains default
+ok 2 - explicit occupation is strict and original catalog remains default
+  ---
+  duration_ms: 0.904349
+  type: 'test'
+  ...
+# Subtest: standalone workplace duties, identities and complete fields
+ok 3 - standalone workplace duties, identities and complete fields
+  ---
+  duration_ms: 209.599976
+  type: 'test'
+  ...
+# Subtest: hierarchy, economy and staff counts unchanged from 0.2; expansion order independent
+ok 4 - hierarchy, economy and staff counts unchanged from 0.2; expansion order independent
+  ---
+  duration_ms: 7639.893142
+  type: 'test'
+  ...
+# Subtest: offline HTML bundle produces same data as ESM source
+ok 5 - offline HTML bundle produces same data as ESM source
+  ---
+  duration_ms: 108.05464
+  type: 'test'
+  ...
+1..5
+# tests 5
+# suites 0
+# pass 5
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 8082.071941
