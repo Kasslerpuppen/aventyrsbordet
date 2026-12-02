@@ -74,8 +74,7 @@ händelsehanterare. Tidigare utgåvors tester körs samtidigt.
 
 Nya äventyr använder innehållsutgåva 5 och sparar sina byggdelar som en egen
 ögonblicksbild. Utgåvorna 1–4 behåller sina tidigare kompilatorer och speldata.
-Äventyrsklubben använder sitt eget Site-projekt, sin egen Git-källa och
-lagringsnyckeln `aventyrsklubben-v1`.
+Äventyrsklubben använder lagringsnyckeln `aventyrsklubben-v1`.
 
 This work includes material from the System Reference Document 5.2.1
 (“SRD 5.2.1”) by Wizards of the Coast LLC, available at

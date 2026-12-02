@@ -62,5 +62,5 @@ Innehållsutgåva 1 har frysts i separata moduler. Validering och omslagning av
 fjärde villkor; importer granskas mot rätt äventyrs utgåva och dess egna
 villkorsnycklar.
 
-Äventyrsklubben har en egen Site-identitet, adress och lokal datanyckel.
+Äventyrsklubben har en egen lokal datanyckel.
 Äventyrsbordets kod och data ska inte ändras av fortsatt arbete här.
