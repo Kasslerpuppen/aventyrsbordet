@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="sv">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>NPC-generatorn</title>
+  <style>
+    :root{font:16px/1.5 system-ui,sans-serif;color:#252a27;background:#f4f1e9}body{max-width:980px;margin:2rem auto;padding:0 1rem}h1,h2{font-family:Georgia,serif}fieldset,article,details{border:1px solid #d5d0c5;border-radius:.65rem;background:#fff;padding:1rem;margin:1rem 0}fieldset{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:.75rem}label{display:grid;gap:.3rem}input,select,textarea,button{font:inherit;padding:.55rem;border:1px solid #aaa;border-radius:.35rem}textarea{width:100%;box-sizing:border-box;font-family:ui-monospace,monospace;font-size:.88rem}button{background:#315c4d;color:white;border:0;cursor:pointer;margin:.25rem .4rem .25rem 0}button:hover{background:#24483b}:focus-visible{outline:3px solid #c46c36;outline-offset:2px}.muted{color:#59645b}.error{color:#9e2525;font-weight:600}.actions{margin:.75rem 0}.card-head{display:flex;gap:.75rem;align-items:baseline;flex-wrap:wrap}.card-head h2{margin:.2rem 0}.tag{display:inline-block;background:#edf2ed;border-radius:1rem;padding:.1rem .55rem;margin:.15rem}.field{margin:.6rem 0}.field strong{display:block}.seed{font-family:ui-monospace,monospace;overflow-wrap:anywhere}#out{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:1rem}#out:empty{display:block}
+  </style>
+</head>
+<body>
+  <h1>NPC-generatorn</h1>
+  <p>Skapa personer för en spelvärld. Samma inställningar och seed ger samma NPC och ID.</p>
+  <form id="controls">
+    <fieldset>
+      <label>Seed<input id="seed" value="npc-1" autocomplete="off"></label>
+      <label>Härkomst<select id="ancestry"><option value="">Slumpad</option><option>Människa</option><option>Alv</option><option>Dvärg</option><option>Orc</option><option>Halvling</option><option>Gnom</option><option>Goblin</option><option>Tiefling</option><option>Drakfödd</option></select></label>
+      <label>Namnform<select id="name-form"><option>Blandat</option><option>Efternamn</option><option>Tillmäle</option><option>Bara förnamn</option></select></label>
+      <label>Yrke, valfritt<input id="profession" list="profession-list" placeholder="Slumpa yrke"><datalist id="profession-list"></datalist></label>
+      <label>Namn att undvika, ett per rad<textarea id="exclude" rows="3" placeholder="Ett namn per rad"></textarea></label>
+    </fieldset>
+    <details>
+      <summary>Utbyggbar yrkeskatalog (JSON)</summary>
+      <p class="muted">Behåll fälten <code>name</code>, <code>tags</code> och <code>goal</code>. Lägg till egna yrken i listan. Ett valt yrke måste finnas i katalogen.</p>
+      <textarea id="catalog" rows="14" spellcheck="false" aria-label="Yrkeskatalog i JSON-format"></textarea>
+    </details>
+    <div class="actions">
+      <button type="submit">Generera NPC</button>
+      <button id="compare" type="button">Jämför tre</button>
+      <button id="fresh" type="button">Ny seed</button>
+    </div>
+  </form>
+  <p id="status" class="muted" role="status" aria-live="polite"></p>
+  <main id="out" aria-live="polite"></main>
+  <script id="engine">/* ENGINE */</script>
+  <script>/* UI */</script>
+</body>
+</html>
