@@ -8,3 +8,5 @@
 - Gamla yrkesprofiler och äldre anropskontrakt bevaras; nya yrken ändrar inte oavsiktligt äldre äventyrs generering.
 - Skilj funktionell variation från kosmetik. Naturlig svenska, kausalitet, trovärdiga behov och spelbarhet framför mallar och påtvingade konflikter.
 - Ingen kodöverföring till andra grenar utan uttryckligt godkännande.
+
+- Varje verksamhet ska beskriva sina tjänster, konkreta resurser, insatsbehov och storleksberoende kapacitet. Håll detta som lokal, begriplig kontext; lägg inte till en varuflödes- eller lagerbalanssimulering.

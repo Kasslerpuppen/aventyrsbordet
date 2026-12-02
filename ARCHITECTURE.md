@@ -7,3 +7,5 @@
 
 `dist/model.js` importerar och återexporterar `generateNPC`, `generateRoleNPC` och `professionNames` från `dist/npc-generator.js`. Den återanvänder `looks` och `portrayals` från samma modul för sin förskapade start-NPC. Modellens tidigare dubblerade NPC-funktioner och yrkeskatalog är borttagna; standardkatalog, namngenerering och äldre anropsformat bevaras. `tests/generators.test.js` låser att modellens export är samma funktion som den delade modulen.
 
+`PlaceEngine.operations(node)` ger en separat, ytlig arbetsprofil för verksamheter: tjänster, tillhandahållna resurser, insatsbehov, personalantal, kapacitetsbeskrivning och lokal kontext. Den returnerar `null` för platser utan verksamhetsprofil. Profilen är beskrivande och ändrar inte 0.2:s `children`, `economy`, `links` eller personalidentiteter; den modellerar inga varuflöden eller lagerbalanser.
+

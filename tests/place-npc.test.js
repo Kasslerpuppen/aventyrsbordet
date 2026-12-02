@@ -69,6 +69,29 @@ test('hierarchy, economy and staff counts unchanged from 0.2; expansion order in
   }
   assert.ok(travelInns>farmInns);console.log(json({worlds,places,people,travelInns,farmInns}));
 });
+test('workplace offers, needs and capacities cover every business and setting',()=>{
+  for(const type of Object.keys(staffCatalog)){
+    const capacityBySize=[];
+    for(const size of sizes){
+      const descriptions=[];
+      for(const setting of settings){
+        const opts={type,size,setting},e=E.create('operations',opts),f=E.create('operations',opts),ops=e.operations(e.root);
+        assert.deepEqual(ops,f.operations(f.root));
+        assert.ok(ops.services.length>0&&ops.services.every(x=>typeof x==='string'&&x.length>0));
+        assert.ok(ops.resources.provides.length>0&&ops.resources.needs.length>0);
+        assert.ok(ops.resources.provides.every(x=>typeof x==='string'&&x.length>0));
+        assert.ok(ops.resources.needs.every(x=>typeof x==='string'&&x.length>0));
+        assert.equal(ops.capacity.staff,e.staff(e.root).length);
+        assert.ok(ops.capacity.description.length>0&&ops.localContext.length>0);
+        descriptions.push(ops.capacity.description);
+      }
+      assert.equal(new Set(descriptions).size,1,'capacity should depend on size, not setting');
+      capacityBySize.push(descriptions[0]);
+    }
+    assert.equal(new Set(capacityBySize).size,3,`${type} should describe three capacity scales`);
+  }
+  for(const type of ['village','city'])assert.equal(E.create('operations',{type,size:2,setting:'farm'}).operations(E.create('operations',{type,size:2,setting:'farm'}).root),null);
+});
 test('offline HTML bundle produces same data as ESM source',()=>{
-  for(const type of types)for(const size of sizes){const opts={type,size,setting:'trade'};const a=E.create('bundle',opts),b=bundled.create('bundle',opts);const walk=n=>{assert.equal(json(a.children(n)),json(b.children(n)));assert.equal(json(a.staff(n)),json(b.staff(n)));assert.equal(json(a.links(n)),json(b.links(n)));for(const k of a.children(n))walk(k);};walk(a.root);}
+  for(const type of types)for(const size of sizes){const opts={type,size,setting:'trade'};const a=E.create('bundle',opts),b=bundled.create('bundle',opts);const walk=n=>{assert.equal(json(a.children(n)),json(b.children(n)));assert.equal(json(a.staff(n)),json(b.staff(n)));assert.equal(json(a.links(n)),json(b.links(n)));assert.equal(json(a.operations(n)),json(b.operations(n)));for(const k of a.children(n))walk(k);};walk(a.root);}
 });
