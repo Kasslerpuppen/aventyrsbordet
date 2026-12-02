@@ -51,6 +51,9 @@ test('standalone HTML bundle exposes the same deterministic API as source',()=>{
   const module={exports:{}};runInNewContext(source,{module});
   const ui=html.match(/<script>([\s\S]*?)<\/script>/)?.[1];
   assert.ok(ui,'embedded UI script exists');new Script(ui);
+  assert.match(ui,/NPC-varianter skapade från seed/);
+  assert.match(ui,/1 NPC skapad från seed/);
+  assert.doesNotMatch(ui,/NPC\$\{results\.length===1\?'':':er'\}/);
   assert.equal(JSON.stringify(module.exports.generateNPCFromSeed('html-seed')),JSON.stringify(generateNPCFromSeed('html-seed')));
   assert.equal(JSON.stringify(module.exports.generateNPCVariants('html-seed',2)),JSON.stringify(generateNPCVariants('html-seed',2)));
 });

@@ -251,7 +251,7 @@ function run(count=1){
     const results=count===1?[NPCGenerator.generateNPCFromSeed(seed,opts)]:NPCGenerator.generateNPCVariants(seed,count,opts);
     const out=el('out');out.replaceChildren();
     results.forEach((npc,index)=>out.append(card(npc,count===1?seed:`${seed}/npc/${index+1}`)));
-    status.textContent=`${results.length} NPC${results.length===1?'':':er'} genererad${results.length===1?'':'e'} från seed ${seed}.`;
+    status.textContent=results.length===1?`1 NPC skapad från seed ${seed}.`:`${results.length} NPC-varianter skapade från seed ${seed}.`;
   }catch(error){status.className='error';status.textContent=error instanceof SyntaxError?'Yrkeskatalogen är inte giltig JSON.':error.message;}
 }
 choices(originalCatalog);

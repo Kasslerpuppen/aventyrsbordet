@@ -28,15 +28,24 @@ Gren: `experiment/npc-generator`. Startpunkt: verifierad platsgeneratorcommit
 `npm run build`: godkänd. `npm test`: 4/4 tester passerade, inklusive jämförelse
 av NPC- och rollutdata mot den äldre frysta implementationen. Källmodulerna,
 byggskriptet och inbäddade UI-skriptet syntaxkontrollerades; HTML-bundlens
-seedade API matchar ESM-källan.
+seedade API matchar ESM-källan. UI-testet låser nu även den svenska
+statusraden för en NPC respektive tre varianter.
 
-Chromium-körning blockerades: `/usr/bin/chromium` finns som wrapper men dess
-binär `/usr/lib/chromium/chromium` saknas. Ingen visuell webbläsarkontroll är
-därför gjord.
+Sex seedade NPC-exempel granskades avseende namn, yrke, mål, replik och
+hemlighet. Texterna är begripliga och spelbara i detta lilla urval; inga
+ändringar av namn- eller personlighetslogiken behövdes. UI-granskningen fann
+ett språkfel i pluralstatusen (`NPC:er genererade`); det är rättat till
+`NPC-varianter skapade`.
+
+Visuell Chromium-kontroll är fortfarande blockerad: `/usr/lib/chromium` pekar
+mot en saknad binär i `/opt/codex/browsers/chromium`. Playwrights officiella
+hämtning returnerade HTTP 403. Källtester och bundlekontroll körs, men ersätter
+inte webbläsarprov.
 
 ## Nästa steg
 
 - Kör en visuell webbläsarkontroll när en fungerande Chromium-binär finns.
-- Granska svenska texter och några olika genererade NPC:er.
+- Fortsätt utveckla och granska katalogen med fler yrken och konkreta
+  arbetskontexter när de definieras för NPC-generatorns fristående bruk.
 - Fortsätt utveckla katalog och UI på denna gren. Överför inte ändringar till
   andra grenar utan uttryckligt godkännande.
