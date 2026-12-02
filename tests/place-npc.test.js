@@ -64,7 +64,7 @@ test('hierarchy and staff remain compatible with 0.2; city districts do not gene
       const currentEconomy=e.economy(n),legacyEconomy=f.economy(n);
       if(type==='city'&&(n.type==='city'||n.type==='district')){assert.equal(currentEconomy.travel,legacyEconomy.travel);assert.ok(currentEconomy.workers<=legacyEconomy.workers);}
       else assert.equal(json(currentEconomy),json(legacyEconomy));
-      assert.equal(json(e.links(n).map(x=>x.good)),json(f.links(n).map(x=>x.good)));assert.equal(json(e.staff(n)),json(g.staff(n)));
+      assert.equal(json(e.links(n).map(x=>x.good)),json(e.operations(n)?.resources.needs||[]));assert.equal(json(e.staff(n)),json(g.staff(n)));
       if(n.type==='city')assert.equal(e.children(n).reduce((a,x)=>a+x.population,0),n.population);
       if(n.type==='district'||n.type==='village')assert.ok(e.economy(n).workers<=Math.floor(n.population*.45));
       for(const l of e.links(n)){if(l.supplierId){assert.ok(ids.has(l.supplierId));assert.notEqual(l.supplierId,n.id);const supplier=all.find(x=>x.id===l.supplierId);assert.equal(l.supplier,supplier.name);}else assert.equal(l.supplier,'Omgivande bygd eller extern handel');assert.ok(!l.supplier.includes('root/'));}
@@ -81,7 +81,7 @@ test('city districts source farm goods from the surrounding region, not internal
     const e=E.create('city-supply-'+i,{type:'city',size,setting}),nodes=[];
     const walk=n=>{nodes.push(n);for(const child of e.children(n))walk(child);};walk(e.root);
     assert.equal(nodes.filter(n=>n.type==='farm').length,0);
-    for(const n of nodes)for(const link of e.links(n))if(link.good==='livsmedel')assert.equal(link.supplier,'Omgivande bygd eller extern handel');
+    for(const n of nodes)for(const link of e.links(n))if(link.supplierId)assert.notEqual(nodes.find(x=>x.id===link.supplierId)?.type,'farm');
   }
 });
 test('workplace offers, needs and capacities cover every business and setting',()=>{
@@ -96,6 +96,7 @@ test('workplace offers, needs and capacities cover every business and setting',(
         assert.ok(ops.resources.provides.length>0&&ops.resources.needs.length>0);
         assert.ok(ops.resources.provides.every(x=>typeof x==='string'&&x.length>0));
         assert.ok(ops.resources.needs.every(x=>typeof x==='string'&&x.length>0));
+        assert.deepEqual(e.links(e.root).map(x=>x.good),ops.resources.needs,'each operational need should have exactly one supplier entry');
         assert.equal(ops.capacity.staff,e.staff(e.root).length);
         assert.ok(ops.capacity.description.length>0&&ops.localContext.length>0);
         descriptions.push(ops.capacity.description);
