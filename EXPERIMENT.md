@@ -18,8 +18,7 @@ Dess provtillstånd är inte ett importformat för huvudappen.
 ## Köra och granska
 
 - `npm test` kör hela projektets tester, inklusive de nya axelproven.
-- `sites-preview start /absolut/sökväg/till/denna/worktree` ger lokal förhandsvisning.
-  Öppna `axis-lab.html` under den URL som kommandot returnerar.
+- Servera `dist/` lokalt och öppna `/axis-lab.html`.
 - `node scripts/build-axis-lab.mjs /absolut/sökväg/prov.html` skapar en fristående
   HTML-fil som fungerar utan nätverk eller installation.
 

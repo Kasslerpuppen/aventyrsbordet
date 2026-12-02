@@ -23,8 +23,6 @@
     "verification.json": "1e685735566b3f349a816348901aa7f0bb73490469134ad046dfe46838103647"
   },
   "repository": {
-    "project_id": "appgprj_6b0c3a7e610081919b08c0f7b95af3bd",
-    "remote_url": "https://git.chatgpt-team.site/2877bf04-76c2-40c8-a0c3-8d83eca16d7b/appgprj_6b0c3a7e610081919b08c0f7b95af3bd.git",
     "branch": "experiment/miljo-motstand",
     "checked_revision": "5cc7e7cf6d691ef95de79ddaf335f7164a2001a1"
   }

@@ -25,8 +25,7 @@
   utan att skriva över Kontrollversion 3-referensen.
 - Verifiering: 188/188 källtester; kandidatadapter 2 684 genereringar,
   54 reproducerbarhetskontroller och 216 förväntade avvisningar; inga fel.
-- Kandidaten sparas på `experiment/miljo-motstand` via Sites-källkopplingen;
-  publicering eller ändring av webbgrenen ingår inte.
+- Kandidaten sparas på `experiment/miljo-motstand`.
 - Användarens besked: version 4 är raderad; den här branchversionen är nu
   projektets aktuella version. `START_HERE.md` leder framtida chattar till Git.
 
@@ -71,6 +70,5 @@
   Resultat från den uppackade leveransen bifogas separat.
 - Versionsgräns klargjord: verifierad Kontrollversion 3; Kontrollversion 4 från
   annan chatt saknar verifierade källor i detta underlag.
-- Lokal previewväg dokumenterad som `/wild-lab.html`; ingen publicering eller
-  inloggningskrävande Site införs som del av överlämningen.
+- Dokumenterad sökväg för lokal förhandsvisning är `/wild-lab.html`.
 - Motor, innehåll, designbeslut och projektinstruktioner är oförändrade.

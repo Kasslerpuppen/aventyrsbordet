@@ -2,8 +2,7 @@
 
 En separat app för äventyr som uppstår ur **konflikt + spelstruktur + funktionellt
 fokus**. Appen bygger vidare på den första prototypen från Äventyrsbordet men har
-ett eget Site-projekt, egen Git-källa, egen adress, eget namn och egen lokal
-lagring. Äventyrsbordets publicering och sparade data ändras inte här.
+eget namn och separat lokal lagring.
 
 Generatorn är huvudvyn. Kampanjer, delade NPC- och platskort, spelledarläge,
 spelare, namn, föremål, slumpmöten och tärningar finns kvar.
@@ -11,8 +10,7 @@ spelare, namn, föremål, slumpmöten och tärningar finns kvar.
 ## Köra och verifiera
 
 Appen är statisk och serveras från `dist/`. Inga beroenden behöver installeras.
-Kör `npm test` med Node 24+ för testerna. I den hanterade miljön används
-`sites-preview start <absolut-sökväg>` för webbläsargranskning.
+Kör `npm test` med Node 24+ för testerna. Servera `dist/` lokalt för webbläsargranskning.
 
 ## Innehållsutgåva 2
 
@@ -98,8 +96,7 @@ texter, ort och tidigare mötesminnen bevaras vid tillåtna delbyten.
 
 ## Projekt och data
 
-`.openai/hosting.json` är kanonisk Site-identitet. Fortsätt endast på det
-projektet. Browsernyckeln är `aventyrsklubben-v1`; appen läser eller migrerar
+Browsernyckeln är `aventyrsklubben-v1`; appen läser eller migrerar
 inte automatiskt `aventyrsbordet-v1`. JSON-exporter heter `aventyrsklubben-…`.
 
 Det nya projektet börjar med medföljande exempel. Egna kampanjer från en annan

@@ -2,7 +2,6 @@
 
 Källa: `Kasslerpuppen/aventyrsbordet` på GitHub, gren
 `experiment/miljo-motstand`. Utgå från grenens senaste commit.
-Sites används för publicering och förhandsvisning.
 
 ## Fryst baslinje
 
