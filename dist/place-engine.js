@@ -1,4 +1,5 @@
 import {generatePlaceStaff} from './place-staff.js';
+import {generateName} from './names.js';
 export const PlaceEngine=(()=>{
 const labels={village:'By',city:'Stad',district:'Stadsdel',inn:'Värdshus',shop:'Handelsbod',smith:'Smedja',farm:'Gård',fish:'Fiskbod',mine:'Gruvförråd',bakery:'Bageri',warehouse:'Magasin',well:'Brunn',home:'Bostadskvarter'};
 const profiles={farm:['farm','bakery'],trade:['inn','warehouse'],coast:['fish','warehouse'],mine:['smith','mine']};
@@ -16,8 +17,9 @@ const operationsByType={
 const localContexts={farm:'Läget präglas av odlingsmark och säsong.',trade:'Läget präglas av resande, beställningar och varuleveranser.',coast:'Läget präglas av hamn, fångst och möjligheten att bevara mat.',mine:'Läget präglas av malm, verktyg och gruvskift.'};
 function rng(s){let h=2166136261;for(const c of s){h=Math.imul(h^c.charCodeAt(0),16777619)}return ()=>{h=(h+0x6D2B79F5)|0;let t=Math.imul(h^h>>>15,1|h);t^=t+Math.imul(t^t>>>7,61|t);return ((t^t>>>14)>>>0)/4294967296}}
 const pick=(r,a)=>a[Math.floor(r()*a.length)];
-function create(seed,{type='village',size=2,setting='farm'}={},npc=generatePlaceStaff){if(!['village','city',...Object.keys(roles)].includes(type)||!profiles[setting]||![1,2,3].includes(size))throw Error('Ogiltiga platsval');const root={id:'root',type,size,setting,population:type==='city'?[1200,3600,9000][size-1]:type==='village'?[65,220,650][size-1]:null};
-function describe(n){const r=rng(seed+'|'+n.id+'|name');return {...n,name:n.type==='village'||n.type==='city'?pick(r,['Al','Björk','Ek','Kvarn','Sten','Rönn'])+pick(r,['vik','by','dal','lund','fors','holm']):n.type==='district'?({farm:'Bostadskvarter',trade:'Handelskvarter',coast:'Hamnkvarter',mine:'Hantverkskvarter'}[n.setting]):labels[n.type]}}
+function villagePopulation(seed,size){const [min,max]=[[45,65],[180,260],[600,700]][size-1];return min+Math.floor(rng(seed+'|population')()*(max-min+1));}
+function create(seed,{type='village',size=2,setting='farm'}={},npc=generatePlaceStaff){if(size==='random')size=1+Math.floor(rng(seed+'|size')()*3);if(!['village','city',...Object.keys(roles)].includes(type)||!profiles[setting]||![1,2,3].includes(size))throw Error('Ogiltiga platsval');const root={id:'root',type,size,setting,population:type==='city'?[1200,3600,9000][size-1]:type==='village'?villagePopulation(seed,size):null};
+function describe(n){const r=rng(seed+'|'+n.id+'|name');const name=n.type==='village'||n.type==='city'?generateName({kind:'place',placeKind:'Ort',pick:items=>pick(r,items)}).name:n.type==='district'?({farm:'Bostadskvarter',trade:'Handelskvarter',coast:'Hamnkvarter',mine:'Hantverkskvarter'}[n.setting]):labels[n.type];return {...n,name}}
 const rules={farm:{unit:90,local:1,setting:{farm:2}},bakery:{unit:280,local:1},fish:{unit:180,setting:{coast:3}},mine:{unit:220,setting:{mine:3}},smith:{unit:420,local:1,setting:{mine:3}},warehouse:{unit:550,setting:{trade:3,coast:2,mine:1}},shop:{unit:220,local:1,setting:{trade:1}},inn:{unit:650,local:1,travel:1}};
 function traffic(n){return Math.round(n.population*({farm:.025,trade:.55,coast:.25,mine:.12}[n.setting]));}
 function demand(n,t){const q=rules[t];return n.population*((q.local||0)+(q.setting?.[n.setting]||0))+(q.travel?traffic(n)*5:0);}

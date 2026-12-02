@@ -1,5 +1,4 @@
-import {generateNPC} from './npc-generator.js';
-import {seededRandom} from './random.js';
+import {generateNPCFromSeed} from './seeded-npc.js';
 
 // A workplace defines the job and duties. The existing NPC generator provides
 // identity, appearance, voice, manner and reaction; no adventure-specific facts.
@@ -44,7 +43,6 @@ const everydaySecrets=['Vill gärna lära sig ett nytt hantverk men har inte ber
 export function generatePlaceStaff({role,id,seed,used=[],place}){
   const profile=staffCatalog[place.type]?.[role];
   if(!profile)throw Error('Ingen personalkatalog för '+place.type+'/'+role);
-  const rng=seededRandom(seed),choose=items=>items[Math.floor(rng()*items.length)];
   const duties=[...profile.duties];
   // Fewer employees cover additional services; no fictitious extra person.
   if(place.type==='inn'&&role==='Värdshusvärd'){
@@ -52,5 +50,5 @@ export function generatePlaceStaff({role,id,seed,used=[],place}){
     if(place.size===2)duties.push('Servera mat och dryck');
   }
   const work={placeId:place.id,workplace:place.name,workplaceType:place.type,workplaceSize:place.size,setting:place.setting,duties,roleLabel:role};
-  return generateNPC({profession:profile.name,catalog:[profile],strictProfession:true,pick:choose,excludeNames:used,id,secrets:everydaySecrets,work});
+  return generateNPCFromSeed(seed,{profession:profile.name,catalog:[profile],strictProfession:true,excludeNames:used,id,secrets:everydaySecrets,work});
 }

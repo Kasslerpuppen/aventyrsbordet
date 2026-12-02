@@ -1,5 +1,7 @@
 # Platsgenerator - ändringslogg
 
+- 0.9: bybefolkning varierar seedstyrt inom 45–65, 180–260 och 600–700; platsens personal använder senaste fristående NPC-modulens seedade API. Ortens namngenerering delar nu den gemensamma namnmodulen.
+- 0.8: val för varierad seedstyrd storlek och bredare ortnamn.
 - 0.7: verksamhetsbehov och leverantörskopplingar använder samma definition. Varje behov visas en gång tillsammans med en leverantör; lokala kandidater prioriteras och saknade leverantörer hänvisar till omgivande bygd eller extern handel.
 - 0.1: hierarkisk prototyp, personaladapter och separata underfrön.
 - 0.2: efterfrågemodell, gemensam stadsekonomi, leverantörer och bemanningsbudget.

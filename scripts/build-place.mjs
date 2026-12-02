@@ -7,10 +7,11 @@ function bundle(name,variable,imports,exports){
   return `const ${variable}=(()=>{\n${imports}\n${source}\nreturn {${exports}};\n})();\n`;
 }
 const engine=bundle('names.js','Names','','generateName,styleForAncestry,npcAncestries')+
-  bundle('npc-generator.js','NPC','const {generateName,styleForAncestry,npcAncestries}=Names;','generateNPC')+
+  bundle('npc-generator.js','NPC','const {generateName,styleForAncestry,npcAncestries}=Names;','generateNPC,generateRoleNPC,professionCatalog,professionNames,looks,portrayals')+
   bundle('random.js','Random','','seededRandom')+
-  bundle('place-staff.js','Staff','const {generateNPC}=NPC; const {seededRandom}=Random;','generatePlaceStaff')+
-  bundle('place-engine.js','Engine','const {generatePlaceStaff}=Staff;','PlaceEngine')+
+  bundle('seeded-npc.js','SeededNPC','const {generateNPC}=NPC; const {seededRandom}=Random;','generateNPCFromSeed,generateNPCVariants,seededPicker')+
+  bundle('place-staff.js','Staff','const {generateNPCFromSeed}=SeededNPC;','generatePlaceStaff')+
+  bundle('place-engine.js','Engine','const {generatePlaceStaff}=Staff; const {generateName}=Names;','PlaceEngine')+
   'const PlaceEngine=Engine.PlaceEngine;\nif(typeof module!==\'undefined\')module.exports=PlaceEngine;\n';
 const html=read('place-template.html').replace('/* ENGINE */',()=>engine).replace('/* UI */',()=>read('place-ui.js'));
 writeFileSync(fileURLToPath(new URL('../dist/platsgenerator.html',import.meta.url)),html);

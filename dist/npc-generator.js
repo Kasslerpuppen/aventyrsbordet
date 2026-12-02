@@ -6,6 +6,7 @@ function roll(sides) {
   return value[0] % sides + 1;
 }
 const pick = items => items[roll(items.length)-1];
+const sentence = text => String(text).replace(/[.!?…]+$/u,'').trimEnd()+'.';
 
 const professions = [
   {name:'färjevakt',tags:['vägvisare','lokalkännedom','transport'],goal:'få hem en lärling som inte kom tillbaka från sitt senaste uppdrag'},
@@ -19,6 +20,9 @@ const professions = [
   {name:'reliksamlare',tags:['historia','hemligheter','inflytande'],goal:'komma över en släktklenod innan en rival säljer den vidare'},
   {name:'tempelvakt',tags:['skydd','historia','kunskap'],goal:'bryta ett gammalt löfte utan att någon annan behöver betala priset'}
 ];
+// Export the original catalog so standalone consumers can extend it by copy
+// while the default catalog and its order remain unchanged.
+export const professionCatalog = professions;
 export const looks = [
   'En senig gestalt i en alldeles för stor oljerock. En grå fläta är sammanbunden med koppartråd och stövlarna bär spår av torkad lera.',
   'En kortväxt person med breda axlar och en omsorgsfullt lagad väst. Tre olika mässingsknappar glänser mot det mörka tyget.',
@@ -48,7 +52,7 @@ export function generateNPC(options={}) {
   const style = choose(portrayals);
   const ancestry=options.ancestry||choose(npcAncestries);
   const name=generateName({style:options.nameStyle??styleForAncestry(ancestry),form:options.nameForm??'Blandat',pick:choose,exclude:options.excludeNames??[]}).name;
-  return {id:options.id??uid(),name,ancestry,profession:job.name,tags:[...job.tags],appearance:choose(looks),voice:style.voice,manner:style.manner,goal:'Vill '+job.goal+'.',pressure:style.pressure,line:style.line,secret:choose(options.secrets??['Har lovat någon att tiga och vill hitta ett sätt att hålla löftet utan att ljuga.','Vet vem som kom tillbaka ensam förra natten.','Har en skuld till en person som gruppen ännu inte träffat.','Bär på en halv karta och vet inte vem som har den andra halvan.']),notes:'',memories:[],reactions:[],archived:false,...(options.work?{placeId:options.work.placeId,workplace:options.work.workplace,workplaceType:options.work.workplaceType,workplaceSize:options.work.workplaceSize,setting:options.work.setting,roleLabel:options.work.roleLabel,duties:[...options.work.duties]}:{})};
+  return {id:options.id??uid(),name,ancestry,profession:job.name,tags:[...job.tags],appearance:choose(looks),voice:style.voice,manner:style.manner,goal:sentence('Vill '+job.goal),pressure:style.pressure,line:style.line,secret:choose(options.secrets??['Har lovat någon att tiga och vill hitta ett sätt att hålla löftet utan att ljuga.','Vet vem som kom tillbaka ensam förra natten.','Har en skuld till en person som gruppen ännu inte träffat.','Bär på en halv karta och vet inte vem som har den andra halvan.']),notes:'',memories:[],reactions:[],archived:false,...(options.work?{placeId:options.work.placeId,workplace:options.work.workplace,workplaceType:options.work.workplaceType,workplaceSize:options.work.workplaceSize,setting:options.work.setting,roleLabel:options.work.roleLabel,duties:[...options.work.duties]}:{})};
 }
 export const professionNames = professions.map(p=>p.name);
 export function generateRoleNPC(slot,excludedNames=[],options={}){
@@ -63,3 +67,4 @@ export function generateRoleNPC(slot,excludedNames=[],options={}){
   if(actor)Object.assign(npc,{profession:actor.label.toLocaleLowerCase('sv-SE'),tags:[...slot.tags],goal:'Vill '+actor.goal,secret:'Vet att '+actor.knowledge,pressure:actor.limit+'.'});
   return npc;
 }
+

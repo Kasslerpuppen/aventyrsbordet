@@ -52,3 +52,4 @@ export function nameBatch(options={},count=8){
   const result=[],exclude=[...(options.exclude??[])];for(let i=0;i<count;i++){const item=generateName({...options,exclude});result.push(item);exclude.push(item.name);}return result;
 }
 export const validNameResult=n=>!!n&&typeof n.name==='string'&&n.name.trim().length>0&&n.name.length<=180&&nameStyles.some(s=>s.id===n.style)&&['person','place'].includes(n.kind)&&nameForms.includes(n.form)&&placeNameKinds.includes(n.placeKind);
+
