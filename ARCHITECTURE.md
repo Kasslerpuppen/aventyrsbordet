@@ -1,8 +1,9 @@
-# Platsgeneratorns kontrakt 0.3
+# Platsgeneratorns kontrakt 0.4
 
 - `PlaceEngine.create(seed,{type,size,setting},npc=generatePlaceStaff)` behåller 0.2:s modell. `children`, `economy`, `links`, `staff` och root utgör plats-API:t. Plats-ID:n är lokala sökvägar, NPC-ID:n innehåller seed, rotval och lokal personalplats. Identitet stabil vid samma inställningar/seed/version; ändring av rotval ger ny värld. Namn hålls unika inom verksamheten, inte globalt.
 - `generateNPC(options)`: befintliga fält och defaultkatalog; `catalog` med profiler `{name,tags,goal}`, `strictProfession` för obligatoriskt exakt yrke, `pick`, `id`, `secrets`, `work` (placeId, workplace, workplaceType, workplaceSize, setting, roleLabel, duties). Inga nya fält i äldre anrop utan work. `generateRoleNPC` använder samma personlogik och befintligt rollkontrakt. `looks`/`portrayals` exporteras för äldre startdata.
 - `generatePlaceStaff({role,id,seed,used,place})`: platsens uppdrag omvandlas till exakt yrkesprofil och arbetskontext. Egna vardagshemligheter och arbetsmål; namn, utseende, röst, manér och reaktion återanvänds. Katalog kan utökas utan ändring av den gamla standardkatalogen. Separata frön per person. Arbetsförutsättningar lagras som strukturerad kontext, inte som en djup ekonomisk simulering.
 - UI använder samma ESM-källor genom en liten lokal bundle, inga externa beroenden. Testfixture `tests/fixtures/place-0.2.html` är fryst.
 
-Den äldre webbmodellens kod är ännu oförändrad från basen. Utbrytningen är verifierad i platsgeneratorn, men `model.js` måste delegera till den gemensamma modulen före påstående om en enda NPC-implementation inom grenen.
+`dist/model.js` importerar och återexporterar `generateNPC`, `generateRoleNPC` och `professionNames` från `dist/npc-generator.js`. Den återanvänder `looks` och `portrayals` från samma modul för sin förskapade start-NPC. Modellens tidigare dubblerade NPC-funktioner och yrkeskatalog är borttagna; standardkatalog, namngenerering och äldre anropsformat bevaras. `tests/generators.test.js` låser att modellens export är samma funktion som den delade modulen.
+

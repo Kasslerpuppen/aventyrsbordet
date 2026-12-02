@@ -121,3 +121,5 @@ test('earlier saved type combinations remain readable without being silently con
   assert.ok(checkSituation(restored.draft.adventure).passed);assert.deepEqual(restored.npcs,state.npcs);
   const html=causalStoryMarkup(restored.draft.adventure,{esc:x=>String(x),text:x=>String(x),btn:()=>'',parts:'',footer:'',party:'Grupp',displayDate:()=>'',sceneOptions:()=>''});assert.match(html,/sparade typvalet behöver ses över/);
 });
+
+

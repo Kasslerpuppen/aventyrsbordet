@@ -41,3 +41,9 @@ ok 5 - offline HTML bundle produces same data as ESM source
 # skipped 0
 # todo 0
 # duration_ms 8082.071941
+
+# Platsgenerator 0.4: delad NPC-modul i dist/model.js
+# node --check dist/model.js: passed
+# node --test tests/model.test.js tests/generators.test.js: 66 passed, 0 failed
+# node --test (hela grenens tests/*.test.js): 256 passed, 0 failed
+
