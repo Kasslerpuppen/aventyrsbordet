@@ -113,7 +113,7 @@ function generateInvestigationLab(options={}){
   const environments=clone(options.environments??wildEnvironments),resistances=clone(options.resistances??labResistances);
   validatePools(environments,disappearanceCauses,resistances,wildResistanceBindings);
   const e=selectLabComponent({pool:environments,chosen:options.environment,seed,slot:'miljö'});
-  if(!textOK(e.phenomenonAnchor))throw Error('Miljön saknar en fungerande markör för fenomenet.');
+  if(!textOK(e.phenomenonAnchor)||!textOK(e.investigationRoute))throw Error('Miljön saknar en fungerande markör eller en omväg för fenomenet.');
   const r=selectLabComponent({pool:resistances,chosen:options.resistance,seed,slot:'motstånd'});
   const binding=investigationResistanceBindings[r.id];if(!binding)throw Error('Det valda motståndet saknar en undersökningsbindning.');
   if(r.requiresStake&&!(r.requiredFacts??[]).every(key=>textOK({people:'vägfararna',need:'en farbar led',atRisk:'de som måste passera',profiteerDefinite:'den polerade markören',reliefAmount:'ett tydligt prov',reliefDestination:'utsikten'}[key])))throw Error('Motståndet saknar konkreta följder för undersökningen.');
@@ -124,8 +124,8 @@ function generateInvestigationLab(options={}){
   ]);
   const names=Object.fromEntries(npcs.map(n=>[n.key,n.name]));
   const frame={...names,target:'slingan',entry:'[site.entry]',outlook:'[site.outlook]',refuge:'[site.refuge]',safe:'[site.safe]',siteA:'[site.entry]',siteB:'[site.refuge]',helper:'[keeper]',vehicleDefinite:'markören',approach:e.approach,position:e.position,landscape:e.landscape,weatherSigns:e.weatherSigns,
-    anchor:e.phenomenonAnchor,workImpact:e.workImpact,routeImpact:e.routeImpact,protectReturn:e.protectReturn,protectRoute:e.protectRoute,workProtection:e.workProtection,routeProtection:e.routeProtection,protectionCost:e.protectionCost,routeCost:e.routeCost};
-  for(const key of ['workImpact','routeImpact','protectReturn','protectRoute','workProtection','routeProtection','protectionCost','routeCost'])frame[key]=fillTemplate(frame[key],frame);
+    anchor:e.phenomenonAnchor,investigationRoute:e.investigationRoute,workImpact:e.workImpact,routeImpact:e.routeImpact,protectReturn:e.protectReturn,protectRoute:e.protectRoute,workProtection:e.workProtection,routeProtection:e.routeProtection,protectionCost:e.protectionCost,routeCost:e.routeCost};
+  for(const key of ['workImpact','routeImpact','protectReturn','protectRoute','workProtection','routeProtection','protectionCost','routeCost','investigationRoute'])frame[key]=fillTemplate(frame[key],frame);
   const render=t=>prose(fillTemplate(t,frame));
   const people=new Map(npcs.map(n=>[n.key,n]));
   Object.assign(people.get('witness'),{goal:render('Vill att stigen ska bli säker igen och att gruppen ska ta reda på vad som händer.'),secret:render('Har gått leden flera gånger och minns en ristad ljusfläck som återkom vid {{entry}}.')});
@@ -138,7 +138,7 @@ function generateInvestigationLab(options={}){
     ruleKnown:'Fenomenets regel har bekräftats',phenomenonStopped:'Slingan är bruten',proofKnown:'Ett kontrollerat prov har visat hur slingan fungerar',
     causeDanger:'Bindningen kan återkomma om markören flyttas',peopleExposed:'Vägfarare riskerar att fastna i slingan',partnerWaiting:'Markörens verkan återstår att undersöka',
     routeKnown:'Slingans återkomst har observerats',aAccess:'Vägen fram till markören är öppen',bAccess:'Återvägen från markören är öppen',
-    releaseAAllowed:'Vägfararen kan hjälpa till',workProtected:'Arbetsplatsen är skyddad från stormen',routeProtected:'En skyddad väg är förberedd',
+    releaseAAllowed:'Vägfararen kan hjälpa till',workAccessible:'Arbetsplatsen vid markören går att använda',workProtected:'Arbetsplatsen är skyddad från stormen',routeProtected:'En skyddad väg är förberedd',
     reliefDelivered:'Provets resultat har visats för skaran',resistanceActive:'Motståndet kan fortfarande ingripa'
   };
   const conditions={...clone(investigationSkeleton.initial),...clone(r.initial)};
@@ -152,15 +152,15 @@ function generateInvestigationLab(options={}){
   ];
   const plan=(a,id=a.id,minutes=a.minutes)=>{const p=compileLabAction({...a,site:a.site},frame,{id,minutes});for(const key of definitionKeys)p[key]=prose(p[key]);return p;};
   const approaches=investigationSkeleton.actions.map(a=>plan(a));
-  const textStep=(step,i)=>{const b=binding.clock?.[i];if(!b)throw Error('Stormklockan saknar textbindning.');return {...clone(step),label:render(b.label),text:render(b.text),consequences:(step.consequences??[]).map((c,n)=>({...clone(c),text:render(b.consequences[n])}))};};
+  const textStep=(step,i)=>{const b=binding.clock?.[i];if(!b)throw Error('Stormklockan saknar textbindning.');return {...clone(step),label:render(b.label),text:render(b.text),consequences:(step.consequences??[]).map((c,n)=>{const consequence=clone(c);if(r.id==='storm'&&Object.hasOwn(consequence.effects??{},'bAccess')){delete consequence.effects.bAccess;consequence.effects.workAccessible=false;}return {...consequence,text:render(b.consequences[n])};})};};
   const resistance={id:r.id,label:render(binding.label),kind:r.kind,intro:render(binding.intro),signs:render(binding.signs),details:render(binding.details),clock:r.clock?.map(textStep)??null,event:r.event?{...clone(r.event),label:render(binding.event.label),text:render(binding.event.text)}:null,reactions:(r.reactions??[]).map((reaction,i)=>({...clone(reaction),text:render(binding.reactions[i])}))};
-  for(const a of r.actions){const b=binding.actions[a.id];if(!b)throw Error('Motståndet saknar en undersökningsinsats.');approaches.push(plan({...a,...Object.fromEntries(definitionKeys.map(key=>[key,b[key]])),site:b.site??'passage',requires:{...a.requires,...(b.requires??{})}},'resistance-'+a.id));}
+  for(const a of r.actions){const b=binding.actions[a.id];if(!b)throw Error('Motståndet saknar en undersökningsinsats.');const action=a.id==='shelter_work'?{...a,effects:{...a.effects,workAccessible:true}}:a;approaches.push(plan({...action,...Object.fromEntries(definitionKeys.map(key=>[key,b[key]])),site:b.site??'passage',requires:{...a.requires,...(b.requires??{})}},'resistance-'+a.id));}
   const oppositionSite=r.kind==='reaction'?'entry':'passage';
   locations.find(p=>p.key===oppositionSite).see+=' '+resistance.intro+' '+resistance.signs;
   const fingerprint=['wild-v1',investigationSkeleton.id,e.id,r.id,seed].join('|');
   const s={story:{id:investigationSkeleton.id,label:investigationSkeleton.label,goalConditions:clone(investigationSkeleton.goals)},goal:render(investigationSkeleton.goal),fingerprint,initialConditions:conditions,conditionLabels,approaches,locations};
   validateLabSituation(s);
-  const lab={schema:'wild-investigation-1',seed,environment:clone(e),resistance,names,npcs,displayNames:{},accessKeys:['aAccess','bAccess','releaseAAllowed'],
+  const lab={schema:'wild-investigation-1',seed,environment:clone(e),resistance,names,npcs,displayNames:{},accessKeys:['aAccess','workAccessible','releaseAAllowed'],
     investigation:{id:'turning_path',label:'Vägen som går i cirkel',truth:render(investigationSkeleton.truth),anchor:e.phenomenonAnchor},
     adventure:{title:'Vägen som går i cirkel · '+e.wildLabel,hook:render(investigationSkeleton.start),stakes:render(investigationSkeleton.goal),cast:npcs.map(n=>({key:n.key,label:n.roleLabel,npcId:n.id})),situation:s},
     modules:{environments,resistances,bindings:investigationResistanceBindings,investigation:investigationSkeleton},
@@ -185,7 +185,7 @@ export function checkWildLab(lab){
       {label:'Tre oberoende ledtrådar visar samma plats',ok:['track','witness','overlook'].every(id=>{const a=s.approaches.find(p=>p.id===id);return a&&a.effects.routeKnown===true&&!a.requires.partnerWaiting;})},
       {label:'Orsak och motstånd skapar inga automatiska räddningar',ok:s.approaches.filter(a=>a.id.startsWith('resistance-')).every(a=>!Object.keys(a.effects).some(k=>forbidden.has(k)))&&s.approaches.filter(a=>a.id.startsWith('cause-')).every(a=>a.requires.partnerWaiting===false&&a.effects.personFree===true&&!Object.hasOwn(a.effects,'peopleExposed'))},
       {label:'Kännetecken, spår och föremål passar ihop',ok:hasLabTags(lab.object,lab.objectRequirements)&&hasLabTags(lab.identifier,lab.trail.requiresTags)&&textOK(lab.trail.byMedium[lab.environment.trailMedium])},
-      {label:'Alla texter och villkor är bundna',ok:!texts.some(t=>/\{\{|\[site\.|\[(target|sibling|witness|antagonist)\]|undefined|vattenförråd|pumpaxel|sista säkra platsen|röd mantel/.test(t))&&s.approaches.every(a=>timeOK(a.minutes)&&s.locations.some(p=>p.key===a.sceneKey)&&Object.keys({...a.requires,...a.effects}).every(k=>Object.hasOwn(initial,k)&&textOK(labels[k])))},
+      {label:'Alla texter och villkor är bundna',ok:!texts.some(t=>/\{\{|\[site\.|\[(target|sibling|witness|antagonist|keeper)\]|undefined|vattenförråd|pumpaxel|sista säkra platsen|röd mantel/.test(t))&&s.approaches.every(a=>timeOK(a.minutes)&&s.locations.some(p=>p.key===a.sceneKey)&&Object.keys({...a.requires,...a.effects}).every(k=>Object.hasOwn(initial,k)&&textOK(labels[k])))},
       {label:'En väg till målet fungerar även med tidsföljder',ok:canCompleteWildLab(lab)}
     ];return {passed:checks.every(x=>x.ok),checks};
   }catch{return {passed:false,checks:[{label:'Giltigt äventyrsprov',ok:false}]};}
@@ -199,11 +199,11 @@ function checkInvestigationLab(lab){
       ...s.locations.flatMap(p=>[p.see,p.do,p.resistance]),...s.approaches.flatMap(p=>definitionKeys.map(k=>p[k])),
       ...(lab.resistance.clock??[]).flatMap(c=>[c.text,...c.consequences.map(n=>n.text)])].map(t=>wildText(lab,t));
     const checks=[
-      {label:'Tre fristående observationer kan väljas oberoende',ok:tests.every(([flag])=>{const id={traceKnown:'trace_loop',witnessClueKnown:'ask_witness',patternSeen:'watch_the_path'}[flag],action=s.approaches.find(a=>a.id===id);return action&&action.requires[flag]===false&&Object.keys(action.requires).every(key=>[flag,'aAccess'].includes(key))&&action.effects[flag]===true;})},
+      {label:'Tre fristående observationer kan väljas oberoende',ok:tests.every(([flag])=>{const id={traceKnown:'trace_loop',witnessClueKnown:'ask_witness',patternSeen:'watch_the_path'}[flag],action=s.approaches.find(a=>a.id===id);return action&&action.requires[flag]===false&&Object.keys(action.requires).every(key=>[flag,'aAccess','workAccessible'].includes(key))&&action.effects[flag]===true;})},
       {label:'Varje kontrollerat prov kan bekräfta regeln',ok:tests.every(([flag,id])=>{const action=s.approaches.find(a=>a.id===id);return action&&action.requires[flag]===true&&action.effects.ruleKnown===true&&action.effects.proofKnown===true;})},
       {label:'Två ingripanden bryter slingan med olika följder',ok:['cover_anchor','turn_anchor'].every(id=>{const action=s.approaches.find(a=>a.id===id);return action&&action.requires.ruleKnown===true&&action.effects.phenomenonStopped===true;})&&s.approaches.find(a=>a.id==='cover_anchor').effects.causeDanger!==s.approaches.find(a=>a.id==='turn_anchor').effects.causeDanger},
       {label:'Motståndet utför inte undersökningen automatiskt',ok:s.approaches.filter(a=>a.id.startsWith('resistance-')).every(a=>!a.effects.ruleKnown&&!a.effects.phenomenonStopped)},
-      {label:'Alla texter och villkor är bundna',ok:!texts.some(t=>/\{\{|\[site\.|\[(target|sibling|witness|antagonist)\]|undefined|vattenförråd|pumpaxel/.test(t))&&s.approaches.every(a=>timeOK(a.minutes)&&s.locations.some(p=>p.key===a.sceneKey)&&Object.keys({...a.requires,...a.effects}).every(k=>Object.hasOwn(initial,k)&&textOK(s.conditionLabels[k])))},
+      {label:'Alla texter och villkor är bundna',ok:!texts.some(t=>/\{\{|\[site\.|\[(target|sibling|witness|antagonist|keeper)\]|undefined|vattenförråd|pumpaxel/.test(t))&&s.approaches.every(a=>timeOK(a.minutes)&&s.locations.some(p=>p.key===a.sceneKey)&&Object.keys({...a.requires,...a.effects}).every(k=>Object.hasOwn(initial,k)&&textOK(s.conditionLabels[k])))},
       {label:'Det går att bekräfta regeln och bryta slingan',ok:canCompleteWildLab(lab)}
     ];
     return {passed:checks.every(x=>x.ok),checks};

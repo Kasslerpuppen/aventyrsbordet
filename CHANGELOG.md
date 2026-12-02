@@ -1,5 +1,21 @@
 # Ändringslogg – Vilda äventyr
 
+## 2026-12-02 – Spelbarhetsfynd åtgärdade i undersökningshistorien
+
+- Stormens 90-minutersfas stänger nu arbetsplatsen med ett eget villkor. Prov och
+  ingrepp blockeras tills spelledaren säkrat platsen; den vanliga omvägen öppnar
+  separat vägen till markören.
+- Stormens platsbundna omvägar ersätter kvarlevor från vattenuppdraget. Ny
+  regression täcker de tre miljöerna.
+- Skarans övertygelsehandling kräver ett bekräftat prov och presenterar därefter
+  resultatet, utan att låtsas vara ett separat bevis.
+- 193/193 källtester passerar. Adapterkörningen omfattade 2 684 genereringar,
+  54 reproducerbarhetskontroller, 216 förväntade avvisningar och 16 104
+  motorkontroller; inga fel och källan var oförändrad.
+- Åtta stratifierade berättelseprov efter ändringen; båda grundhistorierna,
+  alla tre miljöer och motstånd samt alla fem sökorsaker täcktes. Gränssnittet
+  har inte provats i webbläsare.
+
 ## 2026-12-02 – Ny undersökande grundhistoria
 
 - Tog bort vattenprovet från den valbara listan. Beroende- och transportmotorn
@@ -9,12 +25,6 @@
   prov och bryta slingan genom att täcka eller vrida markören. Valen lämnar olika
   risker efter sig.
 - Historien fungerar i tre miljöer och med de tre befintliga motstånden.
-- Verifiering: 191/191 källtester; adapterkörningen omfattade 2 684 genereringar,
-  54 reproducerbarhetskontroller, 216 förväntade avvisningar och 16 104
-  motorkontroller. Inga fel; källan var oförändrad.
-- Berättelseprov: åtta stratifierade fall granskade, med tre varianter av den nya
-  historien. Öppning, ledtrådar, provåtgärder och motstånd fungerar i de tre
-  miljöerna. Webbläsarprov av gränssnittet återstår.
 
 ## 2026-12-02 – Återskapa slumpade äventyr
 

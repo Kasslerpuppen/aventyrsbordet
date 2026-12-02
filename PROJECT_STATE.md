@@ -17,6 +17,9 @@ SHA-256 `805eee17d162fef25edc8347ef606f2bcbd72b07047db6af0f07c30f62f3112e`).
   undersökningshistorien låter gruppen prova tre oberoende observationer,
   bekräfta fenomenets regel och bryta vägslingan på två sätt med skilda
   kvarstående risker.
+- Spelbarhetsgranskningen ledde till tre riktade rättningar: stormen stänger och
+  återöppnar arbetsplatsen på riktigt, stormens omvägar passar fenomenets miljö,
+  och skaran kräver bevis innan den godtar provets resultat.
 - **Återskapa från frö** återställer de byggdelar som slumpades fram för
   valt frö och vald grundhistoria. Manuella byggdelsval anges separat.
 - Motståndarens NPC-mål har en egen avsiktstext som binds till `need`; andra
@@ -30,7 +33,7 @@ SHA-256 `805eee17d162fef25edc8347ef606f2bcbd72b07047db6af0f07c30f62f3112e`).
 
 ## Verifiering
 
-- 191/191 källtester passerar.
+- 193/193 källtester passerar.
 - Offlineadaptern körde 2 684 äventyr med 54 reproducerbarhetskontroller,
   216 väntade negativa fall och 16 104 motorkontroller. Noll fel och källan
   oförändrad under testet.
@@ -42,4 +45,7 @@ SHA-256 `805eee17d162fef25edc8347ef606f2bcbd72b07047db6af0f07c30f62f3112e`).
 
 ## Nästa steg
 
-Prova den fristående HTML-filen i webbläsare när direktöppning av offlinefilen är tillgänglig.
+Håll grundhistorierna och befintliga motstånd stabila. Ta upp den svagare
+återvägsföljden i orsaken `hiding` när nästa riktade genomgång görs; lägg inte
+till fler byggdelar innan detta grundflöde är stabilt. HTML-gränssnittet har inte
+provats i webbläsare.

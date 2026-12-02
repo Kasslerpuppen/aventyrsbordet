@@ -49,7 +49,7 @@ export function inspect(api,lab){
   try{api.validateLabSituation(s);}catch{errors.push('SITUATION_CONTRACT');}
   if(![lab.seed,lab.adventure.hook,s.goal,s.story.id,s.fingerprint].every(x=>typeof x==='string'&&x.trim()))errors.push('REQUIRED_FIELD');
   const {render,texts}=presented(api,lab);
-  if(texts.some(t=>/\{\{[^}]*\}\}|\[(?:site\.[a-z]+|guide|opponent|witness|target|sibling|antagonist)\]|\bundefined\b/.test(t)))errors.push('UNRESOLVED_TEXT');
+  if(texts.some(t=>/\{\{[^}]*\}\}|\[(?:site\.[a-z]+|guide|opponent|witness|target|sibling|antagonist|keeper)\]|\bundefined\b/.test(t)))errors.push('UNRESOLVED_TEXT');
   const people=new Map(lab.npcs.map(n=>[n.id,n])),places=new Set(s.locations.map(p=>p.key));
   if(people.size!==lab.npcs.length||lab.adventure.cast.some(c=>people.get(c.npcId)?.key!==c.key)||lab.npcs.some(n=>lab.names[n.key]!==n.name))errors.push('NPC_REFERENCE');
   if(lab.npcs.some(n=>['name','ancestry','profession','appearance','voice','manner','goal','pressure','line','secret'].some(k=>typeof n[k]!=='string'||!n[k].trim())))errors.push('NPC_FIELD');

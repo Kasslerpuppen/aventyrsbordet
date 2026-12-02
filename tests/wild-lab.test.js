@@ -30,6 +30,40 @@ test('the investigation story tests a route loop before breaking it and preserve
   }
 });
 
+test('investigation storm closes the work site at 90 minutes and the bound route matches the place',()=>{
+  const labs=compareInvestigationLab({seed:'stormprov-1',resistances:labResistances.filter(r=>r.id==='storm')});
+  assert.equal(labs.length,wildEnvironments.length);
+  for(const lab of labs){
+    const route=lab.adventure.situation.approaches.find(a=>a.id==='resistance-secure_route');
+    assert.ok(route.action.includes(lab.environment.investigationRoute));
+    assert.doesNotMatch([route.action,route.cost].join(' '),/vattenlast|\[keeper\]|gårdsport|luftsluss/);
+    assert.equal(lab.adventure.situation.initialConditions.workAccessible,true);
+  }
+  const lab=labs.find(x=>x.environment.id==='road');
+  let world=perform(lab,['trace_loop','ask_witness','watch_the_path','test_shadow']);
+  assert.equal(world.elapsedMinutes,75);
+  world=advanceAxisResistance(lab,world,15);
+  assert.equal(world.elapsedMinutes,90);
+  assert.equal(world.conditions.workAccessible,false);
+  assert.equal(world.conditions.bAccess,true);
+  assert.equal(axisActionEligibility(lab,world,'cover_anchor').ready,false);
+  assert.equal(axisActionEligibility(lab,world,'resistance-shelter_work').ready,true);
+  world=perform(lab,['resistance-shelter_work'],world);
+  assert.equal(world.conditions.workAccessible,true);
+  assert.equal(axisActionEligibility(lab,world,'cover_anchor').ready,true);
+});
+
+test('the unsettled crowd needs confirmed evidence before it accepts the experiment',()=>{
+  const lab=generateWildLab({seed:'skugga-1',skeleton:'investigation',environment:'mountain',resistance:'unrest'});
+  const response='resistance-relief_delivery';let world=newAxisWorld(lab);
+  assert.equal(axisActionEligibility(lab,world,response).ready,false);
+  world=perform(lab,['ask_witness','test_shadow'],world);
+  assert.equal(world.conditions.proofKnown,true);assert.equal(world.conditions.ruleKnown,true);
+  assert.equal(axisActionEligibility(lab,world,response).ready,true);
+  world=perform(lab,[response],world);
+  assert.equal(world.conditions.resistanceActive,false);assert.equal(world.conditions.ruleKnown,true);assert.equal(world.conditions.proofKnown,true);
+});
+
 test('all structural bindings preserve the missing-person start, goal and people while independent axes change rules, places and opposition',()=>{
   const all=compareWildLab({seed:'skugga-1'});assert.equal(all.length,wildEnvironments.length*disappearanceCauses.length*labResistances.length);
   assert.equal(new Set(all.map(x=>JSON.stringify(x.names))).size,1);
@@ -39,7 +73,7 @@ test('all structural bindings preserve the missing-person start, goal and people
   assert.equal(new Set(all.map(x=>x.environment.refuge)).size,3);
   for(const lab of all){assert.ok(checkWildLab(lab).passed);assert.equal(Boolean(lab.resistance.clock),lab.resistance.id==='storm');
     const s=lab.adventure.situation,shown=[lab.adventure.hook,s.goal,lab.cause.truth,lab.cause.rule,lab.resistance.intro,lab.resistance.details,...s.locations.flatMap(p=>[p.see,p.do,p.resistance]),...s.approaches.flatMap(p=>[p.label,p.action,p.success,p.cost])].map(t=>wildText(lab,t)).join('\n');
-    assert.doesNotMatch(shown,/\{\{|\[site\.|\[(target|sibling|witness|antagonist)\]|undefined|pumpaxel|vattenförråd|skiftbyte|gryningen/);
+    assert.doesNotMatch(shown,/\{\{|\[site\.|\[(target|sibling|witness|antagonist|keeper)\]|undefined|pumpaxel|vattenförråd|skiftbyte|gryningen/);
   }
 });
 
