@@ -1,5 +1,7 @@
 # Äventyrsklubben
 
+Router 13 använder Expedition 12 för nya expeditioner. Kartans förbindelser visar registrerbara lokala handlingar och deras faktiska följder; gruppen väljer själv vilka rum den besöker. Äldre sparade expeditioner behåller sin utgåva.
+
 Utgåva 11 lägger till magi som påverkar rummen: eld gör sten till sand och
 uppvindar kan bära gruppen till en högre utgång. De tidigare reglerna finns kvar.
 Se [läsprovet](docs/expedition-trial/beyond-doors.md).
@@ -100,7 +102,8 @@ skriver inte över senare världsförändringar.
 
 | Fil | Ansvar |
 | --- | --- |
-| `dist/adventure-edition12.js` | Ny router; för in konkretare återhämtningsvägar och unikt försvarsunderlag. |
+| `dist/adventure-edition13.js` | Aktuell router; väljer Expedition 12 och den aktuella spridningskatalogen. |
+| `dist/adventure-edition12.js` | Föregående router; för in konkretare återhämtningsvägar och unikt försvarsunderlag. |
 | `dist/adventure-edition11.js` | Behåller expedition 11 och äldre familjerutter. |
 | `dist/adventure-edition10.js` | Behåller expeditionsutgåva 10. |
 | `dist/expedition-*.js` | Expeditionens sex delar, skilda uppgifter, rum, regler och faktiska följder. |
@@ -130,11 +133,10 @@ sen rollbesättning, nya fristående byggdelar och profiler, spelade utfall,
 resurskontroll, omgenerering, import/export och gränssnittets verkliga
 händelsehanterare. Tidigare utgåvors tester körs samtidigt.
 
-Nya äventyr väljer via router 12. Expedition använder innehållsutgåva 11;
-återförande och försvar behåller kompilator 9 med den nya katalogögonblicksbilden
-12. Resurskonflikt, hot och beroende använder 9, räddning 7 och spridning 8.
-Utgåvorna 1–11 behåller sina tidigare
-kompilatorer, katalogögonblicksbilder och speldata.
+Nya äventyr väljer via router 13. Expedition använder innehållsutgåva 12;
+återförande och försvar fortsätter via router 12 med katalogögonblicksbild 12.
+Resurskonflikt, hot och beroende använder 9, räddning 7 och spridning 8.
+Äldre utgåvor behåller sina tidigare kompilatorer, katalogögonblicksbilder och speldata.
 Äventyrsklubben använder lagringsnyckeln `aventyrsklubben-v1`.
 
 This work includes material from the System Reference Document 5.2.1
