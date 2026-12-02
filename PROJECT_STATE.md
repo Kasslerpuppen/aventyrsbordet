@@ -1,4 +1,4 @@
-# Projektstatus - Platsgenerator 0.9
+# Projektstatus - Platsgenerator 1.0
 
 Gren: `experiment/platsgenerator`. Arbetet utgår från commit
 `049a83f1cfa5fed4e94e0d4291aaba087b2de8d7`. Separat utveckling, ingen integration i main eller Vilda.
@@ -13,18 +13,24 @@ Gren: `experiment/platsgenerator`. Arbetet utgår från commit
 - `dist/names.js` och `dist/random.js` oförändrade från basen. Inga ändringar på övriga grenar.
 
 ## Verifiering
-`node scripts/build-place.mjs`: godkänd. `node --test tests/place-npc.test.js`: 7/7 godkända, inklusive 1 050 jämförelser av ursprunglig NPC/rollgenerering, 1 920 personalkombinationer, 480 världar, 33 959 platser, 69 380 genererade personer, 96 verksamhetskombinationer och 120 stadskonfigurationer utan gårdar i stadsdelar. Regressionen verifierar att behov och leverantörsposter har samma namn och antal. Hela repoets testsvit är inte verifierad i detta underlag. Chromium-kontrollen kördes inte; ingen lokal Site eller server startades.
+`node scripts/build-place.mjs`: godkänd. `node --test tests/place-npc.test.js`: 9/9 godkända. Täckning inkluderar 1 050 NPC/rolljämförelser, 1 920 personalkombinationer, 480 världar, 33 582 platser, 64 211 personer, alla fyra befolkningsmixar och varje nytt invånarspann. Offline-HTML överensstämmer med ESM-källan. Hela repoets testsvit är inte verifierad i detta underlag. Webbläsarkontroll kördes inte.
 
 ## Kvar
 - Granska svensk text och trovärdighet med representativa genererade fall. Ekonomin är fortfarande en preliminär efterfrågemodell, inte kvantitativa varuflöden.
 - Fortsätt separat på `experiment/platsgenerator`; överför inte kod till main eller Vilda utan uttryckligt godkännande.
 
 ## Ändringar i 0.9
-- Bybefolkning är seedstyrd inom storleksbanden 45–65, 180–260 och 600–700. Banden ligger på var sin sida om befintliga bemanningsgränser (150 och 600), så varierade invånarantal ändrar inte storleksklassens struktur.
+- Bybefolkning gjordes seedstyrd och samma seed ger samma storlek och antal.
 - Platsens yrkesprofiler använder senaste fristående NPC-modul från `experiment/npc-generator` (commit `42b577e9738f211ac275c53555288b1051e8da79`) via `generateNPCFromSeed`. Den exporterade `professionCatalog` följer med i offlinebygget.
 - Ortens namn använder den gemensamma namngeneratorn. Storleksvalet ”Varierad · seedstyrd” låter samma seed reproducera både storlek och befolkning.
 
-## Verifiering i 0.9
-- `node scripts/build-place.mjs` och syntaxtolkning av berörda moduler godkända.
-- Riktad kontroll: 240 byseeds över tre storlekar bekräftar reproducerbarhet, rätt spann och variation; en värdshus-NPC bekräftar yrke/arbetsplats från senaste modulen. Full projekttestsvit och webbläsarkontroll körs inte i den här ändringen.
+## Ändringar i 1.0
+- Byars seedstyrda spann är liten 45–80, medel 120–350 och stor 400–700 invånare. Bemanningsskalan följer valt storleksläge i stället för att växla vid 150 och 600 invånare.
+- Platsens arbetare får seedstabilt folkslag ur `localAncestryMix`, vars vikter varierar mellan jordbruksbygd, handelsväg, kust och gruvbygd. Yrkesval är inte låsta till ett folkslag.
+- Vikterna är en projektstandard inspirerad av 5e:s mänskliga majoritet i många världar. De är inte officiella D&D-andelar och kan justeras per setting.
+
+## Verifiering i 1.0
+- `node scripts/build-place.mjs` och `node --test tests/place-npc.test.js` godkända: 9/9.
+- Samma seed ger samma bybefolkning och folkslag. Testerna verifierar spann, mänsklig majoritet i varje lokal mix, yrken utan folkslagslåsning och att verksamhetsstorlek håller sig inom valt läge.
+- Webbläsarkontroll och resten av repositoryts testsvit kördes inte.
 

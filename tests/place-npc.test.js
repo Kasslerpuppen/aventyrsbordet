@@ -5,7 +5,7 @@ import {runInNewContext} from 'node:vm';
 import {generateNPC,generateRoleNPC,professionNames} from '../dist/npc-generator.js';
 import * as legacy from './legacy-npc.fixture.js';
 import {PlaceEngine as E} from '../dist/place-engine.js';
-import {generatePlaceStaff,staffCatalog} from '../dist/place-staff.js';
+import {generatePlaceStaff,staffCatalog,localAncestryMix} from '../dist/place-staff.js';
 import {seededRandom} from '../dist/random.js';
 const pick=seed=>{const r=seededRandom(seed);return xs=>xs[Math.floor(r()*xs.length)];};
 const withoutId=({id,...npc})=>npc;
@@ -59,10 +59,14 @@ test('hierarchy and staff remain compatible with 0.2; city districts do not gene
     const ids=new Set(all.map(x=>x.id));assert.equal(ids.size,all.length);const npcIds=new Set();
     for(const n of [...all].reverse()){
       const currentChildren=e.children(n),legacyChildren=f.children(n);
-      if(type==='city'&&n.type==='district'){assert.equal(json(withoutPlaceIds(currentChildren.filter(x=>x.type!=='farm'))),json(withoutPlaceIds(legacyChildren.filter(x=>x.type!=='farm'))));assert.equal(currentChildren.filter(x=>x.type==='farm').length,0);}
-      else assert.equal(json(currentChildren),json(legacyChildren));
+      if(type==='city'&&n.type==='district'){assert.equal(json(currentChildren.map(x=>x.type)),json(legacyChildren.filter(x=>x.type!=='farm').map(x=>x.type)));assert.ok(currentChildren.every(x=>x.size<=n.size));assert.equal(currentChildren.filter(x=>x.type==='farm').length,0);}
+      else if(n.type==='village'){
+        assert.equal(currentChildren[0]?.type,'well');
+        assert.ok(currentChildren.slice(1).every(x=>staffCatalog[x.type]));
+      }else assert.equal(json(currentChildren),json(legacyChildren));
       const currentEconomy=e.economy(n),legacyEconomy=f.economy(n);
       if(type==='city'&&(n.type==='city'||n.type==='district')){assert.equal(currentEconomy.travel,legacyEconomy.travel);assert.ok(currentEconomy.workers<=legacyEconomy.workers);}
+      else if(n.type==='village')assert.ok(currentEconomy.workers<=Math.floor(n.population*.45));
       else assert.equal(json(currentEconomy),json(legacyEconomy));
       assert.equal(json(e.links(n).map(x=>x.good)),json(e.operations(n)?.resources.needs||[]));assert.equal(json(e.staff(n)),json(g.staff(n)));
       if(n.type==='city')assert.equal(e.children(n).reduce((a,x)=>a+x.population,0),n.population);
@@ -110,4 +114,34 @@ test('workplace offers, needs and capacities cover every business and setting',(
 });
 test('offline HTML bundle produces same data as ESM source',()=>{
   for(const type of types)for(const size of sizes){const opts={type,size,setting:'trade'};const a=E.create('bundle',opts),b=bundled.create('bundle',opts);const walk=n=>{assert.equal(json(a.children(n)),json(b.children(n)));assert.equal(json(a.staff(n)),json(b.staff(n)));assert.equal(json(a.links(n)),json(b.links(n)));assert.equal(json(a.operations(n)),json(b.operations(n)));for(const k of a.children(n))walk(k);};walk(a.root);}
+});
+test('village population varies within the selected size band without crossing staffing tiers',()=>{
+  const bands=[[45,80],[120,350],[400,700]];
+  const minimumUnique=[30,100,120];
+  for(let size=1;size<=3;size++){
+    const values=[];
+    for(let i=0;i<200;i++){
+      const seed=`population-band-${size}-${i}`,opts={type:'village',size,setting:'farm'};
+      const a=E.create(seed,opts),b=E.create(seed,opts),[min,max]=bands[size-1];
+      assert.equal(a.root.population,b.root.population);
+      assert.ok(a.root.population>=min&&a.root.population<=max,`${a.root.population} outside ${min}-${max}`);
+      for(const business of a.children(a.root))assert.ok(business.size<=size);
+      values.push(a.root.population);
+    }
+    assert.ok(new Set(values).size>=minimumUnique[size-1],`only ${new Set(values).size} distinct values for size ${size}`);
+  }
+});
+test('local ancestry mixes are seed-stable, human-majority and never restrict a profession',()=>{
+  for(const [setting,mix] of Object.entries(localAncestryMix)){
+    assert.equal(Object.values(mix).reduce((a,b)=>a+b,0),100);
+    const counts={};
+    for(let i=0;i<200;i++){
+      const seed=`ancestry-mix-${setting}-${i}`,place={id:'root/farm-0',type:'farm',size:1,setting,name:'Gård'};
+      const a=generatePlaceStaff({role:'Jordbrukare',id:'npc-'+i,seed,place});
+      const b=generatePlaceStaff({role:'Jordbrukare',id:'npc-'+i,seed,place});
+      assert.equal(a.ancestry,b.ancestry);assert.equal(a.profession,'jordbrukare');
+      counts[a.ancestry]=(counts[a.ancestry]||0)+1;
+    }
+    assert.ok(counts.Människa>70,`${setting} generated only ${counts.Människa||0} human farmers`);
+  }
 });

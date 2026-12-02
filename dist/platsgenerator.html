@@ -1,4 +1,4 @@
-<!doctype html><html lang="sv"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Platsgenerator – prototyp 0.9</title><style>body{font:16px system-ui;background:#f4f1e9;color:#292e29;max-width:900px;margin:32px auto;padding:0 18px}h1{font-family:Georgia}label{display:inline-grid;gap:6px;margin:8px}input,select,button{font:inherit;padding:9px;border:1px solid #aaa;border-radius:6px;background:white}button{background:#315c4d;color:white;cursor:pointer}details,article{background:white;border:1px solid #ddd6c9;border-radius:8px;padding:12px;margin:8px 0}summary{cursor:pointer;font-weight:600}small{color:#59645b}p{margin:8px 0}.variants{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px}</style><h1>Platsgenerator</h1><p>Fristående prototyp 0.9 · utforska samhällen, verksamheter och personal från Äventyrsklubbens NPC-generator.</p><label>Plats<select id="type"><option value="village">By</option><option value="city">Stad</option><option value="inn">Värdshus</option><option value="shop">Handelsbod</option><option value="smith">Smedja</option><option value="farm">Gård</option><option value="fish">Fiskbod</option><option value="mine">Gruvförråd</option><option value="bakery">Bageri</option><option value="warehouse">Magasin</option></select></label><label>Storlek<select id="size"><option value="random" selected>Varierad · seedstyrd</option><option value="1">Liten</option><option value="2">Medel</option><option value="3">Stor</option></select></label><label>Läge<select id="setting"><option value="farm">Jordbruksbygd</option><option value="trade">Handelsväg</option><option value="coast">Kust</option><option value="mine">Gruvbygd</option></select></label><label>Seed<input id="seed" value="plats-1"></label><p><button id="go">Generera</button> <button id="compare">Jämför varianter</button> <button id="fresh">Ny seed</button></p><main id="out"></main><script id="engine">
+<!doctype html><html lang="sv"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Platsgenerator – prototyp 1.0</title><style>body{font:16px system-ui;background:#f4f1e9;color:#292e29;max-width:900px;margin:32px auto;padding:0 18px}h1{font-family:Georgia}label{display:inline-grid;gap:6px;margin:8px}input,select,button{font:inherit;padding:9px;border:1px solid #aaa;border-radius:6px;background:white}button{background:#315c4d;color:white;cursor:pointer}details,article{background:white;border:1px solid #ddd6c9;border-radius:8px;padding:12px;margin:8px 0}summary{cursor:pointer;font-weight:600}small{color:#59645b}.size-note{display:block;margin:4px 8px}p{margin:8px 0}.variants{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px}</style><h1>Platsgenerator</h1><p>Fristående prototyp 1.0 · utforska samhällen, verksamheter och personal från Äventyrsklubbens NPC-generator.</p><label>Plats<select id="type"><option value="village">By</option><option value="city">Stad</option><option value="inn">Värdshus</option><option value="shop">Handelsbod</option><option value="smith">Smedja</option><option value="farm">Gård</option><option value="fish">Fiskbod</option><option value="mine">Gruvförråd</option><option value="bakery">Bageri</option><option value="warehouse">Magasin</option></select></label><label>Storlek<select id="size"><option value="random" selected>Varierad · seedstyrd</option><option value="1">Liten</option><option value="2">Medel</option><option value="3">Stor</option></select></label><small class="size-note">Byar: liten 45–80 invånare · medel 120–350 · stor 400–700. Samma seed ger samma antal.</small><label>Läge<select id="setting"><option value="farm">Jordbruksbygd</option><option value="trade">Handelsväg</option><option value="coast">Kust</option><option value="mine">Gruvbygd</option></select></label><label>Seed<input id="seed" value="plats-1"></label><p><button id="go">Generera</button> <button id="compare">Jämför varianter</button> <button id="fresh">Ny seed</button></p><main id="out"></main><script id="engine">
 const Names=(()=>{
 
 // Original fantasy names. Each tradition has its own sounds and family forms.
@@ -177,7 +177,7 @@ function generateNPCVariants(seed,count=3,options={}){
 return {generateNPCFromSeed,generateNPCVariants,seededPicker};
 })();
 const Staff=(()=>{
-const {generateNPCFromSeed}=SeededNPC;
+const {generateNPCFromSeed,seededPicker}=SeededNPC;
 
 // A workplace defines the job and duties. The existing NPC generator provides
 // identity, appearance, voice, manner and reaction; no adventure-specific facts.
@@ -218,6 +218,24 @@ const staffCatalog={
     'Lastare':job('lastare',['logistik','transport'],'få varorna säkert till rätt plats',['Lasta och lossa','Flytta varor i magasinet'])
   }
 };
+// Generator defaults inspired by 5e's human-majority framing, not canon ratios.
+// Percentages vary with local context; no ancestry is barred from any job.
+const localAncestryMix={
+  farm:{'Människa':72,'Dvärg':8,'Alv':6,'Halvling':5,'Gnom':5,'Orc':1,'Goblin':1,'Tiefling':1,'Drakfödd':1},
+  trade:{'Människa':55,'Dvärg':10,'Alv':8,'Halvling':7,'Gnom':5,'Orc':4,'Goblin':4,'Tiefling':4,'Drakfödd':3},
+  coast:{'Människa':60,'Dvärg':8,'Alv':7,'Halvling':10,'Gnom':6,'Orc':3,'Goblin':2,'Tiefling':2,'Drakfödd':2},
+  mine:{'Människa':55,'Dvärg':20,'Alv':5,'Halvling':6,'Gnom':8,'Orc':3,'Goblin':1,'Tiefling':1,'Drakfödd':1}
+};
+function localAncestry(seed,setting){
+  const weights=localAncestryMix[setting]??localAncestryMix.farm;
+  const roll=seededPicker(seed+'|local-ancestry')(Array.from({length:100},(_,i)=>i));
+  let cumulative=0;
+  for(const [ancestry,weight] of Object.entries(weights)){
+    cumulative+=weight;
+    if(roll<cumulative)return ancestry;
+  }
+  throw Error('Befolkningsmixen måste summera till 100.');
+}
 const everydaySecrets=['Vill gärna lära sig ett nytt hantverk men har inte berättat det för någon.','Är orolig för sin privatekonomi men vill inte prata om det.','Drömmer om att någon gång arbeta mindre och få mer tid för sig själv.','Tycker att det är svårt att säga nej till den som ber om hjälp.'];
 function generatePlaceStaff({role,id,seed,used=[],place}){
   const profile=staffCatalog[place.type]?.[role];
@@ -229,10 +247,10 @@ function generatePlaceStaff({role,id,seed,used=[],place}){
     if(place.size===2)duties.push('Servera mat och dryck');
   }
   const work={placeId:place.id,workplace:place.name,workplaceType:place.type,workplaceSize:place.size,setting:place.setting,duties,roleLabel:role};
-  return generateNPCFromSeed(seed,{profession:profile.name,catalog:[profile],strictProfession:true,excludeNames:used,id,secrets:everydaySecrets,work});
+  return generateNPCFromSeed(seed,{profession:profile.name,catalog:[profile],strictProfession:true,ancestry:localAncestry(seed,place.setting),excludeNames:used,id,secrets:everydaySecrets,work});
 }
 
-return {generatePlaceStaff};
+return {generatePlaceStaff,localAncestryMix};
 })();
 const Engine=(()=>{
 const {generatePlaceStaff}=Staff; const {generateName}=Names;
@@ -255,7 +273,7 @@ const operationsByType={
 const localContexts={farm:'Läget präglas av odlingsmark och säsong.',trade:'Läget präglas av resande, beställningar och varuleveranser.',coast:'Läget präglas av hamn, fångst och möjligheten att bevara mat.',mine:'Läget präglas av malm, verktyg och gruvskift.'};
 function rng(s){let h=2166136261;for(const c of s){h=Math.imul(h^c.charCodeAt(0),16777619)}return ()=>{h=(h+0x6D2B79F5)|0;let t=Math.imul(h^h>>>15,1|h);t^=t+Math.imul(t^t>>>7,61|t);return ((t^t>>>14)>>>0)/4294967296}}
 const pick=(r,a)=>a[Math.floor(r()*a.length)];
-function villagePopulation(seed,size){const [min,max]=[[45,65],[180,260],[600,700]][size-1];return min+Math.floor(rng(seed+'|population')()*(max-min+1));}
+function villagePopulation(seed,size){const [min,max]=[[45,80],[120,350],[400,700]][size-1];return min+Math.floor(rng(seed+'|population')()*(max-min+1));}
 function create(seed,{type='village',size=2,setting='farm'}={},npc=generatePlaceStaff){if(size==='random')size=1+Math.floor(rng(seed+'|size')()*3);if(!['village','city',...Object.keys(roles)].includes(type)||!profiles[setting]||![1,2,3].includes(size))throw Error('Ogiltiga platsval');const root={id:'root',type,size,setting,population:type==='city'?[1200,3600,9000][size-1]:type==='village'?villagePopulation(seed,size):null};
 function describe(n){const r=rng(seed+'|'+n.id+'|name');const name=n.type==='village'||n.type==='city'?generateName({kind:'place',placeKind:'Ort',pick:items=>pick(r,items)}).name:n.type==='district'?({farm:'Bostadskvarter',trade:'Handelskvarter',coast:'Hamnkvarter',mine:'Hantverkskvarter'}[n.setting]):labels[n.type];return {...n,name}}
 const rules={farm:{unit:90,local:1,setting:{farm:2}},bakery:{unit:280,local:1},fish:{unit:180,setting:{coast:3}},mine:{unit:220,setting:{mine:3}},smith:{unit:420,local:1,setting:{mine:3}},warehouse:{unit:550,setting:{trade:3,coast:2,mine:1}},shop:{unit:220,local:1,setting:{trade:1}},inn:{unit:650,local:1,travel:1}};
@@ -264,7 +282,7 @@ function demand(n,t){const q=rules[t];return n.population*((q.local||0)+(q.setti
 function districts(n){const r=rng(seed+'|'+n.id+'|children'),count=n.size+2,base=Math.floor(n.population/count);return Array.from({length:count},(_,i)=>describe({id:n.id+'/district-'+i,type:'district',size:n.size,setting:i===0?n.setting:pick(r,n.setting==='coast'?Object.keys(profiles):['farm','trade','mine']),population:base+(i===0?n.population%count:0)}));}
 function allocation(n){const areas=n.type==='city'?districts(n):[n],out=new Map(areas.map(a=>[a.id,[]]));for(const [t,q] of Object.entries(rules)){if(n.type==='city'&&t==='farm')continue;const scores=areas.map(a=>demand(a,t)),total=scores.reduce((a,b)=>a+b,0);let count=Math.floor(total/q.unit);const r=rng(seed+'|'+n.id+'|economy|'+t);if(r()<total/q.unit-count)count++;if(n.type==='village'&&t==='farm'&&n.setting==='farm')count=Math.max(1,count);if(t==='inn'&&areas.some(a=>a.setting==='trade'&&traffic(a)>=30))count=Math.max(1,count);const assigned=areas.map(()=>0);for(let i=0;i<count;i++){let best=0;for(let j=1;j<areas.length;j++)if(scores[j]/(assigned[j]+1)>scores[best]/(assigned[best]+1))best=j;if(!scores[best])break;assigned[best]++;out.get(areas[best].id).push(t);}}return out;}
 const plans=allocation(root);
-function children(n){const child=(type,i,extra={})=>describe({id:n.id+'/'+type+'-'+i,type,size:n.size,setting:n.setting,population:null,...extra});if(n.type==='city')return districts(n);if(n.type==='district'||n.type==='village'){const p=n.population,list=[n.type==='village'?'well':'home',...(plans.get(n.id)||[])];let budget=Math.floor(p*.45),used=0;return list.map((t,i)=>{const wanted=p>=600?3:p>=150?2:1;const size=roles[t]?Math.max(1,Math.min(wanted,budget-used)):1;const k=child(t,i,{size});if(roles[t]){const jobs=staffCount(k);if(used+jobs>budget)return null;used+=jobs;}return k;}).filter(Boolean);}return []}
+function children(n){const child=(type,i,extra={})=>describe({id:n.id+'/'+type+'-'+i,type,size:n.size,setting:n.setting,population:null,...extra});if(n.type==='city')return districts(n);if(n.type==='district'||n.type==='village'){const p=n.population,list=[n.type==='village'?'well':'home',...(plans.get(n.id)||[])];let budget=Math.floor(p*.45),used=0;return list.map((t,i)=>{const wanted=n.size;const size=roles[t]?Math.max(1,Math.min(wanted,budget-used)):1;const k=child(t,i,{size});if(roles[t]){const jobs=staffCount(k);if(used+jobs>budget)return null;used+=jobs;}return k;}).filter(Boolean);}return []}
 function staffCount(n){return n.type==='inn'?[1,2,4][n.size-1]:Math.min(roles[n.type]?.length||0,n.size);}
 function operations(n){const p=operationsByType[n.type];if(!p)return null;return {services:[...p.services],resources:{provides:[...p.provides],needs:p.needs.map(x=>x.good)},capacity:{staff:staffCount(n),description:p.capacity[n.size-1]},localContext:localContexts[n.setting]};}
 let businessCache;function businesses(){return businessCache??=(root.type==='city'?children(root).flatMap(children):root.type==='village'?children(root):[describe(root)]);}

@@ -10,7 +10,7 @@ const engine=bundle('names.js','Names','','generateName,styleForAncestry,npcAnce
   bundle('npc-generator.js','NPC','const {generateName,styleForAncestry,npcAncestries}=Names;','generateNPC,generateRoleNPC,professionCatalog,professionNames,looks,portrayals')+
   bundle('random.js','Random','','seededRandom')+
   bundle('seeded-npc.js','SeededNPC','const {generateNPC}=NPC; const {seededRandom}=Random;','generateNPCFromSeed,generateNPCVariants,seededPicker')+
-  bundle('place-staff.js','Staff','const {generateNPCFromSeed}=SeededNPC;','generatePlaceStaff')+
+  bundle('place-staff.js','Staff','const {generateNPCFromSeed,seededPicker}=SeededNPC;','generatePlaceStaff,localAncestryMix')+
   bundle('place-engine.js','Engine','const {generatePlaceStaff}=Staff; const {generateName}=Names;','PlaceEngine')+
   'const PlaceEngine=Engine.PlaceEngine;\nif(typeof module!==\'undefined\')module.exports=PlaceEngine;\n';
 const html=read('place-template.html').replace('/* ENGINE */',()=>engine).replace('/* UI */',()=>read('place-ui.js'));
