@@ -1,3 +1,7 @@
-# Fortsätt Platsgeneratorn
+# Fortsätt NPC-generatorn
 
-Använd `Kasslerpuppen/aventyrsbordet`, gren `experiment/platsgenerator`. Kontrollera aktuell fjärrcommit och läs `PROJECT_STATE.md`. Den är auktoritativ för nuläge och nästa steg. Läs riktat `DESIGN_RULES.md` och `ARCHITECTURE.md`. Använd projektets utvecklings- och testskills. Återanvänd riktade tester och sparade loggar. Utveckla lokalt och spara samlat utan force-push. Ingen ändring av main, Vilda äventyr eller befintliga Sites utan godkännande.
+Använd `Kasslerpuppen/aventyrsbordet`, gren `experiment/npc-generator`. Kontrollera aktuell fjärrcommit och läs rotens `PROJECT_STATE.md`, därefter `npc-generator/PROJECT_STATE.md`. Den senare är auktoritativ för NPC-delprojektets nuläge och nästa steg.
+
+Arbeta i katalogen `npc-generator/`. Läs `ARCHITECTURE.md` och `DESIGN_RULES.md` för berörd ändring. Kör `npm run build` och `npm test` där innan du sparar. Använd GitHub-åtkomsten; ZIP behövs inte.
+
+Håll NPC-generatorn separat från `main`, `experiment/platsgenerator` och `experiment/miljo-motstand`. Bevara NPC-anropskontrakt, namnlogik och seed-reproducerbarhet. Kontrollera Chromium med `chromium --version` före visuellt UI-test; om binären saknas redovisa det och fortsätt med källtester.
