@@ -32,4 +32,4 @@ ordning och själva besöket skapar inte spelhistoria.
 ## Kvarstår
 
 Källrenderingen och motorregressionen är verifierade. Ingen manuell browser-QA
-har ännu gjorts för den nya rutan på publicerad Site.
+har ännu gjorts för den nya rutan.

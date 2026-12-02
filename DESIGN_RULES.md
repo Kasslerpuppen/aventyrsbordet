@@ -7,4 +7,4 @@
 - Stabila identiteter och separata underseeds; samma seed, val och version ger samma data. Bevara etablerade samband. Namn unika inom verksamheten, inte globalt.
 - Gamla yrkesprofiler och äldre anropskontrakt bevaras; nya yrken ändrar inte oavsiktligt äldre äventyrs generering.
 - Skilj funktionell variation från kosmetik. Naturlig svenska, kausalitet, trovärdiga behov och spelbarhet framför mallar och påtvingade konflikter.
-- Ingen kodöverföring till andra grenar utan uttryckligt godkännande. Sites endast för separat publicering/förhandsvisning.
+- Ingen kodöverföring till andra grenar utan uttryckligt godkännande.

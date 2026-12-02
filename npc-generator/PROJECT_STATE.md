@@ -41,11 +41,11 @@ ett språkfel i pluralstatusen (`NPC:er genererade`); det är rättat till
 
 Den lokala system-Chromium saknas (`/usr/lib/chromium` pekar mot en tom
 `/opt/codex/browsers/chromium`-katalog); Playwrights officiella hämtning gav
-HTTP 403. Kandidaten körs i stället via Sites interna preview under QA.
+HTTP 403. Webbläsarverifiering återstår.
 
 ## Nästa steg
 
-- Slutför den separata Sites-previewn och notera projekt/version/URL här.
+- Prova `dist/npc-generator.html` i webbläsaren och dokumentera resultatet.
 - Fortsätt utveckla och granska katalogen med fler yrken och konkreta
   arbetskontexter när de definieras för NPC-generatorns fristående bruk.
 - Fortsätt utveckla katalog och UI på denna gren. Överför inte ändringar till
