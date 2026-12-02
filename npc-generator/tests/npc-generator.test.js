@@ -31,6 +31,8 @@ test('catalog can be extended and strict profession selection rejects unknown en
   const extended=[...professionCatalog,{name:'smed',tags:['hantverk','metall'],goal:'laga byns enda bro.'}];
   const npc=generateNPC({catalog:extended,profession:'smed',strictProfession:true,id:'custom-1',pick:pick('custom')});
   assert.equal(npc.id,'custom-1');assert.equal(npc.profession,'smed');assert.deepEqual(npc.tags,['hantverk','metall']);
+  const punctuated=generateNPC({catalog:[{name:'smed',tags:['hantverk'],goal:'laga en trasig plog.'}],profession:'smed',strictProfession:true,id:'custom-2',pick:pick('custom')});
+  assert.equal(punctuated.goal,'Vill laga en trasig plog.');
   assert.ok(professionNames.includes(generateNPC({profession:'smed',pick:pick('fallback')}).profession));
 });
 

@@ -15,3 +15,4 @@
 - Granskat sex seedade NPC-exempel; namn- och personlighetslogik bevarad.
 - Build och 4/4 regressionstester godkända. Chromium saknas fortfarande;
   Playwrights binärhämtning nekades med HTTP 403.
+- Rättad interpunktion för anpassade yrkesmål; mål får inte dubbel slutpunkt.

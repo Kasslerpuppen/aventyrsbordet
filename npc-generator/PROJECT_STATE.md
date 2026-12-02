@@ -22,14 +22,16 @@ Gren: `experiment/npc-generator`. Startpunkt: verifierad platsgeneratorcommit
   enkelgenerering och jämförelse av tre seedade varianter.
 - `tests/npc-generator.test.js` låser äldre NPC- och rollutdata, katalogens
   utbyggbarhet, seed-reproducerbarhet och likhet mellan källmodul och HTML-bundle.
+- Måltext från utbyggda kataloger normaliseras till en slutpunkt; de verifierade
+  grundyrkenas utdata är oförändrade.
 
 ## Verifiering
 
 `npm run build`: godkänd. `npm test`: 4/4 tester passerade, inklusive jämförelse
 av NPC- och rollutdata mot den äldre frysta implementationen. Källmodulerna,
 byggskriptet och inbäddade UI-skriptet syntaxkontrollerades; HTML-bundlens
-seedade API matchar ESM-källan. UI-testet låser nu även den svenska
-statusraden för en NPC respektive tre varianter.
+seedade API matchar ESM-källan. Testerna täcker också svensk statusrad och
+anpassade mål med avslutande skiljetecken.
 
 Sex seedade NPC-exempel granskades avseende namn, yrke, mål, replik och
 hemlighet. Texterna är begripliga och spelbara i detta lilla urval; inga
@@ -37,14 +39,13 @@ hemlighet. Texterna är begripliga och spelbara i detta lilla urval; inga
 ett språkfel i pluralstatusen (`NPC:er genererade`); det är rättat till
 `NPC-varianter skapade`.
 
-Visuell Chromium-kontroll är fortfarande blockerad: `/usr/lib/chromium` pekar
-mot en saknad binär i `/opt/codex/browsers/chromium`. Playwrights officiella
-hämtning returnerade HTTP 403. Källtester och bundlekontroll körs, men ersätter
-inte webbläsarprov.
+Den lokala system-Chromium saknas (`/usr/lib/chromium` pekar mot en tom
+`/opt/codex/browsers/chromium`-katalog); Playwrights officiella hämtning gav
+HTTP 403. Kandidaten körs i stället via Sites interna preview under QA.
 
 ## Nästa steg
 
-- Kör en visuell webbläsarkontroll när en fungerande Chromium-binär finns.
+- Slutför den separata Sites-previewn och notera projekt/version/URL här.
 - Fortsätt utveckla och granska katalogen med fler yrken och konkreta
   arbetskontexter när de definieras för NPC-generatorns fristående bruk.
 - Fortsätt utveckla katalog och UI på denna gren. Överför inte ändringar till

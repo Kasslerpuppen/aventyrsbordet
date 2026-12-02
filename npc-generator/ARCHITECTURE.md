@@ -12,6 +12,8 @@
   injicerar en deterministisk `pick`-funktion och ett stabilt ID.
   `generateNPCVariants` skapar separata underseeds i formen
   `<seed>/npc/<nummer>`.
+- Måltexten får en enda avslutande punkt. Grundkatalogens formuleringar är
+  oförändrade; anpassade yrken som redan har slutpunkt normaliseras.
 
 ## Kompatibilitet
 
