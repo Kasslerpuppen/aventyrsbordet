@@ -1,18 +1,34 @@
-# Äventyrsklubben
+# Äventyrsklubben – Platsgeneratorn
 
-Read `PROJECT_STATE.md` first. Use `ARCHITECTURE.md` and `DESIGN_RULES.md` for
-the relevant subsystem; record changes in `CHANGELOG.md`. Reuse
-`scripts/engine-adapter.mjs` and existing tests before expanding context.
-These files describe the web branch only, never Vilda äventyr.
+## Arbetskälla
 
-This checkout belongs to **Äventyrsklubben**, a separate Site forked from the
-published Äventyrsbordet prototype. Continue work here. Preserve the destination
-project ID in `.openai/hosting.json`; never replace it with the source Site ID.
-Do not push or deploy this checkout to Äventyrsbordet.
+Källan är det privata GitHub-repot `Kasslerpuppen/aventyrsbordet`, gren
+`experiment/platsgenerator`. Kontrollera aktuell fjärrcommit och arbeta på den
+grenen. Håll ändringar, tester och status på rätt gren. Kod överförs mellan
+grenar först efter uttryckligt godkännande.
+
+Läs `PROJECT_STATE.md` i roten. Följ platsgeneratorns dokumenterade bygg- och
+testkommandon.
+Dokumentera relevanta ändringar i grenens projektstatus och ändringslogg.
+
+Om arbetsytan saknar en checkout, börja med att läsa aktuell gren, commit och
+projektstatus via GitHub-kopplingen. Använd tillgänglig autentiserad åtkomst
+för att hämta en arbetskopia när uppgiften kräver lokal körning. Redovisa ett
+eventuellt åtkomstfel separat från testresultat och fortsätt med de moment
+som går att utföra.
+
+Sites används för publicering och förhandsvisning. Bevara Site-destinationen
+i `.openai/hosting.json` när den används och håll publiceringsytorna
+åtskilda.
 
 The app uses its own `aventyrsklubben-v1` browser storage namespace and export
 filenames. Do not read, migrate, replace, or clear `aventyrsbordet-v1`
 automatically. Users can explicitly export/import copies when they want to.
+
+## Webbmotorns designkontrakt och teknikhistorik
+
+Detta avsnitt är bakgrund för den ärvda webbmotorn. Följ grenens egen
+`PROJECT_STATE.md` för aktuell generator, kod, verifiering och nästa steg.
 
 New generation routes through `adventure-edition12.js`. Expedition uses edition
 11. Recovery, defense, conflict, menace and dependency use compiler 9; recovery
