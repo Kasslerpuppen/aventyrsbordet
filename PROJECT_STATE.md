@@ -13,7 +13,7 @@ Gren: `experiment/platsgenerator`. Arbetet utgår från commit
 - `dist/names.js` och `dist/random.js` oförändrade från basen. Inga ändringar på övriga grenar.
 
 ## Verifiering
-`node scripts/build-place.mjs`: godkänd. `node --test tests/place-npc.test.js`: 9/9 godkända. Täckning inkluderar 1 050 NPC/rolljämförelser, 1 920 personalkombinationer, 480 världar, 33 582 platser, 64 211 personer, alla fyra befolkningsmixar och varje nytt invånarspann. Offline-HTML överensstämmer med ESM-källan. Hela repoets testsvit är inte verifierad i detta underlag. Webbläsarkontroll kördes inte.
+`node scripts/build-place.mjs`: godkänd. `node --test tests/place-npc.test.js`: 10/10 godkända. Täckning inkluderar 1 050 NPC/rolljämförelser, 1 920 personalkombinationer, 480 världar, 33 662 platser, 64 366 personer, alla fyra befolkningsmixar, varje nytt invånarspann och en regression som bekräftar att ändrat visat invånarantal inte ändrar byns funktioner. Offline-HTML överensstämmer med ESM-källan. Hela repoets testsvit är inte verifierad i detta underlag. Webbläsarkontroll kördes inte.
 
 ## Kvar
 - Granska svensk text och trovärdighet med representativa genererade fall. Ekonomin är fortfarande en preliminär efterfrågemodell, inte kvantitativa varuflöden.
@@ -25,12 +25,12 @@ Gren: `experiment/platsgenerator`. Arbetet utgår från commit
 - Ortens namn använder den gemensamma namngeneratorn. Storleksvalet ”Varierad · seedstyrd” låter samma seed reproducera både storlek och befolkning.
 
 ## Ändringar i 1.0
-- Byars seedstyrda spann är liten 45–80, medel 120–350 och stor 400–700 invånare. Bemanningsskalan följer valt storleksläge i stället för att växla vid 150 och 600 invånare.
+- Byars seedstyrda spann är liten 45–80, medel 120–350 och stor 400–700 invånare. Det visade antalet är kosmetiskt; ekonomi och resandeflöde använder storlekslägets mittvärde. Bemanningsskalan följer valt storleksläge i stället för att växla vid 150 och 600 invånare.
 - Platsens arbetare får seedstabilt folkslag ur `localAncestryMix`, vars vikter varierar mellan jordbruksbygd, handelsväg, kust och gruvbygd. Yrkesval är inte låsta till ett folkslag.
 - Vikterna är en projektstandard inspirerad av 5e:s mänskliga majoritet i många världar. De är inte officiella D&D-andelar och kan justeras per setting.
 
 ## Verifiering i 1.0
-- `node scripts/build-place.mjs` och `node --test tests/place-npc.test.js` godkända: 9/9.
+- `node scripts/build-place.mjs` och `node --test tests/place-npc.test.js` godkända: 10/10.
 - Samma seed ger samma bybefolkning och folkslag. Testerna verifierar spann, mänsklig majoritet i varje lokal mix, yrken utan folkslagslåsning och att verksamhetsstorlek håller sig inom valt läge.
 - Webbläsarkontroll och resten av repositoryts testsvit kördes inte.
 

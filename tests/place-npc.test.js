@@ -145,3 +145,12 @@ test('local ancestry mixes are seed-stable, human-majority and never restrict a 
     assert.ok(counts.Människa>70,`${setting} generated only ${counts.Människa||0} human farmers`);
   }
 });
+test('displayed village population does not change generated functions or travel',()=>{
+  const bands=[[45,80],[120,350],[400,700]];
+  for(let size=1;size<=3;size++){
+    const e=E.create(`cosmetic-population-${size}`,{type:'village',size,setting:'farm'});
+    const low={...e.root,population:bands[size-1][0]},high={...e.root,population:bands[size-1][1]};
+    assert.equal(json(e.children(low)),json(e.children(high)));
+    assert.equal(json(e.economy(low)),json(e.economy(high)));
+  }
+});
