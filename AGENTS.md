@@ -1,13 +1,34 @@
-# Äventyrsklubben
+# Äventyrsklubben – Vilda äventyr
 
-This checkout belongs to **Äventyrsklubben**, a separate Site forked from the
-published Äventyrsbordet prototype. Continue work here. Preserve the destination
-project ID in `.openai/hosting.json`; never replace it with the source Site ID.
-Do not push or deploy this checkout to Äventyrsbordet.
+## Arbetskälla
+
+Källan är det privata GitHub-repot `Kasslerpuppen/aventyrsbordet`, gren
+`experiment/miljo-motstand`. Kontrollera aktuell fjärrcommit och arbeta på den
+grenen. Håll ändringar, tester och status på rätt gren. Kod överförs mellan
+grenar först efter uttryckligt godkännande.
+
+Läs `PROJECT_STATE.md` först. Se `START_HERE.md` för bygg- och testkommandon
+för den aktuella grenen.
+Dokumentera relevanta ändringar i grenens projektstatus och ändringslogg.
+
+Om arbetsytan saknar en checkout, börja med att läsa aktuell gren, commit och
+projektstatus via GitHub-kopplingen. Använd tillgänglig autentiserad åtkomst
+för att hämta en arbetskopia när uppgiften kräver lokal körning. Redovisa ett
+eventuellt åtkomstfel separat från testresultat och fortsätt med de moment
+som går att utföra.
+
+Sites används för publicering och förhandsvisning. Bevara Site-destinationen
+i `.openai/hosting.json` när den används och håll publiceringsytorna
+åtskilda.
 
 The app uses its own `aventyrsklubben-v1` browser storage namespace and export
 filenames. Do not read, migrate, replace, or clear `aventyrsbordet-v1`
 automatically. Users can explicitly export/import copies when they want to.
+
+## Äldre motorbeskrivning och bevarade designregler
+
+Aktuell Vilda-kod och verifiering anges i `PROJECT_STATE.md`. Texten nedan
+beskriver äldre motorutgåvor och bevarade designprinciper.
 
 New generation uses engine 3, content edition 4, composed by
 `composition-content.js`, `composition-rules.js` and `composition-engine.js`.
