@@ -19,8 +19,9 @@ versionsbeteckning.
 
 ## Börja med filerna
 
-Läs START_HERE.md. Fortsätt från Git-grenen via Sites-projektet; använd inte
-den äldre Kontrollversion 3-ZIP-filen som aktuell källa.
+Läs `PROJECT_STATE.md` och `START_HERE.md` i GitHub-repot
+`Kasslerpuppen/aventyrsbordet` på `experiment/miljo-motstand`. Den äldre
+Kontrollversion 3-ZIP-filen hör till den frysta baslinjen.
 
 Arbetet gäller `experiment/miljo-motstand`, separat från webbversionen.
 Den frysta HTML-baslinjen är Kontrollversion 3, källrevision `55f7b41`; kompletta

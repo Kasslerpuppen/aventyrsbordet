@@ -1,9 +1,8 @@
 # Projektstatus – Vilda äventyr
 
-Uppdaterad 2026-12-01. Gren: `experiment/miljo-motstand`. Det som finns på
-grenen är projektets aktuella version. Källan hämtas via Sites-projektet
-`appgprj_6b0c3a7e610081919b08c0f7b95af3bd`. Användaren har meddelat att version
-4 är raderad; fortsätt från aktuell gren utan att vänta på en ny beteckning.
+Källa: `Kasslerpuppen/aventyrsbordet` på GitHub, gren
+`experiment/miljo-motstand`. Utgå från grenens senaste commit.
+Sites används för publicering och förhandsvisning.
 
 ## Fryst baslinje
 
