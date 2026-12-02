@@ -13,6 +13,8 @@ SHA-256 `805eee17d162fef25edc8347ef606f2bcbd72b07047db6af0f07c30f62f3112e`).
 
 ## Senaste ändringar
 
+- **Återskapa från frö** återställer de byggdelar som slumpades fram för
+  valt frö och vald grundhistoria. Manuella byggdelsval anges separat.
 - Motståndarens NPC-mål har en egen avsiktstext som binds till `need`; andra
   motstånd utan `goal` använder den tidigare fallbacken.
 - Jämförelsegridden behåller valt kännetecken och spår. Föremål väljs fortsatt
@@ -24,18 +26,17 @@ SHA-256 `805eee17d162fef25edc8347ef606f2bcbd72b07047db6af0f07c30f62f3112e`).
 
 ## Verifiering
 
-- `npm test`: 189/189 tester passerade.
-- Kandidatbygge: 36 moduler, 756 917 byte.
+- `npm test`: 190/190 tester passerade. Formulärets knapphändelser kördes
+  i Node för båda grundhistorierna, inklusive ogiltigt frö.
+- Fristående HTML: 36 moduler, 757 210 byte.
 - Adapter: 2 684 genereringar, 54 reproducerbarhetskontroller, 216 förväntade
   avvisningar och 24 mekaniska signaturer; inga fel.
-- Regressionstest, adapterns summering och granskning finns i
-  `checkpoints/compare-random-2026-12-01/`.
-- Webbläsarprov blockerades: Chromium-binären saknas i körmiljön och
-  molnwebbläsaren kunde inte nå den lokala servern. UI-händelser är inte
-  manuellt verifierade. Ingen publicering gjordes.
+- Start, mål och möjliga insatser lästes i åtta stratifierade fall över båda
+  grundhistorierna, alla tre miljöer och alla tre motstånd.
+- Webbläsarprov återstår. Körmiljön saknade lokal Chromium och
+  molnwebbläsaren blockerade öppning av offlinefilen.
 
 ## Nästa steg
 
-Fortsätt från denna version och status på `experiment/miljo-motstand`.
-Om UI-flödet ska provas visuellt behövs en tillgänglig lokal webbläsare eller
-preview. Publicering och överföring till webbversionens `main` ingår inte.
+Prova offlinefilens flöde för slumpning, återskapande och manuella val i
+webbläsare när HTML-filen kan öppnas direkt.

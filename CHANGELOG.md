@@ -1,5 +1,15 @@
 # Ändringslogg – Vilda äventyr
 
+## 2026-12-02 – Återskapa slumpade äventyr
+
+- Med **Återskapa från frö** räcker samma frö och grundhistoria för att
+  återställa kompatibla byggdelar från ett tidigare slumpat äventyr.
+- Samma genereringsväg används för slumpning och återskapande.
+  Tomt frö ger ett felmeddelande och den visade äventyrsvyn ligger kvar.
+- 190 källtester passerade, inklusive formulärregressionen för båda
+  grundhistorierna. Offlinebygget kontrollerades med 2 684 genereringar
+  och 54 reproducerbarhetskontroller. Webbläsarprov återstår.
+
 ## 2026-12-01 – Jämförelse följer val och äventyr kan slumpas
 
 - Återskapade att standardfröet visade Vinröd halsduk i alla 45 jämförelser,
