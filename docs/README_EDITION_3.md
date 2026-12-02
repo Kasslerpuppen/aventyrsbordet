@@ -51,8 +51,7 @@ behålls med en uppmaning att granska dem mot de nya fakta som gäller.
 ## Köra och verifiera
 
 Appen är statisk och serveras från `dist/`. Inga beroenden behöver installeras.
-Kör `npm test` med Node 24+. I den hanterade miljön används
-`sites-preview start <absolut-sökväg>` för granskning i webbläsare.
+Kör `npm test` med Node 24+. Servera `dist/` lokalt för webbläsargranskning.
 
 Tester täcker alla stödda bindningar i båda omfattningarna, faktisk spelad hjälp
 i olika ordning, alternativa vägar, låst grundhistoria vid byte av gestaltning,
@@ -77,8 +76,7 @@ skyddas genom en separat variant. Tidigare utgåva 2 räknade 86 kompatibla
 kombinationer av konflikt, upplägg och fokus; dessa är inte 86 redan renodlade
 grundhistorier. Se `docs/README_EDITION_2.md` för den utgåvans dokumentation.
 
-Äventyrsklubben har eget Site-projekt, egen Git-källa och lagringsnyckeln
-`aventyrsklubben-v1`. Äventyrsbordets publicering och lagring ändras inte.
+Äventyrsklubben använder lagringsnyckeln `aventyrsklubben-v1`.
 Kampanjer, delade NPC- och platskort, spelledarläge och övriga verktyg finns kvar.
 Export/import kan användas för att uttryckligen kopiera eget material.
 

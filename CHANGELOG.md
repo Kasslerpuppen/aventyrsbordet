@@ -16,7 +16,7 @@
 Detta är en sammanfattning av dokumenterade utgåvor, inte rekonstruerade
 ändringsdatum eller en fullständig historik:
 
-- Separat Site och lagringsnyckel för Äventyrsklubben; Äventyrsbordet bevaras.
+- Separat lagringsnyckel för Äventyrsklubben.
 - Egenskapsbaserad sammansättning, sen NPC-/världsbindning och separerat spel.
 - 7: räddningar, gemensam geografi och skillnad mellan spår och kunskap.
 - 8: konkreta förbannelser, riktad överföring samt separat bot.
@@ -29,7 +29,7 @@ Detaljer: befintliga familjedokument i `docs/` och `AGENTS.md`.
 
 ## 2026-12-01 · kompakt överlämning
 
-- Lagt till `HANDOFF.md` med rätt gren/Site, startordning, centrala kontrakt,
+- Lagt till `HANDOFF.md` med rätt Git-gren, startordning, centrala kontrakt,
   verifierade resultat och avgränsade nästa steg.
 - Uppdaterat `PROJECT_STATE.md`; bevarat arkitektur, designregler och tidigare
   ändringsposter. Sparat `verification.json` med hashvärden för mätunderlag.
@@ -61,8 +61,7 @@ Detaljer: befintliga familjedokument i `docs/` och `AGENTS.md`.
 
 ## 2026-12-01 · handoff och expedition 11-uppföljning
 
-- Förtydligat hur nästa chatt hämtar och verifierar `main` via Sites, återställer
-  kortlivad Git-åtkomst vid behov, pushar och kontrollerar fjärrcommitten.
+- Förtydligat hämtning och verifiering av `main`.
 - Granskat 36 expeditioner över fyra syften, tre planlösningar och tre frön per
   kombination; sex genererade fall lästes manuellt. Fyra uppgiftskedjor skiljer
   sig, medan kartlinjerna är visuellt stöd och generiska kantbeskrivningar sällan

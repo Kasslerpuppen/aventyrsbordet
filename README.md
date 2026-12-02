@@ -135,8 +135,7 @@ Nya äventyr väljer via router 12. Expedition använder innehållsutgåva 11;
 12. Resurskonflikt, hot och beroende använder 9, räddning 7 och spridning 8.
 Utgåvorna 1–11 behåller sina tidigare
 kompilatorer, katalogögonblicksbilder och speldata.
-Äventyrsklubben använder sitt eget Site-projekt, sin egen Git-källa och
-lagringsnyckeln `aventyrsklubben-v1`.
+Äventyrsklubben använder lagringsnyckeln `aventyrsklubben-v1`.
 
 This work includes material from the System Reference Document 5.2.1
 (“SRD 5.2.1”) by Wizards of the Coast LLC, available at

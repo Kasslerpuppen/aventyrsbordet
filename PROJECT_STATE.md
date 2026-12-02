@@ -32,8 +32,7 @@ Resultat och berättelsegranskning: `docs/baseline/2026-12-01-expedition12/`.
 
 ## Nästa steg
 
-1. Verifiera expedition 12:s kantval och faktiska följder i publicerad Site med
-   webbläsare när åtkomst finns.
+1. Verifiera expedition 12:s kantval och faktiska följder i webbläsaren.
 2. Kvarstående lågprioriterad språkfråga: räddningsstartens syftning i
    `web-baseline-rescue-1`; hantera separat i ny utgåva.
 3. Ingen kodöverföring till Vilda äventyr utan uttryckligt godkännande.

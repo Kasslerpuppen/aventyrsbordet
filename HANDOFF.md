@@ -5,31 +5,8 @@ Fortsätt endast **webbversionen**. Vilda äventyr är en separat utvecklingsgre
 
 ## Hitta rätt källa
 
-Site: `appgprj_6b0c3a7e610081919b08c0f7b95af3bd`.
-URL: https://aventyrsklubben.gullers-kspe-8861.chatgpt.site
-Checkout vid överlämning: `/workspace/sites/aventyrsklubben/.sites-checkout`.
-Använd Sites som inloggad källa för Git-åtkomst; en separat Google-inloggning,
-uppladdning eller handpåläggning från användaren ska inte vara ett normalt krav.
-Läs `PROJECT_STATE.md` och kontrollera sedan Site, branch och aktuell commit med
-Sites-arbetsflödet innan kod eller projektstatus ändras. För webbversionen ska
-Git-branch vara `main`. Om checkout saknas eller ligger efter: hämta en ny
-kortlivad skrivcredential via Sites och kör Sites repository-workflow mot samma
-Site och branch. Kontrollera efteråt att checkouten är ren och att dess HEAD är
-den fjärrgrenens senaste commit. Läs grenens `PROJECT_STATE.md` på nytt.
-
-Om åtkomsten fallerar ska nästa försök också gå via Sites (Site-åtkomst,
-credential och repository-workflow). Be inte användaren logga in igen eller
-ladda upp filer medan den vägen ännu inte har prövats. Om den fortfarande
-misslyckas, rapportera Sites-felet och vilket steg som blockerar; blanda inte in
-en lokal kopia eller Vilda grenens innehåll.
-
-När arbetet ska sparas: pusha den granskade källan till `main` med Sites-
-workflowens kortlivade credential och verifiera att fjärr-HEAD motsvarar den
-nya committen. Vid kodändring ska Site-versionen byggas från exakt den committen
-och publiceras med samma privata åtkomstpolicy som redan gäller. Dokumentation
-som inte ändrar den publicerade appen behöver inte skapa en ny Site-version.
-Om senaste commit eller policy inte kan bekräftas ska överlämningen uttryckligen
-ange vad som endast finns lokalt.
+Källa är `Kasslerpuppen/aventyrsbordet` på GitHub, gren `main`.
+Börja med `PROJECT_STATE.md` på den grenen.
 
 Router 13 används fortsatt för nya genereringar; expedition har versionsmärkta
 kantval i utgåva 12. Äldre kompilatorer och sparade äventyr bevaras.
@@ -71,7 +48,7 @@ spårhandlingar; äldre router 12 och utgåvorna bevaras.
 Expeditionprototypen är implementerad som utgåva 12. Kartlänkar visar
 registrerbara handlingar vid ändrummen och verkliga villkorsförändringar, utan
 att låsa scenordningen eller ändra utgåva 11. Nästa steg är att verifiera det
-nya UI-flödet i publicerad Site och bekräfta att platsgeneratorn fortsatt finns.
+nya UI-flödet i webbläsaren och bekräfta att platsgeneratorn fortsatt finns.
 Den kontrolleras i `dist/app.js` och är inte ändrad i denna utgåva.
 
 Lågprioriterad syftning i räddningsfallet kvarstår som separat språkändring.

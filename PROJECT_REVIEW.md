@@ -2,9 +2,7 @@
 
 29 november 2026
 
-Arbetet fortsätter i ett separat Site-projekt med eget namn, Git-repository,
-adress, browsernyckel och exportnamn. Äventyrsbordets publicering och data lämnas
-kvar. Befintliga verktyg och design är bevarade.
+Äventyrsklubben har egen lagringsnyckel i webbläsaren och egna exportnamn.
 
 Aktuell innehållsutgåva har fem konfliktmönster, fem spelstrukturer och fem
 funktionella fokus. Av 125 teoretiska kombinationer har 86 redaktionellt och

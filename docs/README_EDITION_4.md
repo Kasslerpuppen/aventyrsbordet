@@ -94,8 +94,7 @@ Kärnan är avsiktligt avgränsad till ett skelett och ett litet förråd av
 byggdelar. Antalet resurs- och hinderkombinationer ska inte beskrivas som lika
 många olika skelett eller speltestade berättelser.
 
-Äventyrsklubben har eget Site-projekt, egen Git-källa och lagringsnyckeln
-`aventyrsklubben-v1`. Äventyrsbordets publicering och lagring ändras inte.
+Äventyrsklubben använder lagringsnyckeln `aventyrsklubben-v1`.
 Kampanjer, delade NPC- och platskort, spelledarläge och övriga verktyg finns kvar.
 
 This work includes material from the System Reference Document 5.2.1

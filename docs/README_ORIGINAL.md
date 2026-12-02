@@ -4,7 +4,7 @@ Ett svenskt spelledarverktyg med kampanjer, delade person- och platskort, spelmi
 
 ## Köra och verifiera
 
-Appen är statisk och kräver ingen installation eller byggning. Servera `dist/`, eller använd `sites-preview start <absolut-sökväg>` i den hanterade miljön. `npm test` kör alla domän- och integrationstester med Node 24+.
+Appen är statisk och kräver ingen installation eller byggning. Servera `dist/`. `npm test` kör alla domän- och integrationstester med Node 24+.
 
 ## Den synliga generatorn, version 3
 
@@ -80,7 +80,6 @@ Testsviten inkluderar samtliga 5 940 stödda kombinationer av de fem situationsv
 
 Designreferenser: [Don’t Prep Plots](https://thealexandrian.net/wordpress/4147/roleplaying-games/dont-prep-plots), [Three Clue Rule](https://thealexandrian.net/wordpress/1118/roleplaying-games/three-clue-rule) och [Dungeon World: Fronts](https://github.com/Sagelt/Dungeon-World/blob/master/text/Fronts.xml). Spelmaterialet i appen är eget skrivet material.
 
-Källkod och Site-identitet ligger i Git. `.openai/hosting.json` är kanonisk. Fortsätt på samma Site och bevara dess nuvarande åtkomst.
 
 ## 5e-varelser och NPC-kort
 
