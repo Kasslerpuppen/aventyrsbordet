@@ -32,4 +32,12 @@ export function generatePlaceStaff({role,id,seed,used=[],place}){
   if(!profile)throw Error('Ingen personalkatalog för '+place.type+'/'+role);
   const duties=[...profile.duties];
   if(place.type==='inn'&&role==='Värdshusvärd'){
-    if(
+    if(place.size===1)duties.push('Laga mat','Servera mat och dryck');
+    if(place.size===2)duties.push('Servera mat och dryck');
+  }
+  const work={placeId:place.id,workplace:place.name,workplaceType:place.type,workplaceSize:place.size,setting:place.setting,duties,roleLabel:role};
+  const random=seededRandom(seed);
+  const pick=items=>items[Math.floor(random()*items.length)];
+  return generateNPC({catalog,professionId:profile.id,strictProfession:true,id,seed,pick,
+    ancestry:localAncestry(seed,place.setting),excludeNames:used,work});
+}

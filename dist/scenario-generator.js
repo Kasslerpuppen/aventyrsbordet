@@ -285,4 +285,67 @@ function validEpicBrief(brief, snapshot) {
   const pool=(key,fields)=>Array.isArray(brief.pools?.[key])&&brief.pools[key].length>=2&&
     brief.pools[key].every(value=>strings(value,fields));
   return snapshot.format==='epic'&&brief?.version===5&&typeof brief.heading==='string'
-    && epicBriefParts.every(([key])=>Number.isSafeInteger(brief.cursors?.[k
+    && epicBriefParts.every(([key])=>Number.isSafeInteger(brief.cursors?.[key])&&brief.cursors[key]>=0)
+    && pool('crisis',['opening','custom','horizon'])&&pool('cause',['secret','proof','direct'])
+    && (brief.playableCrises===undefined||brief.playableCrises===true&&typeof brief.crisisLabel==='string'
+      && brief.pools.crisis.length===3&&pool('crisis',['id','label','sign','read','lead','clue','challenge','assignment','finish','wave'])
+      && new Set(brief.pools.crisis.map(crisis=>crisis.id)).size===3
+      && brief.pools.crisis.some(crisis=>crisis.label===brief.crisisLabel)
+      && brief.pools.crisis.every(crisis=>(!crisis.answer||strings(crisis.answer,['label','action','success','cost','setback'])
+        && Array.isArray(crisis.answer.sites)&&crisis.answer.sites.every(site=>typeof site==='string'))
+        && (!crisis.urgency||strings(crisis.urgency,['trigger','consequence']))))
+    && pool('refuge',['faction','shelter','danger','cover'])&&pool('method',['heading','plan','limit'])
+    && (brief.playableRefuges===undefined||brief.playableRefuges===true&&brief.pools.refuge.length===3
+      && pool('refuge',['placeId','read','feature','challenge'])
+      && new Set(brief.pools.refuge.map(refuge=>refuge.placeId)).size===3)
+    && (brief.playableCauses===undefined||brief.playableCauses===true&&typeof brief.causeLabel==='string'
+      && brief.pools.cause.length===3&&pool('cause',['id','label','secret','proof','direct'])
+      && new Set(brief.pools.cause.map(cause=>cause.id)).size===3
+      && brief.pools.cause.some(cause=>cause.label===brief.causeLabel)
+      && Array.isArray(brief.origin?.routes)&&Array.isArray(brief.origin?.clock)&&['focus','alternate','refuge'].every(site=>strings(brief.origin.scenes?.[site],['read','clue','challenge']))
+      && brief.pools.cause.every(cause=>!cause.solution||[cause.solution,cause.price].every(route=>
+        strings(route,['label','action','success','cost','setback'])&&Array.isArray(route.sites))
+        && Array.isArray(cause.keepMethods)&&Array.isArray(cause.replace)
+        && cause.keepMethods.every(label=>brief.pools.method.some(method=>method.heading===label))))
+    && Array.isArray(snapshot.routes)&&snapshot.routes.some(route=>route?.label===brief.heading)
+    && brief.pools.method.every(method=>(brief.origin?.routes??snapshot.routes).some(route=>route?.label===method.heading)
+      && Array.isArray(method.experts)&&method.experts.length>=2
+      && method.experts.every(expert=>strings(expert,['expertRole','expertMotif','briefAssignment'])))
+    && Array.isArray(brief.templates)&&brief.templates.length===snapshot.sections.length
+    && brief.templates.every((template,i)=>['short','long'].some(mode=>snapshot.sections[i].patterns[mode].includes(template)));
+}
+
+export function validScenario(adventure, allowedPlaces) {
+  const s = adventure.scenario;
+  const strings = (object, keys) => object && keys.every(key => typeof object[key] === 'string');
+  const sites = new Set(adventure.scenes.map(scene => scene.key));
+  return [1,2].includes(s?.version)
+    && (s.realm===undefined || (Object.hasOwn(scenarioRealms,s.realm) &&
+      (s.realmChoice==='Slumpa' || s.realmChoice===s.realm)))
+    && (s.version===1 || (Array.isArray(s.roles) && s.roles.length===adventure.cast.length &&
+      new Set(s.roles).size===s.roles.length && s.roles.every(key=>typeof key==='string'&&/^[a-z]+$/.test(key))))
+    && (s.hearths===undefined || (Array.isArray(s.hearths)&&s.hearths.length===7 &&
+      new Set(s.hearths.map(row=>row?.placeId)).size===7 &&
+      s.hearths.every(row=>strings(row,['placeId','brief'])&&allowedPlaces.has(row.placeId))))
+    && (s.dogs===undefined || (strings(s.dogs,['site','action','avoid'])&&sites.has(s.dogs.site)&&
+      Number.isInteger(s.dogs.count)&&s.dogs.count>0))
+    && (s.seedExplicit===undefined || typeof s.seedExplicit==='boolean')
+    && strings(s,['format','formatLabel','story','seed','length'])
+    && Number.isSafeInteger(s.revision) && s.revision >= 0
+    && scenarioLengths.some(([id]) => id === s.length)
+    && sites.has('entry') && sites.size === adventure.scenes.length
+    && strings(s.fields,['assignment'])
+    && adventure.scenes.every(scene => typeof scene.key === 'string' && scene.placeId)
+    && Array.isArray(s.sections) && s.sections.length > 0
+    && s.sections.every(section => Array.isArray(section?.fields) && strings(s.fields, section.fields)
+      && ['short','long'].every(mode => Array.isArray(section.patterns?.[mode]) && section.patterns[mode].length
+        && section.patterns[mode].every(pattern => typeof pattern === 'string'
+          && [...pattern.matchAll(/\{(\w+)\}/g)].every(([, key]) => section.fields.includes(key)))))
+    && (s.epicBrief===undefined||validEpicBrief(s.epicBrief,s))
+    && Array.isArray(s.paragraphs) && s.paragraphs.length === s.sections.length
+    && s.paragraphs.every(paragraph => typeof paragraph === 'string')
+    && Array.isArray(s.routes) && s.routes.length > 1
+    && s.routes.every(route => strings(route, ['label','action','success','cost','setback'])
+      && Array.isArray(route.sites) && route.sites.length > 0 && route.sites.every(site => sites.has(site)))
+    && Array.isArray(s.clock) && s.clock.every(step => strings(step, ['trigger','consequence']));
+}

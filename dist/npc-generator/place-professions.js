@@ -87,4 +87,37 @@ const storyOptionsById = {
     secrets: ['Märkte en låda med fel fångstdag.','Vet att isen i ett av karen smälte före öppning.','Tog med sig fiskrens hem utan att fråga fiskhandlaren.'],
   },
   forradsforvaltare: {
-    goalVariants: ['hitta den saknade lampan innan nästa arbetsskift börjar','få gruvarbetarna att lämna tillbaka
+    goalVariants: ['hitta den saknade lampan innan nästa arbetsskift börjar','få gruvarbetarna att lämna tillbaka verktygen efter varje skift'],
+    secrets: ['Har flyttat utrustning från en osäker gång utan att skriva upp det.','Vet att en lampa lämnades tillbaka tom på olja men noterades som full.','Har lånat ut en reservnyckel utan att registrera det.'],
+  },
+  forradsarbetare: {
+    goalVariants: ['få ordning på redskapen innan nästa leverans kommer','ta reda på vem som tar verktyg utan att skriva upp dem'],
+    secrets: ['Har gömt ett verktyg för att hindra en annan arbetare från att använda det.','Vet var en del av materialet tog vägen efter nattpasset.','Har behållit en gammal nyckel efter att låset byttes.'],
+  },
+  bagare: {
+    goalVariants: ['hinna baka till en stor beställning före gryningen','få ugnen att hålla jämn värme igen'],
+    secrets: ['Har dolt att den senaste degen jäste för länge.','Vet att mjölet från en leverantör blandats ut med sämre vara.','Lämnar ett bröd utanför bageriet varje morgon utan att säga till vem.'],
+  },
+  bagarlarling: {
+    goalVariants: ['klara morgonens bak utan hjälp för första gången','lära sig receptet som bagaren aldrig skriver ner'],
+    secrets: ['Har tagit hem en bit av surdegen för att öva.','Brände en plåt men gömde den bakom ugnen.','Kan läsa anteckningarna som bagaren trodde var oläsliga.'],
+  },
+  magasinsforvaltare: {
+    goalVariants: ['reda ut en skillnad mellan leveranslistan och lagret','frigöra den gång som blockerats av en felplacerad last'],
+    secrets: ['Rättade en skadad leverans i liggaren utan att skriva varför.','Har reserverat ett hörn av magasinet för varor som inte står i listan.','Vet vem som kvitterade ut den saknade varan men har inte sagt det.'],
+  },
+  lastare: {
+    goalVariants: ['få iväg en brådskande last innan vädret slår om','ta ner en tung låda utan att bryta förseglingen'],
+    secrets: ['Flyttade en låda för att skydda den från ett läckande tak.','Såg att en försegling var bruten redan före lossningen.','Lät bli att räkna ett lass efter att någon bett om en tjänst.'],
+  },
+  magasinsvakt: {
+    goalVariants: ['ta reda på vem som kommer in efter stängning','hitta varan som saknas utan att stoppa dagens leveranser'],
+    secrets: ['Lät sidodörren stå olåst under ett nattpass.','Har skrivit in fel tid för en utpassering i vaktboken.','Känner igen märket på förseglingen som satt på den saknade varan.'],
+  },
+};
+
+export const placeProfessions = Object.entries(profilesByWorkplace).flatMap(
+  ([workplaceType, profiles]) => Object.entries(profiles).map(
+    ([roleLabel, profile]) => ({...profile, ...storyOptionsById[profile.id], workplaceType, roleLabel}),
+  ),
+);

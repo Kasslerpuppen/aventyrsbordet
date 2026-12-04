@@ -50,4 +50,18 @@ export const dnd5eProfileIds = Object.freeze(Object.keys(profiles));
 
 export function withDnd5eProfile(npc, profileId = 'auto', seed = npc.id) {
   if (profileId === 'auto') {
-   
+    const random = seededRandom('dnd5e:2024:' + seed);
+    profileId = dnd5eProfileIds[Math.floor(random() * dnd5eProfileIds.length)];
+  }
+  if (!Object.hasOwn(profiles, profileId)) {
+    throw new RangeError('Okänd 5e-profil: ' + profileId);
+  }
+  const statBlock = structuredClone(profiles[profileId]);
+  statBlock.initiativeModifier = Math.floor((statBlock.abilities.dex - 10) / 2);
+  const rules = {system: 'dnd5e', edition: '2024', profileId, statBlock};
+  if (statBlock.abilities.cha >= 14) {
+    const random = seededRandom('dnd5e:2024:presence:' + seed);
+    rules.presence = presenceCues[Math.floor(random() * presenceCues.length)];
+  }
+  return {...npc, rules};
+}

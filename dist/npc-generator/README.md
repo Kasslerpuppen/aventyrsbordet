@@ -44,4 +44,19 @@ Statblocken har grundegenskaper, rustningsklass, träffpoäng, förflyttning, in
 | --- | --- |
 | `generateNPC(options?)` | Skapar en rollspelsperson med namn, släkte, yrke, mål, hemlighet, utseende och spelstöd. |
 | `generateRoleNPC(slot, excludedNames?, options?)` | Väljer en person till en roll utifrån `slot.tags`. Kan ta emot uppgifter om en aktör via `options.actor`, till exempel `{functional: true, form: 'person'}`. |
-| `seededRandom(seed)` | Skapar en slumptalsfunktion. Exemplet visa
+| `seededRandom(seed)` | Skapar en slumptalsfunktion. Exemplet visar hur den används till `pick`. Skapa en ny funktion med samma seed för att upprepa ett anrop. |
+| `professionNames`, `looks`, `portrayals` | Standardyrken och katalogerna för utseende och gestaltning. Behandla listorna som skrivskyddade. |
+
+`generateNPC` accepterar `ancestry`, `nameStyle`, `nameForm` och `excludeNames` för namngenerering. Ange `profession` för att välja yrke. Med `strictProfession: true` måste yrket finnas i vald katalog. En egen `catalog` består av poster med `name`, `tags` och `goal`. Skriv målet som en verbfras i infinitiv, exempelvis `laga byns trasiga plog`. En egen `secrets`-lista ska innehålla minst en text.
+
+## Utseendebeskrivning
+
+`appearance` innehåller personens utseende samt en mening om kläder eller klädstil. En del personer har dessutom en synlig accessoar. Fälten `voice`, `manner` och `pressure` ger separata instruktioner till spelledaren.
+
+Arbetskontext kan skickas som `work` med `placeId`, `workplace`, `workplaceType`, `workplaceSize`, `setting`, `roleLabel` och `duties`. Dessa fält kan fyllas med egna uppgifter. Modulen hämtar ingen platsdata.
+
+Utan `seed` eller `pick` använder modulen Web Crypto för personens slumpval. Utan `id` skapas ett UUID.
+
+## Tester och ursprung
+
+Kör `npm test`. Testerna behöver ingen installation. Källan är Platsgeneratorns NPC-, namn- och slumplogik från `experiment/platsgenerator` vid commit `049a83f1cfa5fed4e94e0d4291aaba087b2de8d7`. Standardyrkena kommer från samma källa. I 0.4.0 tillkom viktat släkte och statblock som standard. De 18 befintliga platsprofilerna kommer från `dist/place-staff.js` i samma commit. Magasinsvakten tillkom i 0.2.0.

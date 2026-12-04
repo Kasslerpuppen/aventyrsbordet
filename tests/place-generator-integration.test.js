@@ -32,4 +32,15 @@ test('scenario place requests become seeded cards with description, use, environ
   }
 });
 
-test('PlaceEngine accepts story description and use and staffs with N
+test('PlaceEngine accepts story description and use and staffs with NPC 0.11 profiles',()=>{
+  const engine=PlaceEngine.create('integration-inn',{type:'inn',size:1,setting:'trade',nameKind:'Värdshus',
+    description:'En låg sal med ett ledigt bord.',use:'Här kan gruppen tala ostört.'},generatePlaceStaff);
+  assert.equal(engine.root.description,'En låg sal med ett ledigt bord.');
+  assert.equal(engine.root.use,'Här kan gruppen tala ostört.');
+  const staff=engine.staff(engine.root);
+  assert.equal(staff.length,1);
+  assert.ok(staff[0].professionId);
+  assert.ok(staff[0].workplace&&staff[0].duties.length&&staff[0].rules?.system==='dnd5e'&&staff[0].rules.statBlock);
+  assert.equal(placeProfessions.length,19);
+  assert.ok(staffCatalog.warehouse['Magasinsvakt']);
+});

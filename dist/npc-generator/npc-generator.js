@@ -302,4 +302,101 @@ export const portrayals = [
   portrayal(
     'Prata livligt och nyfiket. Följ gärna upp med en ny fråga när något väcker en tanke.',
     'Vänd dig mot den som nämner något oväntat.',
-    'Pers
+    'Personen börjar tänka i flera riktningar. Hjälp hen välja vilken fråga som är viktigast just nu.',
+    [
+      'Vänta, det där hänger ihop med något jag hört. Vem nämnde platsen?',
+      'Och vad hände precis innan dess?',
+      'Det här kan leda åt flera håll. Vilket spår är mest brådskande?',
+      'Har ni frågat någon som arbetar där?',
+      'Om det stämmer förändras allt. Vad mer vet ni?',
+      'Jag vill gärna se den där kartan. Var fick ni tag på den?',
+      'Det påminner om en annan sak. Ska jag berätta?',
+      'Så ni har två ledtrådar? Vilken kom först?',
+    ],
+    {
+      openers: ['Det där väcker en fråga', 'Jag känner igen en del av det här', 'Vänta, det kan höra ihop', 'Jag vill förstå hela bilden'],
+      questions: ['Vad hände precis innan', 'Vilket spår verkar mest brådskande', 'Vem mer har ni frågat', 'Var fick ni tag på det'],
+    },
+  ),
+  portrayal(
+    'Tala prövande och återhållsamt. Skilj på det ni själva sett och det ni hört.',
+    'Gör en kort paus innan du ber om källan till ett påstående.',
+    'Blir mer motsträvig vid starka påståenden. En källa eller bekräftelse öppnar samtalet.',
+    [
+      'Det är en uppgift. Vem kan bekräfta den?',
+      'Jag tänker inte kalla det sant innan vi vet varifrån det kommer.',
+      'Vem såg det med egna ögon?',
+      'Det låter möjligt. Vad stöder den versionen?',
+      'Jag vill höra det från någon som var där.',
+      'Vad vet ni själva, utan att gissa?',
+      'Har den personen något skäl att ljuga?',
+      'Det går att kontrollera. Vem börjar vi med?',
+    ],
+    {
+      openers: ['Jag hör vad ni säger', 'Det kan stämma', 'Jag vill vara säker först', 'Vi skiljer på rykte och iakttagelse'],
+      questions: ['Vem såg det själv', 'Vad kan ni bekräfta', 'Varifrån kommer uppgiften', 'Vem kan vi fråga'],
+    },
+  ),
+  portrayal(
+    'Tala öppet och rakt. Erbjud hjälp och be om tydliga svar.',
+    'Håll blicken på den som fått frågan.',
+    'Blir mer pådrivande under press. Ett tydligt villkor eller förslag hjälper personen att välja.',
+    [
+      'Jag hjälper er gärna. Vad behöver ni av mig?',
+      'Säg vad ni vill ha, så säger jag vad det kostar.',
+      'Vi kan lösa det tillsammans. Vad kan ni bidra med?',
+      'Jag har en idé. Säg till om ni vill höra den.',
+      'Det kan ordnas. När behöver ni det?',
+      'Jag följer med, om ni säger vart vi ska.',
+      'Jag kan göra det. Vad lovar ni i gengäld?',
+      'Låt oss bestämma vem som gör vad.',
+    ],
+    {
+      openers: ['Jag kan ta mig an det', 'Jag tar gärna min del', 'Det går att ordna', 'Jag vill gärna hjälpa'],
+      questions: ['Vad behöver ni av mig', 'Vad kan ni bidra med', 'När behöver ni det', 'Vem gör vad'],
+    },
+  ),
+
+];
+
+export function generateNPC(options={}) {
+  const choose=npcPicker(options);
+  const catalog=options.catalog??professions;
+  if(!Array.isArray(catalog)||!catalog.length)throw Error('Yrkeslistan är tom.');
+  const {professionId,profession}=options;
+  const exact=professionId==null
+    ? catalog.find(profile=>profile.name===profession)
+    : catalog.find(profile=>profile.id===professionId);
+  if(!exact&&(professionId!=null||options.strictProfession)){
+    throw Error('Yrket finns inte i vald katalog: '+(professionId??profession));
+  }
+  const job=exact??choose(catalog);
+  const style = choose(portrayals);
+  const goal = choose([job.goal, ...(job.goalVariants ?? [])]);
+  const secretOptions = options.secrets ?? job.secrets ?? defaultSecrets;
+  const ancestry=options.ancestry||choose(commonAncestries);
+  const name=generateName({style:options.nameStyle??styleForAncestry(ancestry),form:options.nameForm??'Blandat',pick:choose,exclude:options.excludeNames??[]}).name;
+  const npc={id:options.id??uid(),name,ancestry,profession:job.name,...(job.id!=null?{professionId:job.id}:{}),tags:[...job.tags],appearance:choose(looks),voice:style.voice,manner:style.manner,goal:'Vill '+goal+'.',pressure:style.pressure,secret:choose(secretOptions),notes:'',memories:[],reactions:[],archived:false,...(options.work?{placeId:options.work.placeId,workplace:options.work.workplace,workplaceType:options.work.workplaceType,workplaceSize:options.work.workplaceSize,setting:options.work.setting,roleLabel:options.work.roleLabel,duties:[...options.work.duties]}:{})};
+  npc.line=choose(dialogueOptions(style));
+  npc.appearance+=' '+choose(clothes);
+  if(choose([false,false,false,false,true]))npc.appearance+=' '+choose(accessories);
+  return options.statBlock===false?npc:withDnd5eProfile(npc,options.statBlock,options.seed??npc.id);
+}
+export const professionNames = professions.map(p=>p.name);
+export function generateRoleNPC(slot,excludedNames=[],options={}){
+  const choose=npcPicker(options);
+  const jobs=(options.catalog??professions).filter(job=>job.tags.some(tag=>slot.tags.includes(tag)));
+  const job=options.professionId==null&&jobs.length?choose(jobs):null;
+  const selection=job?.id!=null?{professionId:job.id}:job?{profession:job.name}:{};
+  const npc=generateNPC({...options,...selection,pick:choose,excludeNames:excludedNames});
+  const actor=options.actor;
+  // A functional assignment is not a profession. Let the NPC generator choose
+  // a compatible person; the adventure retains the assignment and its facts.
+  if(actor?.form)npc.manifestation=actor.form;
+  if(actor?.functional)return npc;
+  if(actor){
+    delete npc.professionId;
+    Object.assign(npc,{profession:actor.label.toLocaleLowerCase('sv-SE'),tags:[...slot.tags],goal:'Vill '+actor.goal,secret:'Vet att '+actor.knowledge,pressure:actor.limit+'.'});
+  }
+  return npc;
+}

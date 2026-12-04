@@ -735,4 +735,217 @@ const placeParts={
     uses:['Säljer och lagar vanlig reseutrustning. Specialbeställningar kräver tid.','Har vardagsvaror, verktyg och material; ovanliga föremål kan bytas in.','En bra källa till lokala leverantörer och praktiska råd.','Här kan gruppen fylla på förbrukningsvaror och hitta hantverkare.']
   },
   By:{
-    names:['Sävvik','Kvarnhult','Lillås','Trebrunnar','Brokärr','
+    names:['Sävvik','Kvarnhult','Lillås','Trebrunnar','Brokärr','Videslätt','Klockarud','Rödkulla','Stenlycke','Alvik','Mossby','Långvad'],
+    buildings:['En tät samling låga hus runt tre gemensamma brunnar.','En lång rad gårdar längs en upphöjd väg, med små broar över dikena.','En by byggd i terrasser där varje familj sköter sin del av stödmuren.','Två husklungor på varsin sida om en gammal bro som stängs varje kväll.','Ett dussin gårdar runt en överdimensionerad samlingssal.','En gammal arbetsplats som blivit en by, där förråden nu är bostäder.','Små hus med vida mellanrum och långa gemensamma odlingsbäddar.','En kompakt by med sammanbyggda gårdar och gångar genom husen.'],
+    senses:['Färgat garn hänger mellan grindstolparna för att torka.','Från en gemensam ugn doftar det bröd hela förmiddagen.','Små vindhjul på taken knäpper i olika takt.','Huvudvägen sopas noggrant medan bakgårdarna svämmar över av virke.','Inga husnummer finns; dörrarna känns igen på målade växter.','Varje träd på torget har en liten bänk byggd runt stammen.','Det hörs fler snickarhammare än samtal längs huvudgatan.','Vid varje gård står ett lånat redskap med ägarens färg målad på skaftet.'],
+    activity:['I dag samlas byn för att bestämma hur den gemensamma ladan ska användas.','Veckans bytesmarknad hålls trots att inga handelsvagnar har kommit.','Alla förbereder ett firande, men ingen är överens om vilken dag det ska hållas.','En ny familj försöker lära sig byns många oskrivna regler.','En trasig pump har gjort att invånarna turas om att bära vatten.','Byborna samlar in namn till en ny vägskylt som ska ersätta den gamla.','De vuxna bygger ett tak tillsammans medan barnen räknar varje nyanländ främling.','En kringvandrande lärare har fått samlingssalen att bli skola i en vecka.'],
+    uses:['En liten rastpunkt med enkel logi, hantverkare och hjälp mot en gentjänst.','Här går det att vila, köpa förnödenheter och lära känna traktens vardag.','Byn kan bli en återkommande trygg plats om gruppen bygger förtroende.','En bas för korta utfärder där nya ansikten snabbt blir ihågkomna.']
+  }
+};
+const adventureActivities={
+  Värdshus:['Gästerna byter vägbeskrivningar vid ett stort bord nära dörren.','Ett avskilt bord hålls ledigt för ett väntat möte.','Värden har röjt undan ett hörn där resenärer kan planera sin fortsatta färd.','På en anslagstavla samlas handritade kartor och meddelanden till resande.'],
+  Affär:['Ett arbetsbord är röjt för att granska kundernas papper och föremål.','Ägaren sätter ihop resepaket efter väder och färdväg.','Kunder väntar på att få sina leveranser och kvitton kontrollerade.','Bakom disken finns en liten plats där känsliga ärenden kan diskuteras ostört.'],
+  By:['Vid samlingshuset väntar folk på besked om vägarna runt byn.','Byborna håller en mötesplats fri för dem som behöver förhandla.','Några invånare delar ut vatten till nyanlända medan andra kontrollerar vad som behöver lagas.','På torget sitter vägvisningar och meddelanden som uppdateras av de senast anlända.']
+};
+const adventureSiteDetails={
+  Ort:['Trampad jord ligger hård längs husväggarna.','Vid vägskälet står en låg sittbänk med nötta kanter.'],
+  Värdshus:['De yttersta borden har märken efter otaliga lerkrus.','En djup fönsternisch ger plats för ett samtal vid sidan av salen.'],
+  Affär:['En låg arbetsbänk står närmast fönstret.','Tunna brädor skyddar golvet kring arbetsplatsen.'],
+  Ruin:['En mörk fuktlinje löper genom fogarna.','Sand och murbruk har samlats i de djupaste springorna.'],
+  Berg:['Det ekar kort mellan de närmaste stenväggarna.','Mindre stenskärvor knastrar där berget lämnar plats åt en stig.']
+};
+export function generatePlace(options={},recent=[]){
+  if(options.profile){
+    const {nameKind,description,use}=options.profile;
+    const typeByKind={Ort:'village',Värdshus:'inn',Affär:'shop',Skog:'farm',Ruin:'warehouse',Berg:'mine',Vatten:'fish'};
+    const settingByKind={Ort:'farm',Värdshus:'trade',Affär:'trade',Skog:'farm',Ruin:'mine',Berg:'mine',Vatten:'coast'};
+    const seed=String(options.seed??JSON.stringify(['scenario-place',nameKind,description,use]));
+    const previousNames=recent.flatMap(place=>[place.name,...(place.placeContext?.businesses??[]).flatMap(business=>(business.staff??[]).map(person=>person.name))]);
+    const engine=PlaceEngine.create(seed,{
+      type:typeByKind[nameKind]??'village',size:'random',setting:options.setting??settingByKind[nameKind]??'farm',
+      nameKind,nameStyle:options.nameStyle??'human',description,use,
+      excludeNames:[...previousNames,...(options.excludeNames??[])],pick:options.pick
+    },generatePlaceStaff);
+    const root=engine.root;
+    const sites=root.type==='city'?engine.children(root).flatMap(engine.children):root.type==='village'?engine.children(root):[root];
+    const businesses=sites.filter(site=>engine.operations(site));
+    const placeContext={type:root.type,setting:root.setting,population:root.population,
+      businesses:businesses.map(site=>({type:site.type,name:site.name,operations:engine.operations(site),
+        staff:engine.staff(site).map(({name,ancestry,profession,roleLabel})=>({name,ancestry,profession,roleLabel}))}))};
+    const details=adventureSiteDetails[nameKind],fullDescription=details?root.description+' '+(options.pick??pick)(details):root.description;
+    return {id:uid(),kind:'Äventyrsplats',name:root.name,description:fullDescription,use:root.use,placeContext,notes:'',campaignIds:[],archived:false,fingerprint:['Äventyrsplats',root.name,fullDescription,root.setting].join('|'),createdAt:now()};
+  }
+  const kind=placeTypes.includes(options.kind)?options.kind:pick(placeTypes),parts=placeParts[kind];
+  const last=[],seen=new Set();
+  for(const place of [...recent].reverse())if(place.kind===kind&&!seen.has(place.id)){last.unshift(place);seen.add(place.id);if(last.length===5)break;}
+  const choose=(values,predicate)=>{const available=values.filter(predicate);return pick(available.length?available:values);};
+  const activities=options.purpose==='adventure'?adventureActivities[kind]:parts.activity;
+  const name=generateName({kind:'place',placeKind:kind==='By'?'Ort':kind,exclude:recent.map(p=>p.name)}).name,building=choose(parts.buildings,v=>!last.some(p=>p.description.startsWith(v))),sense=choose(parts.senses,v=>!last.slice(-2).some(p=>p.description.includes(v))),activity=choose(activities,v=>!last.slice(-2).some(p=>p.description.includes(v))),fingerprint=kind+'|'+name+'|'+building+'|'+sense+'|'+activity;
+  return {id:uid(),kind,name,description:building+' '+sense+' '+activity,use:pick(parts.uses),notes:'',campaignIds:[],archived:false,fingerprint,createdAt:now()};
+}
+
+export function createInitialState({engine=1,contentVersion}={}){
+  const c=makeCampaign('Skuggor över Svartvatten','En handelsväg som tystnat. En klocka ingen längre vill höra. Och en by som behöver veta vem den kan lita på.');
+  const players=[
+    {id:uid(),name:'Lyra Vindfot',player:'Alva',ancestry:'Halvling',className:'Rogue',level:3,ac:15,maxHp:24,hp:24,initiative:3,notes:'Letar efter sin försvunna bror.'},
+    {id:uid(),name:'Thorn Ekjärn',player:'Noah',ancestry:'Dvärg',className:'Fighter',level:3,ac:18,maxHp:31,hp:31,initiative:1,notes:'Har en skuld till tempelvakten i Svartvatten.'},
+    {id:uid(),name:'Eira Månskärva',player:'Sam',ancestry:'Alv',className:'Wizard',level:3,ac:13,maxHp:20,hp:20,initiative:2,notes:'Känner igen de gamla sigillen.'},
+    {id:uid(),name:'Milo Solstrå',player:'Robin',ancestry:'Gnom',className:'Cleric',level:3,ac:16,maxHp:25,hp:25,initiative:0,notes:'Vill göra mer nytta än skada.'}
+  ];c.playerIds=players.map(p=>p.id);
+  const draft=engine===3&&contentVersion===13?generateSituationAdventure({engine:3,contentVersion:13,seed:'Nya-vagar-i-Svartvatten',terrain:'Skog',theme:'Hjältedåd'}):engine===3&&contentVersion===12?generateSituationAdventure({engine:3,contentVersion:12,seed:'Nya-vagar-i-Svartvatten',terrain:'Skog',theme:'Hjältedåd'}):engine===3&&contentVersion===11?generateSituationAdventure({engine:3,contentVersion:11,seed:'Nya-vagar-i-Svartvatten',terrain:'Skog',theme:'Hjältedåd'}):engine===3&&contentVersion===10?generateSituationAdventure({engine:3,contentVersion:10,seed:'Nya-vagar-i-Svartvatten',terrain:'Skog',theme:'Hjältedåd'}):engine===3&&contentVersion===9?generateSituationAdventure({engine:3,contentVersion:9,seed:'Nya-vagar-i-Svartvatten',terrain:'Skog',theme:'Hjältedåd'}):engine===3&&contentVersion===8?generateSituationAdventure({engine:3,contentVersion:8,seed:'Nya-vagar-i-Svartvatten',terrain:'Skog',theme:'Hjältedåd'}):engine===3&&contentVersion===7?generateSituationAdventure({engine:3,contentVersion:7,seed:'Nya-vagar-i-Svartvatten',terrain:'Skog',theme:'Hjältedåd'}):engine===3&&contentVersion===6?generateSituationAdventure({engine:3,contentVersion:6,seed:'Nya-vagar-i-Svartvatten',terrain:'Skog',theme:'Hjältedåd'}):engine===3&&contentVersion===5?generateSituationAdventure({engine:3,contentVersion:5,family:'recovery',seed:'Svartvattens-saknade',terrain:'Skog',theme:'Hjältedåd'}):engine===3&&contentVersion===4?generateSituationAdventure({engine:3,contentVersion:4,seed:'Svartvattens-resurser',first:'herd',second:'merchant',terrain:'Skog',theme:'Hjältedåd'}):engine===3&&contentVersion===3?generateSituationAdventure({engine:3,contentVersion:3,seed:'Svartvattens-hjord',story:'dependency',skin:'goats',terrain:'Skog',theme:'Hjältedåd'}):engine===3?generateSituationAdventure({engine:3,seed:'Svartvattens-overfart',pattern:'pursuit',structure:'race',focus:'bridge',terrain:'Kust',theme:'Hjältedåd'}):engine===2?generateSituationAdventure({seed:'Svartvattens-klocka',cause:'bell',type:'Mysterium',terrain:'Kust',theme:'Mysterium'}):generateAdventure({terrain:'Skog',theme:'Mysterium',level:3,partySize:4});
+  if(engine!==3)draft.adventure.title=engine===2?'Klockan före mörkret':'Klockan under mossan';
+  if(engine===1){
+  Object.assign(draft.npcs[0],{profession:'färjevakt',tags:['vägvisare','lokalkännedom','transport'],appearance:looks[0],voice:portrayals[0].voice,manner:portrayals[0].manner,goal:'Vill få hem sin försvunna lärling utan att lämna färjan obevakad.',pressure:portrayals[0].pressure,line:'Över floden kommer ni. Frågan är vad ni tänker ta med er tillbaka.'});
+  Object.assign(draft.npcs[1],{profession:'arkivarie',tags:['kunskap','historia','hemligheter']});
+  Object.assign(draft.npcs[2],{profession:'reliksamlare',tags:['inflytande','hemligheter','historia']});
+  }
+  players[0].notes+=' Litar på '+draft.npcs[0].name+'.';
+  const state={version:1,recentSituations:[],recentMethods:[],recentNames:[],nameDraft:[],items:[],itemDraft:null,itemHistory:[],activeCampaignId:c.id,campaigns:[c],players,npcs:[],adventures:[],places:[],placeDraft:null,placeHistory:[],draft,diceHistory:[],encounterDraft:null};
+  saveDraft(state,c.id);return state;
+}
+
+export function validateState(raw){
+  const fail=()=>{throw Error('Filen är inte en giltig säkerhetskopia av Äventyrsklubben.');};
+  const idOK=value=>typeof value==='string'&&/^[A-Za-z0-9_-]{1,180}$/.test(value);
+  if(!raw||raw.version!==1||!Array.isArray(raw.campaigns)||!raw.campaigns.length||!Array.isArray(raw.players)||!Array.isArray(raw.npcs)||!Array.isArray(raw.adventures))fail();
+  // Bound data before traversing it. Local content is escaped by the UI as well.
+  if(JSON.stringify(raw).length>8_000_000)fail();
+  const walk=(value,depth=0)=>{if(depth>30)fail();if(typeof value==='string'&&value.length>100_000)fail();if(Array.isArray(value)&&value.length>5000)fail();if(value&&typeof value==='object')for(const [key,item]of Object.entries(value)){if(['__proto__','constructor','prototype'].includes(key))fail();walk(item,depth+1);}};walk(raw);
+  raw.places??=[];raw.placeHistory??=[];raw.placeDraft??=null;
+  if(!Array.isArray(raw.places)||!Array.isArray(raw.placeHistory))fail();
+  const ids=new Set();
+  for(const item of [...raw.campaigns,...raw.players,...raw.npcs,...raw.adventures,...raw.places]){if(!item||!idOK(item.id)||ids.has(item.id))fail();ids.add(item.id);}
+  const pids=new Set(raw.players.map(p=>p.id)),nids=new Set(raw.npcs.map(n=>n.id)),cids=new Set(raw.campaigns.map(c=>c.id));
+  const aids=new Set(raw.adventures.map(a=>a.id)),placeIds=new Set(raw.places.map(p=>p.id));
+  const dateOK=value=>typeof value==='string'&&Number.isFinite(Date.parse(value));
+  const validOutcomes=(outcomes,adventure)=>{
+    const allowedConditions=conditionLabelsFor(adventure);
+    if(outcomes===undefined)return;
+    if(!Array.isArray(outcomes)||new Set(outcomes.map(item=>item?.id)).size!==outcomes.length)fail();
+    for(const item of outcomes){
+      if(!item||!idOK(item.id)||!dateOK(item.at)||typeof item.action!=='string'||!item.action.trim()||item.action.length>3000||typeof item.consequence!=='string'||!item.consequence.trim()||item.consequence.length>6000||!['success','cost','setback','custom'].includes(item.kind)||typeof item.retracted!=='boolean'||typeof item.concludes!=='boolean')fail();
+      if(item.worldChanges!==undefined&&(!Array.isArray(item.worldChanges)||item.worldChanges.length>Object.keys(allowedConditions).length||new Set(item.worldChanges.map(change=>change?.key)).size!==item.worldChanges.length||item.worldChanges.some(change=>!change||!Object.hasOwn(allowedConditions,change.key)||typeof change.before!=='boolean'||typeof change.after!=='boolean')||!Array.isArray(item.worldEventIds)||item.worldEventIds.some(id=>!idOK(id))||typeof item.approachId!=='string'))fail();
+    }
+  };
+  const validEncounter=e=>{
+    if(!e||typeof e.id!=='string'||!['Strid','Socialt','Upptäckt'].includes(e.kind)||typeof e.title!=='string'||typeof e.opening!=='string'||!Array.isArray(e.groups))fail();
+    for(const g of e.groups)if(!['name','damage','tactics'].every(k=>typeof g[k]==='string')||!['count','hp','ac','bonus','xp'].every(k=>Number.isInteger(g[k]))||g.count<1||g.count>24||g.hp<1)fail();
+    for(const g of e.groups)if(g.monsterId!==undefined){const m=monsterById(g.monsterId);if(!m||g.name!==m.name||g.source!==m.source||g.edition!==m.edition||['xp','ac','hp','bonus','damage','attack','attacks','initiative'].some(key=>g[key]!==m[key]))fail();}
+    if(e.kind==='Strid'&&(!Number.isInteger(e.budget)||!Number.isInteger(e.xp)||e.xp<0||e.xp>e.budget))fail();
+  };
+  const validSession=session=>{
+    if(!session||!idOK(session.id)||!aids.has(session.adventureId)||!dateOK(session.startedAt)||!Array.isArray(session.records))fail();
+    const scenes=raw.adventures.find(a=>a.id===session.adventureId)?.scenes;
+    if(!Array.isArray(scenes))fail();
+    for(const r of session.records)if(!scenes.some(s=>s.id===r.sceneId)||!Array.isArray(r.npcIds)||r.npcIds.some(id=>!nids.has(id))||!Array.isArray(r.playerIds)||r.playerIds.some(id=>!pids.has(id))||!dateOK(r.startedAt)||(r.notes!==undefined&&typeof r.notes!=='string')||(r.sceneTitle!==undefined&&typeof r.sceneTitle!=='string')||(r.context!==undefined&&typeof r.context!=='string'))fail();
+    for(const record of session.records)validOutcomes(record.outcomes,raw.adventures.find(a=>a.id===session.adventureId));
+    const adventure=raw.adventures.find(a=>a.id===session.adventureId);
+    if(isSituation(adventure)&&!validateWorldState(session.world,adventure))fail();
+  };
+  const validNPC=n=>{
+    if(!n||!idOK(n.id)||!['name','ancestry','profession','appearance','voice','manner','goal','pressure','line','secret','notes'].every(k=>typeof n[k]==='string')||!Array.isArray(n.tags)||n.tags.some(t=>typeof t!=='string')||!Array.isArray(n.memories))fail();
+    for(const m of n.memories)if(typeof m.id!=='string'||typeof m.notes!=='string'||typeof m.sceneTitle!=='string'||typeof m.context!=='string'||!dateOK(m.startedAt)||!dateOK(m.updatedAt)||!Array.isArray(m.playerIds)||m.playerIds.some(id=>!pids.has(id))||!cids.has(m.campaignId)||!aids.has(m.adventureId))fail();
+    for(const memory of n.memories)validOutcomes(memory.outcomes,raw.adventures.find(a=>a.id===memory.adventureId));
+    n.reactions??=[];
+    if(!Array.isArray(n.reactions))fail();
+    for(const r of n.reactions){
+      if(typeof r.id!=='string'||!pids.has(r.playerId)||!['like','dislike','neutral'].includes(r.attitude)||!dateOK(r.at)||typeof r.note!=='string'||!cids.has(r.campaignId)||(r.adventureId&&!aids.has(r.adventureId))||(r.retracted!==undefined&&typeof r.retracted!=='boolean'))fail();
+      const adventure=raw.adventures.find(a=>a.id===r.adventureId),scene=adventure?.scenes?.find(s=>s.id===r.sceneId);
+      if(r.sceneId&&!scene)fail();
+      r.campaignName??=raw.campaigns.find(c=>c.id===r.campaignId).name;r.adventureTitle??=adventure?.title??'';r.sceneTitle??=scene?resolveText(scene.title,adventure,raw):'';
+      if(!['campaignName','adventureTitle','sceneTitle'].every(key=>typeof r[key]==='string'))fail();
+    }
+  };
+  if(!cids.has(raw.activeCampaignId))fail();
+  for(const p of raw.players)if(typeof p.name!=='string'||!Number.isInteger(p.level)||p.level<1||p.level>20||!Number.isInteger(p.hp)||!Number.isInteger(p.maxHp)||p.maxHp<1||p.hp<0||p.hp>p.maxHp||!Number.isInteger(p.ac)||!Number.isInteger(p.initiative))fail();
+  raw.npcs.forEach(validNPC);
+  for(const c of raw.campaigns){if(typeof c.name!=='string'||typeof c.description!=='string'||typeof c.notes!=='string'||!Array.isArray(c.playerIds)||c.playerIds.some(id=>!pids.has(id))||!Array.isArray(c.encounters)||!c.combat||!Array.isArray(c.combat.entries)||!Number.isInteger(c.combat.round))fail();if(c.session&&(!Array.isArray(c.session.records)||!raw.adventures.some(a=>a.id===c.session.adventureId)))fail();for(const r of c.session?.records??[])if(!Array.isArray(r.npcIds)||r.npcIds.some(id=>!nids.has(id))||!Array.isArray(r.playerIds)||r.playerIds.some(id=>!pids.has(id)))fail();for(const e of c.combat.entries)if(typeof e.id!=='string'||typeof e.name!=='string'||!Number.isFinite(e.hp)||!Number.isFinite(e.maxHp)||!Number.isFinite(e.initiative))fail();}
+  const validAdventure=(a,npcIds,allowedPlaces=placeIds)=>{
+    if(!idOK(a.id)||typeof a.title!=='string'||!['hook','secret','stakes','reward','notes','status'].every(k=>typeof a[k]==='string')||!Array.isArray(a.cast)||!Array.isArray(a.scenes)||a.scenes.length<1)fail();
+    const roleKeys=a.scenario?.version===2&&Array.isArray(a.scenario.roles)?a.scenario.roles:
+      [5,6,7,8,9,10,11,12].includes(a.situation?.contentVersion)?a.situation.actors.map(actor=>actor.key):['guide','witness','opponent'];
+    if(a.cast.some(s=>!roleKeys.includes(s.key)||!npcIds.has(s.npcId)||!Array.isArray(s.tags)||typeof s.label!=='string')||new Set(a.cast.map(s=>s.key)).size!==roleKeys.length)fail();
+    for(const s of a.scenes)if(!idOK(s.id)||!['title','read','text','clue','challenge','sessionNotes'].every(k=>typeof s[k]==='string')||!Array.isArray(s.npcSlots)||s.npcSlots.some(k=>!a.cast.some(slot=>slot.key===k))||(s.placeId&&!allowedPlaces.has(s.placeId))||(s.extraNpcIds&&(!Array.isArray(s.extraNpcIds)||s.extraNpcIds.some(id=>!nids.has(id))))||(s.notesSessionId!==undefined&&s.notesSessionId!==null&&!idOK(s.notesSessionId)))fail();
+    if(new Set(a.scenes.map(s=>s.id)).size!==a.scenes.length)fail();
+    if(isSituation(a)){
+      // These are derived presentation/receipt fields, introduced after the
+      // first v2 draft format. Fill only absent fields; never repair core facts,
+      // graph references, played events or user-authored prose implicitly.
+      try{
+        const s=a.situation;
+        if(s.version===2&&(!s.generation||s.generation.freeKeys===undefined||!s.threat?.exposure||s.locations?.some(site=>site.change===undefined))){
+          const legacy=s.typeRulesVersion===undefined,derived=compileSituation(chooseConfiguration({...s.config,seed:s.config.seed},[],{legacy}),{legacy}).situation;
+          s.generation??=derived.generation;s.generation.freeKeys??=[];
+          if(s.threat)s.threat.exposure??=derived.threat.exposure;
+          for(const site of s.locations??[])if(site.change===undefined)site.change=derived.locations.find(other=>other.key===site.key)?.change;
+        }
+      }catch{fail();}
+      if(!checkSituation(a).passed||a.storyKey!==undefined||a.type!==a.situation.config.type||a.terrain!==a.situation.config.terrain||a.theme!==a.situation.config.theme)fail();
+      if([5,6,7,8,9,10,11,12].includes(a.situation.contentVersion)&&!(a.situation.contentVersion===12&&a.situation.config.family==='expedition'||a.situation.contentVersion===11?validateExpeditionBindings11:a.situation.contentVersion===10?validateExpeditionBindings:a.situation.contentVersion===9?validateReviewBindings:a.situation.contentVersion===8?validateSpreadBindings:a.situation.contentVersion===7?validateRescueBindings:validateBlueprintBindings)(a,[...raw.npcs,...(raw.draft?.npcs??[])],[...raw.places,...(raw.draft?.places??[])]))fail();
+      for(const scene of a.scenes)if(scene.authoredFields!==undefined&&(!Array.isArray(scene.authoredFields)||scene.authoredFields.some(key=>!['title','read','text','clue','challenge'].includes(key))))fail();
+      if(a.authoredOverview!==undefined&&(!Array.isArray(a.authoredOverview)||a.authoredOverview.some(key=>!['title','hook','secret','stakes','reward'].includes(key))))fail();
+    }else if(a.situation!==undefined){
+      if(!a.situation||a.situation.version!==1||!Object.hasOwn(objectives,a.storyKey)||a.situation.objective!==objectives[a.storyKey].action||a.scenes.some(s=>!sceneKinds.includes(s.kind)))fail();
+      for(const kind of sceneKinds)if(a.scenes.filter(s=>s.kind===kind).length>1)fail();
+      if(['entry','lead','focus'].some(kind=>!a.scenes.some(s=>s.kind===kind)))fail();
+    }
+    if(a.scenario!==undefined&&(!validScenario(a,allowedPlaces)||a.situation!==undefined||a.storyKey!==undefined))fail();
+    if(a.storyKey!==undefined){
+      const frame=frameFor(a);if(!frame||!a.flavour||typeof a.flavour!=='object'||Array.isArray(a.flavour))fail();
+      a.flavourLocks??=[];a.customFlavour??={};
+      if(!Array.isArray(a.flavourLocks)||a.flavourLocks.some(key=>!Object.hasOwn(frame.axes,key))||!flavourCompatible(frame,a.flavour,a.customFlavour))fail();
+      for(const [key,profile]of Object.entries(a.customFlavour)){
+        if(!Object.hasOwn(frame.axes,key)||!profile||typeof profile.id!=='string'||typeof profile.label!=='string')fail();
+        const fields=Object.keys(frame.axes[key].options[0]).filter(field=>typeof frame.axes[key].options[0][field]==='string');
+        if(fields.some(field=>typeof profile[field]!=='string'))fail();
+      }
+    }
+    a.partyMode??='campaign';a.partyLevels??=[];
+    if(!['campaign','custom'].includes(a.partyMode)||!Array.isArray(a.partyLevels)||a.partyLevels.some(n=>!Number.isInteger(n)||n<1||n>20)||(a.partyMode==='custom'&&!a.partyLevels.length))fail();
+  };
+  raw.adventures.forEach(a=>{if(!cids.has(a.campaignId))fail();validAdventure(a,nids);});
+  if(raw.draft){raw.draft.places??=[];if(!Array.isArray(raw.draft.npcs)||!Array.isArray(raw.draft.places))fail();raw.draft.npcs.forEach(validNPC);validAdventure(raw.draft.adventure,new Set([...nids,...raw.draft.npcs.map(n=>n.id)]),new Set([...placeIds,...raw.draft.places.map(p=>p.id)]));}
+  if(!Array.isArray(raw.diceHistory))fail();
+  for(const p of [...raw.places,...raw.placeHistory,...(raw.placeDraft?[raw.placeDraft]:[]),...(raw.draft?.places??[])])if(!idOK(p.id)||!['name','kind','description','use','notes','fingerprint'].every(k=>typeof p[k]==='string')||!Array.isArray(p.campaignIds)||p.campaignIds.some(id=>!cids.has(id)))fail();
+  for(const c of raw.campaigns){c.encounters.forEach(validEncounter);if(c.session)validSession(c.session);c.sessions??=[];if(!Array.isArray(c.sessions))fail();c.sessions.forEach(validSession);for(const e of c.combat.entries)if(!Number.isInteger(e.hp)||!Number.isInteger(e.maxHp)||e.hp<0||e.hp>e.maxHp||e.maxHp<1||!Number.isInteger(e.ac)||typeof e.notes!=='string'||(e.playerId&&!pids.has(e.playerId)))fail();}
+  if(raw.encounterDraft)validEncounter(raw.encounterDraft);
+  for(const d of raw.diceHistory){if(!d||typeof d.expression!=='string'||!Number.isFinite(d.total)||!Array.isArray(d.groups))fail();for(const g of d.groups)if(!Array.isArray(g.faces)||g.faces.some(f=>!Number.isInteger(f.value)||typeof f.kept!=='boolean'))fail();}
+  if(raw.draft?.targetCampaignId&&!cids.has(raw.draft.targetCampaignId))fail();
+  raw.recentMethods??=[...raw.adventures,...(raw.draft?[raw.draft.adventure]:[])].map(a=>a.flavour?.method).filter(Boolean).slice(-12);
+  if(!Array.isArray(raw.recentMethods)||raw.recentMethods.length>12||raw.recentMethods.some(method=>typeof method!=='string'||!method||method.length>180))fail();
+  raw.recentSituations??=[];
+  if(!Array.isArray(raw.recentSituations)||raw.recentSituations.length>30||raw.recentSituations.some(x=>typeof x!=='string'||x.length>300))fail();
+  raw.recentNames??=[];
+  if(!Array.isArray(raw.recentNames)||raw.recentNames.length>100||raw.recentNames.some(x=>typeof x!=='string'||!x.trim()||x.length>180))fail();
+  raw.nameDraft??=[];raw.items??=[];raw.itemDraft??=null;raw.itemHistory??=[];
+  if(!Array.isArray(raw.nameDraft)||raw.nameDraft.length>20||raw.nameDraft.some(n=>!validNameResult(n))||!Array.isArray(raw.items)||!Array.isArray(raw.itemHistory)||raw.itemHistory.length>30||raw.itemHistory.some(id=>!itemProfile(id)))fail();
+  for(const item of raw.items){if(ids.has(item.id)||!validMagicItem(item,[...cids]))fail();ids.add(item.id);}
+  if(raw.itemDraft&&!validMagicItem(raw.itemDraft,[...cids]))fail();
+  const oldMemories=new Map();
+  for(const npc of raw.npcs)for(const memory of npc.memories){const key=memory.sessionId+'|'+memory.sceneId;if(!oldMemories.has(key))oldMemories.set(key,memory);}
+  for(const campaign of raw.campaigns)for(const session of [...(campaign.sessions??[]),...(campaign.session?[campaign.session]:[])])for(const record of session.records){
+    const scene=raw.adventures.find(a=>a.id===session.adventureId)?.scenes.find(s=>s.id===record.sceneId),legacy=oldMemories.get(session.id+'|'+record.sceneId);
+    record.notes??=legacy?.notes??(session===campaign.session&&!session.endedAt?scene?.sessionNotes??'':'');
+    record.completed??=legacy?.completed??false;record.sceneTitle??=legacy?.sceneTitle??'';record.context??=legacy?.context??'';
+    if(session===campaign.session&&scene?.notesSessionId===undefined&&scene.sessionNotes===record.notes)scene.notesSessionId=session.id;
+  }
+  for(const adventure of [...raw.adventures,...(raw.draft?[raw.draft.adventure]:[])])if(!adventureHasPlayed(raw,adventure))upgradeSceneGuidance(adventure);
+  refreshPartyData(raw);
+  return clone(raw);
+}
+function upgradeSceneGuidance(adventure){
+  const frame=storyFrames.find(frame=>frame.key===adventure.storyKey);if(!frame)return;
+  const middle=adventure.scenes[1],last=adventure.scenes.at(-1),first=adventure.scenes[0];
+  const composed=composeFrame(frame);
+  if(first?.text===composed.hook){first.text='[ctx.openingText]';if(first.clue===composed.clue)first.clue='[ctx.openingClue]';}
+  if(first&&['[placeDetail]','[placeDetail] [fl.threat.signs]'].includes(first.read))first.read=composeFrame(frame).readOpening;
+  if(middle){
+    if(middle.title==='Spåren längs [placeRoute]'||middle.title===frame.travelTitle)middle.title='[ctx.travelTitle]';
+    if(middle.read==='Någon har tagit samma väg alldeles nyligen. Något viktigt har lämnats kvar längs vägen.')middle.read='[ctx.travelRead]';
+    if(middle.challenge==='En säker omväg kostar tid. En snabb väg kräver att gruppen beskriver hur hindret säkras.')middle.challenge='[ctx.travelChallenge]';
+  }
+  if(last){
+    if(last.title==='Avgörandet vid [placeEnd]'||last.title===frame.finalTitle)last.title='[ctx.finalTitle]';
+    if(last.read==='Bakom den sista porten lyser ett ensamt ljus. Någon väntar på er.'||last.read===frame.readFinal)last.read='[ctx.finalRead]';
+  }
+}

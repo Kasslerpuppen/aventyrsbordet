@@ -32,4 +32,23 @@ export function generateName({style='human',form='Blandat',kind='person',placeKi
   for(let attempt=0;attempt<240;attempt++){
     let name;
     if(kind==='place'){
-      if(placeKind==='Värdshus')name=draw(words('Den stilla|Den svarta|Den röd
+      if(placeKind==='Värdshus')name=draw(words('Den stilla|Den svarta|Den röda|Den sista|Den gyllene|Den blå|Den sjungande|Den haltande|Den vilande|Den gröna|Den glada|Den vandrande'),attempt)+' '+draw(words('hägern|hjorten|gäddan|kitteln|korpen|lyktan|räven|svanen|tunneln|vesslan|vargen|tranan|getabocken'),attempt);
+      else if(placeKind==='Affär')name=draw(words('Bärnsten &|Koppar &|Läder &|Nål &|Rep &|Salt &|Skruv &|Vax &|Järn &|Ljus &|Lins &|Kryddor &'),attempt)+' '+draw(words('linne|järn|silver|sten|glas|garn|böcker|tjära|silke|stål|såpa|skinn|papper'),attempt);
+      else name=join(draw(placeStarts,attempt),draw(placeEnds[placeKind],Math.floor(attempt/3)));
+    }else{
+      const first=draw(profile.starts,attempt),short=pick(Array.from({length:40},(_,i)=>i))===0;
+      const given=capital(short?first:join(first,draw(profile.ends,Math.floor(attempt/2))));
+      const selected=form==='Blandat'?draw(['Efternamn','Efternamn','Efternamn','Efternamn','Tillmäle','Tillmäle','Tillmäle','Tillmäle','Bara förnamn'],Math.floor(attempt/10)):form;
+      const ages=profile.titles.map(title=>({title,last:excluded.findLastIndex(n=>n.endsWith(' '+title))})),oldest=Math.min(...ages.map(x=>x.last));
+      const titles=ages.filter(x=>x.last===oldest).map(x=>x.title);
+      name=given+(selected==='Bara förnamn'?'':selected==='Tillmäle'?' '+draw(titles.length?titles:profile.titles,attempt):' '+capital(join(draw(profile.families,attempt),draw(surnameEnds[style],Math.floor(attempt/3)))));
+    }
+    if(!used.has(name.toLocaleLowerCase('sv-SE'))&&(kind==='place'||!givenUsed.has(name.split(' ')[0].toLocaleLowerCase('sv-SE'))||attempt>120))return {name,style,kind,form,placeKind};
+  }
+  throw Error('Namnrymden är tillfälligt uttömd. Välj en annan tradition eller namnform.');
+}
+export function nameBatch(options={},count=8){
+  if(!Number.isInteger(count)||count<1||count>20)throw Error('Skapa mellan 1 och 20 namn åt gången.');
+  const result=[],exclude=[...(options.exclude??[])];for(let i=0;i<count;i++){const item=generateName({...options,exclude});result.push(item);exclude.push(item.name);}return result;
+}
+export const validNameResult=n=>!!n&&typeof n.name==='string'&&n.name.trim().length>0&&n.name.length<=180&&nameStyles.some(s=>s.id===n.style)&&['person','place'].includes(n.kind)&&nameForms.includes(n.form)&&placeNameKinds.includes(n.placeKind);
