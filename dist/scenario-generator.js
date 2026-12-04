@@ -27,7 +27,8 @@ function createEpicBrief(story, crises, causes, refuges) {
     origin:{
       routes:story.routes.map(({brief,...route})=>route),
       clock:story.clock,
-      scenes:Object.fromEntries(story.sites.map(({key,read,clue,challenge})=>[key,{read,clue,challenge}]))
+      scenes:Object.fromEntries(story.sites.map(({key,read,clue,challenge})=>[key,{read,clue,challenge}])),
+      people:Object.fromEntries(story.people.map(({key,goal,knowledge,pressure})=>[key,{goal,knowledge,pressure}]))
     },
     cursors:{crisis:0,cause:0,method:0,refuge:0,expert:0},
     pools:{
@@ -76,9 +77,17 @@ function syncEpicCrisis(adventure, crisis, cause) {
   if(crisis.urgency)snapshot.clock.unshift({...crisis.urgency,crisisUrgency:true});
 }
 
-function syncEpicCause(adventure, cause) {
+function syncEpicCause(adventure, cause, npcs=[]) {
   const {origin}=adventure.scenario.epicBrief;
   adventure.secret=cause.secret;
+  for(const slot of adventure.cast??[]){
+    const npc=npcs.find(person=>person.id===slot.npcId);
+    const base=origin.people?.[slot.key];
+    if(!npc||!base)continue;
+    Object.assign(npc,{goal:base.goal,secret:base.knowledge,pressure:base.pressure});
+    const update=cause.people?.[slot.key];
+    if(update)Object.assign(npc,{...(update.goal?{goal:update.goal}:{}),...(update.knowledge?{secret:update.knowledge}:{}),...(update.pressure?{pressure:update.pressure}:{})});
+  }
   const site=key=>adventure.scenes.find(scene=>scene.key===key);
   Object.assign(site('focus'),cause.focus??origin.scenes.focus);
   for(const key of ['alternate','refuge']){
@@ -97,7 +106,7 @@ function syncEpicRefuge(adventure, refuge, cause) {
   scene.challenge=refuge.challenge+(cause.refuge?.challenge?' '+cause.refuge.challenge:'');
 }
 
-function updateEpicBrief(adventure, changed) {
+function updateEpicBrief(adventure, changed, npcs=[]) {
   const snapshot=adventure.scenario, brief=snapshot.epicBrief;
   const {crisis,cause,method,refuge}=brief.pools;
   const selected=rotatedChoice(snapshot,'crisis',crisis);
@@ -129,18 +138,18 @@ function updateEpicBrief(adventure, changed) {
     snapshot.routes=structuredClone([...routes,...(reason.solution?[reason.solution,reason.price]:[]),...(selected.answer?[selected.answer]:[])]);
     adventure.reward=selected.finish+(reason.finish?' '+reason.finish:'');
   }
-  if(brief.playableCauses&&['initial','cause'].includes(changed))syncEpicCause(adventure,reason);
+  if(brief.playableCauses&&['initial','cause'].includes(changed))syncEpicCause(adventure,reason,npcs);
   if(brief.playableRefuges&&['initial','cause','refuge'].includes(changed))syncEpicRefuge(adventure,shelter,reason);
   brief.heading=heading;
   if(brief.templates)snapshot.paragraphs=brief.templates.map(template=>fillParagraph(template,snapshot.fields));
 }
 
-export function advanceEpicBriefPart(adventure, key) {
+export function advanceEpicBriefPart(adventure, key, npcs=[]) {
   const snapshot=adventure.scenario, brief=snapshot.epicBrief;
   if(!brief||!Object.hasOwn(brief.cursors,key))throw Error('Textdelen saknas.');
   brief.cursors[key]++;
   if(key==='method'||key==='cause')brief.cursors.expert=0;
-  updateEpicBrief(adventure,key);
+  updateEpicBrief(adventure,key,npcs);
 }
 
 export function setScenarioArchetypes(adventure, length, revision) {
@@ -263,7 +272,7 @@ export function buildScenario(options, {makeId, timestamp, makePerson, makePlace
   };
   if(format==='epic'){
     snapshot.epicBrief=createEpicBrief(story,bindLore(epicCrises[story.id],lore),bindLore(epicCauses[story.id],lore),refuges);
-    updateEpicBrief(adventure,'initial');
+    updateEpicBrief(adventure,'initial',npcs);
   }
   setScenarioArchetypes(adventure, options.length ?? 'long', 0);
   return {adventure, npcs, places};
