@@ -1,4 +1,4 @@
-import {scenarioFormats,scenarioStories,scenarioLengths,setScenarioArchetypes} from './scenario-generator.js';
+import {scenarioFormats,scenarioRealms,scenarioStories,scenarioStoryLabel,scenarioLengths,setScenarioArchetypes,epicBriefParts,advanceEpicBriefPart} from './scenario-generator.js';
 import {scenarioBriefMarkup,scenarioOverviewMarkup,scenarioSceneMarkup} from './scenario-view.js';
 import {profileFits} from './blueprint-world.js';
 import {monsterById,srdAttribution,srdSource,srdLicense} from './bestiary.js';
@@ -16,7 +16,7 @@ import {effectText,readingMarkup} from './modular-view.js';
 import {narrativeEditor} from './narrative-editor.js';
 import {sceneKindLabels,situationApproaches} from './situation.js';
 import {situationOverviewMarkup,sceneOptionsMarkup,outcomesMarkup} from './situation-view.js';
-import {uid,now,roll,clone,sceneRoleKeys,generateScenarioAdventure,generateSituationAdventure,rememberSituation,rerollSituationAdventure,toggleSituationLock,setWorldCondition,advanceSituationThreat,generateNPC,generateRoleNPC,editScene,sceneHistory,generatePlace,placeTypes,professionNames,terrains,themes,adventureTypes,themeGuidance,generateAdventure,rememberAdventureMethod,campaignParty,adventureParty,syncAdventureParty,refreshPartyData,parsePartyLevels,latestReaction,recordNPCReaction,undoNPCReaction,rerollAdventureParts,adventureFlavour,adventureHasPlayed,toggleFlavourLock,personFor,resolveText,suggestions,saveDraft,makeCampaign,beginScene,updateSceneNotes,completeScene,recordSceneOutcome,retractSceneOutcome,replaceNPC,generateEncounter,rollDice,createInitialState,validateState} from './model.js';
+import {uid,now,roll,clone,sceneRoleKeys,generateScenarioAdventure,generateSituationAdventure,rememberSituation,rerollSituationAdventure,toggleSituationLock,setWorldCondition,advanceSituationThreat,generateNPC,generateRoleNPC,editScene,sceneHistory,generatePlace,placeTypes,professionNames,terrains,themes,adventureTypes,themeGuidance,generateAdventure,rememberAdventureMethod,campaignParty,adventureParty,syncAdventureParty,refreshPartyData,parsePartyLevels,latestReaction,recordNPCReaction,undoNPCReaction,rerollAdventureParts,adventureFlavour,adventureHasPlayed,toggleFlavourLock,personFor,resolveText,suggestions,adventurePlaceIds,saveDraft,makeCampaign,beginScene,updateSceneNotes,completeScene,recordSceneOutcome,retractSceneOutcome,replaceNPC,generateEncounter,rollDice,createInitialState,validateState} from './model.js';
 
 const KEY='aventyrsklubben-v1';
 let storageError='',initialError='',recoveryData=null;
@@ -104,12 +104,12 @@ function overviewView(c){
 }
 function campaignsView(){return head('Dina kampanjer','Varje kampanj samlar sina äventyr, spelare, möten och anteckningar.',btn('Ny kampanj','campaign-form',{},'primary','plus'),'VÄRLDAR ATT ÅTERVÄNDA TILL')+'<div class="cards">'+state.campaigns.map((c,i)=>'<article class="panel campaign-card"><div class="actions">'+icon('map')+'<span class="push">'+(c.id===state.activeCampaignId?badge('Aktiv kampanj','gold'):'')+'</span></div><h3>'+esc(c.name)+'</h3><p>'+esc(c.description||'Ett nytt äventyr väntar på sin början.')+'</p><div class="meta"><span>'+campaignAdventures(c).length+' äventyr</span><span>'+c.playerIds.length+' spelare</span></div><div class="actions rule-line">'+btn('Öppna kampanj','select-campaign',{id:c.id},'primary small','book')+btn('Redigera','campaign-form',{id:c.id},'ghost small','edit')+'</div></article>').join('')+'</div>';}
 function roleBrief(a,slot){if(isSituation(a))return a.situation.actors.find(actor=>actor.key===slot.key)?.goal??slot.need;return a.storyKey?({guide:'Vill [ctx.goal].',witness:'[witness] [fl.method.knowledge].',opponent:'[opponent] [fl.motive.action].'}[slot.key]):slot.need;}
-function castMarkup(a,draft=null,editable=true){if(a.scenario)editable=false;return '<section class="panel">'+panelHead('Äventyrets NPC:er',badge('Delade kort','dim'))+'<p class="library-hint">Samma person behåller sitt mötesminne. Rollbyten gäller det här äventyret.</p>'+a.cast.map(slot=>{
+function castMarkup(a,draft=null,editable=true){if(a.scenario)editable=false;return '<section class="panel">'+panelHead('Äventyrets NPC:er',badge('Delade kort','dim'))+'<p class="library-hint">Samma person behåller sitt mötesminne.'+(editable?' Rollbyten gäller det här äventyret.':'')+'</p>'+a.cast.map(slot=>{
   const npc=personFor(state,a,slot.key,draft);if(!npc)return '';
   const options=editable?suggestions(state,slot,a.campaignId||draft?.targetCampaignId||state.activeCampaignId,a.cast.map(s=>s.npcId)):[];
   return '<div class="cast-row" id="actor-'+esc(npc.id)+'"><div class="eyebrow">'+esc(slot.label)+'</div><div class="person-row">'+initial(npc.name)+'<div class="card-body"><strong>'+link(npc.name,'npc-profile',{id:npc.id,draft:!!draft})+'</strong><small>'+esc(npc.ancestry)+' · '+esc(npc.profession)+'</small></div>'+badge(npcMemoryCount(npc)+' minnen','dim')+'</div><p class="library-hint">'+text(roleBrief(a,slot),a,draft)+'</p>'+(isSituation(a)?causalActorMarkup(a.situation.actors.find(actor=>actor.key===slot.key),situationViewOptions(a,draft)):'<p class="field-help">Eget mål: '+esc(npc.goal)+'</p>')+(editable?'<div class="actions" style="margin-top:12px">'+btn('Byt NPC','swap-npc',{adventureId:a.id,slot:slot.key,draft:!!draft},'ghost small','shuffle') +'</div>':'')+(options[0]?'<div class="suggestion"><div><strong>'+icon('spark')+' '+esc(options[0].npc.name)+' kan passa</strong><p>'+esc(options[0].reasons.join(' · '))+'</p></div>'+btn('Välj','choose-npc',{adventureId:a.id,slot:slot.key,npcId:options[0].npc.id,draft:!!draft},'small ghost')+'</div>':'')+'</div>';
 }).join('')+'</section>';}
-function situationViewOptions(a,draft=null,extra={}){return {esc,btn,text:(value,plain=false)=>plain?resolveText(value,a,state,draft):text(value,a,draft),...extra};}
+function situationViewOptions(a,draft=null,extra={}){return {esc,btn,text:(value,plain=false)=>plain?resolveText(value,a,state,draft):text(value,a,draft),placeLink:id=>{const place=findPlace(id);return place?link(place.name,'place-profile',{id}):'';},...extra};}
 function playedOutcomes(items,context=null){return outcomesMarkup(items,{esc,btn,displayDate,context});}
 function storyMarkup(a,draft=null){if(a.scenario)return scenarioStoryMarkup(a,draft);if(isSituation(a))return causalStory(a,draft);const party=adventureParty(state,a,draft?.targetCampaignId??a.campaignId??state.activeCampaignId);return '<section class="panel story"><div class="story-title"><div class="actions">'+badge(draft?'Nytt äventyrsfrö':a.status,draft?'gold':'dim')+'<span class="meta">'+'Miljö: '+esc(a.terrain)+' · Spelton: '+esc({Mysterium:'Undersökande',Hjältedåd:'Heroisk',Intrig:'Intrigfylld'}[a.theme]??a.theme)+' · '+esc(a.type||'Äventyr')+'</span></div><h2>'+esc(a.title)+'</h2><p class="eyebrow story-overview-label">Överblick för DM</p><p>'+text(a.hook,a,draft)+'</p></div>'+flavourPanel(a,draft)+'<div class="story-facts">'+[['Bakom kulisserna',a.secret],['Vad står på spel?',a.stakes],['Belöning & fortsättning',a.reward],['Spelton',themeGuidance[a.theme]||'Låt gruppens val styra vad som händer.']].map(([label,value])=>'<div class="fact"><div class="eyebrow">'+label+'</div><p>'+text(value,a,draft)+'</p></div>').join('')+'</div>'+situationOverviewMarkup(a,situationViewOptions(a,draft))+'<div><div class="panel-head"><h3>Scener att spela</h3><span class="meta">'+esc(partySummary(party))+'</span></div><div class="scene-list">'+a.scenes.map((s,i)=>'<article class="scene-card" id="scene-'+s.id+'"><div class="panel-head"><h3><span class="scene-number">'+(s.done?icon('check'):i+1)+'</span>'+text(s.title,a,draft)+'</h3>'+ib('Redigera scen','edit-scene',{adventureId:a.id,sceneId:s.id,draft:!!draft})+'</div><p>'+text(s.text,a,draft)+'</p>'+(findPlace(s.placeId)?'<p class="field-help">Platskort: '+link(findPlace(s.placeId).name,'place-profile',{id:s.placeId})+'</p>':'')+sceneOptionsMarkup(a,s,situationViewOptions(a,draft))+'</article>').join('')+'</div></div>'+(draft?'<div class="story-actions">'+btn('Miljö & upplägg','reroll-parts',{id:a.id,draft:true},'ghost','shuffle')+select('Spara i kampanj','save-campaign',state.campaigns.map(c=>[c.id,c.name]),draft.targetCampaignId??state.activeCampaignId,'id="save-campaign"')+btn('Spara i kampanj','save-adventure',{},'primary','book')+'</div>':'<div class="story-actions">'+btn('Miljö & upplägg','reroll-parts',{id:a.id},'ghost','shuffle')+btn('Redigera överblick','edit-adventure',{id:a.id},'ghost','edit')+btn('Flytta till kampanj','move-adventure',{id:a.id},'ghost','book')+'</div>')+'</section>';}
 const familyChoices=[['Slumpa','Slumpa grundhistoria'],['scenario','Scenariomallar · episka kriser och mysterier'],...adventureFamilies.map(f=>[f.id,f.label]),['dependency',skeleton.label+' · verksamheter och resurser'],['spread-legacy','Bryt en spridning · äldre upplägg']];
@@ -132,33 +132,41 @@ function generatorView(c){
     (a?(a.situation?.contentVersion<6||olderRescue||olderSpread?'<div class="memory-note"><strong>Utkastet behåller sitt tidigare upplägg</strong><p>Skapa ett nytt äventyr för att använda de senaste förbättringarna. Det här utkastet finns kvar tills du väljer att skapa ett nytt.</p></div>':'')+storyMarkup(a,state.draft)+castMarkup(a,state.draft):'<section class="panel"><h2>En situation att spela vidare i</h2><p>Slumpa fram ett äventyr eller välj en grundhistoria själv. Dess konkreta personer och platser följer med när du sparar i kampanjen.</p></section>')+'</div></div>';
 }
 function scenarioSelections(a){
-  const {format,story,length,seed}=a.scenario;
-  return {format,story,scenarioLength:length,seed};
+  const {format,story,length,seed,seedExplicit,realmChoice='human'}=a.scenario;
+  return {format,story,realm:realmChoice,scenarioLength:length,seed:seedExplicit?seed:''};
 }
 function scenarioGeneratorView(){
-  const {format='epic',story='Slumpa',scenarioLength='long',seed=''}=ui.generator;
+  const {format='epic',story='Slumpa',realm='human',scenarioLength='long',seed=''}=ui.generator;
   const a=state.draft?.adventure,stories=scenarioStories.filter(item=>item.format===format);
   return head('Generera ett scenario','Välj ett format och den situation gruppen ska möta.','','ÄVENTYRSGENERATOR')+
     '<div class="generator-layout"><section class="panel generator-controls"><h2>Upplägg</h2><form id="adventure-generator" class="fields">'+
     familySelector('Mallpaket')+select('Format','format',Object.entries(scenarioFormats).map(([id,item])=>[id,item.label]),format)+
-    select('Grundhistoria i formatet','story',[['Slumpa','Slumpa'],...stories.map(item=>[item.id,item.label])],story)+
+    select('Rike','realm',[['Slumpa','Slumpa rike'],...Object.entries(scenarioRealms).map(([id,item])=>[id,item.label])],realm)+
+    select('Grundhistoria i formatet','story',[['Slumpa','Slumpa'],...stories.map(item=>[item.id,scenarioStoryLabel(item,realm)])],story)+
     select('Textlängd för överblicken','scenarioLength',scenarioLengths,scenarioLength)+
     field('Slumptalsfrö · lämna tomt för nytt','seed',seed,'maxlength="120" autocomplete="off"')+
-    '<button type="submit" class="btn primary">'+icon('spark')+'Skapa scenariot</button><p class="error" role="alert"></p></form></section><div class="stack">'+
+    btn('Skapa scenariot','generate-scenario',{},'primary','spark')+'<p class="error" role="alert"></p></form></section>'+
+    '<div class="stack" id="scenario-result" tabindex="-1" aria-label="Scenariots förhandsvisning">'+
     (a?storyMarkup(a,state.draft)+castMarkup(a,state.draft):'<section class="panel"><h2>Spelarstart och stöd för DM</h2><p>Scenariot ger dig uppläsningstext, ledtrådar på spelplatserna och följder av olika handlingsvägar.</p></section>')+'</div></div>';
 }
 function scenarioStoryMarkup(a,draft){
   const options=situationViewOptions(a,draft);
   const {entry}=Object.fromEntries(a.scenes.map(s=>[s.key,s]));
   const shuffle=draft?btn('Slumpa textarketyper','scenario-archetypes',{},'small ghost','shuffle'):'';
+  const briefControls=draft&&a.scenario.epicBrief
+    ? '<div class="actions" aria-label="Byt delar av scenariot">'+epicBriefParts
+      .filter(([key])=>({crisis:a.scenario.epicBrief.playableCrises,cause:a.scenario.epicBrief.playableCauses,
+        refuge:a.scenario.epicBrief.playableRefuges})[key]??['method','expert'].includes(key))
+      .map(([key,label])=>btn(label,'scenario-brief-part',{key},'small ghost')).join('')+'</div>' : '';
   const actions=draft
     ? select('Spara i kampanj','save-campaign',state.campaigns.map(c=>[c.id,c.name]),draft.targetCampaignId??state.activeCampaignId,'id="save-campaign"')+
       btn('Spara i kampanj','save-adventure',{},'primary','book')
     : btn('Redigera överblick','edit-adventure',{id:a.id},'ghost','edit')+btn('Flytta till kampanj','move-adventure',{id:a.id},'ghost','book');
   return '<section class="panel story">'+panelHead(a.title,shuffle)+
-    '<div><h3>Läs upp vid start</h3><blockquote>'+text(entry.read,a,draft)+'</blockquote></div>'+
-    '<div><h3>Uppdraget</h3><p>'+text(a.scenario.fields.assignment,a,draft)+'</p></div>'+
-    scenarioBriefMarkup(a,options)+
+    (a.scenario.realm?'<p class="meta">'+esc(scenarioRealms[a.scenario.realm].label)+'</p>':'')+
+    scenarioBriefMarkup(a,options,briefControls)+
+    '<div><h3>Spelarversion</h3><div class="read-aloud"><p class="eyebrow">Läs upp vid start</p><p>'+text(entry.read,a,draft)+'</p>'+
+    (a.scenario.version===1?'<p>'+text(a.scenario.fields.assignment,a,draft)+'</p>':'')+'</div></div>'+
     '<div><h3>Utgångsläge</h3><p>'+text(a.hook,a,draft)+'</p></div>'+
     '<div><h3>Vad DM vet</h3><p>'+text(a.secret,a,draft)+'</p><p>'+text(a.stakes,a,draft)+'</p></div>'+
     scenarioOverviewMarkup(a,options)+
@@ -296,13 +304,17 @@ function sceneOutcomeForm(p){
 function sceneNPCForm(p){const a=state.adventures.find(a=>a.id===p.adventureId),s=a?.scenes.find(s=>s.id===p.sceneId);if(!s)return;const ids=[...sceneRoleKeys(a,s,state.campaigns.find(c=>c.id===a.campaignId)?.session?.world).map(key=>a.cast.find(slot=>slot.key===key)?.npcId),...(s.extraNpcIds??[])];const npcs=state.npcs.filter(n=>!n.archived&&!ids.includes(n.id));showModal('Ta in en NPC i scenen','<p class="modal-help">Den här personen läggs till i scenen. Om scenen spelas får NPC:n ett automatiskt mötesminne direkt.</p><div class="choice-list">'+npcs.map(n=>'<div class="npc-choice">'+initial(n.name)+'<div class="card-body"><strong>'+esc(n.name)+'</strong><p>'+esc(n.profession)+' · '+npcMemoryCount(n)+' minnen</p></div>'+btn('Ta in i scenen','add-scene-npc',{...p,npcId:n.id},'primary small','plus')+'</div>').join('')+(npcs.length?'':'<p class="muted">Alla aktiva NPC:er i biblioteket finns redan i scenen. Skapa fler i NPC-biblioteket.</p>')+'</div>');}
 function makeScenarioDraft(values){
   const seeded=Boolean(values.seed?.trim());
-  const draft=generateScenarioAdventure({format:values.format,story:values.story,seed:values.seed,length:values.scenarioLength,
+  const draft=generateScenarioAdventure({format:values.format,story:values.story,realm:values.realm,seed:values.seed,length:values.scenarioLength,
     recentNames:seeded?[]:recentNamesFor(state),recentPlaces:seeded?[]:state.placeHistory});
   draft.targetCampaignId=state.draft?.targetCampaignId??state.activeCampaignId;
+  ui.generator=values;
   state.draft=draft;
   rememberNames(state,draft.npcs.map(npc=>npc.name));
   state.placeHistory=[...state.placeHistory,...draft.places].slice(-30);
   persist('Scenariot är klart.');
+  const result=document.getElementById('scenario-result');
+  result?.focus();
+  result?.scrollIntoView?.({block:'start'});
 }
 function makeDraft(options={}){
   const campaignId=state.draft?.targetCampaignId??state.activeCampaignId;
@@ -328,6 +340,24 @@ async function handle(action,p={}){
     case 'select-campaign':state.activeCampaignId=p.id;ui.adventureId=null;ui.previewSceneId=null;persist();go('overview');break;
     case 'campaign-notes':showModal('Anteckningar · '+c.name,area('Kampanjanteckningar','notes',c.notes),values=>{c.notes=values.notes;closeModal();persist('Kampanjanteckningarna sparades.');});break;
     case 'quick-adventure':if(state.draft)go('generator');else makeDraft();break;
+    case 'generate-scenario':{
+      const form=document.getElementById('adventure-generator');
+      if(!form||ui.generator.family!=='scenario')break;
+      try{makeScenarioDraft(Object.fromEntries(new FormData(form)));}
+      catch(error){form.querySelector('.error').textContent=error.message;}
+      break;
+    }
+    case 'scenario-brief-part':{
+      const a=state.draft?.adventure;if(!a?.scenario?.epicBrief)break;
+      advanceEpicBriefPart(a,p.key);
+      const change=p.key==='crisis'?'Ny kris · '+a.scenario.epicBrief.crisisLabel:
+        p.key==='cause'?'Ny orsak · '+a.scenario.epicBrief.causeLabel:'Överblicken uppdaterades.';
+      persist(change);
+      const control=[...main.querySelectorAll('[data-action="scenario-brief-part"]')]
+        .find(button=>JSON.parse(button.dataset.p).key===p.key);
+      control?.focus();
+      break;
+    }
     case 'scenario-archetypes':{
       const a=state.draft?.adventure;if(!a?.scenario)break;
       const length=ui.generator.scenarioLength??a.scenario.length;
@@ -340,7 +370,7 @@ async function handle(action,p={}){
     case 'choose-play-adventure':chooseAdventureForPlay();break;
     case 'edit-adventure':adventureForm(p.id);break;
     case 'edit-scene':sceneForm(p);break;
-    case 'move-adventure':{const a=state.adventures.find(a=>a.id===p.id);showModal('Flytta äventyret',select('Kampanj','campaignId',state.campaigns.map(c=>[c.id,c.name]),a.campaignId)+'<p class="field-help">NPC-korten och tidigare mötesminnen behålls. En pågående scen avslutas innan flytten.</p>',values=>{const origin=state.campaigns.find(c=>c.id===a.campaignId);if(origin.session?.adventureId===a.id&&!origin.session.endedAt)origin.session.endedAt=now();a.campaignId=values.campaignId;state.activeCampaignId=values.campaignId;for(const scene of a.scenes){const place=findPlace(scene.placeId);if(place&&!place.campaignIds.includes(a.campaignId))place.campaignIds.push(a.campaignId);}closeModal();persist('Äventyret flyttades.');});break;}
+    case 'move-adventure':{const a=state.adventures.find(a=>a.id===p.id);showModal('Flytta äventyret',select('Kampanj','campaignId',state.campaigns.map(c=>[c.id,c.name]),a.campaignId)+'<p class="field-help">NPC-korten och tidigare mötesminnen behålls. En pågående scen avslutas innan flytten.</p>',values=>{const origin=state.campaigns.find(c=>c.id===a.campaignId);if(origin.session?.adventureId===a.id&&!origin.session.endedAt)origin.session.endedAt=now();a.campaignId=values.campaignId;state.activeCampaignId=values.campaignId;for(const id of adventurePlaceIds(a)){const place=findPlace(id);if(place&&!place.campaignIds.includes(a.campaignId))place.campaignIds.push(a.campaignId);}closeModal();persist('Äventyret flyttades.');});break;}
     case 'npc-profile':npcProfile(p.id);break;
     case 'npc-reaction':saveReaction(p);break;
     case 'reaction-note':reactionNoteForm(p);break;
@@ -413,7 +443,7 @@ document.addEventListener('submit',event=>{
     if(form.id==='modal-form'){onSubmit?.(values,form);return;}
     if(form.id==='name-generator'){const names=nameBatch({...values,exclude:recentNamesFor(state)},Number(values.count));ui.nameOptions=values;state.nameDraft=names;rememberNames(state,names.map(n=>n.name));persist('Nya namn är klara.');return;}
     if(form.id==='item-generator'){const item=generateMagicItem(values,state.itemHistory??[]);ui.itemOptions=values;state.itemDraft=item;state.itemHistory=[...(state.itemHistory??[]),item.profileId].slice(-30);persist('Ett nytt magiskt föremål är klart.');return;}
-    if(form.id==='adventure-generator'&&values.family==='scenario'){ui.generator=values;makeScenarioDraft(values);return;}
+    if(form.id==='adventure-generator'&&values.family==='scenario'){makeScenarioDraft(values);return;}
     if(form.id==='adventure-generator'){values.strengths=new FormData(form).getAll('strengths');ui.generator={...values};makeDraft(values);return;}
     if(form.id==='place-generator'){ui.placeGeneratorKind=values.kind;makePlace(values.kind);return;}
     if(form.id==='dice-form'){doRoll(values.expression);return;}
@@ -438,9 +468,10 @@ document.addEventListener('change',async event=>{
     const values=Object.fromEntries(new FormData(el.closest('form')));
     ui.generator={family:el.value,terrain:values.terrain??'Slumpa',theme:values.theme??'Slumpa',length:values.length??'Kort äventyr',danger:values.danger??'Medel',strengths:new FormData(el.closest('form')).getAll('strengths'),partyMode:values.partyMode,partyLevels:values.partyLevels,seed:values.seed??''};render();return;
   }
-  if(el.closest?.('#adventure-generator')&&ui.generator.family==='scenario'&&['format','scenarioLength'].includes(el.name)){
+  if(el.closest?.('#adventure-generator')&&ui.generator.family==='scenario'&&['format','realm','scenarioLength'].includes(el.name)){
     ui.generator={...Object.fromEntries(new FormData(el.closest('form'))),[el.name]:el.value};
     if(el.name==='format'){ui.generator.story='Slumpa';render();return;}
+    if(el.name==='realm'){render();return;}
     const a=state.draft?.adventure;
     if(a?.scenario?.format===ui.generator.format&&(ui.generator.story==='Slumpa'||a.scenario.story===ui.generator.story)){
       setScenarioArchetypes(a,el.value,a.scenario.revision+1);persist();

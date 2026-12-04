@@ -67,7 +67,7 @@ const portrayals = [
 
 export function generateNPC(options={}) {
   const choose=options.pick??pick;
-  const job = professions.find(p=>p.name===options.profession) ?? choose(professions);
+  const job = options.professionProfile ?? professions.find(p=>p.name===options.profession) ?? choose(professions);
   const style = choose(portrayals);
   const ancestry=options.ancestry||choose(npcAncestries);
   const name=generateName({style:options.nameStyle??styleForAncestry(ancestry),form:options.nameForm??'Blandat',pick:choose,exclude:options.excludeNames??[]}).name;
@@ -405,7 +405,10 @@ export function resolveText(text,adventure,state,draft=null){
   const find=id=>state.places?.find(place=>place.id===id)??draft?.places?.find(place=>place.id===id);
   const start=find((adventure.scenes.find(s=>s.kind==='entry')??adventure.scenes[0])?.placeId),end=find((adventure.scenes.find(s=>s.kind==='focus')??adventure.scenes.at(-1))?.placeId);
   const location={...environment,atmosphere:atmosphere[adventure.terrain]??atmosphere.Skog,endDetail:'Vid '+environment.end+' väntar någon på er.',...(start?{start:start.name,detail:start.description}:{}),...(end?{end:end.name,endDetail:end.description}:{})};
-  if(adventure.scenario)text=String(text??'').replace(/\[site\.([a-z]+)\]/g,(token,key)=>{
+  if(adventure.scenario)text=String(text??'').replace(/\[crisis\.wave\]/g,token=>adventure.scenario.fields.crisisWave??token)
+    .replace(/\[([a-z]+)\]/g,(token,key)=>
+    adventure.cast.some(slot=>slot.key===key)?personFor(state,adventure,key,draft)?.name??token:token)
+    .replace(/\[site\.([a-z]+)\]/g,(token,key)=>{
     const scene=adventure.scenes.find(item=>item.key===key);
     return find(scene?.placeId)?.name??token;
   });
@@ -447,6 +450,10 @@ export function suggestions(state,slot,campaignId,exclude=[]){
     return {npc:n,score:matches.length*4+(history.length?2:0),reasons:[...matches,...(history.length?['har mött gruppen']:[])]};
   }).filter(s=>s.score>=4).sort((a,b)=>b.score-a.score).slice(0,3);
 }
+export function adventurePlaceIds(adventure){
+  return [...new Set([...adventure.scenes.map(scene=>scene.placeId).filter(Boolean),
+    ...(adventure.scenario?.hearths??[]).map(hearth=>hearth.placeId)])];
+}
 export function saveDraft(state,campaignId){
   const draft=state.draft,c=state.campaigns.find(c=>c.id===campaignId);
   if(!draft||!c)throw Error('Välj en kampanj.');
@@ -454,8 +461,7 @@ export function saveDraft(state,campaignId){
   adventure.campaignId=c.id;
   syncAdventureParty(state,adventure,c.id);
   const newNPCs=adventure.cast.filter(slot=>!state.npcs.some(n=>n.id===slot.npcId)).map(slot=>draft.npcs.find(n=>n.id===slot.npcId));
-  const placeIds=[...new Set(adventure.scenes.map(scene=>scene.placeId).filter(Boolean))];
-  const usedPlaces=placeIds.map(id=>state.places.find(place=>place.id===id)??draft.places?.find(place=>place.id===id));
+  const usedPlaces=adventurePlaceIds(adventure).map(id=>state.places.find(place=>place.id===id)??draft.places?.find(place=>place.id===id));
   if(newNPCs.some(npc=>!npc))throw Error('En NPC saknas.');
   if(usedPlaces.some(place=>!place))throw Error('En plats saknas.');
   state.npcs.push(...newNPCs.map(clone));
@@ -745,7 +751,7 @@ const adventureSiteDetails={
 export function generatePlace(options={},recent=[]){
   if(options.profile){
     const {nameKind,description,use}=options.profile;
-    const name=generateName({kind:'place',placeKind:nameKind,pick:options.pick,exclude:recent.map(place=>place.name)}).name;
+    const name=generateName({kind:'place',placeKind:nameKind,style:options.nameStyle,pick:options.pick,exclude:[...recent.map(place=>place.name),...(options.excludeNames??[])]}).name;
     const details=adventureSiteDetails[nameKind],fullDescription=details?description+' '+(options.pick??pick)(details):description;
     return {id:uid(),kind:'Äventyrsplats',name,description:fullDescription,use,notes:'',campaignIds:[],archived:false,fingerprint:['Äventyrsplats',name,fullDescription].join('|'),createdAt:now()};
   }
@@ -836,7 +842,8 @@ export function validateState(raw){
   for(const c of raw.campaigns){if(typeof c.name!=='string'||typeof c.description!=='string'||typeof c.notes!=='string'||!Array.isArray(c.playerIds)||c.playerIds.some(id=>!pids.has(id))||!Array.isArray(c.encounters)||!c.combat||!Array.isArray(c.combat.entries)||!Number.isInteger(c.combat.round))fail();if(c.session&&(!Array.isArray(c.session.records)||!raw.adventures.some(a=>a.id===c.session.adventureId)))fail();for(const r of c.session?.records??[])if(!Array.isArray(r.npcIds)||r.npcIds.some(id=>!nids.has(id))||!Array.isArray(r.playerIds)||r.playerIds.some(id=>!pids.has(id)))fail();for(const e of c.combat.entries)if(typeof e.id!=='string'||typeof e.name!=='string'||!Number.isFinite(e.hp)||!Number.isFinite(e.maxHp)||!Number.isFinite(e.initiative))fail();}
   const validAdventure=(a,npcIds,allowedPlaces=placeIds)=>{
     if(!idOK(a.id)||typeof a.title!=='string'||!['hook','secret','stakes','reward','notes','status'].every(k=>typeof a[k]==='string')||!Array.isArray(a.cast)||!Array.isArray(a.scenes)||a.scenes.length<1)fail();
-    const roleKeys=[5,6,7,8,9,10,11,12].includes(a.situation?.contentVersion)?a.situation.actors.map(actor=>actor.key):['guide','witness','opponent'];
+    const roleKeys=a.scenario?.version===2&&Array.isArray(a.scenario.roles)?a.scenario.roles:
+      [5,6,7,8,9,10,11,12].includes(a.situation?.contentVersion)?a.situation.actors.map(actor=>actor.key):['guide','witness','opponent'];
     if(a.cast.some(s=>!roleKeys.includes(s.key)||!npcIds.has(s.npcId)||!Array.isArray(s.tags)||typeof s.label!=='string')||new Set(a.cast.map(s=>s.key)).size!==roleKeys.length)fail();
     for(const s of a.scenes)if(!idOK(s.id)||!['title','read','text','clue','challenge','sessionNotes'].every(k=>typeof s[k]==='string')||!Array.isArray(s.npcSlots)||s.npcSlots.some(k=>!a.cast.some(slot=>slot.key===k))||(s.placeId&&!allowedPlaces.has(s.placeId))||(s.extraNpcIds&&(!Array.isArray(s.extraNpcIds)||s.extraNpcIds.some(id=>!nids.has(id))))||(s.notesSessionId!==undefined&&s.notesSessionId!==null&&!idOK(s.notesSessionId)))fail();
     if(new Set(a.scenes.map(s=>s.id)).size!==a.scenes.length)fail();
@@ -862,7 +869,7 @@ export function validateState(raw){
       for(const kind of sceneKinds)if(a.scenes.filter(s=>s.kind===kind).length>1)fail();
       if(['entry','lead','focus'].some(kind=>!a.scenes.some(s=>s.kind===kind)))fail();
     }
-    if(a.scenario!==undefined&&(!validScenario(a)||a.situation!==undefined||a.storyKey!==undefined))fail();
+    if(a.scenario!==undefined&&(!validScenario(a,allowedPlaces)||a.situation!==undefined||a.storyKey!==undefined))fail();
     if(a.storyKey!==undefined){
       const frame=frameFor(a);if(!frame||!a.flavour||typeof a.flavour!=='object'||Array.isArray(a.flavour))fail();
       a.flavourLocks??=[];a.customFlavour??={};

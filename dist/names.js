@@ -21,6 +21,11 @@ export const nameForms=['Blandat','Efternamn','Tillmäle','Bara förnamn'];
 export const placeNameKinds=['Ort','Värdshus','Affär','Skog','Ruin','Berg','Vatten'];
 const placeStarts=words('Al|Ask|Björk|Bred|Brun|Dagg|Djup|Ek|Falk|Frost|Gran|Grå|Hassel|Hav|Hjort|Järn|Korp|Kvarn|Lind|Ljus|Malm|Myr|Mån|Norr|Rönn|Salt|Skiffer|Sol|Sten|Storm|Säv|Söder|Tistel|Torn|Vass|Vide|Vind|Vinter|Älv|Öster');
 const placeEnds={Ort:words('by|dal|fors|hamn|hed|hult|köping|lund|mark|näs|ryd|stad|torp|vad|vik|ås'),Skog:words('dungen|gläntan|lunden|marken|skogen|snåret'),Ruin:words('borgen|fästet|gården|hallen|tornet|valvet'),Berg:words('berget|branten|fjället|höjden|klippan|åsen'),Vatten:words('bäcken|fjärden|forsen|källan|sjön|strömmen')};
+const placeTraditionEnds={
+  elf:{Ort:'lian|riel|ael|eth',Värdshus:'lau|mel|riel|neth',Affär:'viel|del|ain|loth',Skog:'las|lorn|thel|wen',Ruin:'driel|eth|lior|vain',Berg:'ael|thar|viel|ien',Vatten:'sil|lune|rien|uin'},
+  dwarf:{Ort:'dur|garh|rik|runn',Värdshus:'brokk|drom|gar|morr',Affär:'barak|drak|grimm|karn',Skog:'dahl|grun|lakk|rund',Ruin:'dek|grak|thum|var',Berg:'durn|kald|tharn|varg',Vatten:'bar|grom|keld|runn'},
+  orc:{Ort:'gar|gor|nak|ruk',Värdshus:'gash|grom|ka|ogr',Affär:'grak|mogh|rag|thuk',Skog:'gath|kran|mog|og',Ruin:'drak|garn|rak|thar',Berg:'rak|shar|thok|vrak',Vatten:'gar|gash|og|shak'}
+};
 const surnameEnds={human:words('berg|blad|bäck|dal|gren|holm|kvist|lund|mark|näs|vik|åker'),elf:words('driel|lian|neth|rien|thel|viel'),dwarf:words('hammare|hjärta|näve|sköld|städ|yx'),orc:words('gar|gash|grim|nak|ruk|thar'),halfling:words('blad|bulle|fot|gren|korg|steg'),gnome:words('hjul|knäpp|kugge|skimmer|spiral|verk'),goblin:words('blad|fot|krok|steg|tand|öra'),tiefling:words('brand|eld|hjärta|ljus|spegel|vind'),dragonborn:words('akas|daar|esh|naar|thas|vash'),demon:words('arax|ekhet|orath|uth|zahar|zeth')};
 const capital=s=>s.charAt(0).toLocaleUpperCase('sv-SE')+s.slice(1);
 function defaultPick(items){const v=new Uint32Array(1),limit=2**32-2**32%items.length;do{crypto.getRandomValues(v);}while(v[0]>=limit);return items[v[0]%items.length];}
@@ -32,7 +37,9 @@ export function generateName({style='human',form='Blandat',kind='person',placeKi
   for(let attempt=0;attempt<240;attempt++){
     let name;
     if(kind==='place'){
-      if(placeKind==='Värdshus')name=draw(words('Den stilla|Den svarta|Den röda|Den sista|Den gyllene|Den blå|Den sjungande|Den haltande|Den vilande|Den gröna|Den glada|Den vandrande'),attempt)+' '+draw(words('hägern|hjorten|gäddan|kitteln|korpen|lyktan|räven|svanen|tunneln|vesslan|vargen|tranan|getabocken'),attempt);
+      const endings=placeTraditionEnds[style]?.[placeKind];
+      if(endings)name=capital(join(draw(profile.starts,attempt),draw(words(endings),Math.floor(attempt/3))));
+      else if(placeKind==='Värdshus')name=draw(words('Den stilla|Den svarta|Den röda|Den sista|Den gyllene|Den blå|Den sjungande|Den haltande|Den vilande|Den gröna|Den glada|Den vandrande'),attempt)+' '+draw(words('hägern|hjorten|gäddan|kitteln|korpen|lyktan|räven|svanen|tunneln|vesslan|vargen|tranan|getabocken'),attempt);
       else if(placeKind==='Affär')name=draw(words('Bärnsten &|Koppar &|Läder &|Nål &|Rep &|Salt &|Skruv &|Vax &|Järn &|Ljus &|Lins &|Kryddor &'),attempt)+' '+draw(words('linne|järn|silver|sten|glas|garn|böcker|tjära|silke|stål|såpa|skinn|papper'),attempt);
       else name=join(draw(placeStarts,attempt),draw(placeEnds[placeKind],Math.floor(attempt/3)));
     }else{

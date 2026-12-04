@@ -8,7 +8,7 @@ test('scenario controls generate both formats and save a chosen route outcome in
   const element=id=>{
     if(!elements.has(id))elements.set(id,{
       id,innerHTML:'',value:'',dataset:{},open:false,addEventListener(){},setAttribute(){},
-      showModal(){this.open=true;},close(){this.open=false;},focus(){},querySelectorAll(){return [];},
+      showModal(){this.open=true;},close(){this.open=false;},focus(){this.focused=true;},scrollIntoView(){this.scrolled=true;},querySelectorAll(){return [];},
       querySelector(selector){
         if(!fields.has(selector))fields.set(selector,{value:'',textContent:''});
         return fields.get(selector);
@@ -38,10 +38,33 @@ test('scenario controls generate both formats and save a chosen route outcome in
     const form={values:{family:'scenario'}};
     await listeners.get('change')({target:{name:'family',value:'scenario',closest:selector=>selector==='#adventure-generator'||selector==='form'?form:null}});
     assert.match(html(),/Grundhistoria i formatet/);
-    generate({format:'epic',story:'mountain'});
-    assert.match(html(),/Läs upp vid start/);
+    assert.match(html(),/aria-label="Rike" name="realm"/);
+    assert.match(html(),/<button type="button"[^>]+data-action="generate-scenario"/);
+    element('adventure-generator').values={family:'scenario',format:'epic',story:'mountain',scenarioLength:'long'};
+    await click('generate-scenario');
+    assert.equal(element('scenario-result').focused,true);
+    assert.equal(element('scenario-result').scrolled,true);
+    assert.match(html(),/Berättelseöverblick för DM[\s\S]*<h3>Spelarversion<\/h3>[\s\S]*Läs upp vid start/);
     assert.match(html(),/Öppna hästleden/);
-    assert.match(html(),/Förhandla om ett nytt löfte/);
+    assert.match(html(),/Fira över spannmålet/);
+    const firstSeed=current().draft.adventure.scenario.seed;
+    await import('../dist/app.js?scenario-reload-unseeded');
+    assert.match(html(),/name="seed" value=""/);
+    await click('generate-scenario');
+    assert.notEqual(current().draft.adventure.scenario.seed,firstSeed);
+    assert.match(html(),/data-action="scenario-brief-part"/);
+    const original=current().draft;
+    await click('scenario-brief-part',{key:'crisis'});
+    const swapped=current().draft;
+    assert.notEqual(swapped.adventure.hook,original.adventure.hook);
+    assert.deepEqual(swapped.npcs,original.npcs);
+    assert.deepEqual(swapped.places,original.places);
+    await click('scenario-brief-part',{key:'cause'});
+    assert.notEqual(current().draft.adventure.secret,swapped.adventure.secret);
+    const old=current().draft;
+    await click('scenario-brief-part',{key:'method'});
+    assert.notEqual(current().draft.adventure.scenario.epicBrief.heading,old.adventure.scenario.epicBrief.heading);
+    assert.deepEqual(current().draft.adventure.scenes,old.adventure.scenes);
     const before=current().draft;
     await click('scenario-archetypes');
     assert.notDeepEqual(current().draft.adventure.scenario.paragraphs,before.adventure.scenario.paragraphs);
@@ -65,6 +88,16 @@ test('scenario controls generate both formats and save a chosen route outcome in
     generate({format:'investigation',story:'ledger'});
     assert.match(html(),/Lasterna som försvinner ur boken/);
     assert.equal(current().draft.adventure.scenario.paragraphs.length,3);
+    generate({format:'epic',story:'hearth'});
+    assert.match(html(),/De sju härdorterna/);
+    assert.match(html(),/De vita hundarna/);
+    assert.match(html(),/Blivande regent/);
+    assert.doesNotMatch(html(),/Rollbyten gäller det här äventyret/);
+    generate({format:'epic',story:'hearth',realm:'dwarf'});
+    assert.match(html(),/Stenfacklan och nästa eld/);
+    assert.ok(current().draft.npcs.every(npc=>npc.ancestry==='Dvärg'));
+    await import('../dist/app.js?scenario-reload-explicit-seed');
+    assert.match(html(),/name="seed" value="scenario-ui"/);
   }finally{
     for(const [key,descriptor] of globals)if(descriptor)Object.defineProperty(globalThis,key,descriptor);else delete globalThis[key];
   }
