@@ -233,7 +233,9 @@ export function buildScenario(options, {makeId, timestamp, makePerson, makePlace
     const card = makePlace({profile: {
       nameKind: site.nameKind,
       description: site.feature,
-      use: site.use??site.feature
+      use: site.use??site.challenge??'',
+      setting:site.setting,
+      ...(site.business?{business:site.business}:{})
     }, nameStyle:realm, excludeNames:npcNames, pick,seed:JSON.stringify([seed,'scenario-place',placeIndex++])}, placeHistory);
     placeHistory.push(card);
     return card;
@@ -250,6 +252,14 @@ export function buildScenario(options, {makeId, timestamp, makePerson, makePlace
     places.push(card);
     return {placeId:card.id,brief};
   });
+  const actorNames=Object.fromEntries(story.people.map((person,index)=>[person.key,npcs[index].name]));
+  const siteNames=Object.fromEntries(story.sites.map((site,index)=>[site.key,places[index].name]));
+  const resolvePlaceText=value=>String(value??'').replace(/\[([^\]]+)\]/g,(token,key)=>
+    key.startsWith('site.')?siteNames[key.slice(5)]??token:actorNames[key]??token);
+  for(const place of places){
+    place.description=resolvePlaceText(place.description);
+    place.use=resolvePlaceText(place.use);
+  }
   const scenes = story.sites.map((site, index) => ({
     id: makeId(), key: site.key, kind: site.key === 'entry' ? 'entry' : site.key === 'focus' ? 'focus' : 'lead',
     title: '[site.'+site.key+']', read: site.key==='entry'&&story.playerLead ? [story.crisis,site.read,story.playerLead].join(' ') : site.read, text: site.feature, clue: site.clue,

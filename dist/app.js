@@ -513,7 +513,7 @@ function placeContextMarkup(context){
   const businesses=(context.businesses??[]).map(business=>{
     const staff=(business.staff??[]).map(person=>esc(person.name)+' · '+esc(person.profession)).join(', ');
     const services=(business.operations?.services??[]).slice(0,2).map(esc).join(' · ');
-    return '<li><strong>'+esc(business.name)+'</strong>'+(services?' · '+services:'')+(staff?'<br><span class="field-help">'+staff+'</span>':'')+'</li>';
+    return '<li><strong>'+esc(business.label??business.name)+'</strong>'+(business.label&&business.name!==business.label?' · '+esc(business.name):'')+(services?' · '+services:'')+(staff?'<br><span class="field-help">'+staff+'</span>':'')+'</li>';
   }).join('');
   const population=Number.isInteger(context.population)?' · '+context.population+' invånare':'';
   return '<section class="profile-block"><h3>Platsen omkring</h3><p>'+esc(setting)+population+'</p>'+(businesses?'<ul>'+businesses+'</ul>':'')+'</section>';

@@ -45,8 +45,8 @@ export const scenarioFormats = {
   }
 };
 
-const node = (key, nameKind, feature, read, clue, challenge) =>
-  ({key, nameKind, feature, read, clue, challenge});
+const node = (key, nameKind, feature, read, clue, challenge, {use, business, setting} = {}) =>
+  ({key, nameKind, feature, read, clue, challenge, ...(use?{use}:{}), ...(business?{business}:{}), ...(setting?{setting}:{})});
 const route = (sites, label, action, success, cost, setback, brief) =>
   ({sites, label, action, success, cost, setback, ...(brief?{brief}:{})});
 const step = (trigger, consequence) => ({trigger, consequence});
@@ -95,7 +95,7 @@ export const scenarioStories = [
     scenePeople: {entry:['guide'], refuge:['witness'], alternate:['opponent'], focus:['guide','witness']},
     sites: [
       node('entry','Ort','Samhälle på vallens insida.','Två familjer väntar vid en färja som redan ligger tungt i vattnet. Vattnet sjunker och blottar en strimma lera. Längre ned längs vallen lyfter en brunnslucka av sig själv.','Färjevakten visar med två slag på relingen hur ljuden under vallen följs åt och pekar ut [site.focus]. Valljournalerna har förts till [site.refuge].','Låt gruppen välja vad som får plats på färjan. Räddade hushåll kan bemanna vallkrönet.'),
-      node('refuge','Värdshus','Tillfälligt skydd och arbetsplats för valljournalerna.','Blöta journalblad ligger på borden. Utanför rör sig ljus längs vägstenarna trots att vägen är avstängd.','Journalen säger att den djupa ebben börjar när den tredje skåran vid valltrappan ligger torr. En skiss visar att länken kan öppnas separat och anger var reservnyckeln finns vid [site.alternate].','Kärrljusen liknar ankommande färjelyktor. En lina mellan vägstenarna ger ett säkert sätt att leda in folk.'),
+      node('refuge','Värdshus','Tillfälligt skydd och arbetsplats för valljournalerna.','Blöta journalblad ligger på borden. Utanför rör sig ljus längs vägstenarna trots att vägen är avstängd.','Journalen säger att den djupa ebben börjar när den tredje skåran vid valltrappan ligger torr. En skiss visar att länken kan öppnas separat och anger var reservnyckeln finns vid [site.alternate].','Kärrljusen liknar ankommande färjelyktor. En lina mellan vägstenarna ger ett säkert sätt att leda in folk.',{business:{type:'inn',label:'Värdshus',setting:'trade'}}),
       node('alternate','Ruin','Valv med reservnyckeln och en kopia av vallbyggarnas ritning.','Ett hängskåp står öppet ovanför saltlinjen. På väggen syns en kedja ritad med två olika slags länkar.','I skåpet finns reservnyckeln. Ritningen visar tredje skåran vid valltrappan, den övre inspektionsgången och sidoluckan till den gamla flodfåran. Tre gårdar är markerade längs fåran.','[opponent] väntar här med bäraren och två kärror. Ombudet erbjuder att köra familjerna över krönet före högvattnet om gruppen släpper med ombudet ned till kedjan. Där tänker ombudet försöka kapa den om ingen håller vakt. Säger gruppen nej dras kärrorna tillbaka och bäraren skjuter packlårarna framför den låga luckan. Visa spåren från lårarna så att spelarna kan röja undan dem eller ta övre gången.'),
       node('focus','Ruin','Vallvalv med en låskammare, en låg lucka och en inspektionsgång i krönet.','Vattnet i trappan sjunker ett steg. Någon längre ner drar efter andan precis när ett andra slag hörs i järnet.','I låsets skiss löper två belastningar genom samma kedja. De två slagen hörs på varsin sida om låset. Skär gruppen av kedjan frigörs båda samtidigt. Slitspåren visar vilket håll reservnyckeln ska vridas åt.','Den låga luckan tömmer låskammaren under djup ebb. Om den blockeras ligger vattnet kvar runt {protector}. Inspektionsgången från krönet når nyckelhålet ovanför vattenlinjen så länge krönet håller.')
     ],
@@ -158,7 +158,7 @@ export const scenarioStories = [
     scenePeople: {entry:['guide','opponent','regent'], refuge:['guide'], alternate:['witness'], focus:['opponent','regent']},
     sites: [
       node('entry','Ort','Rådets mötesplats där kröningen kan verkställas.','I en rad kröningslyktor brinner bara en. {hearthDetail} Ett bud från bagarna visar upp en degklump som frusit fast i träformen.','I samma akt finns rådets begravningsnotis om drottningens kalla härd och två protokoll. En avskrift av eden finns på [site.refuge]. Det andra protokollet beskriver teglet vid [site.alternate].','Gruppen får tala med [regent] före kröningen. Regenten kan skjuta upp ringningen om gruppen visar en fungerande lösning.'),
-      node('refuge','Värdshus','Samlingspunkt för löpare och de sju härdarnas ombud.','På ett bord har ombuden märkt ut sina hemtrakter med mjölpåsar. Vita hundar har tagit sig in på vedgården.','Edens avskrift kräver att alla svär samtidigt. [guide] kan ange lokala stjärnlägen för samma tidpunkt.','Ordna en andra väg för löparna genom vedboden. Låt varje ombud bekräfta vem som faktiskt avlägger eden.'),
+      node('refuge','Värdshus','Samlingspunkt för löpare och de sju härdarnas ombud.','På ett bord har ombuden märkt ut sina hemtrakter med mjölpåsar. Vita hundar har tagit sig in på vedgården.','Edens avskrift kräver att alla svär samtidigt. [guide] kan ange lokala stjärnlägen för samma tidpunkt.','Ordna en andra väg för löparna genom vedboden. Låt varje ombud bekräfta vem som faktiskt avlägger eden.',{business:{type:'inn',label:'Värdshus',setting:'trade'}}),
       node('alternate','Affär','Keramikverkstad med brännugn och provlera.','I ena halvan av rummet hänger kläder på tork. I den andra står ugnen laddad med två sorters tegel.','[witness] visar hur en flisa från varje prov kan läggas mot ett kol. Bara den rätta lyser kvar när kolet tas bort.','Stämpeln ligger här. Gruppen kan föra hit sista glöden eller bränna färre stenar vid kröningsplatsen. På gården står också en täckt reservugn som passar på släden.'),
       node('focus','Ort','Huvudhärden och platsen för den avslutande ringningen.','Klockaren håller handen om repet. Sändebuden tittar på lyktan och varandra.','Tre tomma oljehus visar hur lite tid glöden har kvar. Löparnas kvittenser talar om vilka härdar som är bemannade.','Gruppen kan invänta kvittenser, skydda lyktan under bränningen eller godta en kröning med ett förhandlat villkor.')
     ],
@@ -204,7 +204,7 @@ export const scenarioStories = [
     scenePeople: {entry:['opponent'], refuge:['guide'], alternate:['witness'], focus:[]},
     sites: [
       node('entry','Ort','Vägknut med brotingets kista och de första väntande spannmålsvagnarna.','Den första kornvagnen står avlastad vid bron. En säck har spruckit och kornen blåser mot ravinkanten.','I tingets kista ligger en vindfana med gruvjärn invirat i tyget. Brofogdens stämpel pekar mot gruvjournalen. På samma lock finns budlistan till [site.refuge] och den gamla hästledens kartnummer.','Låt gruppen välja vem som ska få se järnet. Skyltarna visar [site.refuge] och stigen mot [site.alternate]. Strax intill bron finns malmbanans två lasttorn med lina och korg. Det västra lutar.'),
-      node('refuge','Värdshus','Plats där byarnas och gruvlagens ombud kan mötas utanför tingets bevakning.','Getherdarna har knutit djuren bakom huset. Inne har varje ombud ställt en träbricka med sitt bomärke framför sig.','Ombuden har kopior av den gamla uppgörelsen och vet vilka schakt som ligger ovanpå gravarna. Ett tidigare gruvlag har märkt hästleden på baksidan av sin skiftlista.','Be ombuden säga vad de kan gå med på: vilka schakt kan stängas nu och vem försörjer arbetarna medan vägen öppnas?'),
+      node('refuge','Värdshus','Plats där byarnas och gruvlagens ombud kan mötas utanför tingets bevakning.','Getherdarna har knutit djuren bakom huset. Inne har varje ombud ställt en träbricka med sitt bomärke framför sig.','Ombuden har kopior av den gamla uppgörelsen och vet vilka schakt som ligger ovanpå gravarna. Ett tidigare gruvlag har märkt hästleden på baksidan av sin skiftlista.','Be ombuden säga vad de kan gå med på: vilka schakt kan stängas nu och vem försörjer arbetarna medan vägen öppnas?',{business:{type:'inn',label:'Värdshus',setting:'trade'}}),
       node('alternate','Berg','Hästled genom åsen med ett ras nära gravgångarna.','En järnring för dragdjur sitter kvar i väggen. Bakom raset syns två parallella hjulspår i golvet.','Skifferådern pekar ut vilka stenar som stöder taket. Gruvjournalen i en nisch visar när den förbjudna gången öppnades och av vilket arbetslag.','Prova vägen med en tom kärra först. Gruppen kan stötta taket, bära säckar i omgångar eller retirera till förhandlingsspåret.'),
       node('focus','Berg','Gravport där {mountainKeeper} tar emot de berördas svar.','Vinden drar i repen utanför porten. Bakom gallergrinden ligger murskärvor med samma märke som järnet i tingets kista.','{mountainKeeper} bekräftar både löftesbrottet och sitt villkor. Vid porten går det att stänga den öppnade gången provisoriskt medan ombuden svarar.','Väktaren lyssnar på dem som bor och arbetar här. Gruppen kan ordna deras vittnesmål, visa vad som redan stängts och be om tid för en första transport.')
     ],
@@ -252,7 +252,8 @@ export const scenarioStories = [
       node('entry','Ort','Ett porttorg med två ordinarie gångportar och en äldre stentrappa mellan kvarteren.',
         'En marknadsvakt sträcker ut armen mot en port. På andra sidan av tröskeln syns samma lyktstolpe två gånger.',
         'När klockan slår hörs två slag på samma gång. Portens utsida blir kvar medan gatan där bakom växlar. Vittnena och klockjournalen finns vid [site.refuge].',
-        'Visa vilka som väntar på att passera. Den gamla stentrappan löper ovanför portvalven och har inga trösklar som kan växla.'),
+        'Visa vilka som väntar på att passera. Den gamla stentrappan löper ovanför portvalven och har inga trösklar som kan växla.',
+        {setting:'trade'}),
       node('refuge','Värdshus','Samlingsplats med klockjournalen och bud från kvarteren.',
         'På bordet har buden lagt nycklarna i ordning efter när portarna växlade.',
         'Journalen ger samma tid för växlingarna och dubbelslagen. [witness] kan anvisa provkammaren vid [site.alternate] och vägen till tornet vid [site.focus].',
@@ -260,11 +261,13 @@ export const scenarioStories = [
       node('alternate','Affär','Klockverkstad med provkammare, filt, reservkläppar och tornets äldre ritningar.',
         'Två små provklockor hänger uppspända mot en filtvägg. På ställningen ligger en kläpp med nötta fästöron.',
         'Provklockorna kan ringas separat eller tillsammans. Den ordinarie tornkläppen finns kvar och två reservfästen hänger över bänken.',
-        'Dämpa den ena provklockan och lyssna efter skillnaden. Låt [witness] jämföra provet med klockjournalen.'),
+        'Dämpa den ena provklockan och lyssna efter skillnaden. Låt [witness] jämföra provet med klockjournalen.',
+        {business:{type:'smith',label:'Klockverkstad',setting:'mine'}}),
       node('focus','Ruin','Klocktorn med signalrep och ett äldre valv som återkastar klockans slag.',
         'I tornet håller en vakt i båda repen. Genljudet ur valvet kommer innan den stora klockan borde ha hunnit ringa ut.',
         'Från tornet går det att ge tecken till kvarterens ringare. En förstärkt landgång leder upp till kläppens upphängning.',
-        'Förhandla om att hålla signalen, prova en förskjuten ringning eller stäng tornklockan och utse väktare med handklockor.')
+        'Förhandla om att hålla signalen, prova en förskjuten ringning eller stäng tornklockan och utse väktare med handklockor.',
+        {setting:'trade'})
     ],
     routes:[
       route(['entry','refuge'],'Öppna stentrappan','Låt [guide] visa den gamla trappan. Bemanna ändarna och för folk över via vilplanen.',
@@ -319,7 +322,7 @@ export const scenarioStories = [
     sites: [
       node('entry','Ort','Utdelningsplats där tomma kärror kommer in bredvid leveransboken.','Den första kärran rullar fram till vågen. En bagare lyfter på duken över ett tomt flak.','En tom kärra har samma nummer som en full. Vittnet pekar mot [site.refuge]. De breda spåren går mot [site.alternate].','Visa numren så snart gruppen tittar på kärrorna. Låt bagarna låna ut en tom kärra för återtransporten.'),
       node('refuge','Värdshus','Hästbyte med sparade kvitton och väntande kuskar.','En kusk slår lera från hjulen. Under bänken ligger ett vikt kvitto med en sträng mjöl fast i vecket.','Kopians ursprungliga vikt och tid går att jämföra med originalet vid [site.alternate]. En kusk kan också peka ut lastgården vid [site.focus].','Om bokaren hämtar kvittot kan vittnet läsa upp vikten och tidpunkten ur eget budhäfte.'),
-      node('alternate','Affär','Vågkontor med originalbok och bakdörr mot lastgården.','Bläcket på en siffra glänser ännu. Från bakdörren går breda hjulspår mot nästa gård.','Boken och reservkvittot visar när numret ändrades. I nästa bås står ett obrukat lastbrev med samma nummer och bokarens sigill.','Låt gruppen ta kopia, bjuda in en oberoende vägning eller följa hjulspåren innan nästa kärra hinner ut.'),
+      node('alternate','Affär','Vågkontor med originalbok och bakdörr mot lastgården.','Bläcket på en siffra glänser ännu. Från bakdörren går breda hjulspår mot nästa gård.','Boken och reservkvittot visar när numret ändrades. I nästa bås står ett obrukat lastbrev med samma nummer och bokarens sigill.','Låt gruppen ta kopia, bjuda in en oberoende vägning eller följa hjulspåren innan nästa kärra hinner ut.',{business:{type:'warehouse',label:'Vågkontor',setting:'trade'}}),
       node('focus','Ort','Lastgård med mjölet och den väntande försäljningen.','Säckar står bakom en presenning. En köpare går runt stapeln och sticker in handen för att känna på en knut.','Inuti knutarna sitter bagarnas leveransbrickor. De knyter lasten till det tomma flaket även om kvittot är borta.','Bokaren vill ha betalt. Köparen kan backa när brickorna visas och kusken går att anlita för återtransport.')
     ],
     routes: [

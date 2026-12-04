@@ -5,8 +5,8 @@ import {PlaceEngine} from '../dist/place-engine.js';
 import {generatePlaceStaff,staffCatalog} from '../dist/place-staff.js';
 import {placeProfessions} from '../dist/npc-generator/index.js';
 
-test('scenario place requests become seeded cards with description, use, environment, businesses and staff',()=>{
-  const options={story:'flood',realm:'dwarf',seed:'place-engine-scenario-integration'};
+test('scenario business requests select matching businesses and keep place description and use separate',()=>{
+  const options={format:'epic',story:'bell',realm:'dwarf',seed:'spel-0'};
   const draft=generateScenarioAdventure(options),again=generateScenarioAdventure(options);
   const places=new Map(draft.places.map(place=>[place.id,place]));
   assert.deepEqual(draft.places.map(place=>place.name),again.places.map(place=>place.name));
@@ -19,17 +19,35 @@ test('scenario place requests become seeded cards with description, use, environ
   for(const scene of draft.adventure.scenes){
     const place=places.get(scene.placeId);
     assert.ok(place);
-    assert.equal(place.use,scene.text);
+    assert.ok(place.use);
     assert.ok(place.description.startsWith(scene.text));
+    assert.notEqual(place.description,place.use);
     assert.ok(['farm','trade','coast','mine'].includes(place.placeContext.setting));
     assert.ok(Array.isArray(place.placeContext.businesses));
     for(const business of place.placeContext.businesses){
-      assert.ok(business.name&&business.operations?.services?.length);
+      assert.ok(business.name&&business.label);
+      if(business.type)assert.ok(business.operations?.services?.length);
+      else assert.equal(business.operations,null);
       for(const person of business.staff){
         assert.ok(person.name&&person.profession&&person.roleLabel);
       }
     }
   }
+  const entry=draft.adventure.scenes.find(scene=>scene.key==='entry');
+  const entryPlace=places.get(entry.placeId);
+  assert.equal(entryPlace.placeContext.type,'site');
+  assert.equal(entryPlace.placeContext.setting,'trade');
+  assert.deepEqual(entryPlace.placeContext.businesses,[]);
+  assert.notEqual(entryPlace.description,entryPlace.use);
+  const refuge=draft.adventure.scenes.find(scene=>scene.key==='refuge');
+  const refugePlace=places.get(refuge.placeId);
+  assert.equal(refugePlace.placeContext.setting,'trade');
+  assert.ok(refugePlace.placeContext.businesses.some(business=>business.label==='Lådmakarnas verkstad'&&!business.type));
+  const alternate=draft.adventure.scenes.find(scene=>scene.key==='alternate');
+  const workshop=places.get(alternate.placeId);
+  assert.equal(workshop.placeContext.type,'smith');
+  assert.ok(workshop.placeContext.businesses.some(business=>business.type==='smith'&&business.label==='Klockverkstad'));
+  assert.doesNotMatch(workshop.use,/\[(?:guide|witness|opponent|site\.)/);
 });
 
 test('PlaceEngine accepts story description and use and staffs with NPC 0.11 profiles',()=>{

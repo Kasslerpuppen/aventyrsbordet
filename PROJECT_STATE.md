@@ -2,17 +2,23 @@
 
 Aktuell router 13 med expedition 12 för nya expeditionäventyr.
 
-## Pågående integration · `integrate-place-npc-generators`
+## Senaste integration · 4 december 2026
 
-Scenariogenereringens personkort använder NPC-generator 0.11.0 från Library-
-paketet. Platskort skapas via PlaceEngine från platsgeneratorns commit
-`194ecf0d6378bb6e703c1c9db82c1ddfa61b6433`; scenariots beskrivning och
-användning förs vidare till platskortet. Platsmotorn lägger till miljö,
-verksamheter och bemanning från NPC-generatorns platsprofiler. Äldre
-genereringsflöden behåller sina nuvarande NPC-anrop.
+`main` är på commit `0244f7d`. Scenariots NPC:er använder NPC-generator
+0.11.0 och scenariots platser skapas via PlaceEngine från
+`194ecf0d6378bb6e703c1c9db82c1ddfa61b6433`.
 
-Verifiering på arbetsgrenen: NPC-paketets 19 tester och projektets 265 tester
-passerar. Ändringen är ännu inte del av `main`.
+## Pågående ändring · scenarioverksamhet på platskort
+
+Scenarioplatser kan ange en verksamhet med profiltyp och/eller egen etikett.
+Platsbeskrivning och användning sparas separat; platser utan verksamhet blir
+platsmiljöer utan automatgenererad ekonomi. Användningstextens personnamn
+löses före kortet sparas.
+
+Provat **Genljudets portar · Dvärgrike · `spel-0`**: porttorget har egen
+beskrivning och spelanvändning utan verksamhet, Lådmakarnas gård får sin
+verkstadsetikett och klockverkstaden använder smedjans hantverksprofil.
+Projektets hela testsvit passerar med 265/265 testfall.
 
 ## Scenariomallar · 3 december 2026
 
