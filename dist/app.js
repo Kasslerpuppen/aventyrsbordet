@@ -349,7 +349,7 @@ async function handle(action,p={}){
     }
     case 'scenario-brief-part':{
       const a=state.draft?.adventure;if(!a?.scenario?.epicBrief)break;
-      advanceEpicBriefPart(a,p.key);
+      advanceEpicBriefPart(a,p.key,state.draft.npcs);
       const change=p.key==='crisis'?'Ny kris · '+a.scenario.epicBrief.crisisLabel:
         p.key==='cause'?'Ny orsak · '+a.scenario.epicBrief.causeLabel:'Överblicken uppdaterades.';
       persist(change);
