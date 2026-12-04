@@ -83,6 +83,12 @@ export const epicCauses = {
       direct:'Öppnas de gamla fårorna får {protector} kraft att driva tillbaka {tideLord}. Då mister högländerna vattnet till sin kommande skörd.',
       replace:['Vänta in den djupa ebben','Hämta reservnyckeln','Kapa kedjan'],
       entryClue:'En vallvakt visar spåren efter saltvatten och pekar mot slussböckerna vid [site.refuge]. Reservnyckeln finns vid [site.alternate].',
+      people:{
+        guide:{goal:'Vill få tillbaka vattnet till de gamla fårorna utan att lämna gårdarna oskyddade.',knowledge:'Kan visa var källorna delades mellan vallen och högländernas bevattningsdiken.'},
+        witness:{goal:'Vill få fram slussböckerna innan rådet beslutar om vattenfördelningen.',knowledge:'Har slussböckerna som visar vilka källor som leddes om och när.'},
+        opponent:{goal:'Vill skydda högländernas kommande skörd från att förlora bevattningen.',pressure:'Erbjuder vattenkartor och vagnar om gruppen låter högländerna behålla en del av flödet.'}
+      },
+      refuge:{clue:'Slussböckerna visar vilka tre källor som leddes till högländerna. Ombuden där kan säga hur mycket vatten deras kommande skörd behöver.'},
       alternate:{read:'En gammal sjömätare och en rostig nyckel ligger i ett skåp högt ovanför vattenlinjen.',clue:'Nyckeln i valvet passar sidoluckan. Kartan över den gamla flodfåran hänger bredvid.',challenge:'Säg vad som står på spel för högländernas åkrar. Vid nyckelvalvet kan gruppen ställa i ordning sidoluckans nyckel eller gå vidare till den gamla flodfåran.'},
       clock:[{trigger:'När den tredje skåran vid valltrappan ligger torr.',consequence:'Vattnet i vallvalvet är tillräckligt lågt för att nå sidoluckans regel. När vattnet vänder måste arbetarna gå upp till krönet.'}],
       focus:{
@@ -103,6 +109,12 @@ export const epicCauses = {
       direct:'Avstår rådet en hamn måste {tideLord} stanna där. Invånarna måste lämna sina hus och ankringsvattnen för gott.',
       replace:['Vänta in den djupa ebben','Hämta reservnyckeln','Kapa kedjan'],
       entryClue:'Vallvakten pekar ut kopparplåten vid [site.focus]. I valljournalerna på [site.refuge] finns kartan som kan leda till valvet vid [site.alternate].',
+      people:{
+        guide:{goal:'Vill hålla familjerna trygga medan rådet väljer vilken hamn som kan erbjudas.',knowledge:'Har sett kopparplåten med löftet och vet var den övergivna hamnen ligger.'},
+        witness:{goal:'Vill hitta en hamn som uppfyller löftet utan att tömma en bebodd kustort.',knowledge:'Har valljournalerna och kartan över den övergivna hamnens gamla förtöjningar.'},
+        opponent:{goal:'Vill få rådet att erbjuda den övergivna hamnen före nästa högvatten.',pressure:'Erbjuder två kärror och följer med till hamnen om gruppen hjälper rådet att fatta beslut.'}
+      },
+      refuge:{clue:'Valljournalerna visar vilka hamnar som nämns i löftet. En karta pekar ut den övergivna hamnen och dess gamla förtöjningar.'},
       alternate:{read:'Två oanvända förtöjningsringar står lutade mot väggen. Under dem hänger en skiss över en stenbrygga.',clue:'Här finns en måttsatt skiss och nya förtöjningsringar till den övergivna hamnen. Bredvid hänger kartan över den gamla flodfåran.',challenge:'Låt gruppen läsa skissen och inspektera ringarna. Fraktombudet vill veta vilken hamn gruppen tänker rädda och erbjuder två kärror mot att få vara med när rådet får besked.'},
       clock:[{trigger:'När nästa högvatten når förtöjningsringarna vid vallen.',consequence:'Om rådet ännu saknar ett bud om hamnen börjar nästa våg gå över krönet. Hjälp hushållen bort eller led om vattnet.'}],
       focus:{
@@ -126,6 +138,12 @@ export const epicCauses = {
       direct:'Förs hela glöden tillbaka till städerna slocknar gränsvärnen den natt dalarna åter får värme.',
       replace:['Samordna eden','Bränn härdstenarna','Sätt en efterträdare på tronen'],
       entryClue:'Vägbrev i rådsakten pekar ut gränsens värn. Buden samlas på [site.refuge] och verkstadens mindre lyktor står vid [site.alternate].',
+      people:{
+        guide:{goal:'Vill få ut ved och vanliga signaleldar till värnen innan de lämnar ifrån sig glöden.',knowledge:'Kan visa vilka gränsvärn som fortfarande har ved och var signaleldarna måste ordnas.'},
+        witness:{goal:'Vill följa lyktorna till värnen och jämföra lasten med vägbreven.',knowledge:'Har vägbreven och kan räkna hur mycket glöd som nådde varje värn.'},
+        opponent:{goal:'Vill bevara gränsvärnens skydd medan städerna får tillbaka en del av elden.',knowledge:'Vet vilka vakter kan hålla signaleldar brinnande om de kungliga lyktorna delas.'}
+      },
+      refuge:{clue:'Vägbreven visar vilka gränsvärn som fick glöd. Buden vet var vanlig ved kan ersätta signaleldarna innan lyktorna flyttas.'},
       clock:[{trigger:'När den sista täckta lyktan vid värnen börjar falna.',consequence:'Vakterna behåller större glöd på plats. Gruppen behöver ordna vanliga signaleldar innan de vill lämna ifrån sig den.'}],
       focus:{
         read:'På bänken står en täckt lykta från gränsen. Ett bud håller kröningsbrevet hopvikt i handen.',
@@ -145,6 +163,12 @@ export const epicCauses = {
       direct:'Bryts förseglingen kan drottningen skicka ut glöd. Varje härd som tar emot den blir samtidigt en väg in för hundarna.',
       replace:['Samordna eden','Bränn härdstenarna','Sätt en efterträdare på tronen'],
       entryClue:'Vednotan hör till lundens fridbrev och pekar mot den förseglade härden. Buden på [site.refuge] vet var hundarna först kom fram. Verkstaden vid [site.alternate] kan hjälpa till att pröva askluckan.',
+      people:{
+        guide:{goal:'Vill få fram ett säkert sätt att pröva glöden utan att släppa ut hundarna.',knowledge:'Vet var hundarna först följde lyktorna och vilka orter som redan behöver vaktas.'},
+        witness:{goal:'Vill spåra veden från lunden innan någon öppnar härden.',knowledge:'Har vednotan och kan känna igen märket från lundens fridbrev.'},
+        opponent:{goal:'Vill få värme till städerna utan att göra fler härdar till vägar för hundarna.',knowledge:'Vet vilka orter som tog emot glöd när hundarna först visade sig.'}
+      },
+      refuge:{clue:'Buden vet vilka orter hundarna följde efter den första glödsändningen. Vednotan i rådsakten pekar ut den märkta veden från lunden.'},
       clock:[{trigger:'Om någon tar glöd ur den förseglade härden före rensningen.',consequence:'De vita hundarna följer lyktan till den första härd som tar emot den.'}],
       focus:{
         read:'Bakom härdens galler sitter drottningen vaken. Precis innanför gallret står ett vedträ med en ring ristad i barken.',
@@ -168,6 +192,12 @@ export const epicCauses = {
       replace:['Förhandla om ett nytt löfte','Uppfyll det gamla löftet'],
       entryClue:'Tullbrevet ligger i tingets kista. Listan över ombud visar [site.refuge]. Hästleden vid [site.alternate] finns i de äldre vägkartorna.',
       refuge:{clue:'Ombuden har tullbrevet och kan namnge dem som avvisades.',challenge:'Få deras vittnesmål och fråga vilken annan ersättning deras orter kan bära.'},
+      people:{
+        guide:{goal:'Vill få pilgrimerna och spannmålsvagnarna genom passen utan att byarna pantsätts.',knowledge:'Vet vilka pilgrimer som avvisades och vilka byar kan erbjuda annan ersättning.'},
+        witness:{goal:'Vill hitta en väg till slätten som inte omfattas av den sålda vägrätten.',knowledge:'Har äldre vägkartor som visar var hästleden går utanför tullrätten.'},
+        opponent:{goal:'Vill få vägägaren att godta ersättning i stället för att stänga broarna.',knowledge:'Känner till tullbrevet och vilka villkor vägägaren kräver för fri lejd.'}
+      },
+      alternate:{read:'Den gamla hästleden går genom åsen förbi en igenbommad tullpost. En skiftlista ligger i en nisch vid vägen.',clue:'Skiftlistan pekar ut hästleden utanför den sålda vägrätten och visar var den når slättsidan.',challenge:'Prova passagen med en tom kärra innan spannmålet förs in. Vägägarna kan fortfarande kräva ersättning för de öppna broarna.'},
       focus:{
         read:'Vid platsen för den första vägposten står grindbommen nere trots att bron har tömts på vagnar.',
         clue:'Väktaren kan visa vilka villkor som stod i det gamla löftet. Tullbrevet upphäver den fria lejd som gav vinden skäl att bära bron.',
@@ -187,6 +217,12 @@ export const epicCauses = {
       replace:['Förhandla om ett nytt löfte','Uppfyll det gamla löftet'],
       entryClue:'En broskötare såg de dödas namn i hällarna under bron. Han pekar ut [site.focus] och berättar var ombuden träffas på [site.refuge].',
       refuge:{clue:'Ombuden känner igen namnen och visar vilken gravgång som hör till varje häll.',challenge:'Be om bärlag och låt de anhöriga visa hur varje häll ska läggas tillbaka.'},
+      people:{
+        guide:{goal:'Vill hjälpa de dödas anhöriga att få tillbaka namnhällarna innan vinden öppnar bron.',knowledge:'Kan samla de berörda familjerna och känna igen namnen på hällarna.'},
+        witness:{goal:'Vill hitta ett säkert sätt att lyfta och bära tillbaka hällarna.',knowledge:'Kan läsa inskrifterna och vet hur hästleden når gravgångarna.'},
+        opponent:{goal:'Vill få spannmålet över utan att släppa de döda fram till byarna.',knowledge:'Vet hur hällarna murades in i brobanan och var de kan lyftas loss.'}
+      },
+      alternate:{read:'Hästleden genom åsen har en avlastningssida där en flatbår kan bäras fram till gravgångarna.',clue:'Skiftlistan pekar ut vägen. Avlastningssidan rymmer en flatbår för att bära namnhällarna tillbaka.',challenge:'Prova bårens väg med en tom last först. Gruppen kan säkra raset, bära hällarna i omgångar eller retirera till lastlinan.'},
       focus:{
         read:'På namnhällarnas undersida lyser tunna streck i bokstäverna. Vid brofästet står väktaren med en hand mot stenen.',
         clue:'Namnen hör samman med gravgångarna. Väktaren har sett de döda följa hällarna, inte spannmålet.',
