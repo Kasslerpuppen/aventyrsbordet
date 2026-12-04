@@ -9,7 +9,7 @@ import {scenarioFormats, scenarioLengths, scenarioRealms, scenarioStories, setSc
 function chooseBaseCause(draft) {
   const a=draft.adventure, brief=a.scenario.epicBrief;
   const target=brief.pools.cause[0].label;
-  for(let i=0;i<brief.pools.cause.length&&brief.causeLabel!==target;i++)advanceEpicBriefPart(a,'cause');
+  for(let i=0;i<brief.pools.cause.length&&brief.causeLabel!==target;i++)advanceEpicBriefPart(a,'cause',draft.npcs);
 }
 
 const resolved = (draft, value) => resolveText(value,draft.adventure,{npcs:[],places:[]},draft);
@@ -215,7 +215,7 @@ test('V5 cycles compatible overview components independently and restores the cy
 });
 
 test('all three playable crises and causes per epic world can cycle without replacing the cast or scene identities',()=>{
-  for(const story of ['flood','hearth','mountain']){
+  for(const story of ['flood','hearth','mountain','bell']){
     const state=createInitialState();
     const draft=state.draft=generateScenarioAdventure({story,realm:'dwarf',seed:'playable-v5'});
     const a=draft.adventure, before=structuredClone(draft);
@@ -246,8 +246,77 @@ test('all three playable crises and causes per epic world can cycle without repl
   }
 });
 
+
+test('cause swaps update cause-bound NPC details and clues across all scenes',()=>{
+  const moveTo=(draft,key,label)=>{
+    const brief=draft.adventure.scenario.epicBrief;
+    for(let i=0;i<brief.pools[key].length;i++){
+      const selected=key==='cause'?brief.causeLabel:brief.crisisLabel;
+      if(selected===label)return;
+      advanceEpicBriefPart(draft.adventure,key,draft.npcs);
+    }
+    assert.equal(key==='cause'?brief.causeLabel:brief.crisisLabel,label);
+  };
+  const npc=(draft,role)=>{
+    const slot=draft.adventure.cast.find(item=>item.key===role);
+    return draft.npcs.find(item=>item.id===slot.npcId);
+  };
+  const identity=draft=>draft.npcs.map(({id,name,profession,ancestry,appearance,personality})=>({id,name,profession,ancestry,appearance,personality}));
+
+  const flood=generateScenarioAdventure({story:'flood',realm:'human',seed:'spel-0',length:'long'});
+  moveTo(flood,'crisis','Spannmålsmagasinet blir isolerat');
+  moveTo(flood,'cause','Löftet om en hamn');
+  const floodIdentity=identity(flood);
+  assert.match(npc(flood,'witness').secret,/valljournalerna|hamn/);
+  assert.doesNotMatch(npc(flood,'witness').secret,/två hjärtslag|ritningen till länken/);
+  assert.match(flood.adventure.scenes.find(scene=>scene.key==='refuge').clue,/hamnar.*löftet/);
+  assert.doesNotMatch(flood.adventure.scenes.find(scene=>scene.key==='refuge').clue,/kedja|ebben|reservnyckel/);
+  moveTo(flood,'cause',flood.adventure.scenario.epicBrief.pools.cause[0].label);
+  moveTo(flood,'cause','Löftet om en hamn');
+  assert.deepEqual(identity(flood),floodIdentity);
+
+  const hearth=generateScenarioAdventure({story:'hearth',realm:'human',seed:'spel-0',length:'long'});
+  moveTo(hearth,'crisis','Härdarna kallnar');
+  moveTo(hearth,'cause','Glöden fördes till gränsvärnen');
+  const hearthClue=hearth.adventure.scenes.find(scene=>scene.key==='refuge').clue;
+  assert.match(hearthClue,/gränsvärn/);
+  assert.doesNotMatch(hearthClue,/eden|stjärnlägen/);
+  assert.match(npc(hearth,'guide').secret,/gränsvärn/);
+  assert.doesNotMatch(npc(hearth,'guide').secret,/stjärn|eden/);
+
+  const mountain=generateScenarioAdventure({story:'mountain',realm:'human',seed:'spel-0',length:'long'});
+  moveTo(mountain,'cause','Tullrätten bröt löftet om fri lejd');
+  const alternate=mountain.adventure.scenes.find(scene=>scene.key==='alternate');
+  assert.match(alternate.clue,/tullrätten|vägrätten/);
+  assert.doesNotMatch(alternate.clue,/gravjournal|förbjudna gången/);
+  moveTo(mountain,'cause','De dödas namnhällar togs till brobanan');
+  assert.match(alternate.clue,/namnhällarna/);
+  assert.doesNotMatch(npc(mountain,'guide').secret,/tullbrev|vägrätten/);
+});
+
+test('all crisis and cause pairings generate across every epic story and realm',()=>{
+  let generated=0;
+  for(const story of scenarioStories.filter(item=>item.format==='epic'))for(const realm of Object.keys(scenarioRealms)){
+    const probe=generateScenarioAdventure({story:story.id,realm,seed:`matrix-${story.id}-${realm}`,length:'long'});
+    const brief=probe.adventure.scenario.epicBrief;
+    for(const crisis of brief.pools.crisis)for(const cause of brief.pools.cause){
+      const draft=generateScenarioAdventure({story:story.id,realm,seed:`matrix-${story.id}-${realm}-${crisis.id}-${cause.id}`,length:'long'});
+      const a=draft.adventure, choices=a.scenario.epicBrief;
+      for(let i=0;i<choices.pools.crisis.length&&choices.crisisLabel!==crisis.label;i++)advanceEpicBriefPart(a,'crisis',draft.npcs);
+      for(let i=0;i<choices.pools.cause.length&&choices.causeLabel!==cause.label;i++)advanceEpicBriefPart(a,'cause',draft.npcs);
+      assert.equal(choices.crisisLabel,crisis.label);
+      assert.equal(choices.causeLabel,cause.label);
+      assert.ok(a.scenario.routes.every(route=>route.sites.every(key=>a.scenes.some(scene=>scene.key===key))));
+      for(const value of textValues(draft))assert.doesNotMatch(value,/\{\w+\}|\[(?:site\.|crisis\.|guide\]|witness\]|opponent\]|regent\])/);
+      assert.doesNotThrow(()=>validateState(JSON.parse(JSON.stringify({...createInitialState(),draft}))));
+      generated++;
+    }
+  }
+  assert.equal(generated,144);
+});
+
 test('each of the three refuges is a different generated location with reachable clues',()=>{
-  for(const story of ['flood','hearth','mountain']){
+  for(const story of ['flood','hearth','mountain','bell']){
     const state=createInitialState(), draft=state.draft=generateScenarioAdventure({story,realm:'elf',seed:'refuge-v5'});
     const a=draft.adventure, refuge=a.scenes.find(scene=>scene.key==='refuge');
     const seen=new Set(), hazards=new Set();
