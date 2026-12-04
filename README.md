@@ -69,6 +69,20 @@ Nya versioner av de tidigare fyra familjerna har också fått en språkgenomgån
 Texten om den försvunna runkunniga förklarar nu att byn redan har brevet och
 behöver personen för att tyda det.
 
+## Scenariomallar
+
+Välj **Scenariomallar** i Äventyrsgeneratorn. **Episk kris** har tre
+grundhistorier. **Lokalt mysterium** har en egen disposition och ett
+mysterium om försvunna leveranser. Båda ger en uppläsningsstart,
+spelledaröverblick, ledtrådar, flera handlingsvägar och följder av väntan.
+Omval av textarketyper behåller äventyrets personer, platser och vägar.
+
+I `dist/scenario-content.js` kan ett nytt format få sina egna fält och
+textmallar. En ny grundhistoria anger vilket format den tillhör och
+beskriver vilka personer, platser och förutsättningar som behövs. De
+befintliga generatorerna skapar korten. Förberedelser kan sparas i kampanj
+och sedan öppnas i spelledarläget.
+
 ## Funktioner och gestaltning
 
 1. Välj grundhistoria och dess oberoende delar.

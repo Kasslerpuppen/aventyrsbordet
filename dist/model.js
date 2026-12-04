@@ -1,3 +1,4 @@
+import {buildScenario,validScenario} from './scenario-generator.js';
 import {supportsExpedition as supportsExpedition11,expeditionEligibility as expeditionEligibility11,expeditionThreatPreview as expeditionThreatPreview11,expeditionEffects as expeditionEffects11,expeditionSceneRoles as expeditionSceneRoles11} from './expedition11-engine.js';
 import {materializeExpedition as materializeExpedition11,validateExpeditionBindings as validateExpeditionBindings11,refreshExpeditionBindings as refreshExpeditionBindings11} from './expedition11-world.js';
 import {supportsExpedition12,expeditionEligibility12,expeditionThreatPreview12,expeditionEffects12,expeditionSceneRoles12} from './expedition12-engine.js';
@@ -194,6 +195,9 @@ export function generateAdventure(options={},recentPlaces=[]) {
   const partyMode=options.partyMode==='custom'?'custom':'campaign';
   const partyLevels=partyMode==='custom'?parsePartyLevels(options.partyLevels??''):[];
   return {adventure:{id:uid(),campaignId:null,title:frame.title,terrain,theme,type:frame.type,storyKey:frame.key,flavour,flavourLocks:[],customFlavour:{},partyMode,partyLevels,level:partyLevels.length&&new Set(partyLevels).size===1?partyLevels[0]:null,partySize:partyLevels.length,...situation,cast,status:'Planerat',notes:'',createdAt:now()},npcs,places:generatedPlaces};
+}
+export function generateScenarioAdventure(options={}){
+  return buildScenario(options,{makeId:uid,timestamp:now,makePerson:generateNPC,makePlace:generatePlace,makeName:generateName});
 }
 export function generateSituationAdventure(options={},history=[]){
   const config=chooseConfiguration(options,history),data=compileSituation(config);
@@ -401,6 +405,10 @@ export function resolveText(text,adventure,state,draft=null){
   const find=id=>state.places?.find(place=>place.id===id)??draft?.places?.find(place=>place.id===id);
   const start=find((adventure.scenes.find(s=>s.kind==='entry')??adventure.scenes[0])?.placeId),end=find((adventure.scenes.find(s=>s.kind==='focus')??adventure.scenes.at(-1))?.placeId);
   const location={...environment,atmosphere:atmosphere[adventure.terrain]??atmosphere.Skog,endDetail:'Vid '+environment.end+' väntar någon på er.',...(start?{start:start.name,detail:start.description}:{}),...(end?{end:end.name,endDetail:end.description}:{})};
+  if(adventure.scenario)text=String(text??'').replace(/\[site\.([a-z]+)\]/g,(token,key)=>{
+    const scene=adventure.scenes.find(item=>item.key===key);
+    return find(scene?.placeId)?.name??token;
+  });
   const flavour=flavourTokens(adventure);let rendered=String(text??'');
   for(let pass=0;pass<8;pass++){const next=rendered.replace(/\[(guide|witness|opponent|placeStart|placeRoute|placeEnd|placeDetail|placeEndDetail|placeAtmosphere|placeHazard|fl\.[a-zA-Z]+\.[a-zA-Z]+|ctx\.[a-zA-Z]+)\]/g,(token,key)=>key.startsWith('fl.')||key.startsWith('ctx.')?(flavour[key]??token):keys[key]?location[keys[key]]:personFor(state,adventure,key,draft)?.name??'Okänd NPC');if(next===rendered)break;rendered=next;}
   rendered=rendered.replace(/ {2,}/g,' ').trim();
@@ -459,6 +467,7 @@ export const makeCampaign=(name,description='')=>({id:uid(),name,description,pla
 export function editScene(state,adventure,sceneId,values,draft=null){
   const scene=adventure.scenes.find(s=>s.id===sceneId),fields=['title','read','text','clue','challenge'];
   if(!scene||fields.some(key=>typeof values[key]!=='string')||typeof values.placeId!=='string'||!Array.isArray(values.npcSlots)||values.npcSlots.some(key=>!adventure.cast.some(slot=>slot.key===key)))throw Error('Scenen eller dess deltagare kunde inte hittas.');
+  if(adventure.scenario&&values.placeId!==scene.placeId)throw Error('Redigera scenarioplatsen på dess platskort.');
   const ownDraft=draft?.adventure.id===adventure.id?draft:null;
   const place=state.places.find(p=>p.id===values.placeId)??(!adventure.campaignId?ownDraft?.places?.find(p=>p.id===values.placeId):null);
   if(values.placeId&&!place)throw Error('Spara platskortet i biblioteket innan det används i ett annat äventyr.');
@@ -726,7 +735,20 @@ const adventureActivities={
   Affär:['Ett arbetsbord är röjt för att granska kundernas papper och föremål.','Ägaren sätter ihop resepaket efter väder och färdväg.','Kunder väntar på att få sina leveranser och kvitton kontrollerade.','Bakom disken finns en liten plats där känsliga ärenden kan diskuteras ostört.'],
   By:['Vid samlingshuset väntar folk på besked om vägarna runt byn.','Byborna håller en mötesplats fri för dem som behöver förhandla.','Några invånare delar ut vatten till nyanlända medan andra kontrollerar vad som behöver lagas.','På torget sitter vägvisningar och meddelanden som uppdateras av de senast anlända.']
 };
+const adventureSiteDetails={
+  Ort:['Trampad jord ligger hård längs husväggarna.','Vid vägskälet står en låg sittbänk med nötta kanter.'],
+  Värdshus:['De yttersta borden har märken efter otaliga lerkrus.','En djup fönsternisch ger plats för ett samtal vid sidan av salen.'],
+  Affär:['En låg arbetsbänk står närmast fönstret.','Tunna brädor skyddar golvet kring arbetsplatsen.'],
+  Ruin:['En mörk fuktlinje löper genom fogarna.','Sand och murbruk har samlats i de djupaste springorna.'],
+  Berg:['Det ekar kort mellan de närmaste stenväggarna.','Mindre stenskärvor knastrar där berget lämnar plats åt en stig.']
+};
 export function generatePlace(options={},recent=[]){
+  if(options.profile){
+    const {nameKind,description,use}=options.profile;
+    const name=generateName({kind:'place',placeKind:nameKind,pick:options.pick,exclude:recent.map(place=>place.name)}).name;
+    const details=adventureSiteDetails[nameKind],fullDescription=details?description+' '+(options.pick??pick)(details):description;
+    return {id:uid(),kind:'Äventyrsplats',name,description:fullDescription,use,notes:'',campaignIds:[],archived:false,fingerprint:['Äventyrsplats',name,fullDescription].join('|'),createdAt:now()};
+  }
   const kind=placeTypes.includes(options.kind)?options.kind:pick(placeTypes),parts=placeParts[kind];
   const last=[],seen=new Set();
   for(const place of [...recent].reverse())if(place.kind===kind&&!seen.has(place.id)){last.unshift(place);seen.add(place.id);if(last.length===5)break;}
@@ -840,6 +862,7 @@ export function validateState(raw){
       for(const kind of sceneKinds)if(a.scenes.filter(s=>s.kind===kind).length>1)fail();
       if(['entry','lead','focus'].some(kind=>!a.scenes.some(s=>s.kind===kind)))fail();
     }
+    if(a.scenario!==undefined&&(!validScenario(a)||a.situation!==undefined||a.storyKey!==undefined))fail();
     if(a.storyKey!==undefined){
       const frame=frameFor(a);if(!frame||!a.flavour||typeof a.flavour!=='object'||Array.isArray(a.flavour))fail();
       a.flavourLocks??=[];a.customFlavour??={};

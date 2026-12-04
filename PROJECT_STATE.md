@@ -2,6 +2,24 @@
 
 Aktuell router 13 med expedition 12 för nya expeditionäventyr.
 
+## Scenariomallar · 3 december 2026
+
+Äventyrsgeneratorn har valet **Scenariomallar**. Formatet Episk kris
+innehåller Flodmodern, Asktronen och Bergsväktaren. Lokalt mysterium har
+ett eget berättelseupplägg för de försvunna mjöllasterna.
+
+Spelstart och uppdrag följs av spelledarens orsaker, ledtrådar, öppna
+spelplatser, handlingsvägar med möjliga följder och händelser vid väntan.
+NPC- och platskort skapas genom spelbordets generatorer och sparas i samma
+kampanjflöde som övriga äventyr. Förslag till följder kan väljas i en aktiv
+scen och redigeras före registrering. Scenariots förlopp hanteras av DM.
+
+Registrerade format har egen disposition och egna korta och längre
+textarketyper. En grundhistoria deklarerar sina spelplatser, rollbehov och
+handlingsvägar i `dist/scenario-content.js`. Sparade scenarier innehåller
+den använda text- och regelinformationen i en versionsmärkt ögonblicksbild.
+
+
 ## Källa och avgränsning
 
 Entré: `dist/index.html` / `dist/app.js`; aktuell router `adventure-edition13.js`.

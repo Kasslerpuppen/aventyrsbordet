@@ -1,0 +1,71 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {createInitialState, validateState} from '../dist/model.js';
+
+test('scenario controls generate both formats and save a chosen route outcome in the real app handlers',async()=>{
+  const initial=createInitialState(), key='aventyrsklubben-v1';
+  const storage=new Map([[key,JSON.stringify(initial)]]), listeners=new Map(), elements=new Map(), fields=new Map();
+  const element=id=>{
+    if(!elements.has(id))elements.set(id,{
+      id,innerHTML:'',value:'',dataset:{},open:false,addEventListener(){},setAttribute(){},
+      showModal(){this.open=true;},close(){this.open=false;},focus(){},querySelectorAll(){return [];},
+      querySelector(selector){
+        if(!fields.has(selector))fields.set(selector,{value:'',textContent:''});
+        return fields.get(selector);
+      }
+    });
+    return elements.get(id);
+  };
+  element('save-campaign').value=initial.activeCampaignId;
+  const document={body:{classList:{remove(){}}},getElementById:element,querySelectorAll(){return [];},
+    addEventListener(type,handler){listeners.set(type,handler);}};
+  const replacements={document,window:{addEventListener(){},scrollTo(){}},
+    localStorage:{getItem:key=>storage.get(key),setItem:(key,value)=>storage.set(key,value)},setTimeout:()=>1,clearTimeout(){},
+    FormData:class{constructor(form){this.values=form.values;}[Symbol.iterator](){return Object.entries(this.values)[Symbol.iterator]();}getAll(){return [];}}};
+  const globals=Object.keys(replacements).map(key=>[key,Object.getOwnPropertyDescriptor(globalThis,key)]);
+  const click=async(action,p={})=>{
+    listeners.get('click')({target:{closest:()=>({dataset:{action,p:JSON.stringify(p)}})}});
+    await Promise.resolve();
+  };
+  const submit=(id,values)=>listeners.get('submit')({preventDefault(){},target:{id,values,querySelector:selector=>element('modal').querySelector(selector)}});
+  const generate=values=>submit('adventure-generator',{family:'scenario',scenarioLength:'long',seed:'scenario-ui',...values});
+  const current=()=>JSON.parse(storage.get(key));
+  const html=()=>element('main').innerHTML;
+  try{
+    for(const [key,value] of Object.entries(replacements))Object.defineProperty(globalThis,key,{configurable:true,writable:true,value});
+    await import('../dist/app.js?scenario-integration');
+    assert.match(html(),/Scenariomallar/);
+    const form={values:{family:'scenario'}};
+    await listeners.get('change')({target:{name:'family',value:'scenario',closest:selector=>selector==='#adventure-generator'||selector==='form'?form:null}});
+    assert.match(html(),/Grundhistoria i formatet/);
+    generate({format:'epic',story:'mountain'});
+    assert.match(html(),/Läs upp vid start/);
+    assert.match(html(),/Öppna hästleden/);
+    assert.match(html(),/Förhandla om ett nytt löfte/);
+    const before=current().draft;
+    await click('scenario-archetypes');
+    assert.notDeepEqual(current().draft.adventure.scenario.paragraphs,before.adventure.scenario.paragraphs);
+    assert.deepEqual(current().draft.npcs,before.npcs);
+    await click('save-adventure');
+    const saved=current().adventures.at(-1), scene=saved.scenes.find(s=>s.key==='alternate');
+    assert.equal(current().draft,null);
+    assert.match(html(),/Ett sparat äventyr/);
+    await click('play-adventure',{id:saved.id});
+    await click('preview-scene',{id:scene.id});
+    assert.match(html(),/Ledtråd & sanning/);
+    assert.doesNotMatch(html(),/data-action="scene-outcome"/);
+    await click('start-scene',{adventureId:saved.id,sceneId:scene.id});
+    const route=saved.scenario.routes.findIndex(route=>route.label==='Öppna hästleden');
+    await click('scene-outcome',{adventureId:saved.id,sceneId:scene.id,scenarioRoute:route});
+    assert.match(element('modal').innerHTML,/Spannmålet kommer fram medan broarna förblir stängda/);
+    submit('modal-form',{action:'Öppnade hästleden',kind:'success',consequence:saved.scenario.routes[route].success});
+    assert.match(html(),/Spelade utfall/);
+    assert.doesNotThrow(()=>validateState(current()));
+    await click('nav',{view:'generator'});
+    generate({format:'investigation',story:'ledger'});
+    assert.match(html(),/Lasterna som försvinner ur boken/);
+    assert.equal(current().draft.adventure.scenario.paragraphs.length,3);
+  }finally{
+    for(const [key,descriptor] of globals)if(descriptor)Object.defineProperty(globalThis,key,descriptor);else delete globalThis[key];
+  }
+});
