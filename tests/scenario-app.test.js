@@ -98,6 +98,16 @@ test('scenario controls generate both formats and save a chosen route outcome in
     assert.ok(current().draft.npcs.every(npc=>npc.ancestry==='Dvärg'));
     await import('../dist/app.js?scenario-reload-explicit-seed');
     assert.match(html(),/name="seed" value="scenario-ui"/);
+    generate({format:'epic',story:'flood',seed:'spel-0'});
+    const beforeCause=current().draft;
+    const causeIdentity=beforeCause.npcs.map(({id,name,profession,ancestry,appearance,personality})=>({id,name,profession,ancestry,appearance,personality}));
+    const causeDetails=beforeCause.npcs.map(({goal,secret,pressure})=>({goal,secret,pressure}));
+    await click('scenario-brief-part',{key:'cause'});
+    const afterCause=current().draft;
+    assert.equal(afterCause.adventure.scenario.epicBrief.causeLabel,'Löftet om en hamn');
+    assert.notDeepEqual(afterCause.npcs.map(({goal,secret,pressure})=>({goal,secret,pressure})),causeDetails);
+    assert.deepEqual(afterCause.npcs.map(({id,name,profession,ancestry,appearance,personality})=>({id,name,profession,ancestry,appearance,personality})),causeIdentity);
+    assert.doesNotMatch(afterCause.adventure.scenes.find(scene=>scene.key==='refuge').clue,/två hjärtslag|kedja|ebben|reservnyckel/);
   }finally{
     for(const [key,descriptor] of globals)if(descriptor)Object.defineProperty(globalThis,key,descriptor);else delete globalThis[key];
   }
