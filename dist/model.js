@@ -1,4 +1,7 @@
 import {buildScenario,validScenario} from './scenario-generator.js';
+import {generateNPC as generateNPC011} from './npc-generator/index.js';
+import {PlaceEngine} from './place-engine.js';
+import {generatePlaceStaff} from './place-staff.js';
 import {supportsExpedition as supportsExpedition11,expeditionEligibility as expeditionEligibility11,expeditionThreatPreview as expeditionThreatPreview11,expeditionEffects as expeditionEffects11,expeditionSceneRoles as expeditionSceneRoles11} from './expedition11-engine.js';
 import {materializeExpedition as materializeExpedition11,validateExpeditionBindings as validateExpeditionBindings11,refreshExpeditionBindings as refreshExpeditionBindings11} from './expedition11-world.js';
 import {supportsExpedition12,expeditionEligibility12,expeditionThreatPreview12,expeditionEffects12,expeditionSceneRoles12} from './expedition12-engine.js';
@@ -73,6 +76,11 @@ export function generateNPC(options={}) {
   const name=generateName({style:options.nameStyle??styleForAncestry(ancestry),form:options.nameForm??'Blandat',pick:choose,exclude:options.excludeNames??[]}).name;
   return {id:uid(),name,ancestry,profession:job.name,tags:[...job.tags],appearance:choose(looks),voice:style.voice,manner:style.manner,goal:'Vill '+job.goal+'.',pressure:style.pressure,line:style.line,secret:choose(['Har lovat någon att tiga och vill hitta ett sätt att hålla löftet utan att ljuga.','Vet vem som kom tillbaka ensam förra natten.','Har en skuld till en person som gruppen ännu inte träffat.','Bär på en halv karta och vet inte vem som har den andra halvan.']),notes:'',memories:[],reactions:[],archived:false};
 }
+function generateScenarioPerson(options={}) {
+  const {professionProfile,...settings}=options;
+  const catalog=professionProfile?[professionProfile]:settings.catalog;
+  return generateNPC011({...settings,...(catalog?{catalog}:{}),...(professionProfile?{profession:professionProfile.name,strictProfession:true}:{})});
+}
 export const professionNames = professions.map(p=>p.name);
 const castRoles=[
   {key:'guide',label:'Uppdragsgivare',need:'Någon med lokalkännedom och skäl att be gruppen om hjälp.',tags:['lokalkännedom','kontakter','skydd']},
@@ -84,8 +92,6 @@ export function generateRoleNPC(slot,excludedNames=[],options={}){
   const jobs=professions.filter(job=>job.tags.some(tag=>slot.tags.includes(tag)));
   const npc=generateNPC({...options,excludeNames:excludedNames,...(jobs.length?{profession:choose(jobs).name}:{})});
   const actor=options.actor;
-  // A functional assignment is not a profession. Let the NPC generator choose
-  // a compatible person; the adventure retains the assignment and its facts.
   if(actor?.form)npc.manifestation=actor.form;
   if(actor?.functional)return npc;
   if(actor)Object.assign(npc,{profession:actor.label.toLocaleLowerCase('sv-SE'),tags:[...slot.tags],goal:'Vill '+actor.goal,secret:'Vet att '+actor.knowledge,pressure:actor.limit+'.'});
@@ -197,7 +203,7 @@ export function generateAdventure(options={},recentPlaces=[]) {
   return {adventure:{id:uid(),campaignId:null,title:frame.title,terrain,theme,type:frame.type,storyKey:frame.key,flavour,flavourLocks:[],customFlavour:{},partyMode,partyLevels,level:partyLevels.length&&new Set(partyLevels).size===1?partyLevels[0]:null,partySize:partyLevels.length,...situation,cast,status:'Planerat',notes:'',createdAt:now()},npcs,places:generatedPlaces};
 }
 export function generateScenarioAdventure(options={}){
-  return buildScenario(options,{makeId:uid,timestamp:now,makePerson:generateNPC,makePlace:generatePlace,makeName:generateName});
+  return buildScenario(options,{makeId:uid,timestamp:now,makePerson:generateScenarioPerson,makePlace:generatePlace,makeName:generateName});
 }
 export function generateSituationAdventure(options={},history=[]){
   const config=chooseConfiguration(options,history),data=compileSituation(config);
@@ -751,9 +757,23 @@ const adventureSiteDetails={
 export function generatePlace(options={},recent=[]){
   if(options.profile){
     const {nameKind,description,use}=options.profile;
-    const name=generateName({kind:'place',placeKind:nameKind,style:options.nameStyle,pick:options.pick,exclude:[...recent.map(place=>place.name),...(options.excludeNames??[])]}).name;
-    const details=adventureSiteDetails[nameKind],fullDescription=details?description+' '+(options.pick??pick)(details):description;
-    return {id:uid(),kind:'Äventyrsplats',name,description:fullDescription,use,notes:'',campaignIds:[],archived:false,fingerprint:['Äventyrsplats',name,fullDescription].join('|'),createdAt:now()};
+    const typeByKind={Ort:'village',Värdshus:'inn',Affär:'shop',Skog:'farm',Ruin:'warehouse',Berg:'mine',Vatten:'fish'};
+    const settingByKind={Ort:'farm',Värdshus:'trade',Affär:'trade',Skog:'farm',Ruin:'mine',Berg:'mine',Vatten:'coast'};
+    const seed=String(options.seed??JSON.stringify(['scenario-place',nameKind,description,use]));
+    const previousNames=recent.flatMap(place=>[place.name,...(place.placeContext?.businesses??[]).flatMap(business=>(business.staff??[]).map(person=>person.name))]);
+    const engine=PlaceEngine.create(seed,{
+      type:typeByKind[nameKind]??'village',size:'random',setting:options.setting??settingByKind[nameKind]??'farm',
+      nameKind,nameStyle:options.nameStyle??'human',description,use,
+      excludeNames:[...previousNames,...(options.excludeNames??[])],pick:options.pick
+    },generatePlaceStaff);
+    const root=engine.root;
+    const sites=root.type==='city'?engine.children(root).flatMap(engine.children):root.type==='village'?engine.children(root):[root];
+    const businesses=sites.filter(site=>engine.operations(site));
+    const placeContext={type:root.type,setting:root.setting,population:root.population,
+      businesses:businesses.map(site=>({type:site.type,name:site.name,operations:engine.operations(site),
+        staff:engine.staff(site).map(({name,ancestry,profession,roleLabel})=>({name,ancestry,profession,roleLabel}))}))};
+    const details=adventureSiteDetails[nameKind],fullDescription=details?root.description+' '+(options.pick??pick)(details):root.description;
+    return {id:uid(),kind:'Äventyrsplats',name:root.name,description:fullDescription,use:root.use,placeContext,notes:'',campaignIds:[],archived:false,fingerprint:['Äventyrsplats',root.name,fullDescription,root.setting].join('|'),createdAt:now()};
   }
   const kind=placeTypes.includes(options.kind)?options.kind:pick(placeTypes),parts=placeParts[kind];
   const last=[],seen=new Set();

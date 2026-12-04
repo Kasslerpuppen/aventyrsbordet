@@ -2,6 +2,18 @@
 
 Aktuell router 13 med expedition 12 för nya expeditionäventyr.
 
+## Pågående integration · `integrate-place-npc-generators`
+
+Scenariogenereringens personkort använder NPC-generator 0.11.0 från Library-
+paketet. Platskort skapas via PlaceEngine från platsgeneratorns commit
+`194ecf0d6378bb6e703c1c9db82c1ddfa61b6433`; scenariots beskrivning och
+användning förs vidare till platskortet. Platsmotorn lägger till miljö,
+verksamheter och bemanning från NPC-generatorns platsprofiler. Äldre
+genereringsflöden behåller sina nuvarande NPC-anrop.
+
+Verifiering på arbetsgrenen: NPC-paketets 19 tester och projektets 265 tester
+passerar. Ändringen är ännu inte del av `main`.
+
 ## Scenariomallar · 3 december 2026
 
 Äventyrsgeneratorn har valet **Scenariomallar**. Formatet Episk kris

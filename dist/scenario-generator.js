@@ -205,8 +205,9 @@ export function buildScenario(options, {makeId, timestamp, makePerson, makePlace
   if(!Object.hasOwn(scenarioRealms,realm))throw Error('Välj ett rike.');
   const profile = scenarioRealms[realm];
   const npcNames = [...(options.recentNames ?? [])];
-  const npcs = template.people.map(({profession}) => {
+  const npcs = template.people.map(({key,profession},index) => {
     const npc = makePerson({profession, ancestry: profile.ancestry, nameStyle: realm, pick, excludeNames: npcNames,
+      seed:JSON.stringify([seed,'scenario-npc',template.id,key??index]),
       ...(profession==='regent'?{professionProfile:{name:profession,tags:['inflytande','förhandling'],goal:'hålla härdarna vid liv'}}:{})});
     npcNames.push(npc.name);
     return npc;
@@ -227,12 +228,13 @@ export function buildScenario(options, {makeId, timestamp, makePerson, makePlace
   const cast = story.people.map(({key, label, tags, need}, index) =>
     ({key, label, tags: [...tags], need, npcId: npcs[index].id}));
   const placeHistory = [...(options.recentPlaces ?? [])];
+  let placeIndex=0;
   const makeCard = site => {
     const card = makePlace({profile: {
       nameKind: site.nameKind,
       description: site.feature,
-      use: site.feature
-    }, nameStyle:realm, excludeNames:npcNames, pick}, placeHistory);
+      use: site.use??site.feature
+    }, nameStyle:realm, excludeNames:npcNames, pick,seed:JSON.stringify([seed,'scenario-place',placeIndex++])}, placeHistory);
     placeHistory.push(card);
     return card;
   };
