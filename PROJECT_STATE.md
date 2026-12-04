@@ -21,17 +21,27 @@ den använda text- och regelinformationen i en versionsmärkt ögonblicksbild.
 
 I innehållsprovet **Genljudets portar** lades en fjärde episk grundhistoria
 till genom ändringar i de fyra innehållskatalogerna. Provet täcker 324
-kombinationer av rike, textlängd, kris, orsak och fristad. Hela testsviten
-passerar med 261 tester.
+kombinationer av rike, textlängd, kris, orsak och fristad. Före den
+här rättningen omfattade testsviten 261 testfall.
 
 Episk kris använder textmotor v5 för nya utkast. En seed styr mallarna och
-rotationen av kris, orsak, utväg, person och motstånd/fristad. Vart och
-ett av de tre episka äventyren har tre kriser och tre orsaker. Byt kris
+rotationen av kris, orsak, utväg, person och motstånd/fristad. Alla fyra
+episka grundhistorier har tre kriser och tre orsaker. Byt kris
 uppdaterar spelarstart, uppdrag, följder av väntan och krisens insats.
 Byt orsak uppdaterar bevis i scenerna och filtrerar utvägar efter den
-valda orsaken. Motstånd och fristad byter platskort och scen, och byte
-av utväg och person ändrar vilka råd som visas vid den spelbara vägen. Tre nya handlingsvägar är spelbara vid sina
+valda orsaken. NPC-mål och kunskaper samt ledtrådar i alla spelplatser följer
+också orsaksvalet. Vid omval återställs scenariofälten från grundtexten innan
+den nya orsaken tillämpas; NPC-namn, utseende och personlighet lämnas orörda. Motstånd
+och fristad byter platskort och scen, och byte av utväg och person ändrar vilka
+råd som visas vid den spelbara vägen. Tre nya handlingsvägar är spelbara vid sina
 angivna platser: flodfåran, reservugnen på släde och malmbanans lastlina.
+
+Orsaksbytena har regressioner för de gamla kedjeledtrådarna i flodhistorien,
+stjärneden i härdhistorien samt de alternativa bergsledtrådarna. Den
+scenariorelaterade generator- och appkörningen omfattar 12 godkända testfall.
+En systematisk matris kör 144 kombinationer av fyra episka grundhistorier,
+fyra riken och tre kriser med tre orsaker vardera. Hela testsviten kördes
+inte i den här kontrollen.
 
 
 ## Källa och avgränsning
