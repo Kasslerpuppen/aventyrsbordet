@@ -35,8 +35,8 @@ nuvarande main 8790335.
 
 ## Rensning före PR #2
 
-Grenen `scenario-only-generator` har lokala commits `9ca2598` och `1765466`,
-ännu inte publicerade på GitHub. Commit `1765466` tar bort äventyrsgeneratorns gamla
+Grenen `scenario-only-generator` är publicerad på GitHub med commit `c83931c`.
+Commit `1765466` i den lokala grenen tar bort äventyrsgeneratorns gamla
 familje- och verksamhetsvyer, deras submit-/change-vägar och den äldre
 utkastgeneratorn. Generatorn skapar nu endast scenariomallar; ett äldre utkast
 visas inte som ett aktivt generatorutkast. Användaren har sagt att bakåtkompatibilitet
@@ -46,14 +46,15 @@ utanför den nya generatorvägen.
 Hela lokala sviten passerade efter ändringarna: 263/263. De två borttagna
 app-testerna verifierade endast de utfasade generatorgränssnitten; scenariots
 appflöde, sparning, spel och utfall täcks av kvarvarande tester.
-Ändringarna är committade lokalt men ännu inte publicerade.
+Den publicerade rensningen har 263/263 godkända lokala tester; inget GitHub-CI-resultat
+är ännu tillgängligt. Grenen är ännu inte sammanfogat med main.
 Lokal merge-simulering av `scenario-only-generator` med PR #2 visar att kod
 sammanfogas automatiskt och att `PROJECT_STATUS.md` kräver konfliktlösning.
 
 ## Nästa steg
 
-1. Committa och publicera den färdiga rensningen före PR #2. Uppdatera sedan PR #2
-   mot main och lös dokumentkonflikten.
+1. Skapa och granska en PR från `scenario-only-generator` till main. Sammanfoga
+   rensningen före PR #2 och lös statusfilens konflikt vid integrationen.
 2. Granska PR #2-fallet Genljudets portar, Dvärgrike, seed `spel-0`: verifiera
    separata platsbeskrivningar och spelanvändningar samt märkta verksamheter.
    Kör därefter riktade regressioner och hela sviten på den sammanslagna koden.
