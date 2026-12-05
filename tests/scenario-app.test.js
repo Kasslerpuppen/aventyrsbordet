@@ -75,6 +75,13 @@ test('scenario controls generate both formats and save a chosen route outcome in
     assert.match(html(),/Ett sparat äventyr/);
     await click('play-adventure',{id:saved.id});
     await click('preview-scene',{id:scene.id});
+    assert.match(html(),/class="scenario-desk-layout"/);
+    assert.match(html(),/class="[^"]*desk-inspector/);
+    assert.match(html(),/Vad händer när scenen börjar\?/);
+    assert.match(html(),/data-desk-kind="scene"/);
+    assert.match(html(),/data-desk-kind="person"/);
+    assert.match(html(),/data-desk-kind="place"/);
+    assert.match(html(),/Kan rekryteras|Vet något/);
     assert.match(html(),/Ledtråd & sanning/);
     assert.doesNotMatch(html(),/data-action="scene-outcome"/);
     await click('start-scene',{adventureId:saved.id,sceneId:scene.id});
