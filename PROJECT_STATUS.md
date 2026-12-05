@@ -2,9 +2,10 @@
 
 Senast uppdaterad: 5 december 2026.
 
-## Baslinje på main
+## Produktbaslinje på main
 
-main står på 0244f7d. Router 13 används fortsatt för nya expeditionäventyr,
+Senaste produktkodändring på main är 0244f7d; efter den har endast
+projektdokumentationen harmoniserats. Router 13 används fortsatt för nya expeditionäventyr,
 och expedition 12 är den aktiva expeditionmotorn. Main innehåller integrationen
 av PlaceEngine och NPC-generator 0.11.0 för scenarioplatser, rollbesättning och
 bemanning. Textmotor v5 driver de episka scenariomallarna.
