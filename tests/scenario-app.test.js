@@ -78,7 +78,7 @@ test('scenario controls generate both formats and save a chosen route outcome in
     assert.match(html(),/class="scenario-desk-layout"/);
     assert.match(html(),/class="[^"]*desk-inspector/);
     assert.match(html(),/Vad händer när scenen börjar\?/);
-    assert.match(html(),/data-desk-kind="scene"/);
+    assert.match(html(),/data-desk-kind="scene"[\s\S]*Vad händer när scenen börjar\?/);
     assert.match(html(),/data-desk-kind="person"/);
     assert.match(html(),/data-desk-kind="place"/);
     assert.match(html(),/Kan rekryteras|Vet något/);
