@@ -10,6 +10,14 @@ och expedition 12 är den aktiva expeditionmotorn. Main innehåller integratione
 av PlaceEngine och NPC-generator 0.11.0 för scenarioplatser, rollbesättning och
 bemanning. Textmotor v5 driver de episka scenariomallarna.
 
+## Publicering
+
+PR #3, publish-static-app, lägger till ett Actions-flöde som publicerar
+`dist/` till GitHub Pages när appfiler ändras på main. Efter merge måste
+Pages-källan väljas till GitHub Actions och den första publiceringen kontrolleras.
+Det ger en stabil webbversion av main. Isolerade, automatiska previewlänkar för
+enskilda PR:er kräver en separat preview-host.
+
 ## Pågående PR
 
 PR #2, scenario-place-business, bygger på main 0244f7d. Den skiljer en plats
