@@ -1,62 +1,33 @@
 # Överlämning · Äventyrsklubben, webbversionen
 
-Fortsätt endast **webbversionen**. Vilda äventyr är en separat utvecklingsgren;
+Fortsätt endast webbversionen. Vilda äventyr är en separat utvecklingsgren;
 överför inte kod, versioner, mätdata eller status mellan grenarna utan tillstånd.
 
 ## Hitta rätt källa
 
-Källa är `Kasslerpuppen/aventyrsbordet` på GitHub, gren `main`.
-Börja med `PROJECT_STATE.md` på den grenen.
+Repo: Kasslerpuppen/aventyrsbordet. Läs AGENTS.md och därefter
+PROJECT_STATUS.md för aktuell baslinje, pågående arbete och nästa steg.
+PROJECT_STATE.md är endast en kompatibilitetshänvisning. Håll statusfakta
+i PROJECT_STATUS.md och duplicera dem inte här.
 
-Router 13 används fortsatt för nya genereringar; expedition har versionsmärkta
-kantval i utgåva 12. Äldre kompilatorer och sparade äventyr bevaras.
+När arbetet gäller en PR, kontrollera PR:ns aktuella head och skilj dess
+innehåll och testresultat från main.
 
 ## Läs bara det som behövs
 
-1. `PROJECT_STATE.md`: aktuell status, verifiering och nästa steg.
-2. `DESIGN_RULES.md`: bevara samtliga etablerade designbeslut.
-3. Relevant del av `ARCHITECTURE.md`; senaste poster i `CHANGELOG.md`.
-4. `docs/baseline/REVIEW.md` för konkreta fynd och acceptanskriterier.
+Läs DESIGN_RULES.md för etablerade beslut och relevant del av ARCHITECTURE.md.
+Använd dokumenterade baslinjer, tester och granskningsrapporter för
+reproducerbara fynd. Använd aventyrsklubben-utveckling, aventyrsklubben-test
+och aventyrsklubben-sanitycheck där de passar uppgiften.
 
-Använd installerade `aventyrsklubben-utveckling`, `aventyrsklubben-test` och
-`aventyrsklubben-sanitycheck` där de är relevanta. Läs avgränsade kodavsnitt,
-återanvänd kontroller och skriv stora loggar till fil.
+## Beslut att bevara
 
-## Beslut som inte får tappas
+Egenskapsbaserad generering; inga historier för särskilda komponentpar.
+Handling och krav före sen NPC- och världsbindning. Skilj strukturell variation
+från namn och flavour. Skriv naturlig svenska och bygg spelbara val med följder.
+Bevara samtycke, löften, skador, mängder, sparade identiteter och senare
+spelhistoria. Publicerade utgåvor 1–11 är kontrakt. Användarens exempel visar
+normalt principer, inte fasta äventyr. Om återkommande problem visar
+arkitekturbrister får designen omprövas uttryckligen.
 
-Egenskapsbaserad generering, inga historier för särskilda komponentpar.
-Handling/krav före sen NPC- och världsbindning. Strukturell variation skiljs från
-namn och flavour. Naturlig svenska, kausalitet, verkliga val och konsekvenser.
-Förberedelser är inte faktiskt spel. Bevara samtycke, löften, skador, mängder,
-sparade identiteter och senare spelhistoria. Publicerade utgåvor 1–11 är kontrakt.
-Användarens exempel är normalt principer, inte beställningar på fasta äventyr.
-Om återkommande problem visar arkitekturbrister får designen omprövas uttryckligen.
-
-## Verifierat nuläge
-
-251/251 tester passerade efter expedition 12. Baslinjen omfattar 99
-genereringar, nio reproducerbarhetskontroller och inga automatiska fynd. 90
-struktursignaturer bevisar inte 90 märkbart olika äventyr. Sex faktiska
-expeditioner granskades manuellt över fyra uppgifter och tre planformer; inga
-blockerande motsägelser hittades. Se
-`docs/baseline/2026-12-01-expedition12/`. Manuell browser-QA av expedition 12
-återstår. Router 13 ger mellanplatser i aktuell spridning platsbundna
-spårhandlingar; äldre router 12 och utgåvorna bevaras.
-
-## Nästa avgränsade arbete
-
-Expeditionprototypen är implementerad som utgåva 12. Kartlänkar visar
-registrerbara handlingar vid ändrummen och verkliga villkorsförändringar, utan
-att låsa scenordningen eller ändra utgåva 11. Nästa steg är att verifiera det
-nya UI-flödet i webbläsaren och bekräfta att platsgeneratorn fortsatt finns.
-Den kontrolleras i `dist/app.js` och är inte ändrad i denna utgåva.
-
-Lågprioriterad syftning i räddningsfallet kvarstår som separat språkändring.
-Ingen kod har överförts till Vilda äventyr.
-
-Kör från repositoryts rot:
-
-```sh
-npm test > tests.log 2>&1
-node scripts/baseline.mjs /absolut/sokvag/till/ny-matning 10
-```
+Ingen kod överförs till Vilda äventyr utan uttryckligt tillstånd.

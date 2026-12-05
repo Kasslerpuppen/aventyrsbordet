@@ -1,5 +1,12 @@
 # Ändringslogg · webbversionen
 
+## 2026-12-05 · en kanonisk projektstatus
+
+- PROJECT_STATUS.md är nu enda statuskälla; AGENTS.md och HANDOFF.md pekar dit.
+- PROJECT_STATE.md finns kvar som hänvisning för äldre länkar.
+- Statusen korrigerar baslinjen: main 0244f7d innehåller redan PlaceEngine- och
+  NPC-generatorintegrationen; PR #2 är ett separat pågående arbete.
+
 ## 2026-12-01 · baslinje och utvecklingsflöde
 
 - Kartlagt publicerad källbas `32ff446b27bb5a6e9dcf1a32b87590d5c21e0113`.
