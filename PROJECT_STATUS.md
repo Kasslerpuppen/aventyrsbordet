@@ -15,10 +15,12 @@ bemanning. Textmotor v5 driver de episka scenariomallarna.
 Repo:t är publikt. GitHub Pages är aktiverat med källan GitHub Actions och
 serverar `dist/` på https://kasslerpuppen.github.io/aventyrsbordet/.
 Första deployen lyckades 5 december 2026 via workflow-körning 47526331729
-(commit 76043e3). `.github/workflows/pages.yml` publicerar om när `dist/**`
-ändras på `main` och kan också startas manuellt.
-Detta ger en stabil preview av `main`; isolerade preview-URL:er för PR:er är
-ännu inte konfigurerade.
+(commit 76043e3). Workflowen använder nu `checkout@v6`, `configure-pages@v6`,
+`upload-pages-artifact@v5` och `deploy-pages@v5`. Efter uppdateringen lyckades
+deploy-körning 47527183840 på commit cef9f97; loggen innehåller ingen Node 20-varning.
+`.github/workflows/pages.yml` publicerar om när `dist/**` ändras på `main`
+och kan också startas manuellt. Detta ger en stabil preview av `main`;
+isolerade preview-URL:er för PR:er är ännu inte konfigurerade.
 
 ## Pågående PR
 
