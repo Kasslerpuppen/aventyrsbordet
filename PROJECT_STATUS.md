@@ -16,7 +16,7 @@ PR #2, scenario-place-business, bygger på main 0244f7d. Den skiljer en plats
 verksamhet från dess beskrivning och användning. Senaste ändringen synkar
 platskortets spelråd med scenens valda orsak.
 
-PR-grenens status rapporterar 12/12 riktade scenariotester och 265/265 tester.
+PR-grenens status rapporterar 13/13 riktade scenarioregressioner och 265/265 tester.
 Detta är verifiering av PR-grenen, inte ett nytt testresultat för main.
 
 ## Nästa steg
