@@ -253,7 +253,7 @@ test('cause swaps update cause-bound NPC details and clues across all scenes',()
     for(let i=0;i<brief.pools[key].length;i++){
       const selected=key==='cause'?brief.causeLabel:brief.crisisLabel;
       if(selected===label)return;
-      advanceEpicBriefPart(draft.adventure,key,draft.npcs);
+      advanceEpicBriefPart(draft.adventure,key,draft.npcs,draft.places);
     }
     assert.equal(key==='cause'?brief.causeLabel:brief.crisisLabel,label);
   };
@@ -266,6 +266,12 @@ test('cause swaps update cause-bound NPC details and clues across all scenes',()
   const flood=generateScenarioAdventure({story:'flood',realm:'human',seed:'spel-0',length:'long'});
   moveTo(flood,'crisis','Spannmålsmagasinet blir isolerat');
   moveTo(flood,'cause','Löftet om en hamn');
+  const floodFocus=flood.adventure.scenes.find(scene=>scene.key==='focus');
+  const floodPlace=flood.places.find(place=>place.id===floodFocus.placeId);
+  assert.equal(floodPlace.name,'Stengården');
+  assert.equal(floodPlace.use,floodFocus.challenge);
+  assert.match(floodPlace.use,/Den övergivna hamnen har förlorat sina ringar/);
+  assert.doesNotMatch(floodPlace.use,/Den låga luckan tömmer låskammaren/);
   const floodIdentity=identity(flood);
   assert.match(npc(flood,'witness').secret,/valljournalerna|hamn/);
   assert.doesNotMatch(npc(flood,'witness').secret,/två hjärtslag|ritningen till länken/);
@@ -327,7 +333,8 @@ test('each of the three refuges is a different generated location with reachable
       assert.ok(refuge.clue);
       seen.add(place.id);
       hazards.add(refuge.challenge);
-      advanceEpicBriefPart(a,'refuge');
+      advanceEpicBriefPart(a,'refuge',draft.npcs,draft.places);
+      assert.equal(draft.places.find(card=>card.id===refuge.placeId).use,refuge.challenge);
     }
     assert.equal(seen.size,3);
     assert.equal(hazards.size,3);

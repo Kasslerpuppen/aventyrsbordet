@@ -20,6 +20,16 @@ beskrivning och spelanvändning utan verksamhet, Lådmakarnas gård får sin
 verkstadsetikett och klockverkstaden använder smedjans hantverksprofil.
 Projektets hela testsvit passerar med 265/265 testfall.
 
+## Lokal rättning · PR #2-förhandsvisning · 5 december 2026
+
+Orsaksbyte i Flodväktaren uppdaterade scenen vid Stengården men lämnade
+platskortets **Vid spelbordet** med den gamla instruktionen. Ändringen synkar
+nu platskortens spelråd för de berörda scenerna efter orsaksbyte. Regressionen
+täcker `Människoriket · Längre · spel-0` och appens knappflöde.
+
+Riktade scenariotester: 12/12. Hela sviten: 265/265. Rättningen är skickad
+till PR #2.
+
 ## Scenariomallar · 3 december 2026
 
 Äventyrsgeneratorn har valet **Scenariomallar**. Formatet Episk kris

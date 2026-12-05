@@ -349,7 +349,12 @@ async function handle(action,p={}){
     }
     case 'scenario-brief-part':{
       const a=state.draft?.adventure;if(!a?.scenario?.epicBrief)break;
-      advanceEpicBriefPart(a,p.key,state.draft.npcs);
+      advanceEpicBriefPart(a,p.key,state.draft.npcs,state.draft.places);
+      if(['cause','refuge'].includes(p.key))for(const key of p.key==='cause'?['alternate','focus','refuge']:['refuge']){
+        const scene=a.scenes.find(item=>item.key===key);
+        const place=state.draft.places.find(item=>item.id===scene?.placeId);
+        if(place&&scene)place.use=resolveText(scene.challenge,a,state,state.draft);
+      }
       const change=p.key==='crisis'?'Ny kris · '+a.scenario.epicBrief.crisisLabel:
         p.key==='cause'?'Ny orsak · '+a.scenario.epicBrief.causeLabel:'Överblicken uppdaterades.';
       persist(change);

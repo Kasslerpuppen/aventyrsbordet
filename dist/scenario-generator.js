@@ -106,7 +106,7 @@ function syncEpicRefuge(adventure, refuge, cause) {
   scene.challenge=refuge.challenge+(cause.refuge?.challenge?' '+cause.refuge.challenge:'');
 }
 
-function updateEpicBrief(adventure, changed, npcs=[]) {
+function updateEpicBrief(adventure, changed, npcs=[], places=[]) {
   const snapshot=adventure.scenario, brief=snapshot.epicBrief;
   const {crisis,cause,method,refuge}=brief.pools;
   const selected=rotatedChoice(snapshot,'crisis',crisis);
@@ -138,18 +138,25 @@ function updateEpicBrief(adventure, changed, npcs=[]) {
     snapshot.routes=structuredClone([...routes,...(reason.solution?[reason.solution,reason.price]:[]),...(selected.answer?[selected.answer]:[])]);
     adventure.reward=selected.finish+(reason.finish?' '+reason.finish:'');
   }
-  if(brief.playableCauses&&['initial','cause'].includes(changed))syncEpicCause(adventure,reason,npcs);
+  if(brief.playableCauses&&['initial','cause'].includes(changed)){
+    syncEpicCause(adventure,reason,npcs);
+  }
   if(brief.playableRefuges&&['initial','cause','refuge'].includes(changed))syncEpicRefuge(adventure,shelter,reason);
+  if(brief.playableCauses&&['cause','refuge'].includes(changed))for(const key of changed==='cause'?['alternate','focus','refuge']:['refuge']){
+    const scene=adventure.scenes.find(item=>item.key===key);
+    const place=places.find(item=>item.id===scene?.placeId);
+    if(place&&scene)place.use=scene.challenge;
+  }
   brief.heading=heading;
   if(brief.templates)snapshot.paragraphs=brief.templates.map(template=>fillParagraph(template,snapshot.fields));
 }
 
-export function advanceEpicBriefPart(adventure, key, npcs=[]) {
+export function advanceEpicBriefPart(adventure, key, npcs=[], places=[]) {
   const snapshot=adventure.scenario, brief=snapshot.epicBrief;
   if(!brief||!Object.hasOwn(brief.cursors,key))throw Error('Textdelen saknas.');
   brief.cursors[key]++;
   if(key==='method'||key==='cause')brief.cursors.expert=0;
-  updateEpicBrief(adventure,key,npcs);
+  updateEpicBrief(adventure,key,npcs,places);
 }
 
 export function setScenarioArchetypes(adventure, length, revision) {
