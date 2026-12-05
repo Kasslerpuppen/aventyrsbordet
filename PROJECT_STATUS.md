@@ -12,11 +12,13 @@ bemanning. Textmotor v5 driver de episka scenariomallarna.
 
 ## Publicering
 
-PR #3, publish-static-app, lägger till ett Actions-flöde som publicerar
-`dist/` till GitHub Pages när appfiler ändras på main. Efter merge måste
-Pages-källan väljas till GitHub Actions och den första publiceringen kontrolleras.
-Det ger en stabil webbversion av main. Isolerade, automatiska previewlänkar för
-enskilda PR:er kräver en separat preview-host.
+Repo:t är publikt. GitHub Pages är aktiverat med källan GitHub Actions och
+serverar `dist/` på https://kasslerpuppen.github.io/aventyrsbordet/.
+Första deployen lyckades 5 december 2026 via workflow-körning 47526331729
+(commit 76043e3). `.github/workflows/pages.yml` publicerar om när `dist/**`
+ändras på `main` och kan också startas manuellt.
+Detta ger en stabil preview av `main`; isolerade preview-URL:er för PR:er är
+ännu inte konfigurerade.
 
 ## Pågående PR
 
