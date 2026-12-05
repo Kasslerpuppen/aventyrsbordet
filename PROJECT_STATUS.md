@@ -19,11 +19,11 @@ publiserar när `dist/**` ändras på `main`; isolerade preview-URL:er för PR:e
 
 ## Pågående arbete: spelledarens GUI
 
-En lokal GUI-gren bygger ett spelbord för scenariospel: en arbetsyta med flyttbara
+PR #5, [Bygg spelbord för scenariospel](https://github.com/Kasslerpuppen/aventyrsbordet/pull/5), är öppen och mergebar. Grenen bygger ett spelbord för scenariospel: en arbetsyta med flyttbara
 kort för scener, personer, platser och karta, samt en detaljpanel. Scenkort visar
 bara startläget och har kompakt uppläsning; personkort har porträttyta och
 markörer för kunskap och rekrytering. Kortpositioner, hopfällning och zoom sparas
-lokalt per äventyr. GUI-arbetet är ännu inte öppnat som PR.
+lokalt per äventyr.
 
 Syntaxkontroll och hela testsamlingen passerar: 263/263. Scenariots appflöde har
 nya kontroller för spelbordet. Verklig webbläsarkontroll återstår; Chromium finns
@@ -33,8 +33,7 @@ som wrapper i miljön men dess binär saknas.
 
 1. Granska GUI-kortens layout i fungerande webbläsare, särskilt drag, zoom,
    kopplingslinjer och mobilens detaljpanel.
-2. Skapa en GitHub-PR från GUI-grenen mot `main` och uppdatera status med PR-länk.
-3. Efter granskning avgör om GUI ska sammanfogas.
+2. Ta ställning till PR #5 efter granskning.
 
 ## Källor
 
