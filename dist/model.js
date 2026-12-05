@@ -756,22 +756,23 @@ const adventureSiteDetails={
 };
 export function generatePlace(options={},recent=[]){
   if(options.profile){
-    const {nameKind,description,use}=options.profile;
-    const typeByKind={Ort:'village',Värdshus:'inn',Affär:'shop',Skog:'farm',Ruin:'warehouse',Berg:'mine',Vatten:'fish'};
+    const {nameKind,description,use,business,setting}=options.profile;
     const settingByKind={Ort:'farm',Värdshus:'trade',Affär:'trade',Skog:'farm',Ruin:'mine',Berg:'mine',Vatten:'coast'};
     const seed=String(options.seed??JSON.stringify(['scenario-place',nameKind,description,use]));
     const previousNames=recent.flatMap(place=>[place.name,...(place.placeContext?.businesses??[]).flatMap(business=>(business.staff??[]).map(person=>person.name))]);
     const engine=PlaceEngine.create(seed,{
-      type:typeByKind[nameKind]??'village',size:'random',setting:options.setting??settingByKind[nameKind]??'farm',
-      nameKind,nameStyle:options.nameStyle??'human',description,use,
+      type:business?.type??'site',size:'random',setting:business?.setting??setting??options.setting??settingByKind[nameKind]??'farm',
+      nameKind,nameStyle:options.nameStyle??'human',description,use,businessLabel:business?.label,
       excludeNames:[...previousNames,...(options.excludeNames??[])],pick:options.pick
     },generatePlaceStaff);
     const root=engine.root;
-    const sites=root.type==='city'?engine.children(root).flatMap(engine.children):root.type==='village'?engine.children(root):[root];
-    const businesses=sites.filter(site=>engine.operations(site));
+    const businesses=business?[{
+      type:business.type??null,name:root.name,label:business.label??PlaceEngine.labels[business.type]??root.name,
+      operations:business.type?engine.operations(root):null,
+      staff:business.type?engine.staff(root).map(({name,ancestry,profession,roleLabel})=>({name,ancestry,profession,roleLabel})):[]
+    }]:[];
     const placeContext={type:root.type,setting:root.setting,population:root.population,
-      businesses:businesses.map(site=>({type:site.type,name:site.name,operations:engine.operations(site),
-        staff:engine.staff(site).map(({name,ancestry,profession,roleLabel})=>({name,ancestry,profession,roleLabel}))}))};
+      businesses};
     const details=adventureSiteDetails[nameKind],fullDescription=details?root.description+' '+(options.pick??pick)(details):root.description;
     return {id:uid(),kind:'Äventyrsplats',name:root.name,description:fullDescription,use:root.use,placeContext,notes:'',campaignIds:[],archived:false,fingerprint:['Äventyrsplats',root.name,fullDescription,root.setting].join('|'),createdAt:now()};
   }

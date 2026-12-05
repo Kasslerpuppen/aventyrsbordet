@@ -108,6 +108,11 @@ test('scenario controls generate both formats and save a chosen route outcome in
     assert.notDeepEqual(afterCause.npcs.map(({goal,secret,pressure})=>({goal,secret,pressure})),causeDetails);
     assert.deepEqual(afterCause.npcs.map(({id,name,profession,ancestry,appearance,personality})=>({id,name,profession,ancestry,appearance,personality})),causeIdentity);
     assert.doesNotMatch(afterCause.adventure.scenes.find(scene=>scene.key==='refuge').clue,/två hjärtslag|kedja|ebben|reservnyckel/);
+    const focus=afterCause.adventure.scenes.find(scene=>scene.key==='focus');
+    const focusPlace=afterCause.places.find(place=>place.id===focus.placeId);
+    assert.equal(focusPlace.name,'Stengården');
+    assert.match(focusPlace.use,/Den övergivna hamnen har förlorat sina ringar/);
+    assert.doesNotMatch(focusPlace.use,/Den låga luckan tömmer låskammaren/);
   }finally{
     for(const [key,descriptor] of globals)if(descriptor)Object.defineProperty(globalThis,key,descriptor);else delete globalThis[key];
   }

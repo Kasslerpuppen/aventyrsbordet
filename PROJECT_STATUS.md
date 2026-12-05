@@ -4,9 +4,9 @@ Senast uppdaterad: 5 december 2026.
 
 ## Produktbaslinje på main
 
-Senaste produktkodändring på main är 0244f7d; efter den har endast
-projektdokumentationen harmoniserats. Router 13 används fortsatt för nya expeditionäventyr,
-och expedition 12 är den aktiva expeditionmotorn. Main innehåller integrationen
+Main innehåller nu PR #4, `fe1d4df`, som begränsar äventyrsgeneratorn till
+scenariomallar. Router 13 används fortsatt för nya expeditionäventyr, och
+expedition 12 är den aktiva expeditionmotorn. Main innehåller även integrationen
 av PlaceEngine och NPC-generator 0.11.0 för scenarioplatser, rollbesättning och
 bemanning. Textmotor v5 driver de episka scenariomallarna.
 
@@ -24,41 +24,33 @@ isolerade preview-URL:er för PR:er är ännu inte konfigurerade.
 
 ## Pågående PR
 
-PR #2, scenario-place-business, bygger på main 0244f7d. Den skiljer en plats
-verksamhet från dess beskrivning och användning. Senaste ändringen synkar
-platskortets spelråd med scenens valda orsak.
-
-PR-grenens status rapporterar 13/13 riktade scenarioregressioner och 265/265 tester.
-Detta är verifiering av PR-grenen, inte ett nytt testresultat för main.
-PR #2 är fortfarande öppen och GitHub markerar den som ej sammanfogningsbar mot
-nuvarande main 8790335.
+PR #2, scenario-place-business, bygger fortfarande på main 0244f7d. Den skiljer en
+plats verksamhet från dess beskrivning och användning. Senaste head `c95505c`
+innehåller en regression för `Flodväktaren · Människoriket · Längre · spel-0`:
+efter orsaksbyte följer platskortets spelanvändning scenens ändrade handlingsväg.
+PR #2 är öppen och behöver uppdateras mot main `fe1d4df` före sammanfogning.
 
 ## Rensning före PR #2
 
-Grenen `scenario-only-generator` är publicerad på GitHub med commit `c83931c`.
-Commit `1765466` i den lokala grenen tar bort äventyrsgeneratorns gamla
-familje- och verksamhetsvyer, deras submit-/change-vägar och den äldre
-utkastgeneratorn. Generatorn skapar nu endast scenariomallar; ett äldre utkast
-visas inte som ett aktivt generatorutkast. Användaren har sagt att bakåtkompatibilitet
-inte behövs för hens skull. Övriga historiska motorer och renderare finns kvar
-utanför den nya generatorvägen.
+PR #4 om generatorrensningen är sammanfogad i main. De gamla generatorvyerna,
+submit-/change-vägarna och utkastgeneratorn är borttagna. Generatorn skapar bara
+scenariomallar och visar inte ett äldre icke-scenario-utkast som aktivt.
+Användaren har sagt att bakåtkompatibilitet inte behövs för hens skull.
+Historiska motorer och renderare finns kvar utanför den nya generatorvägen.
 
-Hela lokala sviten passerade efter ändringarna: 263/263. De två borttagna
-app-testerna verifierade endast de utfasade generatorgränssnitten; scenariots
-appflöde, sparning, spel och utfall täcks av kvarvarande tester.
-Den publicerade rensningen har 263/263 godkända lokala tester; inget GitHub-CI-resultat
-är ännu tillgängligt. Grenen är ännu inte sammanfogat med main.
-Lokal merge-simulering av `scenario-only-generator` med PR #2 visar att kod
-sammanfogas automatiskt och att `PROJECT_STATUS.md` kräver konfliktlösning.
+Hela sviten passerade lokalt efter rensningen: 263/263. En lokal sammanslagning
+av PR #2 med nuvarande main passerar också 263/263. Enda mergekonflikten är
+denna statusfil; kod och scenariotest sammanfogas automatiskt. GitHub-CI har
+inte rapporterat några kontroller för PR #4.
 
 ## Nästa steg
 
-1. Skapa och granska en PR från `scenario-only-generator` till main. Sammanfoga
-   rensningen före PR #2 och lös statusfilens konflikt vid integrationen.
-2. Granska PR #2-fallet Genljudets portar, Dvärgrike, seed `spel-0`: verifiera
-   separata platsbeskrivningar och spelanvändningar samt märkta verksamheter.
-   Kör därefter riktade regressioner och hela sviten på den sammanslagna koden.
-3. Sammanfoga PR #2 efter granskning och börja därefter GUI-implementationen.
+1. Uppdatera PR #2-grenen mot main och lös statusfilens konflikt. Behåll
+   regressionen för Flodväktaren och kontrollera provfallet Genljudets portar,
+   Dvärgrike, `spel-0` för skilda platsbeskrivningar, spelanvändningar och
+   verksamhetsetiketter.
+2. Kör riktade regressioner och hela sviten på den uppdaterade PR-grenen.
+3. Sammanfoga PR #2 och börja därefter GUI-implementationen.
 4. Avgör om expedition 12:s kantval behöver en separat webbläsarkontroll efter
    den nya scenariomotorn. Main använder fortfarande expedition 12 för
    expeditionäventyr; frågan är om den gamla kontrollen gäller för nuvarande

@@ -1,5 +1,5 @@
-const refuge=(label,nameKind,feature,read,cover,danger,faction,challenge)=>
-  ({label,nameKind,feature,read,cover,danger,faction,challenge});
+const refuge=(label,nameKind,feature,read,cover,danger,faction,challenge,{business,setting}={})=>
+  ({label,nameKind,feature,read,cover,danger,faction,challenge,...(business?{business}:{}),...(setting?{setting}:{})});
 
 export const epicRefuges = {
   bell:[
@@ -8,19 +8,22 @@ export const epicRefuges = {
       'Värden visar en lucka till loftstrappan som löper förbi den växlande entrén.',
       'När tornet hörs från gården går gästerna mot entrén på gammal vana.',
       'Portvakterna stoppar bud som saknar ett larmtecken från kvarteret.',
-      'För buden via loftstrappan och låt värden ge torgets tecken från översta avsatsen.'),
+      'För buden via loftstrappan och låt värden ge torgets tecken från översta avsatsen.',
+      {business:{type:'inn',label:'Budvärdshus',setting:'trade'}}),
     refuge('Lådmakarnas gård','Ort','En öppen verkstadsgård med klockjournal i en märkt verktygslåda.',
       'Hos lådmakarna ritar någon kritkryss på locken. På mörka sidan av gården syns en port som ritats igen med färg.',
       'Gården går att nå från den breda gången ovanför stentrappan.',
       'En vagn blockerar gången när hantverkarna börjar lasta för natten.',
       'Verkstadsägarna stänger gången för andra så snart den egna nattlasten är klar.',
-      'Hjälp till att dra undan vagnen och be lådmakarna hålla gången öppen åt de väntande buden.'),
+      'Hjälp till att dra undan vagnen och be lådmakarna hålla gången öppen åt de väntande buden.',
+      {business:{label:'Lådmakarnas verkstad'},setting:'trade'}),
     refuge('Den gamla vaktsalen','Ruin','En gammal vaktsal med en baktrappa och klockjournal på väktarens bänk.',
       'I salen hörs en handklocka svagt från ovan. Genom den nedre öppningen kommer samma ton en gång till.',
       'Bänken står intill en baktrappa som når utsidan av valvet.',
       'Den gamla sidogrinden går i lås om väktarnas rep släpper när de hör genljudet.',
       'Väktarnas förman har beordrat stängda grindar tills någon kan visa en trygg larmväg.',
-      'Håll sidogrinden med en kil och visa väktarna hur ett bud når baktrappan utan att passera valvet.')
+      'Håll sidogrinden med en kil och visa väktarna hur ett bud når baktrappan utan att passera valvet.',
+      {setting:'trade'})
   ],
   flood:[
     refuge('Vallkvarnen','Värdshus','Vallkvarn med torra loft för folk och valljournaler.',

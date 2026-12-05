@@ -106,7 +106,7 @@ function syncEpicRefuge(adventure, refuge, cause) {
   scene.challenge=refuge.challenge+(cause.refuge?.challenge?' '+cause.refuge.challenge:'');
 }
 
-function updateEpicBrief(adventure, changed, npcs=[]) {
+function updateEpicBrief(adventure, changed, npcs=[], places=[]) {
   const snapshot=adventure.scenario, brief=snapshot.epicBrief;
   const {crisis,cause,method,refuge}=brief.pools;
   const selected=rotatedChoice(snapshot,'crisis',crisis);
@@ -138,18 +138,25 @@ function updateEpicBrief(adventure, changed, npcs=[]) {
     snapshot.routes=structuredClone([...routes,...(reason.solution?[reason.solution,reason.price]:[]),...(selected.answer?[selected.answer]:[])]);
     adventure.reward=selected.finish+(reason.finish?' '+reason.finish:'');
   }
-  if(brief.playableCauses&&['initial','cause'].includes(changed))syncEpicCause(adventure,reason,npcs);
+  if(brief.playableCauses&&['initial','cause'].includes(changed)){
+    syncEpicCause(adventure,reason,npcs);
+  }
   if(brief.playableRefuges&&['initial','cause','refuge'].includes(changed))syncEpicRefuge(adventure,shelter,reason);
+  if(brief.playableCauses&&['cause','refuge'].includes(changed))for(const key of changed==='cause'?['alternate','focus','refuge']:['refuge']){
+    const scene=adventure.scenes.find(item=>item.key===key);
+    const place=places.find(item=>item.id===scene?.placeId);
+    if(place&&scene)place.use=scene.challenge;
+  }
   brief.heading=heading;
   if(brief.templates)snapshot.paragraphs=brief.templates.map(template=>fillParagraph(template,snapshot.fields));
 }
 
-export function advanceEpicBriefPart(adventure, key, npcs=[]) {
+export function advanceEpicBriefPart(adventure, key, npcs=[], places=[]) {
   const snapshot=adventure.scenario, brief=snapshot.epicBrief;
   if(!brief||!Object.hasOwn(brief.cursors,key))throw Error('Textdelen saknas.');
   brief.cursors[key]++;
   if(key==='method'||key==='cause')brief.cursors.expert=0;
-  updateEpicBrief(adventure,key,npcs);
+  updateEpicBrief(adventure,key,npcs,places);
 }
 
 export function setScenarioArchetypes(adventure, length, revision) {
@@ -233,7 +240,9 @@ export function buildScenario(options, {makeId, timestamp, makePerson, makePlace
     const card = makePlace({profile: {
       nameKind: site.nameKind,
       description: site.feature,
-      use: site.use??site.feature
+      use: site.use??site.challenge??'',
+      setting:site.setting,
+      ...(site.business?{business:site.business}:{})
     }, nameStyle:realm, excludeNames:npcNames, pick,seed:JSON.stringify([seed,'scenario-place',placeIndex++])}, placeHistory);
     placeHistory.push(card);
     return card;
@@ -250,6 +259,14 @@ export function buildScenario(options, {makeId, timestamp, makePerson, makePlace
     places.push(card);
     return {placeId:card.id,brief};
   });
+  const actorNames=Object.fromEntries(story.people.map((person,index)=>[person.key,npcs[index].name]));
+  const siteNames=Object.fromEntries(story.sites.map((site,index)=>[site.key,places[index].name]));
+  const resolvePlaceText=value=>String(value??'').replace(/\[([^\]]+)\]/g,(token,key)=>
+    key.startsWith('site.')?siteNames[key.slice(5)]??token:actorNames[key]??token);
+  for(const place of places){
+    place.description=resolvePlaceText(place.description);
+    place.use=resolvePlaceText(place.use);
+  }
   const scenes = story.sites.map((site, index) => ({
     id: makeId(), key: site.key, kind: site.key === 'entry' ? 'entry' : site.key === 'focus' ? 'focus' : 'lead',
     title: '[site.'+site.key+']', read: site.key==='entry'&&story.playerLead ? [story.crisis,site.read,story.playerLead].join(' ') : site.read, text: site.feature, clue: site.clue,

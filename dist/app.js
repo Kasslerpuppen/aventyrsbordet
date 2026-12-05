@@ -308,7 +308,12 @@ async function handle(action,p={}){
     }
     case 'scenario-brief-part':{
       const a=state.draft?.adventure;if(!a?.scenario?.epicBrief)break;
-      advanceEpicBriefPart(a,p.key,state.draft.npcs);
+      advanceEpicBriefPart(a,p.key,state.draft.npcs,state.draft.places);
+      if(['cause','refuge'].includes(p.key))for(const key of p.key==='cause'?['alternate','focus','refuge']:['refuge']){
+        const scene=a.scenes.find(item=>item.key===key);
+        const place=state.draft.places.find(item=>item.id===scene?.placeId);
+        if(place&&scene)place.use=resolveText(scene.challenge,a,state,state.draft);
+      }
       const change=p.key==='crisis'?'Ny kris · '+a.scenario.epicBrief.crisisLabel:
         p.key==='cause'?'Ny orsak · '+a.scenario.epicBrief.causeLabel:'Överblicken uppdaterades.';
       persist(change);
@@ -466,7 +471,7 @@ function placeContextMarkup(context){
   const businesses=(context.businesses??[]).map(business=>{
     const staff=(business.staff??[]).map(person=>esc(person.name)+' · '+esc(person.profession)).join(', ');
     const services=(business.operations?.services??[]).slice(0,2).map(esc).join(' · ');
-    return '<li><strong>'+esc(business.name)+'</strong>'+(services?' · '+services:'')+(staff?'<br><span class="field-help">'+staff+'</span>':'')+'</li>';
+    return '<li><strong>'+esc(business.label??business.name)+'</strong>'+(business.label&&business.name!==business.label?' · '+esc(business.name):'')+(services?' · '+services:'')+(staff?'<br><span class="field-help">'+staff+'</span>':'')+'</li>';
   }).join('');
   const population=Number.isInteger(context.population)?' · '+context.population+' invånare':'';
   return '<section class="profile-block"><h3>Platsen omkring</h3><p>'+esc(setting)+population+'</p>'+(businesses?'<ul>'+businesses+'</ul>':'')+'</section>';
