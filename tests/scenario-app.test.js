@@ -34,11 +34,11 @@ test('scenario controls generate both formats and save a chosen route outcome in
   try{
     for(const [key,value] of Object.entries(replacements))Object.defineProperty(globalThis,key,{configurable:true,writable:true,value});
     await import('../dist/app.js?scenario-integration');
-    assert.match(html(),/Scenariomallar/);
-    const form={values:{family:'scenario'}};
-    await listeners.get('change')({target:{name:'family',value:'scenario',closest:selector=>selector==='#adventure-generator'||selector==='form'?form:null}});
+    assert.match(html(),/ÄVENTYRSGENERATOR/);
     assert.match(html(),/Grundhistoria i formatet/);
     assert.match(html(),/aria-label="Rike" name="realm"/);
+    assert.match(html(),/name="family" value="scenario"/);
+    assert.doesNotMatch(html(),/Ett startläge\. Ett mål|Slumpa grundhistoria|name="first"|name="second"|name="reserve"/);
     assert.match(html(),/<button type="button"[^>]+data-action="generate-scenario"/);
     element('adventure-generator').values={family:'scenario',format:'epic',story:'mountain',scenarioLength:'long'};
     await click('generate-scenario');
