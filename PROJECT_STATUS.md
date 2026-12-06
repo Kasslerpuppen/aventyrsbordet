@@ -28,6 +28,16 @@ Samtliga andra GUI-interaktioner, mobil/Safari och gammal lagringsmigrering
 är inte verifierade. GUI-basen innehåller fortfarande originalets skissinnehåll
 och vissa platshållarinteraktioner; detta är inte en färdig produktrelease.
 
+## PR-test av GUI
+
+`.github/workflows/gui-browser-tests.yml` körs separat för pull requests.
+Den installerar Chromium och dess OS-beroenden och kör `npm run test:gui`.
+Den ger inte workflowet rätt att publicera till GitHub Pages.
+
+Verifierad PR #8-körning: https://github.com/Kasslerpuppen/aventyrsbordet/actions/runs/47661154103
+Chromium klarade äventyrs-, person- och platsgenerering, spara/öppna igen,
+originalets tärningsbricka och kontrollen av sidfel.
+
 ## Karaktärer och portal
 
 Regelbasen är beslutad: SRD 5.2.1 / D&D 2024. Första portalen ska fungera
