@@ -1,41 +1,49 @@
-# Projektstatus · Äventyrsklubben, webbversionen
+# Projektstatus · Äventyrsbordet
 
-Senast uppdaterad: 5 december 2026.
+Senast kontrollerad: 6 december 2026.
 
-## Produktbaslinje på main
+## Bekräftad bas
 
-PR #4 begränsar generatorn till scenariomallar. PR #2 är också sammanfogad:
-platsens beskrivning och spelanvändning hålls åtskilda, och verksamheter visas
-med sina etiketter och profiler. Main står på `27b62ff`. Router 13 används för
-nya expeditionäventyr och expedition 12 är den aktiva expeditionmotorn.
+- Fjärr-main: `27b62ff1b6d989d97a78bcdda7c5d16bdb77f8d5` (PR #2:s platsverksamhet ingår).
+- GUI-arbetet finns i öppen PR #5, `gui-implementation`, head
+  `29841bf44ddadf9e484a6c934b3c40532cb856d4`. Det är inte sammanfogat i main.
+- GitHub Pages publicerar statiska `dist/` från main. Ingen PR-preview finns.
+- Regelhänvisningar i befintlig kod: D&D 5e (2024), SRD 5.2.1.
+- Arbetsytan sparas i localStorage (`aventyrsklubben-v1`). Gemensam serverlagring,
+  identitet, kommunikation mellan enheter och serverstyrd redigeringskontroll saknas.
 
-## Publicering
+## Pågående karaktärsstöd
 
-Repo:t är publikt. GitHub Pages serverar `dist/` på
-https://kasslerpuppen.github.io/aventyrsbordet/. Senaste bekräftade publicering
-är workflow-körning 47527183840 på commit `cef9f97`. `.github/workflows/pages.yml`
-publiserar när `dist/**` ändras på `main`; isolerade preview-URL:er för PR:er
-är inte konfigurerade.
+Gren `feature/character-portal` bygger på GUI-head ovan. Första etappen utökar
+befintligt manuellt karaktärsformulär med grundegenskaper, bakgrund, färdigheter,
+förmågor, språk, försvar, attacker, besvärjelser/slots, tillfälliga HP, Hit Dice,
+Death Saves, utrustning, inventory, fem valutor och anteckningar. Befintliga
+karaktärer bevaras; extra fält följer workspace-export och import. Numeriska
+värden valideras före ändring av den sparade posten. Detta är manuell inmatning,
+inte en regelvaliderad karaktärsgenerator.
 
-## Pågående arbete: spelledarens GUI
+Verifiering: syntaxkontroll passerar; `npm test` 265/265 (baslinje 263/263).
+Nya tester täcker workspace-rundresa och avvisade värden utan mutation.
+Verkligt webbläsartest försöktes men Chromium-wrapperns binär
+`/usr/lib/chromium/chromium` saknas. Ingen portal eller fler-enhetssynk är verifierad.
 
-PR #5, [Bygg spelbord för scenariospel](https://github.com/Kasslerpuppen/aventyrsbordet/pull/5), är öppen och mergebar. Grenen bygger ett spelbord för scenariospel: en arbetsyta med flyttbara
-kort för scener, personer, platser och karta, samt en detaljpanel. Scenkort visar
-bara startläget och har kompakt uppläsning; personkort har porträttyta och
-markörer för kunskap och rekrytering. Kortpositioner, hopfällning och zoom sparas
-lokalt per äventyr.
+## Beslut som inväntas
 
-Syntaxkontroll och hela testsamlingen passerar: 263/263. Scenariots appflöde har
-nya kontroller för spelbordet. Verklig webbläsarkontroll återstår; Chromium finns
-som wrapper i miljön men dess binär saknas.
+Användaren har fått två frågor i uppdragschatten:
+1. Bekräfta SRD 5.2.1 / 2024 som karaktärernas regelbas innan regeldata införs.
+2. Föreslagen serverlösning: liten Node-server med beständig databas, separata
+   spelledar-/spelarlänkar och serverstyrd kontroll/versionskontroll; alternativt
+   ange befintlig backend. Ingen driftadress eller tjänst är vald.
 
-## Nästa steg
+## Nästa etapper
 
-1. Granska GUI-kortens layout i fungerande webbläsare, särskilt drag, zoom,
-   kopplingslinjer och mobilens detaljpanel.
-2. Ta ställning till PR #5 efter granskning.
-
-## Källor
-
-Entré: `dist/index.html` och `dist/app.js`; stilar: `dist/style.css`.
-Se `ARCHITECTURE.md` och `DESIGN_RULES.md` för motorns kontrakt.
+- Efter regelbeslut: regeldata, redovisad full arttäckning och regelgiltig
+  slumpning. Alla klasser och formulärfält behöver omfattas av accepterad nivå
+  av regelautomation; nuvarande formulär gör inga sådana anspråk.
+- Efter serverbeslut: behörighetsavgränsad spelarsnapshot, karaktärstilldelning,
+  delade stämningsbilder från spelbordet, beständig lagring och en redigerare
+  med serverkontrollerade revisioner, kontrollgenerationer och tidsbegränsad lease.
+- Testa spelledare och spelare i separata sessioner mot samma server, inklusive
+  obehörig åtkomst, samtidiga/gamla skrivningar, övertagande, frånkoppling,
+  återanslutning och bilddelning utan spelledarhemligheter.
+- Leverera körbar fullständig granskningsversion. Uppdraget är inte slutfört.
