@@ -7,7 +7,8 @@ Uppdaterad 6 december 2026.
 Användaren har uttryckligen beställt merge av nya GUI:t och borttagning av det
 gamla. GUI-grenen 29841bf innehöll ännu den gamla app-renderaren. Den har nu
 ersatts med GUI:t från aventyrsbordet-gui-arbetsyta-working-tree(1).html.
-PR #5:s historik ingår i integrationsgrenen integration/canonical-gui.
+PR #5:s historik är sammanfogad i main via e56f79a. Även gui-implementation
+pekar på denna GUI-bas. Pages-publicering 47656099202 lyckades för e56f79a.
 Enda produktentrén är dist/index.html. Läs GUI_CONTRACT.md före UI-arbete.
 App.js är nu en liten entré. Originalets kort, färger, arbetsyta och
 tärningsbricka bevaras. Generatorpanelen använder repots gemensamma moduler,
@@ -39,7 +40,7 @@ i rätt GUI före merge. Använd inte dess index.html/app.js som GUI-referens.
 
 ## Nästa steg
 
-1. Verifiera publiceringen av den nya GUI-basen på GitHub Pages.
+1. Kontrollera publicerade GUI:t på GitHub Pages; deployen har lyckats.
 2. Fortsätt integrationsgranskningen mot GUI_CONTRACT.md: alla knappar, kort,
    sidopaneler, arbetsyta, zoom/panorering och sparande. Redovisa kvarstående fel.
 3. Integrera det nya karaktärsbladet och därefter portalens separata logik.
