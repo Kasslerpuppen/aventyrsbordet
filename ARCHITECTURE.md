@@ -1,3 +1,6 @@
+> GUI-basen ändrad 6 december 2026: se GUI_CONTRACT.md. UI-beskrivningen
+> nedan är historisk; motorernas kontrakt gäller fortsatt. Ingen äldre app-renderare finns kvar.
+
 # Arkitektur · webbversionen
 
 Funktionsbas för aktuell router: `bf358a491c97285ea9a7f9b5ed0a66661716780a`.

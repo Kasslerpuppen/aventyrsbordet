@@ -1,4 +1,10 @@
-# Äventyrsklubben
+# Äventyrsbordet
+
+Den enda aktuella GUI-basen är `dist/index.html` på main. Börja all utveckling
+med PROJECT_STATUS.md och [GUI-kontraktet](GUI_CONTRACT.md).
+Starta lokalt med `python3 -m http.server 8765 --directory dist`.
+GitHub Pages publicerar samma dist-katalog. Äldre app-renderaren är borttagen.
+
 
 Router 13 använder Expedition 12 för nya expeditioner. Kartans förbindelser visar registrerbara lokala handlingar och deras faktiska följder; gruppen väljer själv vilka rum den besöker. Äldre sparade expeditioner behåller sin utgåva.
 
