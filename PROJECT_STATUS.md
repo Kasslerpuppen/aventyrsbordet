@@ -7,8 +7,7 @@ Uppdaterad 6 december 2026.
 Användaren har uttryckligen beställt merge av nya GUI:t och borttagning av det
 gamla. GUI-grenen 29841bf innehöll ännu den gamla app-renderaren. Den har nu
 ersatts med GUI:t från aventyrsbordet-gui-arbetsyta-working-tree(1).html.
-PR #5:s historik är sammanfogad i main via e56f79a. Även gui-implementation
-pekar på denna GUI-bas. Pages-publicering 47656099202 lyckades för e56f79a.
+PR #5:s historik är sammanfogad i main via e56f79a. Den avslutade grenen gui-implementation är borttagen efter integration. Pages-publicering 47656099202 lyckades för e56f79a.
 Enda produktentrén är dist/index.html. Läs GUI_CONTRACT.md före UI-arbete.
 App.js är nu en liten entré. Originalets kort, färger, arbetsyta och
 tärningsbricka bevaras. Generatorpanelen använder repots gemensamma moduler,
@@ -47,3 +46,15 @@ i rätt GUI före merge. Använd inte dess index.html/app.js som GUI-referens.
 
 GitHub Pages publicerar dist/ från main via .github/workflows/pages.yml.
 Motorernas historiska kontrakt finns i ARCHITECTURE.md och DESIGN_RULES.md.
+
+## Grenstädning · 6 december 2026
+
+Fem avslutade PR-grenar borttagna: gui-implementation, scenario-place-business,
+scenario-only-generator, publish-static-app och integrate-place-npc-generators.
+PR #7 riktas nu mot main; portalgrenen är ännu inte uppdaterad mot main och
+har mergekonflikter. Ingen produktkod ändrades vid städningen.
+Kvar: main, feature/character-portal, codex/gui-browser-ci samt tre experiment:
+experiment/miljo-motstand, experiment/npc-generator och experiment/platsgenerator.
+Experimenten har egen historik och behålls tills deras innehåll bedömts.
+Den nya rollformulärsprototypen har ingen separat publicerad GitHub-gren i
+kontrollerad grenlista. Anta inte att dess arbete är sparat i portal- eller CI-grenen.
