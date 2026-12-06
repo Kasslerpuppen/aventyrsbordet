@@ -1,0 +1,13 @@
+{
+  "guiVersion": "1.0.0",
+  "bridgeVersion": "1.0.0",
+  "generatorAdapterVersion": "1.0.0",
+  "npcVersion": "0.11.0",
+  "scenarioTextVersion": 5,
+  "sha256": {
+    "names.js": "8fc779854b121402421c939cd316ad66bb9150866a30b665b8a3be49c87b7700",
+    "place-engine.js": "abbfa868587cc16336076699a1517e13a437e6ef145fd1ea69e961d35b68fae5",
+    "npc-generator/npc-generator.js": "d1b72b7cc36b6d54eb797d9efe9157ebd7cb48fdcb77471ed534380beb3858d6",
+    "scenario-generator.js": "1c6027a8a2c8a11512c0df4dd113c78e886dd2a952d3355392b08a3e6ae9d4e0"
+  }
+}
