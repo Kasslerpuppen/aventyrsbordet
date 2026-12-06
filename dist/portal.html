@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="sv">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="referrer" content="no-referrer">
+  <meta name="description" content="Din karaktär vid Äventyrsbordet. Spara lokalt och dela ändringar med spelledaren.">
+  <title>Spelarportal · Äventyrsbordet</title>
+  <link rel="icon" href="icon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="character.css">
+  <script type="module" src="portal.js"></script>
+</head>
+<body>
+  <a class="skip" href="#portal-main">Till karaktären</a>
+  <div class="portal-shell">
+    <header class="portal-header"><a class="portal-brand" href="portal.html">Äventyrsbordet<small>SPELARPORTAL</small></a><div class="actions"><button class="btn primary" data-portal="new">Ny karaktär</button><button class="btn ghost" data-portal="import">Importera karaktär</button></div></header>
+    <div class="local-copy-notice">Du arbetar med en <strong>lokal kopia på den här enheten</strong>. Spara dina ändringar här och skicka sedan tillbaka en länk eller JSON-fil till spelledaren. Ingen automatisk synkning sker.</div>
+    <div id="portal-message" class="save-failure" role="alert"></div>
+    <main id="portal-main" tabindex="-1"></main>
+    <p class="portal-local-help">Karaktärer sparas i den här webbläsaren. Rensad webbplatsdata eller privat läge kan ta bort dem. Behåll en JSON-kopia för att flytta eller säkerhetskopiera din karaktär.</p>
+    <details class="panel"><summary>Regelbas och arter</summary><p>D&amp;D 5e (2024), SRD 5.2.1. Alla nio arter finns som namnval. Egenskaper, härkomstval och spelvärden anges manuellt; bladet räknar inte fram en regelgiltig karaktär.</p><p>Drakfödd, dvärg, alv, gnom, goliat, halvling, människa, orch och tiefling.</p><p>This work includes material from the System Reference Document 5.2.1 (“SRD 5.2.1”) by Wizards of the Coast LLC, available at <a href="https://www.dndbeyond.com/srd" target="_blank" rel="noopener noreferrer">dndbeyond.com/srd</a>. The SRD 5.2.1 is licensed under the <a href="https://creativecommons.org/licenses/by/4.0/legalcode" target="_blank" rel="noopener noreferrer">Creative Commons Attribution 4.0 International License</a>. Artbenämningar har översatts för detta manuella blad.</p></details>
+  </div>
+  <div id="toast" role="status" aria-live="polite"></div>
+</body>
+</html>
