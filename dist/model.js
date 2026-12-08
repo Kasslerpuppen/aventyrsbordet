@@ -411,7 +411,7 @@ export function resolveText(text,adventure,state,draft=null){
   const find=id=>state.places?.find(place=>place.id===id)??draft?.places?.find(place=>place.id===id);
   const start=find((adventure.scenes.find(s=>s.kind==='entry')??adventure.scenes[0])?.placeId),end=find((adventure.scenes.find(s=>s.kind==='focus')??adventure.scenes.at(-1))?.placeId);
   const location={...environment,atmosphere:atmosphere[adventure.terrain]??atmosphere.Skog,endDetail:'Vid '+environment.end+' väntar någon på er.',...(start?{start:start.name,detail:start.description}:{}),...(end?{end:end.name,endDetail:end.description}:{})};
-  if(adventure.scenario)text=String(text??'').replace(/\[crisis\.wave\]/g,token=>adventure.scenario.fields.crisisWave??token)
+  if(adventure.scenario)text=String(text??'').replace(/\[crisis\.wave\]/g,token=>adventure.scenario.fields?.crisisWave??token)
     .replace(/\[([a-z]+)\]/g,(token,key)=>
     adventure.cast.some(slot=>slot.key===key)?personFor(state,adventure,key,draft)?.name??token:token)
     .replace(/\[site\.([a-z]+)\]/g,(token,key)=>{
@@ -863,7 +863,7 @@ export function validateState(raw){
   for(const c of raw.campaigns){if(typeof c.name!=='string'||typeof c.description!=='string'||typeof c.notes!=='string'||!Array.isArray(c.playerIds)||c.playerIds.some(id=>!pids.has(id))||!Array.isArray(c.encounters)||!c.combat||!Array.isArray(c.combat.entries)||!Number.isInteger(c.combat.round))fail();if(c.session&&(!Array.isArray(c.session.records)||!raw.adventures.some(a=>a.id===c.session.adventureId)))fail();for(const r of c.session?.records??[])if(!Array.isArray(r.npcIds)||r.npcIds.some(id=>!nids.has(id))||!Array.isArray(r.playerIds)||r.playerIds.some(id=>!pids.has(id)))fail();for(const e of c.combat.entries)if(typeof e.id!=='string'||typeof e.name!=='string'||!Number.isFinite(e.hp)||!Number.isFinite(e.maxHp)||!Number.isFinite(e.initiative))fail();}
   const validAdventure=(a,npcIds,allowedPlaces=placeIds)=>{
     if(!idOK(a.id)||typeof a.title!=='string'||!['hook','secret','stakes','reward','notes','status'].every(k=>typeof a[k]==='string')||!Array.isArray(a.cast)||!Array.isArray(a.scenes)||a.scenes.length<1)fail();
-    const roleKeys=a.scenario?.version===2&&Array.isArray(a.scenario.roles)?a.scenario.roles:
+    const roleKeys=a.scenario?a.cast.map(slot=>slot.key):
       [5,6,7,8,9,10,11,12].includes(a.situation?.contentVersion)?a.situation.actors.map(actor=>actor.key):['guide','witness','opponent'];
     if(a.cast.some(s=>!roleKeys.includes(s.key)||!npcIds.has(s.npcId)||!Array.isArray(s.tags)||typeof s.label!=='string')||new Set(a.cast.map(s=>s.key)).size!==roleKeys.length)fail();
     for(const s of a.scenes)if(!idOK(s.id)||!['title','read','text','clue','challenge','sessionNotes'].every(k=>typeof s[k]==='string')||!Array.isArray(s.npcSlots)||s.npcSlots.some(k=>!a.cast.some(slot=>slot.key===k))||(s.placeId&&!allowedPlaces.has(s.placeId))||(s.extraNpcIds&&(!Array.isArray(s.extraNpcIds)||s.extraNpcIds.some(id=>!nids.has(id))))||(s.notesSessionId!==undefined&&s.notesSessionId!==null&&!idOK(s.notesSessionId)))fail();
