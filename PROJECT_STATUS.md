@@ -74,8 +74,9 @@ den här integrationscommiten och innehåller de
 bakgrunds-, generator-, raderings- och kampanjöversiktsändringar som beskrivs
 ovan. `npm test`: 250/251 passerar; det kvarvarande testet använder de äldre
 format-/historie-ID:na `epic`/`bell` och fallerar redan i grenens bas. GUI-testet
-är ännu inte verifierat eftersom Playwright-Chromium saknas i körmiljön.
-Publiceringskontroll via GitHub Pages återstår efter merge.
+kunde inte köras lokalt eftersom Playwright-Chromium saknas i körmiljön. Den
+publicerade Pages-sidan verifierades efter merge; workflow #6 för merge-commit
+`d3a6bc6` avslutades med success. Publicerad sida: https://kasslerpuppen.github.io/aventyrsbordet/.
 
 ## Karaktärer och portal
 
@@ -89,10 +90,9 @@ i rätt GUI före merge. Använd inte dess index.html/app.js som GUI-referens.
 
 ## Nästa steg
 
-1. Verifiera Pages-publiceringen av den integrerade V19-grenen.
-2. Fortsätt integrationsgranskningen mot GUI_CONTRACT.md: alla knappar, kort,
+1. Fortsätt integrationsgranskningen mot GUI_CONTRACT.md: alla knappar, kort,
    sidopaneler, arbetsyta, zoom/panorering och sparande. Redovisa kvarstående fel.
-3. Integrera det nya karaktärsbladet och därefter portalens separata logik.
+2. Integrera det nya karaktärsbladet och därefter portalens separata logik.
 
 GitHub Pages publicerar dist/ från main via .github/workflows/pages.yml.
 Motorernas historiska kontrakt finns i ARCHITECTURE.md och DESIGN_RULES.md.
