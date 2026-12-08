@@ -1,42 +1,20 @@
-export function scenarioOverviewMarkup(a, {esc, text, play = false}) {
-  const snapshot = a.scenario;
-  return (play?'<p><strong>Uppdraget</strong> '+text(snapshot.fields.assignment)+'</p>':'')+
-    '<details class="situation-options"><summary>Förlopp om gruppen väntar</summary><dl>'+
-    snapshot.clock.map(step=>'<dt>'+text(step.trigger)+'</dt><dd>'+text(step.consequence)+'</dd>').join('')+
-    '</dl></details><p><strong>Vid avslut:</strong> '+text(a.reward)+'</p>'+
-    '<p class="meta">Frö: '+esc(snapshot.seed)+'</p>';
+export function scenarioOverviewMarkup(a,{esc,text,play=false}){
+  const p=a.scenario;if(!p)return '';
+  const title=text(p.grundhistoria.namn),opening=text(p['öppning']['läs högt']);
+  return `<section class="generated-adventure-overview"><h3>${title}</h3>${play?'<p><strong>Uppdraget</strong> '+text(p['öppning'].uppdrag)+'</p>':''}<blockquote>${opening}</blockquote><p><strong>Om rollpersonerna misslyckas:</strong> ${text(p.misslyckande)}</p><p><strong>Mål:</strong> ${text(p.slutmal.mal)}</p></section><p class="meta">Generator ${esc(p.generator.version)} · kontrakt ${esc(p.schema.version)} · ${esc(p.rike.namn)}</p>`;
 }
 
-export function scenarioSceneMarkup(a, scene, {text, btn, placeLink, play = false, active = false}) {
-  const {hearths,dogs}=a.scenario;
-  const towns=hearths&&(scene.key==='refuge'||play&&scene.key==='focus')
-    ? '<details class="situation-options"><summary>De sju härdorterna</summary><ul>'+hearths.map(row=>
-      '<li>'+placeLink(row.placeId)+'<p>'+text(row.brief)+'</p></li>').join('')+'</ul></details>' : '';
-  const pack=dogs?.site===scene.key
-    ? '<div class="situation-option"><h4>De vita hundarna</h4><p>'+dogs.count+' hundar. '+text(dogs.action)+'</p><p><strong>Passera utan strid</strong> '+text(dogs.avoid)+'</p></div>' : '';
-  const links = play ? a.scenes.filter(other=>other.id!==scene.id).map(other=>
-    btn('Visa '+text(other.title,true),'preview-scene',{id:other.id},'ghost small')).join('') : '';
-  const details = a.scenario.routes.map((route,index)=>{
-    if(!route.sites.includes(scene.key))return '';
-    const support=a.scenario.epicBrief?.heading===route.label
-      ? '<p>'+text(a.scenario.fields.expertRole)+' '+text(a.scenario.fields.briefAssignment)+'</p>' : '';
-    return '<article class="situation-option"><h4>'+text(route.label)+'</h4><p>'+
-      text(route.action)+'</p>'+support+'<dl>'+[['Möjligt utfall',route.success],['Pris eller följd',route.cost],['Vid bakslag',route.setback]]
-        .map(([label,value])=>'<dt>'+label+'</dt><dd>'+text(value)+'</dd>').join('')+'</dl>'+
-      (play&&active?btn('Notera spelat utfall','scene-outcome',{adventureId:a.id,sceneId:scene.id,scenarioRoute:index},'small ghost','edit'):'')+
-      '</article>';
-  }).join('');
-  return towns+pack+(details?'<details class="situation-options" open><summary>Handlingsvägar här</summary>'+details+'</details>':'')+
-    (links?'<div class="actions" aria-label="Visa annan spelplats">'+links+'</div>':'');
+export function scenarioSceneMarkup(a,scene,{text,btn,placeLink,play=false,active=false}){
+  const p=a.scenario,source=p?.scener?.find(item=>item.id===scene.id);
+  if(!source)return '';
+  const location=placeLink?placeLink(scene.placeId):text(source.plats.name);
+  const actions=play&&active?btn('Notera spelat utfall','scene-outcome',{adventureId:a.id,sceneId:scene.id},'small ghost','edit'):'';
+  return `<section class="generated-scene-support"><p><strong>Plats:</strong> ${location}</p><blockquote>${text(source['läs högt'])}</blockquote><p><strong>Situation:</strong> ${text(source.situation)}</p><p><strong>Rollpersonerna kan:</strong> ${text(source.handling)}</p><dl><dt>Framgång</dt><dd>${text(source.framgang)}</dd><dt>Bakslag</dt><dd>${text(source.misslyckande)}</dd></dl>${actions}</section>`;
 }
 
-export function scenarioBriefMarkup(a, {text}, controls='') {
-  const {epicBrief,paragraphs}=a.scenario;
-  const paragraph=value=>'<p>'+text(value)+'</p>';
-  const content=epicBrief
-    ? paragraphs.slice(0,2).map(paragraph).join('')+'<h3>'+text(epicBrief.heading)+'</h3>'+
-      paragraph(paragraphs.slice(2,4).join(' '))+paragraph(paragraphs[4])
-    : paragraphs.map(paragraph).join('');
-  return '<details class="situation-options" open><summary>Berättelseöverblick för DM</summary>'+
-    (epicBrief?.crisisLabel?'<h3>'+text(epicBrief.crisisLabel)+'</h3>':'')+controls+content+'</details>';
+export function scenarioBriefMarkup(a,{text},controls=''){
+  const p=a.scenario;if(!p)return '';
+  return '<details class="situation-options" open><summary>Äventyrsinnehåll för spelledaren</summary>'+controls+
+    '<h3>'+text(p.bakgrund.titel)+'</h3>'+p.bakgrund.delar.map(part=>'<p><strong>'+text(part.label)+':</strong> '+text(part.text)+'</p>').join('')+
+    '<p><strong>Orsak:</strong> '+text(p.bakgrund.fakta.orsak)+'</p><p><strong>Bevis:</strong> '+text(p.bakgrund.fakta.bevis)+'</p></details>';
 }
