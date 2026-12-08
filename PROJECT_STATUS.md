@@ -1,6 +1,6 @@
 # Projektstatus · Äventyrsbordet
 
-Uppdaterad 6 december 2026.
+Uppdaterad 8 december 2026.
 
 ## Beslut och gemensam bas
 
@@ -16,15 +16,22 @@ inte inbäddade base64-kopior. Ingen äldre app-renderare finns kvar i dist.
 ## Moduler och verifiering
 
 GUI, kampanjbrygga, generatorpanel och motoradapter är separata filer.
-NPC 0.11.0 och textmotor v5 används. Namn- och platsgeneratorerna har inga
-fastställda egna releasenummer; exakta SHA-256 finns i dist/gui-manifest.json.
+Grenen `codex/multiformat-v19-generator` ersätter äventyrstextmotorn v5 med
+Textgenerator multiformat V19: formaten ”Den bundna beskyddaren” och
+”Färder och upptäckter”. NPC-generator 0.11.0 och PlaceEngine 0.3 återanvänds.
+Innehåll, motor, vy, kampanjbrygga och versionsmärkt JSON-kontrakt ligger i
+separata filer. Den fristående NPC-generatorn ingår fortsatt som egen modul.
+Användaren har bekräftat att inga V5-sparade äventyr finns; ingen migrering
+behövs. Äldre V5-innehåll och den fristående V15-reserven tas bort i grenen.
+Projektlogotypen används som bild i GUI:ts sidhuvud.
 
-262/262 Node-tester passerar. De tre testerna för den borttagna renderaren
+På main passerade tidigare 262/262 Node-tester. De tre testerna för den borttagna renderaren
 ersattes av GUI-kontrakttester och ett riktigt Chromium-prov.
 Chromium: tre generatorer, tillägg av äventyr, omladdning/lokal lagring och
 originalets tärningsbricka passerar utan sidfel. Skrivbordets skärmbild granskad.
 Samtliga andra GUI-interaktioner, mobil/Safari och gammal lagringsmigrering
-är inte verifierade. GUI-basen innehåller fortfarande originalets skissinnehåll
+är inte verifierade. V19/multiformat-ändringarna har inte testkörts.
+GUI-basen innehåller fortfarande originalets skissinnehåll
 och vissa platshållarinteraktioner; detta är inte en färdig produktrelease.
 
 ## Karaktärer och portal
@@ -39,7 +46,7 @@ i rätt GUI före merge. Använd inte dess index.html/app.js som GUI-referens.
 
 ## Nästa steg
 
-1. Kontrollera publicerade GUI:t på GitHub Pages; deployen har lyckats.
+1. Granska och verifiera grenen `codex/multiformat-v19-generator` före merge.
 2. Fortsätt integrationsgranskningen mot GUI_CONTRACT.md: alla knappar, kort,
    sidopaneler, arbetsyta, zoom/panorering och sparande. Redovisa kvarstående fel.
 3. Integrera det nya karaktärsbladet och därefter portalens separata logik.
