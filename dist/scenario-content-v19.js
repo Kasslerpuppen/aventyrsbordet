@@ -173,7 +173,7 @@ export const templates ={
   blue:[d=>`${d.crisis} ${d.consequence}`,d=>`${d.consequence} ${d.crisis}`,d=>`Hotet märks först i det som håller på att gå förlorat: ${d.consequence} ${d.crisis}`],
   red:[d=>`${d.cause} ${d.proof} ${d.price}`,d=>`${d.proof} Det visar att ${d.cause.charAt(0).toLowerCase()+d.cause.slice(1)} ${d.price}`,d=>`${d.price} ${d.cause} ${d.proof}`],
   green:[d=>`${d.method} ${d.limit}`,d=>`${d.limit} ${d.method}`,d=>`Det finns en möjlig väg framåt: ${d.method} Men ${d.limit.charAt(0).toLowerCase()+d.limit.slice(1)}`],
-  amber:[d=>`${d.expert} ${d.skill} ${d.assignment}`,d=>`${d.assignment} ${d.expert} ${d.skill}`,d=>`${d.expert} behövs här: ${d.skill} ${d.assignment}`],
+  amber:[d=>`${d.expert}. ${d.skill} ${d.assignment}`,d=>`${d.assignment} ${d.expert}. ${d.skill}`,d=>`${d.expert} behövs här: ${d.skill} ${d.assignment}`],
   violet:[d=>`${d.enemy} ${d.refuge}`,d=>`${d.refuge} ${d.enemy}`,d=>`${d.enemy} Rollpersonerna kan söka skydd: ${d.refuge}`]
 };
 export const heldThreats =["den iskalla underströmmen","hungerroten","den döda hären","den spegelvända staden","stormjätten"];

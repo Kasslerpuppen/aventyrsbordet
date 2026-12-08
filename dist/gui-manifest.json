@@ -1,6 +1,6 @@
 {
-  "guiVersion": "1.0.0",
-  "bridgeVersion": "1.0.0",
+  "guiVersion": "1.1.0",
+  "bridgeVersion": "1.1.0",
   "generatorAdapterVersion": "1.0.0",
   "npcVersion": "0.11.0",
   "scenarioTextVersion": 19,
@@ -8,9 +8,11 @@
     "names.js": "8fc779854b121402421c939cd316ad66bb9150866a30b665b8a3be49c87b7700",
     "place-engine.js": "abbfa868587cc16336076699a1517e13a437e6ef145fd1ea69e961d35b68fae5",
     "npc-generator/npc-generator.js": "d1b72b7cc36b6d54eb797d9efe9157ebd7cb48fdcb77471ed534380beb3858d6",
-    "scenario-generator.js": "4f2c46f52fb9c00f3a7d0d88ad8b41e16484141ef1f45938b8921338601cd067",
-    "scenario-content-v19.js": "fd624c982eebfac1bd1d5fe55523e4332b3e5fe6929d1768afaec7b9cb1d6f96",
+    "scenario-generator.js": "c2c94849e8deebf2d6645993afaa8800d273bc134314e57be125f6702c5e49bc",
+    "scenario-content-v19.js": "75daad8fcc14dd2af4b6f53bc26096a7d0958c483a575b26ce56c7670c2c1693",
     "scenario-journey-content.js": "cb05e26a8acd9df0eec3497b20012848273a2bc88e17bb8a622e82d6e687fffc",
-    "adventure-payload-schema-1.0.0.json": "20803b8001bc1029851a0bc9fcc06b7eb893fd11f99280ae79174f51dfed40d9"
+    "adventure-payload-schema-1.0.0.json": "20803b8001bc1029851a0bc9fcc06b7eb893fd11f99280ae79174f51dfed40d9",
+    "generator-ui.js": "4f5e12b1daeea4a39d6e330658907fd5823e5d459fb81f67f7d96fbe726c6959",
+    "scenario-view.js": "5d912a9a9c886ace8688b6bbb61f8192d525edaadedf9f244ae1c5fa32d8b7ff"
   }
 }

@@ -3,7 +3,7 @@ import {stories,adventures,realms,realmVariants,templates,heldThreats,seedReadAl
 import {journeyOptions,journeyRealms,journeyNpcs,journeySideScenes,journeyTemplates,journeyParts,journeySceneTemplates,journeyAdventureParts} from './scenario-journey-content.js';
 
 export const scenarioFormats=Object.freeze({
-  protector:{label:'Den bundna beskyddaren · V19'},
+  protector:{label:'Den bundna beskyddaren'},
   journey:{label:'Färder och upptäckter'}
 });
 export const scenarioRealms=Object.freeze(Object.fromEntries(Object.entries(realms).map(([id,realm])=>[id,{label:realm.name,ancestry:realmSettings[id].ancestry}])));
@@ -78,8 +78,10 @@ function finishAdventure({payload,npcs,places,sceneKeys,makeId,timestamp,format,
   return {adventure,npcs,places};
 }
 function protectorPayload(options,deps){
-  const {makeId,timestamp,makePerson,makePlace}=deps,realmId=options.realm==='Slumpa'||!realms[options.realm]?'human':options.realm;
-  const format='protector',mode=normalizedMode(options.length),seed=String(options.seed?.trim()||makeId()),choose=newChooser(seed);
+  const {makeId,timestamp,makePerson,makePlace}=deps;
+  const format='protector',mode=normalizedMode(options.length),seed=String(options.seed?.trim()||makeId()),realmIds=Object.keys(realms);
+  const realmId=options.realm==='Slumpa'||!realms[options.realm]?realmIds[Math.floor(seededRandom(`${seed}|realm`)()*realmIds.length)]:options.realm;
+  const choose=newChooser(seed);
   const storyIndex=options.story&&options.story!=='Slumpa'?scenarioStories.findIndex(s=>s.id===options.story):Math.floor(seededRandom(seed+'|story')()*stories.length);
   if(storyIndex<0)throw Error('Grundhistorien hör inte till formatet.');
   const story=stories[storyIndex],sourceAdventure=adventures[storyIndex],realm=realms[realmId],config=realmSettings[realmId],variant=realmVariants[realmId][storyIndex];
@@ -106,12 +108,14 @@ function protectorPayload(options,deps){
     misslyckande:replace(facts.horizon),scener:scenePayload,presentation:{openingLong,sceneLong},
     slutmal:{mal:replace(sourceAdventure.goal),beloning:replace(sourceAdventure.reward),fortsattning:replace(sourceAdventure.continuation)}};
   const npc={...expert,goal:person.mal,secret:person.hemlighet,pressure:person.underPress};
-  const result=finishAdventure({payload,npcs:[npc],places,sceneKeys:sourceAdventure.scenes.map((_,i)=>`scene-${i+1}`),makeId,timestamp,format,seed,seedExplicit:Boolean(options.seed?.trim()),terrain:realm.name});
+  const result=finishAdventure({payload,npcs:[npc],places,sceneKeys:sourceAdventure.scenes.map((_,i)=>`scene-${i+1}`),makeId,timestamp,format,seed,seedExplicit:options.seedExplicit??Boolean(options.seed?.trim()),terrain:realm.name});
   return result;
 }
 function journeyPayload(options,deps){
-  const {makeId,timestamp,makePerson,makePlace}=deps,realmId=options.realm==='Slumpa'||!journeyRealms[options.realm]?'heartlands':options.realm;
-  const format='journey',mode=normalizedMode(options.length),seed=String(options.seed?.trim()||makeId()),choose=newChooser(seed),realm=journeyRealms[realmId];
+  const {makeId,timestamp,makePerson,makePlace}=deps;
+  const format='journey',mode=normalizedMode(options.length),seed=String(options.seed?.trim()||makeId()),realmIds=Object.keys(journeyRealms);
+  const realmId=options.realm==='Slumpa'||!journeyRealms[options.realm]?realmIds[Math.floor(seededRandom(`${seed}|realm`)()*realmIds.length)]:options.realm;
+  const choose=newChooser(seed),realm=journeyRealms[realmId];
   const lure=choose(journeyOptions.lure),route=choose(journeyOptions.route),discovery=choose(journeyOptions.discovery),sourceNpc=choose(journeyNpcs),extra=choose(journeySideScenes);
   const role=sourceNpc.role,expert=buildPerson({seed,realmId,role,goal:sourceNpc.situation,makePerson,key:'guide',secrets:[sourceNpc.failure],nameStyle:realmSettings[realmId].nameStyle});
   const person=personRecord(expert,'guide',role,sourceNpc.situation,sourceNpc.failure,sourceNpc.action),nameBindings={name:expert.name,role};
@@ -120,8 +124,12 @@ function journeyPayload(options,deps){
     routeBackground:route.background,routeEcho:route.echo,routeCondition:route.condition,routePrice:route.price,routeChoice:route.choice,
     discoveryBackground:discovery.background,discoveryEcho:discovery.echo,discoverySign:discovery.sign,discoveryReveal:discovery.reveal,discoveryDecision:discovery.decision,discoveryCost:discovery.cost};
   const chooseMode=(key)=>mode==='mixed'?(seededRandom(`${seed}|mixed|${key}`)()>.5?'long':'short'):mode;
+  const usedMotifs=new Set();
   const background=journeyParts.map((part,index)=>{
-    const textChoices=journeyTemplates[part][chooseMode(part)],text=choose(textChoices);
+    const textChoices=journeyTemplates[part][chooseMode(part)];
+    const nonRepeating=textChoices.filter(template=>[...template.matchAll(/\{(lureEcho|routeEcho|discoveryEcho)\}/g)].every(match=>!usedMotifs.has(match[1])));
+    const text=choose(nonRepeating.length?nonRepeating:textChoices);
+    for(const match of text.matchAll(/\{(lureEcho|routeEcho|discoveryEcho)\}/g))usedMotifs.add(match[1]);
     return {id:part==='lure'?'kris':part==='route'?'utvag':'upptackt',label:part==='lure'?'Lockelse och mål':part==='route'?'Väg och villkor':'Upptäckt och beslut',text:fill(text,values)};
   });
   const rawScenes=[
@@ -147,12 +155,17 @@ function journeyPayload(options,deps){
     misslyckande:lure.horizon,scener:scenePayload,presentation:{openingLong:mode!=='short',sceneLong:scenePayload.map(s=>mode!=='short')},
     slutmal:{mal:lure.goal,beloning:discovery.reveal,fortsattning:discovery.cost}};
   const npc={...expert,goal:person.mal,secret:person.hemlighet,pressure:person.underPress};
-  return finishAdventure({payload,npcs:[npc],places,sceneKeys:rawScenes.map(s=>s.key),makeId,timestamp,format,seed,seedExplicit:Boolean(options.seed?.trim()),terrain:realm.name});
+  return finishAdventure({payload,npcs:[npc],places,sceneKeys:rawScenes.map(s=>s.key),makeId,timestamp,format,seed,seedExplicit:options.seedExplicit??Boolean(options.seed?.trim()),terrain:realm.name});
 }
 export function buildScenario(options={},deps={}){
-  const format=Object.hasOwn(scenarioFormats,options.format)?options.format:'protector';
   if(!['makeId','timestamp','makePerson','makePlace'].every(key=>typeof deps[key]==='function'))throw Error('Generatorns person- och platsmoduler saknas.');
-  return format==='journey'?journeyPayload(options,deps):protectorPayload(options,deps);
+  const seedWasExplicit=Boolean(options.seed?.trim()),seed=String(options.seed?.trim()||deps.makeId());
+  const validFormat=Object.hasOwn(scenarioFormats,options.format)?options.format:'protector';
+  const format=options.format==='Slumpa'
+    ?(options.story&&options.story!=='Slumpa'?'protector':Object.keys(scenarioFormats)[Math.floor(seededRandom(`${seed}|format`)()*Object.keys(scenarioFormats).length)])
+    :validFormat;
+  const resolvedOptions={...options,seed,seedExplicit:seedWasExplicit};
+  return format==='journey'?journeyPayload(resolvedOptions,deps):protectorPayload(resolvedOptions,deps);
 }
 
 export function validScenario(adventure,allowedPlaces=new Set()){

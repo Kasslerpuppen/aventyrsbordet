@@ -1,4 +1,4 @@
-// AdventureDeskGUI 1.0.0 — canonical GUI, from working-tree source.
+// AdventureDeskGUI 1.1.0 — canonical GUI, from working-tree source.
 
 const inspect=document.querySelector('#inspect'),toast=document.querySelector('#toast');let activeCard='place';const details={npc:['Person','Noro den långväga','NPC · Budbärare','Ett kompakt kort visar bild, roll och ett par spelbara ledtrådar. Tryck för hela personkortet, relationer och egna noteringar.'],place:['Plats','Stengården','Plats · Vadställe','Platskortet visar miljö och vad gruppen kan upptäcka eller göra här. Kampanjkartan och scenen är länkade som separata kort.'],scene:['Scen','Portarna sjunger','Scen · Aktiv','Scenkortet samlar spelledarens stöd: vad som händer, uppläsning, val och möjliga följder. Förberedelser ändrar inte kampanjens spelade tillstånd.'],map:['Karta','Flodvägen','Karta · Kampanjöversikt','Kartkort kan placeras bredvid personer, platser och scener. Markörer visar bara kampanjens platser och kopplingar.'],photo:['Bild','Stengården','Bild · Stämning','Bilder kan användas som handouts eller privata SL-referenser. Källa, bildtext och synlighet finns i detaljpanelen.'],note:['Anteckning','Fråga om lyktorna','Anteckning · Privat för SL','Egna lappar får finnas löst på skrivbordet eller fästas vid en scen eller person.'],battle:['Stridskarta','Kajen','Strid · 2 mot 2','Stridskartan öppnas i ett eget fokuserat läge med rutnät, terräng, markörer, initiativ och tärningar.']};
 function showToast(msg){toast.textContent=msg;toast.classList.add('show');clearTimeout(window.tt);window.tt=setTimeout(()=>toast.classList.remove('show'),2100)}
@@ -250,7 +250,7 @@ let campaigns=[sample];
 const storageKey='avbord-ui-campaigns-v2';
 try {
   const saved=JSON.parse(localStorage.getItem(storageKey));
-  if(Array.isArray(saved) && saved.some(c=>c.id==='existing')) campaigns=saved;
+  if(Array.isArray(saved)) campaigns=saved;
   else {
     const old=JSON.parse(localStorage.getItem('avbord-ui-demo-campaign'));
     if(old?.name) campaigns.push({...old,id:newId(),items:(old.items||[]).map(item=>({...item,id:newId(),parent:null}))});
@@ -262,20 +262,48 @@ function button(label,action,style='secondary'){
   const b=document.createElement('button');b.type='button';b.className=style;b.textContent=label;b.onclick=action;return b;
 }
 function campaignTiles(){
-  const list=el('campaign-list');list.querySelectorAll('.created-campaign').forEach(tile=>tile.remove());
-  for(const c of campaigns.filter(c=>c.id!=='existing')){
+  const list=el('campaign-list'),createTile=list.querySelector('.new-campaign-tile');
+  list.querySelectorAll('.campaign-tile,.campaign-empty').forEach(tile=>tile.remove());
+  if(!campaigns.length){const empty=document.createElement('p');empty.className='campaign-empty';empty.textContent='Inga kampanjer ännu. Skapa en ny för att börja.';list.insertBefore(empty,createTile)}
+  for(const c of campaigns){
     const tile=document.createElement('article');tile.className='campaign-tile created-campaign';
-    tile.innerHTML='<div class="tile-art river-art"><span>EGEN KAMPANJ</span></div><div class="tile-content"><h2></h2><p></p><div class="tile-footer"></div></div>';
+    tile.innerHTML='<div class="tile-art river-art"><span></span></div><div class="tile-content"><h2></h2><p></p><div class="tile-footer"></div></div>';
+    tile.querySelector('.tile-art span').textContent=c.id==='existing'?'EXEMPELKAMPANJ':'EGEN KAMPANJ';
     tile.querySelector('h2').textContent=c.name;tile.querySelector('p').textContent=c.description;
     tile.querySelector('.tile-footer').append(button('Öppna kampanj',()=>openCampaign(c.id)));
-    list.insertBefore(tile,list.lastElementChild);
+    list.insertBefore(tile,createTile);
   }
 }
-function selected(){return campaignDraft.items.find(i=>i.id===campaignDraft.selected)}
+function deleteCampaign(id){
+  const campaign=campaigns.find(c=>c.id===id);if(!campaign)return;
+  if(!confirm(`Radera kampanjen ”${campaign.name}” och allt innehåll i den? Det går inte att ångra.`))return;
+  campaigns=campaigns.filter(c=>c.id!==id);saveCampaign();
+  if(campaignDraft?.id===id){campaignDraft=campaigns[0]||null;editorOrigin=null;playingScene=null;try{if(localStorage.getItem('avbord-last-desk-campaign')===id)localStorage.removeItem('avbord-last-desk-campaign')}catch{}}
+  campaignTiles();showPage('campaigns');
+}
+function appendCampaignDelete(panel){
+  const footer=document.createElement('div');footer.className='campaign-delete';
+  footer.append(button('Radera kampanj',()=>deleteCampaign(campaignDraft.id),'danger'));panel.append(footer);
+}
+function deleteItem(id){
+  const item=campaignDraft?.items.find(i=>i.id===id);if(!item||!['Akt','Äventyr','Scen'].includes(item.type))return;
+  const removed=new Set([id]);let changed=true;
+  while(changed){changed=false;for(const entry of campaignDraft.items){if((entry.parent&&removed.has(entry.parent)||entry.type==='Äventyrsbakgrund'&&(removed.has(entry.adventureId)||removed.has(entry.openingSceneId)))&&!removed.has(entry.id)){removed.add(entry.id);changed=true}}}
+  const count=removed.size,description=count>1?` och ${count-1} underliggande ${count===2?'del':'delar'}`:'';
+  if(!confirm(`Radera ${item.type.toLowerCase()}en ”${item.name}”${description}? Det går inte att ångra.`))return;
+  campaignDraft.items=campaignDraft.items.filter(entry=>!removed.has(entry.id));
+  for(const entry of campaignDraft.items){if(entry.scene?.links)entry.scene.links=entry.scene.links.filter(link=>!removed.has(link))}
+  for(const state of Object.values(campaignDraft.layouts||{}))for(const key of ['hidden','extra'])if(Array.isArray(state[key]))state[key]=state[key].filter(entry=>!removed.has(entry));
+  for(const state of Object.values(campaignDraft.layouts||{}))for(const key of ['positions','folds'])if(state[key])for(const entry of removed)delete state[key][entry];
+  if(removed.has(deskId)){deskId='root';try{localStorage.removeItem('avbord-last-desk-campaign')}catch{}}
+  if(editorOrigin&&removed.has(editorOrigin.desk))editorOrigin=null;
+  playingScene=null;campaignDraft.selected=null;saveCampaign();renderEditor();
+}
+function selected(){return campaignDraft?.items.find(i=>i.id===campaignDraft.selected)}
 function selectItem(id){campaignDraft.selected=id;saveCampaign();renderEditor();if(currentPage==='campaign')rememberNav()}
 function openCampaign(id,itemId=null,origin=null){
   editorOrigin=origin;
-  campaignDraft=campaigns.find(c=>c.id===id)||campaigns[0];
+  campaignDraft=campaigns.find(c=>c.id===id)||campaigns[0];if(!campaignDraft)return;
   campaignDraft.selected=itemId;
   el('campaign-heading').textContent=campaignDraft.name;el('campaign-description').textContent=campaignDraft.description;
   renderEditor();showPage('campaign');
@@ -370,6 +398,9 @@ function detailText(host,label,value){
 }
 function cardDetail(host,entry){
   host.append(badgeRow(entry));
+  if(entry.type==='Äventyrsbakgrund'){
+    for(const [index,paragraph] of backgroundParagraphs(entry).entries())detailText(host,index===0?'Äventyrsöversikt':'Bakgrund',paragraph);
+  }
   if(entry.type==='Person'){
     host.append(portraitBox(entry));
     for(const [,fields] of npcGroups)for(const [key,label] of fields){
@@ -606,6 +637,7 @@ function renderScene(panel,item,parent){
   const actions=document.createElement('div');actions.className='scene-links';body.append(actions);
   actions.append(button(playing?'Till förberedelser':'Spela scen',()=>setSceneMode(!playing),'primary'),button('Öppna skrivbordet',()=>visitDesk(item.id)));
   if(!playing && parent?.type==='Äventyr')actions.append(button('＋ Nästa scen',()=>requestItem('Scen')));
+  if(!playing)actions.append(button('Radera scen',()=>deleteItem(item.id),'danger'));
 }
 function openDeskScene(){
   const scene=deskItem();if(scene)editFromDesk(scene)
@@ -619,14 +651,15 @@ function renderEditor(){
     panel.append(button('← Tillbaka till skrivbordet · '+(origin?.name||campaignDraft.name),()=>visitDesk(editorOrigin.desk),'text-back'));
   }
   function branch(parent,depth){
-    for(const child of campaignDraft.items.filter(i=>i.parent===parent)){tree.append(rowFor(child,depth));branch(child.id,depth+1)}
+    for(const child of campaignDraft.items.filter(i=>i.parent===parent&&i.type!=='Äventyrsbakgrund')){tree.append(rowFor(child,depth));branch(child.id,depth+1)}
   }
   if(item?.type==='Scen')sceneData(item);
   branch(null,0);
   if(!item){
-    panel.innerHTML=campaignDraft.items.length?'<h2>Kampanjöversikt</h2>':'<h2>Vad börjar kampanjen med?</h2>';
+    panel.innerHTML=campaignDraft.items.some(i=>i.type!=='Äventyrsbakgrund')?'<h2>Kampanjöversikt</h2>':'<h2>Vad börjar kampanjen med?</h2>';
     panel.append(button('Öppna kampanjens skrivbord',()=>visitDesk('root'),'primary'));
     panel.append(button(campaignDraft.items.some(i=>i.type==='Äventyr')?'＋ Lägg till äventyr':'＋ Skapa första äventyret',()=>requestItem('Äventyr')),button('Lägg till akt',()=>requestItem('Akt')));
+    appendCampaignDelete(panel);
     return;
   }
   const parent=campaignDraft.items.find(i=>i.id===item.parent);
@@ -649,12 +682,13 @@ function renderEditor(){
   rename.title='Byt namn';title.append(rename);panel.append(title);
   if(item.type==='Person'){
     const profile=document.createElement('div');profile.className='npc-profile';
-    npcFields(profile,item,saveCampaign);panel.append(profile);return;
+    npcFields(profile,item,saveCampaign);panel.append(profile);appendCampaignDelete(panel);return;
   }
-  if(item.type==='Scen'){renderScene(panel,item,parent);return}
+  if(item.type==='Scen'){renderScene(panel,item,parent);appendCampaignDelete(panel);return}
   const actions=document.createElement('div');actions.className='editor-actions';panel.append(actions);
   if(item.type==='Äventyr')actions.append(button('＋ Lägg till scen',()=>requestItem('Scen'),'primary'));
   if(item.type==='Akt')actions.append(button('＋ Lägg till äventyr',()=>requestItem('Äventyr'),'primary'));
+  if(['Akt','Äventyr'].includes(item.type))actions.append(button('Radera '+item.type.toLowerCase(),()=>deleteItem(item.id),'danger'));
 
   const note=document.createElement('textarea');note.placeholder='Lägg till en anteckning…';note.setAttribute('aria-label','Anteckning');note.value=item.note||'';
   note.oninput=()=>{item.note=note.value;saveCampaign()};panel.append(note);
@@ -664,10 +698,10 @@ function renderEditor(){
     children.forEach(i=>panel.append(rowFor(i)));
   }
   if(['Akt','Äventyr'].includes(item.type))panel.append(button('Öppna skrivbordet',()=>visitDesk(item.id)));
+  appendCampaignDelete(panel);
 
 }
 campaignTiles();
-document.querySelector('[data-open-campaign="existing"]').onclick=()=>openCampaign('existing');
 bindLocalEditor('new-campaign-form', 'campaign-name', form => {
   campaignDraft = {
     name: form.querySelector('#campaign-name').value.trim(),
@@ -745,10 +779,14 @@ function material(){
     ids=[owner.id,...data.links,...data.media.map(key=>'media-'+key)];
     if(owner.id==='port')ids.push('demo-note','media-karta','media-strid');
   }else if(owner?.type==='Äventyr')ids=all.filter(i=>i.parent===owner.id&&i.type==='Scen').map(i=>i.id);
-  else ids=all.filter(i=>i.type==='Äventyr'&&(!owner||i.parent===owner.id)).map(i=>i.id);
+  else{
+    const adventures=all.filter(i=>i.type==='Äventyr'&&(!owner||i.parent===owner.id));
+    ids=adventures.flatMap(adventure=>[adventure.id,...(!owner?[all.find(i=>i.type==='Äventyrsbakgrund'&&i.adventureId===adventure.id)?.id].filter(Boolean):[])]);
+  }
   return [...new Set([...ids,...layout().extra])].map(id=>catalog().find(i=>i.id===id)).filter(Boolean);
 }
 function visitDesk(id){
+  if(!campaignDraft){showPage('campaigns');return}
   const item=campaignDraft.items.find(i=>i.id===id);
   deskId=item&&['Akt','Äventyr','Scen'].includes(item.type)?id:'root';
   try{localStorage.setItem('avbord-last-desk-campaign',campaignDraft.id)}catch{}
@@ -759,6 +797,7 @@ function editFromDesk(entry){
   openCampaign(campaignDraft.id,entry.id,{campaign:campaignDraft.id,desk:deskId});
 }
 function deskFromContext(){
+  if(!campaignDraft){showPage('campaigns');return}
   if(currentPage==='campaign'){
     const item=selected();
     visitDesk(item && ['Akt','Äventyr','Scen'].includes(item.type)?item.id:item?(editorOrigin?.desk||campaignDraft.lastDesk||'root'):'root');
@@ -820,7 +859,13 @@ function openPocket(type){
   }
   if(!pocket.open)pocket.showModal();
 }
+function backgroundParagraphs(entry){
+  const parts=entry.background?.parts??[];
+  const groups=entry.background?.format==='protector'?[[0],[1],[2,3],[4]]:parts.map((_,index)=>[index]);
+  return groups.map(group=>group.map(index=>parts[index]?.text).filter(Boolean).join(' ')).filter(Boolean);
+}
 function deskSummary(entry){
+  if(entry.type==='Äventyrsbakgrund')return backgroundParagraphs(entry)[0]||'';
   if(entry.type!=='Person'){
     if(entry.note || entry.scene?.opening)return entry.scene?.opening||entry.note;
     if(entry.id==='demo-place')return document.querySelector('#card-place p').textContent;
@@ -841,7 +886,7 @@ function showDeskDetail(entry){
   deskPanel.dataset.item=entry.id;deskPanel.replaceChildren();deskPanel.classList.add('open');
   const header=document.createElement('div');header.className='inspect-head';
   header.append(entry.type,button('×',()=>deskPanel.classList.remove('open'),'close'));
-  const name=document.createElement('h2');name.textContent=entry.name;
+  const name=document.createElement('h2');name.textContent=entry.type==='Äventyrsbakgrund'?entry.background?.title||entry.name:entry.name;
   const copy=document.createElement('p');copy.textContent=deskSummary(entry);
   const parent=campaignDraft.items.find(i=>i.id===entry.parent);
   if(parent)header.firstChild.textContent=entry.type+' · '+parent.name;
@@ -849,17 +894,22 @@ function showDeskDetail(entry){
   if(entry.id!==deskId && ['Äventyr','Scen','Akt'].includes(entry.type)){
     deskPanel.append(button('Öppna '+entry.type.toLowerCase(),()=>visitDesk(entry.id),'primary'));
   }
-  if(campaignDraft.items.includes(entry))deskPanel.append(button('Redigera '+entry.type.toLowerCase(),()=>editFromDesk(entry)));
-  deskPanel.append(button('Lägg undan',()=>stow(entry)));
+  if(entry.type==='Äventyrsbakgrund'){
+    const opening=campaignDraft.items.find(i=>i.id===entry.openingSceneId);
+    if(opening)deskPanel.append(button('Öppna öppningsscen',()=>visitDesk(opening.id),'primary'));
+  }
+  if(campaignDraft.items.includes(entry)&&entry.type!=='Äventyrsbakgrund')deskPanel.append(button('Redigera '+entry.type.toLowerCase(),()=>editFromDesk(entry)));
+  if(entry.type!=='Äventyrsbakgrund')deskPanel.append(button('Lägg undan',()=>stow(entry)));
 }
 function customPin(entry,index){
   const p=document.createElement('div');p.className='desk-pin';p.dataset.entry=entry.id;p.dataset.kind=entry.type;p.dataset.slot=index;p.id='desk-entry-'+entry.id;
+  if(entry.type==='Äventyrsbakgrund')p.classList.add('adventure-background-card');
   const group=campaignDraft.items.find(i=>i.id===entry.parent);
-  const label=document.createElement('small');label.textContent=[entry.type,group?.name].filter(Boolean).join(' · ');
-  const pick=button(entry.name,()=>entry.view?entry.view():showDeskDetail(entry),'desk-pick');
+  const label=document.createElement('small');label.textContent=entry.type==='Äventyrsbakgrund'?['Äventyrsbakgrund',entry.background?.realm].filter(Boolean).join(' · '):[entry.type,group?.name].filter(Boolean).join(' · ');
+  const pick=button(entry.type==='Äventyrsbakgrund'?entry.background?.title||entry.name:entry.name,()=>entry.view?entry.view():showDeskDetail(entry),'desk-pick');
   const summary=document.createElement('p');summary.textContent=(deskSummary(entry)).slice(0,125);
   const fold=button(layout().folds[entry.id]?'▾':'▴',()=>{layout().folds[entry.id]=!layout().folds[entry.id];saveCampaign();drawDesk()},'desk-fold');
-  fold.classList.add('fold-toggle');fold.title=layout().folds[entry.id]?'Fäll ut kortet':'Fäll ihop kortet';fold.setAttribute('aria-label',fold.title);fold.setAttribute('aria-expanded',String(!layout().folds[entry.id]));const put=button('×',()=>stow(entry),'desk-fold desk-close');put.title='Stäng kortet på skrivbordet';put.setAttribute('aria-label','Lägg undan '+entry.name);
+  fold.classList.add('fold-toggle');fold.title=layout().folds[entry.id]?'Fäll ut kortet':'Fäll ihop kortet';fold.setAttribute('aria-label',fold.title);fold.setAttribute('aria-expanded',String(!layout().folds[entry.id]));const put=button('×',()=>stow(entry),'desk-fold desk-close');put.title='Stäng kortet på skrivbordet';put.setAttribute('aria-label','Lägg undan '+entry.name);if(entry.type==='Äventyrsbakgrund')put.hidden=true;
   const head=document.createElement('div');head.className='desk-header';
   if(['Akt','Äventyr'].includes(entry.type))p.classList.add('desk-folder');
   if(layout().folds[entry.id]){
@@ -884,17 +934,26 @@ function customPin(entry,index){
   }
   if(!layout().folds[entry.id]){
     if(entry.type==='Person')p.insertBefore(portraitBox(entry),pick);
-    if(summary.textContent)p.append(summary);
+    if(summary.textContent&&entry.type!=='Äventyrsbakgrund')p.append(summary);
     if(entry.type==='Scen'&&entry.scene?.stakes){
       const stakes=document.createElement('p');stakes.className='desk-stakes';stakes.textContent=entry.scene.stakes;p.append(stakes);
     }
     p.append(badgeRow(entry));
+    if(entry.type==='Äventyrsbakgrund'){
+      const paragraphs=backgroundParagraphs(entry),lead=document.createElement('p');lead.className='background-lead';lead.textContent=paragraphs.shift()||'';
+      const top=document.createElement('div');top.className='background-top';top.append(pick,lead);
+      const content=document.createElement('div');content.className='background-columns';
+      for(const text of paragraphs){const column=document.createElement('p');column.textContent=text;content.append(column)}
+      const opening=campaignDraft.items.find(i=>i.id===entry.openingSceneId);
+      p.append(top,content);
+      if(opening){const open=button('Öppna öppningsscen',()=>visitDesk(opening.id),'primary');open.classList.add('background-open');p.append(open)}
+    }
   }
   const pos=layout().positions[entry.id]||[30+(index%3)*255,140+Math.floor(index/3)*165];
   Object.assign(p.style,{left:pos[0]+'px',top:pos[1]+'px'});
   let drag=null,moved=false;
   p.onpointerdown=e=>{
-    if(e.button!==0||pinchState||e.target.closest('.desk-fold'))return;
+    if(e.button!==0||pinchState||e.target.closest('button'))return;
     p.style.zIndex=String(++deskStack);moved=false;drag=[e.clientX,e.clientY,p.offsetLeft,p.offsetTop];
   };
   p.onpointermove=e=>{
@@ -962,13 +1021,19 @@ function drawDesk(){
       line.dataset.from=owner.id;line.dataset.to=card.id;svg.append(line);
     }
   }
+  if(owner?.type==='Äventyr'){
+    const opening=cards.find(card=>card.type==='Scen'&&card.parent===owner.id&&card.scene?.openingScene);
+    if(opening)for(const id of opening.scene.links){const linked=cards.find(card=>card.id===id&&card.type==='Scen');if(linked){const line=document.createElementNS('http://www.w3.org/2000/svg','line');line.dataset.from=opening.id;line.dataset.to=linked.id;svg.append(line)}}
+  }
   let slot=0,previousGroup;
-  const groupOf=i=>i.type==='Äventyr'?(i.parent||'root'):'material';
+  const groupOf=i=>i.type==='Äventyr'?(i.parent||'root'):i.type==='Äventyrsbakgrund'?(campaignDraft.items.find(adventure=>adventure.id===i.adventureId)?.parent||'root'):'material';
   const grouped=deskId==='root'?Array.from(new Set(visibleCards.map(groupOf))).flatMap(group=>visibleCards.filter(i=>groupOf(i)===group)):visibleCards;
   for(const entry of grouped){
     const group=groupOf(entry);
     if(deskId==='root'&&previousGroup!==undefined&&previousGroup!==group)slot=3*Math.ceil(slot/3);
+    if(deskId==='root'&&entry.type==='Äventyrsbakgrund'&&slot%3!==0)slot=3*Math.ceil(slot/3);
     customPin(entry,slot++);previousGroup=group;
+    if(deskId==='root'&&entry.type==='Äventyrsbakgrund')slot=3*Math.ceil(slot/3);
   }
   const pins=[...board.querySelectorAll('.desk-pin')];
   let rowTop=140,rowHeight=0,previousRow=-1,bottom=760;
@@ -1022,11 +1087,11 @@ inspect.append(button('Lägg undan',()=>{
   if(entry)stow(entry);
 }));
 
-try{campaignDraft=campaigns.find(c=>c.id===localStorage.getItem('avbord-last-desk-campaign'))||campaigns[0]}catch{}
+try{campaignDraft=campaigns.find(c=>c.id===localStorage.getItem('avbord-last-desk-campaign'))||campaigns[0]||null}catch{campaignDraft=campaigns[0]||null}
 function rememberNav(replace=false){
   if(restoringNav)return;
-  const route={page:currentPage,campaign:campaignDraft.id,desk:deskId,
-    item:currentPage==='campaign'?campaignDraft.selected:null,
+  const route={page:currentPage,campaign:campaignDraft?.id??null,desk:deskId,
+    item:currentPage==='campaign'?campaignDraft?.selected??null:null,
     origin:currentPage==='campaign'?editorOrigin:null};
   try{
     if(!replace && JSON.stringify(history.state?.avDesk)===JSON.stringify(route))return;
@@ -1048,7 +1113,8 @@ function restoreNav(route){
 window.addEventListener('popstate',e=>restoreNav(e.state?.avDesk));
 let initialRoute;try{initialRoute=history.state?.avDesk}catch{}
 if(!restoreNav(initialRoute)){
-  visitDesk(campaignDraft.lastDesk||(campaignDraft.id==='existing'?'port':'root'));
+  if(campaignDraft)visitDesk(campaignDraft.lastDesk||(campaignDraft.id==='existing'?'port':'root'));
+  else showPage('campaigns');
 }
 restoringNav=false;rememberNav(true);
 syncMode();
