@@ -1,4 +1,4 @@
-// AdventureDeskGUI 1.6.3 — canonical GUI, from working-tree source.
+// AdventureDeskGUI 1.6.4 — canonical GUI, from working-tree source.
 
 const playerPortalMode=new URLSearchParams(location.search).get('view')==='player';
 const inspect=document.querySelector('#inspect'),toast=document.querySelector('#toast');let activeCard='place';const details={npc:['Person','Noro den långväga','NPC · Budbärare','Ett kompakt kort visar bild, roll och ett par spelbara ledtrådar. Tryck för hela personkortet, relationer och egna noteringar.'],place:['Plats','Stengården','Plats · Vadställe','Platskortet visar miljö och vad gruppen kan upptäcka eller göra här. Kampanjkartan och scenen är länkade som separata kort.'],scene:['Scen','Portarna sjunger','Scen','Scenkortet samlar spelledarens stöd: vad som händer, uppläsning, val och möjliga följder.'],map:['Karta','Flodvägen','Karta · Kampanjöversikt','Kartkort kan placeras bredvid personer, platser och scener. Markörer visar bara kampanjens platser och kopplingar.'],photo:['Bild','Stengården','Bild · Stämning','Bilder kan användas som handouts eller privata SL-referenser. Källa, bildtext och synlighet finns i detaljpanelen.'],note:['Anteckning','Fråga om lyktorna','Anteckning · Privat för SL','Egna lappar får finnas löst på skrivbordet eller fästas vid en scen eller person.'],battle:['Stridskarta','Kajen','Strid · 2 mot 2','Stridskartan öppnas i ett eget fokuserat läge med rutnät, terräng, markörer, initiativ och tärningar.']};
@@ -293,10 +293,8 @@ function migrateGeneratedSceneFields(campaign){
       const typed=adventure.generatedAdventure;
       adventure.background={contract:'aventyrsbordet.adventure-background',version:'1.0.0',title:source.title??source.titel??adventure.name,realm:source.realm??typed?.rike?.namn??'',format:source.format??typed?.generator?.format??'custom',text:formattedBackgroundText(source,source.format??typed?.generator?.format)};
       changed=true;
-    }else if(!adventure.background?.text&&!adventure.generatedAdventure?.bakgrund&&String(adventure.note??'').trim()){
-      adventure.background={contract:'aventyrsbordet.adventure-background',version:'1.0.0',title:adventure.name,realm:'',format:'custom',text:adventure.note.trim()};
-      adventure.note='';changed=true;
     }
+    if(window.avbordAdventureText?.restorePrivateNotes(adventure))changed=true;
   }
   for(const item of campaign.items.filter(entry=>entry.type==='Scen'&&entry.scene?.generatedSupport)){
     const scene=item.scene,support=scene.generatedSupport,adventure=campaign.items.find(entry=>entry.id===item.parent&&entry.type==='Äventyr');
@@ -530,13 +528,16 @@ function adventureBackgroundData(adventure){
 }
 function backgroundCardFor(adventure){
   const source=adventureBackgroundData(adventure),typed=adventure.generatedAdventure;
-  const text=String(source?.text??(formattedBackgroundText(source,source?.format??typed?.generator?.format)||adventure.note||'')).trim();
+  const raw=source?.text??formattedBackgroundText(source,source?.format??typed?.generator?.format);
+  const text=String(window.avbordAdventureText?.publicText(raw)??raw??'').trim();
   if(!text)return null;
   return {id:adventure.backgroundCardId||'background-'+adventure.id,type:'Äventyrsbakgrund',name:'Bakgrund · '+adventure.name,parent:adventure.id,adventureId:adventure.id,openingSceneId:adventure.openingSceneId,contract:'aventyrsbordet.adventure-background',version:'1.0.0',background:{title:source?.title??source?.titel??adventure.name,realm:source?.realm??typed?.rike?.namn??'',format:source?.format??typed?.generator?.format??'custom',text}};
 }
 function renderAdventureBackground(panel,adventure){
   const data=adventure.background??(adventure.background={contract:'aventyrsbordet.adventure-background',version:'1.0.0',title:adventure.name,realm:adventure.generatedAdventure?.rike?.namn??'',format:adventure.generatedAdventure?.generator?.format??'custom',text:formattedBackgroundText(adventure.generatedAdventure?.bakgrund,adventure.generatedAdventure?.generator?.format)});
+  if(window.avbordAdventureText?.restorePrivateNotes(adventure))saveCampaign();
   if(!data.text)data.text=formattedBackgroundText(data, data.format);
+  data.text=window.avbordAdventureText?.publicText(data.text)??data.text;
   const section=document.createElement('section');section.className='adventure-background-editor';
   const heading=document.createElement('h3');heading.textContent='Bakgrund';section.append(heading);
   const input=document.createElement('textarea');
@@ -1047,7 +1048,8 @@ function deskSummary(entry){
   if(entry.type==='Äventyrsbakgrund')return backgroundParagraphs(entry)[0]||'';
   if(entry.type==='Äventyr'){
     const source=adventureBackgroundData(entry),typed=entry.generatedAdventure;
-    const background=String(source?.text||formattedBackgroundText(source,source?.format??typed?.generator?.format)||'').trim();
+    const raw=source?.text||formattedBackgroundText(source,source?.format??typed?.generator?.format);
+    const background=String(window.avbordAdventureText?.publicText(raw)??raw??'').trim();
     const opening=String(typed?.['öppning']?.['läs högt']??'').trim();
     return (background||opening||String(entry.description??'').trim()).split(/\n\s*\n/)[0]||'';
   }
