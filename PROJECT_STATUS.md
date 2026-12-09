@@ -253,14 +253,18 @@ slutfördes med resultatet `success`, och den publicerade webbplatsen öppnades.
 Kontrollen visade att äldre sparade kampanjer kan ha `Insatser` och
 `Spelledarhemlighet` kvar i bakgrundstexten efter en äldre migrering.
 
-En uppföljande rättning är under arbete på `codex/fix-public-adventure-summary`.
-Modulen `adventure-public-text.js` 1.0.0 skiljer dessa privata stycken från
-offentlig bakgrundstext, återför dem till spelledaranteckningen vid laddning
-och tar bort reservvisning av anteckningar på bakgrundskort. Enhetstesterna för
-modulen passerar. `npm test`: 273/274; det enda felet är det sedan tidigare
-kända integrationstestet med inaktuella format-ID:n `epic`/`bell`.
-`npm run test:portal` kunde inte starta eftersom Playwright Chromium saknas i
-miljön. Uppföljningen är inte ännu mergad eller publicerad.
+Uppföljningen är mergad via PR #12, mergecommit
+`bf12b6aa4aba977c0470c77742c8e7f2fe422b93`. Modulen
+`adventure-public-text.js` 1.0.0 återför privata stycken till
+spelledaranteckningen och utesluter dem från bakgrundskort och
+skrivbordssammanfattningar. Pages-workflow #8 slutfördes med `success`.
+Den publicerade kampanjen verifierades på nytt; bakgrundskortet visar endast
+offentlig text och saknar `Insatser` och `Spelledarhemlighet`.
+
+Modulens regressionstester passerar. `npm test`: 273/274; enda felet är det
+sedan tidigare kända integrationstestet med inaktuella format-ID:n `epic`/`bell`.
+`npm run test:portal` kunde inte starta eftersom Playwright Chromium saknas.
+Installationsförsöket blockerades av HTTP 403 vid Chromium-nedladdningen.
 
 ## Nästa steg
 
