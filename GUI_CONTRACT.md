@@ -6,7 +6,7 @@ ska utgå från denna kod, aldrig från en äldre app.js eller separat skiss.
 ## Ansvar
 
 - `gui.js`: originalets GUI, kort, arbetsyta, tärningsbricka och kampanjredigering.
-- `campaign-bridge.js` 1.0.0: generatorresultat till GUI:ts kampanjposter.
+- `campaign-bridge.js` 1.4.0: generatorresultat till GUI:ts kampanjposter.
 - `generator-ui.js` 1.0.0: generatorpanel och händelser.
 - `generator-engine.js` 1.0.0: adapter till befintliga generatorer.
 - `app.js`: liten modulentré; ingen alternativ renderare.
