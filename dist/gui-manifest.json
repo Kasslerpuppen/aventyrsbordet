@@ -1,6 +1,6 @@
 {
-  "guiVersion": "1.1.0",
-  "bridgeVersion": "1.1.0",
+  "guiVersion": "1.6.0",
+  "bridgeVersion": "1.4.0",
   "generatorAdapterVersion": "1.0.0",
   "npcVersion": "0.11.0",
   "scenarioTextVersion": 19,
