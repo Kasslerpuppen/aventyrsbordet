@@ -245,6 +245,23 @@ kvar i äventyrsredigeringen.
 passerar. Automatiska tester och webbläsarkontroll kördes inte. Ingen push,
 merge eller Pages-publicering har gjorts.
 
+## Äventyrstext och Pages · 9 december 2026
+
+UX-integrationen är mergad till `main` via PR #11. Integrationscommit:
+`02bd5aef8748759f0be3eac3641475c6a38014e8`. Pages-workflowen för committen
+slutfördes med resultatet `success`, och den publicerade webbplatsen öppnades.
+Kontrollen visade att äldre sparade kampanjer kan ha `Insatser` och
+`Spelledarhemlighet` kvar i bakgrundstexten efter en äldre migrering.
+
+En uppföljande rättning är under arbete på `codex/fix-public-adventure-summary`.
+Modulen `adventure-public-text.js` 1.0.0 skiljer dessa privata stycken från
+offentlig bakgrundstext, återför dem till spelledaranteckningen vid laddning
+och tar bort reservvisning av anteckningar på bakgrundskort. Enhetstesterna för
+modulen passerar. `npm test`: 273/274; det enda felet är det sedan tidigare
+kända integrationstestet med inaktuella format-ID:n `epic`/`bell`.
+`npm run test:portal` kunde inte starta eftersom Playwright Chromium saknas i
+miljön. Uppföljningen är inte ännu mergad eller publicerad.
+
 ## Nästa steg
 
 1. Granska den nedladdningsbara HTML-previewen från den lokala rollpersonscommiten.
