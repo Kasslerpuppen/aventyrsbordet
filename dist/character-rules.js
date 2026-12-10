@@ -1,5 +1,5 @@
 // D&D 5e (2024), SRD 5.2.1 character options. Keep rules data separate from UI.
-export const CHARACTER_RULES_VERSION='srd-5.2.1-character-rules-v4';
+export const CHARACTER_RULES_VERSION='dnd-2024-character-rules-v5';
 export const SRD_SPECIES=[
   {id:'dragonborn',label:'Drakfödd (Dragonborn)',speed:30},{id:'dwarf',label:'Dvärg (Dwarf)',speed:30},
   {id:'elf',label:'Alv (Elf)',speed:30},{id:'gnome',label:'Gnom (Gnome)',speed:30},
@@ -48,13 +48,25 @@ export const SRD_SKILLS=[
   {id:'religion',label:'Religion',ability:'intelligence'},{id:'sleight-of-hand',label:'Fingerfärdighet',ability:'dexterity'},
   {id:'stealth',label:'Smyga',ability:'dexterity'},{id:'survival',label:'Överlevnad',ability:'wisdom'}
 ];
-export const SRD_BACKGROUNDS=[
+export const PHB_2024_BACKGROUNDS=[
   {id:'acolyte',label:'Akolyt (Acolyte)',skillProficiencies:['insight','religion']},
+  {id:'artisan',label:'Hantverkare (Artisan)',skillProficiencies:['investigation','persuasion']},
+  {id:'charlatan',label:'Bedragare (Charlatan)',skillProficiencies:['deception','sleight-of-hand']},
   {id:'criminal',label:'Brottsling (Criminal)',skillProficiencies:['sleight-of-hand','stealth']},
+  {id:'entertainer',label:'Underhållare (Entertainer)',skillProficiencies:['acrobatics','performance']},
+  {id:'farmer',label:'Bonde (Farmer)',skillProficiencies:['animal-handling','nature']},
+  {id:'guard',label:'Vakt (Guard)',skillProficiencies:['athletics','perception']},
+  {id:'guide',label:'Vägvisare (Guide)',skillProficiencies:['stealth','survival']},
+  {id:'hermit',label:'Eremit (Hermit)',skillProficiencies:['medicine','religion']},
+  {id:'merchant',label:'Handlare (Merchant)',skillProficiencies:['animal-handling','persuasion']},
+  {id:'noble',label:'Adelsperson (Noble)',skillProficiencies:['history','persuasion']},
   {id:'sage',label:'Lärd (Sage)',skillProficiencies:['arcana','history']},
-  {id:'soldier',label:'Soldat (Soldier)',skillProficiencies:['athletics','intimidation']}
+  {id:'sailor',label:'Sjöfarare (Sailor)',skillProficiencies:['acrobatics','perception']},
+  {id:'scribe',label:'Skrivare (Scribe)',skillProficiencies:['investigation','perception']},
+  {id:'soldier',label:'Soldat (Soldier)',skillProficiencies:['athletics','intimidation']},
+  {id:'wayfarer',label:'Vandrare (Wayfarer)',skillProficiencies:['insight','stealth']}
 ];
-export function backgroundForId(id){return SRD_BACKGROUNDS.find(item=>item.id===String(id??''))??null;}
+export function backgroundForId(id){return PHB_2024_BACKGROUNDS.find(item=>item.id===String(id??''))??null;}
 const skillIdsByClass={
   barbarian:['animal-handling','athletics','intimidation','nature','perception','survival'],
   bard:SRD_SKILLS.map(item=>item.id),

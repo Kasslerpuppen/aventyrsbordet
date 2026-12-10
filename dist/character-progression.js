@@ -1,7 +1,7 @@
 import {SRD_ARMOR,SRD_CLASSES,SRD_SPECIES,SRD_SKILLS,backgroundForId,classForName} from './character-rules.js';
 import {advancementAbilityBonuses,expertiseSkillsAtLevel,normalizeAdvancementChoices,normalizeExpertiseChoices} from './character-advancement.js';
 
-export const CHARACTER_PROGRESSION_VERSION='srd-5.2.1-character-progression-v4';
+export const CHARACTER_PROGRESSION_VERSION='dnd-2024-character-progression-v5';
 export const EXPERIENCE_THRESHOLDS=[0,300,900,2700,6500,14000,23000,34000,48000,64000,85000,100000,120000,140000,165000,195000,225000,265000,305000,355000];
 export const ABILITIES=['strength','dexterity','constitution','intelligence','wisdom','charisma'];
 export const abilityModifier=score=>Math.floor((Number(score??10)-10)/2);

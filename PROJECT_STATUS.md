@@ -18,19 +18,19 @@ lokal lagring. Rollpersonens data, SRD-regler, progression, attacker, resurser,
 vila, lagring, överföring och GUI är separata moduler.
 
 - `character-sheet.js`: datamodell, validering och formulär.
-- `character-rules.js`: SRD-arter, klasser, rustningar, färdigheter,
-  klassernas färdighetslistor/-antal och SRD-bakgrunder;
-  `srd-5.2.1-character-rules-v4`.
+- `character-rules.js`: SRD-arter, klasser, rustningar, färdigheter och
+  klassernas färdighetslistor/-antal samt samtliga 16 bakgrunder från 2024 års
+  Player’s Handbook; `dnd-2024-character-rules-v5`.
 - `character-progression.js`: XP, nivåer och beräknade värden;
-  `srd-5.2.1-character-progression-v4`.
+  `dnd-2024-character-progression-v5`.
 - `character-advancement.js`: klassbundna ASI-/feat-val, underklassnivå och
   expertisupplåsningar; `srd-5.2.1-class-advancement-v2`.
 - `character-attacks.js` / `weapon-catalog.js`: attacker och vapen;
   `srd-5.2.1-weapons-v1`.
 - `character-resources.js` / `character-rest.js`: resurser och vila;
   `character-rest-v1`.
-- `portal-store.js`: separata lokala kopior, lagringsformat v5.
-- `character-transfer.js`: delning/import, överföringsformat v7.
+- `portal-store.js`: separata lokala kopior, lagringsformat v6.
+- `character-transfer.js`: delning/import, överföringsformat v8.
 - `character-ui.js` / `character-workspace.js`: delningsgränssnitt och GUI;
   skrivbordsvy v2.
 
@@ -42,17 +42,17 @@ ASI-val visas bara på klassens nivåer (fighter får extra val på 6 och 14, ro
 på 10); nivå 19 ger Epic Boon/feat och underklass låses upp på nivå 3. En
 egenskapshöjning (+2 eller +1/+1) räknas in i bonusar och andra beräknade fält,
 och tas bort från den aktiva nivån vid nedlevling medan valet sparas. Klassval
-för färdigheter begränsas till respektive SRD-lista och antal. De fyra SRD-
-bakgrunderna väljs i formuläret och ger sina fasta färdighetsträningar;
-anpassad bakgrund kan ange två färdigheter. Expertis kan bara väljas när
-klassen låser upp den, och kräver en redan tränad färdighet. 5e har ingen
-generell poängpott för färdigheter vid varje nivå. Featnamn och klassförmågor
-antecknas. Bakgrundsfeat, egenskapshöjningar, verktygsproficienser och
-startutrustning tillämpas inte automatiskt.
+för färdigheter begränsas till respektive SRD-lista och antal. Alla 16
+bakgrunder från 2024 års Player’s Handbook väljs i formuläret och ger sina
+fasta färdighetsträningar; anpassad bakgrund kan ange två färdigheter.
+Expertis kan bara väljas när klassen låser upp den, och kräver en redan tränad
+färdighet. 5e har ingen generell poängpott för färdigheter vid varje nivå.
+Featnamn och klassförmågor antecknas. Bakgrundsfeat, egenskapshöjningar,
+verktygsproficienser och startutrustning tillämpas inte automatiskt.
 Spell slots, förberedda besvärjelser och individuella rustningsproficienser
 antecknas fortfarande av spelaren. Klassen antas vara en enda klass. Äldre
 rollpersons- och överföringsformat stöds inte; lokal lagring och DM-skrivbord är
-v5, delningsformatet v7.
+v6, delningsformatet v8.
 
 Tomt namn ger nu synlig osparad status och felmeddelande; platshållare och
 utkasttitel gör det tydligt att en rollperson inte sparats.

@@ -1,18 +1,26 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {CHARACTER_RULES_VERSION,SRD_SPECIES,SRD_CLASSES,SRD_SUBCLASSES,SRD_BACKGROUNDS,backgroundForId,classForName,classSkillRule,normalizeResources} from '../dist/character-rules.js';
+import {CHARACTER_RULES_VERSION,SRD_SPECIES,SRD_CLASSES,SRD_SUBCLASSES,PHB_2024_BACKGROUNDS,backgroundForId,classForName,classSkillRule,normalizeResources} from '../dist/character-rules.js';
 import {CHARACTER_REST_VERSION,finishRest} from '../dist/character-rest.js';
 
 test('SRD 5.2.1 character rules include all nine species and twelve classes',()=>{
-  assert.equal(CHARACTER_RULES_VERSION,'srd-5.2.1-character-rules-v4');
+  assert.equal(CHARACTER_RULES_VERSION,'dnd-2024-character-rules-v5');
   assert.equal(SRD_SPECIES.length,9);assert.equal(new Set(SRD_SPECIES.map(item=>item.id)).size,9);
   assert.equal(SRD_CLASSES.length,12);assert.equal(new Set(SRD_CLASSES.map(item=>item.id)).size,12);
   assert.equal(SRD_SUBCLASSES.length,12);
   for(const item of SRD_CLASSES){assert.equal(classForName(item.id),item);assert.equal(classForName(item.label.split(' (')[0]),item);}
   assert.deepEqual(SRD_CLASSES.map(item=>classSkillRule(item.id).count),[2,3,2,2,2,2,2,3,4,2,2,2]);
   assert.equal(classSkillRule('Rogue').options.includes('sleight-of-hand'),true);
-  assert.deepEqual(SRD_BACKGROUNDS.map(item=>item.id),['acolyte','criminal','sage','soldier']);
+  assert.deepEqual(PHB_2024_BACKGROUNDS.map(item=>item.id),['acolyte','artisan','charlatan','criminal','entertainer','farmer','guard','guide','hermit','merchant','noble','sage','sailor','scribe','soldier','wayfarer']);
+  assert.deepEqual(PHB_2024_BACKGROUNDS.map(item=>item.skillProficiencies),[
+    ['insight','religion'],['investigation','persuasion'],['deception','sleight-of-hand'],['sleight-of-hand','stealth'],
+    ['acrobatics','performance'],['animal-handling','nature'],['athletics','perception'],['stealth','survival'],
+    ['medicine','religion'],['animal-handling','persuasion'],['history','persuasion'],['arcana','history'],
+    ['acrobatics','perception'],['investigation','perception'],['athletics','intimidation'],['insight','stealth']
+  ]);
   assert.deepEqual(backgroundForId('soldier')?.skillProficiencies,['athletics','intimidation']);
+  assert.deepEqual(backgroundForId('artisan')?.skillProficiencies,['investigation','persuasion']);
+  assert.deepEqual(backgroundForId('wayfarer')?.skillProficiencies,['insight','stealth']);
   assert.equal(backgroundForId('invented'),null);
   assert.equal(classForName('invented'),null);
 });
