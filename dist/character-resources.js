@@ -10,7 +10,7 @@ export function characterResourcesMarkup(resources=[]){
 export function bindCharacterResources(form,character,onDirty=()=>{}){
   const tracker=form?.querySelector('[data-character-resources]');if(!tracker)return;
   let resources=normalizeResources(character.resources??[]);
-  const sync=()=>{tracker.querySelector('[name="resources"]').value=JSON.stringify(resources);onDirty();};
+  const sync=()=>{character.resources=resources;tracker.querySelector('[name="resources"]').value=JSON.stringify(resources);onDirty();};
   const render=()=>{const replacement=characterResourcesMarkup(resources),holder=document.createElement('div');holder.innerHTML=replacement;tracker.replaceWith(holder.firstElementChild);bindCharacterResources(form,character,onDirty);};
   tracker.addEventListener('input',event=>{
     const target=event.target;if(!target.matches('[data-resource-key]'))return;

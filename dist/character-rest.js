@@ -1,4 +1,5 @@
 import {normalizeResources} from './character-rules.js';
+import {normalizeRecords} from './character-records.js';
 
 export const CHARACTER_REST_VERSION='character-rest-v1';
 const clamp=(value,min,max)=>Math.min(max,Math.max(min,value));
@@ -10,6 +11,10 @@ export function finishRest(character,kind,{hitDiceToSpend=0,random=Math.random}=
     const restored=resource.maximum-resource.current;
     if(restored)results.push(`${resource.name}: +${restored}`);
     return {...resource,current:resource.maximum};
+  });
+  next.featureEntries=normalizeRecords('features',next.featureEntries).map(feature=>{
+    if(feature.recovery==='manual'||kind==='short'&&feature.recovery!=='short')return feature;
+    const restored=feature.maximum-feature.uses;if(restored)results.push(`${feature.name}: +${restored}`);return {...feature,uses:feature.maximum};
   });
   if(kind==='short'){
     const count=Number(hitDiceToSpend);

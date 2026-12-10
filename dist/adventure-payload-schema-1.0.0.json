@@ -1,0 +1,25 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:aventyrsbordet:adventure:1.0.0",
+  "title": "Äventyrsbordet adventure payload",
+  "description": "Typat äventyrsunderlag från Textgenerator multiformat V19.",
+  "type": "object",
+  "required": ["schema", "generator", "grundhistoria", "rike", "bakgrund", "öppning", "misslyckande", "scener", "presentation", "slutmal"],
+  "properties": {
+    "schema": {"type": "object", "required": ["id", "version"], "properties": {"id": {"const": "aventyrsbordet.adventure"}, "version": {"const": "1.0.0"}}},
+    "generator": {"type": "object", "required": ["id", "version", "format", "dependencies"], "properties": {"id": {"const": "textgenerator-multiformat"}, "version": {"const": "19.0.0"}, "format": {"enum": ["protector", "journey"]}, "dependencies": {"type": "object", "required": ["text", "place", "npc"], "properties": {"text": {"type": "string"}, "place": {"type": "string"}, "npc": {"type": "string"}}}}},
+    "grundhistoria": {"$ref": "#/$defs/labelledId"},
+    "rike": {"type": "object", "required": ["id", "namn"], "properties": {"id": {"enum": ["south", "north", "heartlands", "elves", "orcs", "dwarves"]}, "namn": {"type": "string"}}},
+    "bakgrund": {"type": "object", "required": ["titel", "delar", "fakta"], "properties": {"titel": {"type": "string"}, "delar": {"type": "array", "minItems": 3, "maxItems": 5, "items": {"type": "object", "required": ["id", "label", "text"], "properties": {"id": {"type": "string"}, "label": {"type": "string"}, "text": {"type": "string"}}}}, "fakta": {"type": "object", "required": ["kris", "foljd", "orsak", "bevis", "pris", "utvag", "begransning", "person", "motstand", "fristad"], "properties": {"kris": {"type": "string"}, "foljd": {"type": "string"}, "orsak": {"type": "string"}, "bevis": {"type": "string"}, "pris": {"type": "string"}, "utvag": {"type": "string"}, "begransning": {"type": "string"}, "person": {"$ref": "#/$defs/person"}, "motstand": {"type": "string"}, "fristad": {"type": "string"}}}}},
+    "öppning": {"type": "object", "required": ["plats", "läs högt", "uppdrag"], "properties": {"plats": {"$ref": "#/$defs/plats"}, "läs högt": {"type": "string"}, "uppdrag": {"type": "string"}}},
+    "misslyckande": {"type": "string", "description": "Långsiktig följd om rollpersonerna inte får stopp på krisen."},
+    "scener": {"type": "array", "minItems": 1, "items": {"type": "object", "required": ["id", "title", "plats", "läs högt", "situation", "handling", "framgang", "misslyckande", "personIds"], "properties": {"id": {"type": "string"}, "title": {"type": "string"}, "plats": {"$ref": "#/$defs/plats"}, "läs högt": {"type": "string"}, "situation": {"type": "string"}, "handling": {"type": "string"}, "framgang": {"type": "string"}, "misslyckande": {"type": "string"}, "color": {"type": "string"}, "personIds": {"type": "array", "items": {"type": "string"}}}}},
+    "presentation": {"type": "object", "required": ["openingLong", "sceneLong"], "properties": {"openingLong": {"type": "boolean"}, "sceneLong": {"type": "array", "items": {"type": "boolean"}}}},
+    "slutmal": {"type": "object", "required": ["mal", "beloning", "fortsattning"], "properties": {"mal": {"type": "string"}, "beloning": {"type": "string"}, "fortsattning": {"type": "string"}}}
+  },
+  "$defs": {
+    "labelledId": {"type": "object", "required": ["id", "namn"], "properties": {"id": {"type": "string"}, "namn": {"type": "string"}}},
+    "plats": {"type": "object", "required": ["id", "name", "type", "description", "use", "rikeId", "setting", "size", "generator"], "properties": {"id": {"type": "string"}, "name": {"type": "string"}, "type": {"type": "string"}, "description": {"type": "string"}, "use": {"type": "string"}, "rikeId": {"type": "string"}, "setting": {"type": "string"}, "size": {"type": "integer"}, "generator": {"type": "string"}}},
+    "person": {"type": "object", "required": ["id", "generatorId", "namn", "roll", "slakte", "utseende", "rost", "maner", "mal", "underPress", "hemlighet", "replik", "kompetens", "uppdrag"], "properties": {"id": {"type": "string"}, "generatorId": {"type": "string"}, "namn": {"type": "string"}, "roll": {"type": "string"}, "slakte": {"type": "string"}, "utseende": {"type": "string"}, "rost": {"type": "string"}, "maner": {"type": "string"}, "mal": {"type": "string"}, "underPress": {"type": "string"}, "hemlighet": {"type": "string"}, "replik": {"type": "string"}, "kompetens": {"type": "string"}, "uppdrag": {"type": "string"}}}
+  }
+}

@@ -1,0 +1,38 @@
+// Versioned projection from the character record to player desk cards.
+export const CHARACTER_DESK_CARDS_VERSION='character-desk-cards-v4';
+
+export function characterDeskCards(character){
+  if(!character)return [];
+  const cards=[{
+    id:`character-${character.id}`,type:'Person',character:true,name:character.name,
+    ancestry:character.ancestry,profession:character.className,level:character.level,portrait:character.portrait||'',
+    appearance:`${character.hp}/${character.maxHp} HP · AC ${character.ac} · initiativ ${character.initiative>=0?'+':''}${character.initiative}`,
+    tags:['Rollperson']
+  }];
+  for(const attack of character.attackEntries??[])cards.push({
+    id:`attack-${character.id}-${attack.id}`,type:'Attack',playerCard:true,name:attack.name,
+    attack,summary:`${attack.damageDice}${attack.damageType?` ${attack.damageType}`:''} · ${attack.normalRange?`${attack.normalRange}/${attack.longRange} fot`:attack.reach?`${attack.reach} fot räckvidd`:'närstrid'}`
+  });
+  const inventory=character.equipmentEntries??[];
+  if(inventory.length)cards.push({
+    id:`inventory-${character.id}`,type:'Inventory',playerCard:true,name:'Inventarie',entries:inventory,
+    summary:`${inventory.length} poster · ${inventory.reduce((total,item)=>total+item.quantity,0)} föremål`
+  });
+  const coins={cp:character.cp,sp:character.sp,ep:character.ep,gp:character.gp,pp:character.pp};
+  cards.push({id:`purse-${character.id}`,type:'Purse',playerCard:true,name:'Börs',coins,
+    summary:`${coins.gp} gp · ${coins.sp} sp · ${coins.cp} cp`});
+  for(const [kind,type,entries] of [
+    ['spells','Spell',character.spellEntries??[]],
+    ['features','Feature',character.featureEntries??[]]
+  ])for(const record of entries)cards.push({
+    id:`${kind}-${character.id}-${record.id}`,type,playerCard:true,name:record.name,record,
+    summary:kind==='equipment'?`${record.quantity} st${record.weight?` · ${record.weight} lb`:''}${record.notes?` · ${record.notes}`:''}`:
+      kind==='spells'?`Nivå ${record.level}${record.prepared?' · förberedd':''}${record.range?` · ${record.range}`:''}${record.damage?` · Skada ${record.damage}`:''}${record.notes?` · ${record.notes}`:''}`:
+      [record.detail,record.maximum?`${record.uses}/${record.maximum} användningar`:null].filter(Boolean).join(' · ')
+  });
+  for(const record of character.resources??[])cards.push({
+    id:`resources-${character.id}-${record.id}`,type:'Resource',playerCard:true,name:record.name,record,
+    summary:`${record.current}/${record.maximum} · ${record.recovery==='short'?'kort vila':record.recovery==='long'?'lång vila':'manuell återställning'}`
+  });
+  return cards;
+}

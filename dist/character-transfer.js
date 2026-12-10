@@ -1,10 +1,14 @@
-import {characterDefaults,parseCharacter,numericFields,textFields} from './character-sheet.js';
+import {CHARACTER_MODEL_VERSION,characterDefaults,parseCharacter,numericFields,textFields} from './character-model.js';
+import {CHARACTER_RECORDS_VERSION} from './character-records.js';
 
 export const TRANSFER_FORMAT='aventyrsbordet-character';
-export const RULESET='srd-5.2.1+phb-2024-character-options';
+export const RULESET='srd-5.2.1';
 export const MAX_TRANSFER_BYTES=300_000;
 export const MAX_LINK_LENGTH=6000;
-const keys=['id',...textFields,...Object.keys(numericFields),'baseAbilityScores','backgroundAbilityChoice','advancementChoices','classSkillProficiencies','backgroundSkillProficiencies','expertiseChoices','attackEntries','resources','skillProficiencies','skillExpertise','shieldEquipped'];
+const keys=['id',...textFields,...Object.keys(numericFields),'portrait','attackEntries','resources','featureEntries','equipmentEntries','spellEntries','skillProficiencies','skillExpertise','classSkillProficiencies','backgroundSkillProficiencies','backgroundAbilityChoice','expertiseChoices','advancementChoices','baseAbilityScores','shieldEquipped'];
+export const CHARACTER_TRANSFER_VERSION=6;
+export const CHARACTER_SAVE_VERSION=3;
+export const CHARACTER_SCHEMA_VERSION=CHARACTER_MODEL_VERSION+'+'+CHARACTER_RECORDS_VERSION;
 const revisionPattern=/^[a-f0-9]{64}$/;
 const fail=message=>{throw Error(message);};
 
@@ -12,10 +16,8 @@ const fail=message=>{throw Error(message);};
 export function playerCharacter(character){
   const defaults=characterDefaults(character);
   const clean=Object.fromEntries(keys.map(key=>[key,defaults[key]]));
-  for(const ability of ['strength','dexterity','constitution','intelligence','wisdom','charisma'])clean[ability]=defaults.baseAbilityScores[ability];
   if(typeof clean.id!=='string'||! /^[a-zA-Z0-9_-]{1,160}$/.test(clean.id))fail('Karaktären saknar giltig identitet.');
-  const baseline=Object.fromEntries(keys.map(key=>[key,defaults[key]]));
-  return parseCharacter(clean,baseline);
+  return parseCharacter(clean,clean);
 }
 export async function characterRevision(character){
   const sheet=playerCharacter(character);
@@ -28,26 +30,27 @@ async function digest(canonical){
 }
 export async function makeTransfer(character,baseRevision){
   const clean=playerCharacter(character),revision=await characterRevision(clean);
-  const value={format:TRANSFER_FORMAT,version:10,ruleset:RULESET,revision,baseRevision:baseRevision===undefined?revision:baseRevision,exportedAt:new Date().toISOString(),character:clean};
+  const value={format:TRANSFER_FORMAT,version:CHARACTER_TRANSFER_VERSION,ruleset:RULESET,revision,baseRevision:baseRevision===undefined?revision:baseRevision,exportedAt:new Date().toISOString(),character:clean};
   if(new TextEncoder().encode(JSON.stringify(value)).length>MAX_TRANSFER_BYTES)fail('Karaktärsfilen är för stor (max 300 kB). Korta ner textfälten.');
   return value;
 }
 export async function validateTransfer(value){
   if(!value||value.format!==TRANSFER_FORMAT)fail('Det här är inte en karaktärsfil från Äventyrsbordet.');
-  if(value.version!==10)fail('Karaktärsfilens formatversion stöds inte. Skapa en ny export från det aktuella rollformuläret.');
+  if(value.version!==CHARACTER_TRANSFER_VERSION)fail('Karaktärsfilens formatversion stöds inte. Uppdatera sidan eller be om en ny export.');
   if(value.ruleset!==RULESET)fail('Karaktärens regelbas stöds inte. Den här versionen använder SRD 5.2.1.');
   if(!revisionPattern.test(value.revision)||!(value.baseRevision===null||revisionPattern.test(value.baseRevision)))fail('Versionsuppgifterna är ogiltiga.');
   const input=value.character;
   if(!input||typeof input!=='object'||Array.isArray(input))fail('Karaktärsdata saknas.');
-  for(const key of keys)if(!Object.hasOwn(input,key))fail('Karaktärsfilen är ofullständig: '+key+'.');
-  for(const key of Object.keys(numericFields))if(typeof input[key]!=='number')fail('Karaktärsfilen innehåller ogiltiga tal.');
-  if(typeof input.shieldEquipped!=='boolean'||!Array.isArray(input.skillProficiencies)||!Array.isArray(input.skillExpertise)||!Array.isArray(input.classSkillProficiencies)||!Array.isArray(input.backgroundSkillProficiencies)||!Array.isArray(input.expertiseChoices)||!Array.isArray(input.advancementChoices)||!input.baseAbilityScores||typeof input.baseAbilityScores!=='object'||Array.isArray(input.baseAbilityScores)||!input.backgroundAbilityChoice||typeof input.backgroundAbilityChoice!=='object'||Array.isArray(input.backgroundAbilityChoice))fail('Karaktärsfilen innehåller ogiltiga nivå- eller färdighetsval.');
+  const incomingKeys=keys;
+  for(const key of incomingKeys)if(!Object.hasOwn(input,key))fail('Karaktärsfilen är ofullständig: '+key+'.');
+  const numericKeys=Object.keys(numericFields);
+  for(const key of numericKeys)if(typeof input[key]!=='number')fail('Karaktärsfilen innehåller ogiltiga tal.');
   const character=playerCharacter(input);
   const expectedRevision=await characterRevision(character);
   if(expectedRevision!==value.revision)fail('Karaktärsdata stämmer inte med versionen. Be om en ny export.');
   if(typeof value.exportedAt!=='string'||!Number.isFinite(Date.parse(value.exportedAt)))fail('Exportdatumet är ogiltigt.');
   const revision=await characterRevision(character);
-  return {format:TRANSFER_FORMAT,version:10,ruleset:RULESET,revision,baseRevision:value.baseRevision,exportedAt:value.exportedAt,character};
+  return {format:TRANSFER_FORMAT,version:CHARACTER_TRANSFER_VERSION,ruleset:RULESET,revision,baseRevision:value.baseRevision,exportedAt:value.exportedAt,character};
 }
 export async function parseTransferJSON(text){
   if(typeof text!=='string'||new TextEncoder().encode(text).length>MAX_TRANSFER_BYTES)fail('Karaktärsfilen är för stor (max 300 kB).');

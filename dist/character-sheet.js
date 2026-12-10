@@ -1,6 +1,7 @@
 import {normalizeAttacks,attackEditorMarkup,bindCharacterAttacks} from './character-attacks.js';
 import {SRD_ARMOR,SRD_SPECIES,PHB_2024_SPECIES,SRD_CLASSES,SRD_SUBCLASSES,SRD_SKILLS,PHB_2024_BACKGROUNDS,backgroundForId,classForName,classSkillRule,normalizeResources,speciesTraitsForName} from './character-rules.js';
 import {characterResourcesMarkup,bindCharacterResources} from './character-resources.js';
+import {recordEditorMarkup,bindRecordEditors} from './character-records.js';
 import {ABILITIES,abilityModifier,deriveCharacter,levelForExperience,progressionSummary,savingThrowValues,skillValues,signed} from './character-progression.js';
 import {advancementOpportunities,asiLevelsForClass,expertiseSlotsForClass,normalizeAdvancementChoices,normalizeExpertiseChoices,subclassLevelForClass} from './character-advancement.js';
 import {normalizeBackgroundAbilityChoice,ORIGIN_ABILITIES} from './character-origin.js';
@@ -10,85 +11,11 @@ export const srdSpecies=SRD_SPECIES.map(item=>item.label);
 export const playableSpecies=PHB_2024_SPECIES.map(item=>item.label);
 export const srdClasses=SRD_CLASSES.map(item=>item.label.split(' (')[0]);
 export const characterLabels={name:'Namn',player:'Spelare',ancestry:'Art / folkslag',lineage:'Härkomst / variant',size:'Storlek',className:'Klass',subclass:'Underklass',level:'Nivå',experiencePoints:'XP',background:'Bakgrund',backgroundId:'Bakgrund',backgroundName:'Egen bakgrundstitel',backgroundFeat:'Bakgrundens feat',speciesTraits:'Artens egenskaper',skills:'Färdigheter',skillProficiencies:'Tränade färdigheter',skillExpertise:'Färdighetsexpertis',features:'Förmågor och feats',languages:'Språk',defenses:'Försvar',attacks:'Äldre attackanteckningar',attackEntries:'Vapen och attacker',spells:'Besvärjelser',spellSlots:'Spell slots',resources:'Spårade resurser',equipment:'Utrustning',inventory:'Inventory',notes:'Anteckningar',hitDice:'Hit Dice',hitDiceTotal:'Hit Dice totalt',hitDiceRemaining:'Hit Dice kvar',hitDieSize:'Hit Die',deathSaves:'Death Saves',exhaustion:'Utmattning',spellcastingAbility:'Spellcasting ability',spellAttack:'Spell attack bonus',spellSaveDc:'Spell save DC',ac:'AC',armorId:'Rustning',shieldEquipped:'Sköld',initiative:'Initiativ',hp:'HP',maxHp:'Max HP',tempHp:'Tillfälliga HP',speed:'Hastighet',proficiency:'Träningsbonus',strength:'Styrka',dexterity:'Smidighet',constitution:'Fysik',intelligence:'Intelligens',wisdom:'Visdom',charisma:'Karisma',cp:'CP',sp:'SP',ep:'EP',gp:'GP',pp:'PP'};
-export const numericFields={level:[1,20,1],experiencePoints:[0,999999999,0],ac:[0,99,10],initiative:[-30,30,0],hp:[0,9999,10],maxHp:[1,9999,10],tempHp:[0,9999,0],speed:[0,999,30],proficiency:[0,20,2],hitDiceTotal:[0,20,1],hitDiceRemaining:[0,20,1],hitDieSize:[4,12,8],exhaustion:[0,6,0],spellAttack:[-20,50,0],spellSaveDc:[0,99,0],strength:[1,30,10],dexterity:[1,30,10],constitution:[1,30,10],intelligence:[1,30,10],wisdom:[1,30,10],charisma:[1,30,10],cp:[0,999999999,0],sp:[0,999999999,0],ep:[0,999999999,0],gp:[0,999999999,0],pp:[0,999999999,0]};
-export const textFields=['name','player','ancestry','lineage','size','className','subclass','spellcastingAbility','armorId','backgroundId','backgroundName','backgroundFeat','speciesTraits','background','skills','features','languages','defenses','attacks','spells','spellSlots','equipment','inventory','notes','hitDice','deathSaves'];
-export function characterDefaults(character={}){
-  const result={...Object.fromEntries(textFields.map(key=>[key,''])),...Object.fromEntries(Object.entries(numericFields).map(([key,[,,value]])=>[key,value])),attackEntries:[],resources:[],skillProficiencies:[],skillExpertise:[],classSkillProficiencies:[],backgroundSkillProficiencies:[],backgroundAbilityChoice:{mode:'three-one',abilities:['strength','dexterity','constitution']},expertiseChoices:[],advancementChoices:[],shieldEquipped:false,armorId:'unarmored',...character};
-  if(!Object.hasOwn(character,'hitDieSize'))result.hitDieSize=classForName(result.className)?.hitDie??8;
-  if(!Object.hasOwn(character,'hitDiceTotal'))result.hitDiceTotal=result.level;
-  if(!Object.hasOwn(character,'hitDiceRemaining'))result.hitDiceRemaining=result.hitDiceTotal;
-  result.attackEntries=normalizeAttacks(character.attackEntries);result.resources=normalizeResources(character.resources);
-  result.backgroundAbilityChoice=normalizeBackgroundAbilityChoice(result.backgroundAbilityChoice,result.backgroundId);
-  result.classSkillProficiencies=normalizeSkillIds(result.classSkillProficiencies);result.backgroundSkillProficiencies=backgroundForId(result.backgroundId)?.skillProficiencies??normalizeSkillIds(result.backgroundSkillProficiencies);
-  validateSkillSources(result.classSkillProficiencies,result.backgroundSkillProficiencies,result.className,result.backgroundId);
-  result.skillProficiencies=[...new Set([...result.classSkillProficiencies,...result.backgroundSkillProficiencies])];
-  result.expertiseChoices=normalizeExpertiseChoices(result.expertiseChoices,result.className,result.skillProficiencies);
-  result.skillExpertise=[...new Set(result.expertiseChoices.filter(item=>item.level<=result.level).flatMap(item=>item.skills))];
-  return deriveCharacter(result);
-}
-function normalizeSkillIds(value){if(!Array.isArray(value)||value.length>SRD_SKILLS.length||value.some(id=>!SRD_SKILLS.some(skill=>skill.id===id))||new Set(value).size!==value.length)throw Error('Färdighetsvalen är ogiltiga.');return [...value];}
-function validateSkillSources(classSkills,backgroundSkills,className,backgroundId=''){
-  const rule=classSkillRule(className),all=new Set(classSkills);
-  if(classSkills.length>rule.count||classSkills.some(id=>!rule.options.includes(id)))throw Error('Välj färdigheter som finns på klassens lista och håll dig till antalet val.');
-  if(backgroundSkills.length>2)throw Error('En bakgrund ger högst två färdighetsträningar.');
-  if(backgroundId&&!backgroundForId(backgroundId)&&backgroundId!=='custom')throw Error('Välj en bakgrund från listan eller Anpassad.');
-  if(!backgroundId&&backgroundSkills.length)throw Error('Välj en bakgrund innan bakgrundens färdigheter anges.');
-  if(backgroundSkills.some(id=>all.has(id)))throw Error('Välj varje tränad färdighet endast en gång.');
-}
-export function parseCharacter(values,original={}){
-  const result=characterDefaults(original);
-  for(const key of textFields)if(Object.hasOwn(values,key)){
-    if(typeof values[key]!=='string'||values[key].length>12000)throw Error('Ogiltig text i '+key+'.');
-    result[key]=values[key];
-  }
-  if(Object.hasOwn(values,'backgroundAbilityChoice')){
-    let choice=values.backgroundAbilityChoice;try{if(typeof choice==='string')choice=JSON.parse(choice);}catch{throw Error('Bakgrundens egenskapshöjningar kunde inte läsas.');}
-    result.backgroundAbilityChoice=normalizeBackgroundAbilityChoice(choice,result.backgroundId);
-  }else result.backgroundAbilityChoice=normalizeBackgroundAbilityChoice(result.backgroundAbilityChoice,result.backgroundId);
-  for(const [key,[min,max]] of Object.entries(numericFields))if(Object.hasOwn(values,key)){
-    const value=(typeof values[key]!=='number'&&typeof values[key]!=='string')||values[key]===''?NaN:Number(values[key]);
-    if(!Number.isInteger(value)||value<min||value>max)throw Error('Ogiltigt värde i '+key+'.');
-    result[key]=value;
-  }
-  if(Object.hasOwn(values,'advancementChoices')){
-    let choices=values.advancementChoices;try{if(typeof choices==='string')choices=JSON.parse(choices);}catch{throw Error('Nivåvalen kunde inte läsas.');}
-    result.advancementChoices=normalizeAdvancementChoices(choices,result.className);
-  }
-  result.baseAbilityScores={...(result.baseAbilityScores??{})};
-  for(const ability of ABILITIES)if(Object.hasOwn(values,ability))result.baseAbilityScores[ability]=result[ability];
-  for(const key of ['classSkillProficiencies','backgroundSkillProficiencies','expertiseChoices'])if(Object.hasOwn(values,key)){
-    let list=values[key];try{if(typeof list==='string')list=JSON.parse(list);}catch{throw Error('Färdighetsvalen kunde inte läsas.');}
-    result[key]=list;
-  }
-  result.classSkillProficiencies=normalizeSkillIds(result.classSkillProficiencies);result.backgroundSkillProficiencies=backgroundForId(result.backgroundId)?.skillProficiencies??normalizeSkillIds(result.backgroundSkillProficiencies);
-  validateSkillSources(result.classSkillProficiencies,result.backgroundSkillProficiencies,result.className,result.backgroundId);
-  result.skillProficiencies=[...new Set([...result.classSkillProficiencies,...result.backgroundSkillProficiencies])];
-  result.expertiseChoices=normalizeExpertiseChoices(result.expertiseChoices,result.className,result.skillProficiencies);
-  result.skillExpertise=[...new Set(result.expertiseChoices.filter(item=>item.level<=levelForExperience(Number(result.experiencePoints)||0)).flatMap(item=>item.skills))];
-  if(Object.hasOwn(values,'shieldEquipped'))result.shieldEquipped=values.shieldEquipped===true||values.shieldEquipped==='true'||values.shieldEquipped==='on';
-  if(result.hitDiceRemaining>result.hitDiceTotal)throw Error('Återstående Hit Dice kan inte överstiga totalen.');
-  if(![4,6,8,10,12].includes(result.hitDieSize))throw Error('Välj en giltig Hit Die: d4, d6, d8, d10 eller d12.');
-  if(!SRD_ARMOR.some(armor=>armor.id===result.armorId))throw Error('Välj en rustning från listan.');
-  if(Object.hasOwn(values,'resources')){
-    let resources=values.resources;try{if(typeof resources==='string')resources=JSON.parse(resources);}catch{throw Error('Resurserna kunde inte läsas.');}
-    result.resources=normalizeResources(resources);
-  }else result.resources=normalizeResources(result.resources);
-  if(Object.hasOwn(values,'attackEntries'))result.attackEntries=normalizeAttacks(values.attackEntries);
-  if(!result.name.trim())throw Error('Ange rollpersonens namn.');
-  if(result.skillExpertise.some(id=>!result.skillProficiencies.includes(id)))throw Error('Expertis kräver träning i samma färdighet.');
-  const derived=deriveCharacter(result,{previous:characterDefaults(original),preserveCurrentHp:true});
-  if(derived.subclass&&derived.level<subclassLevelForClass(derived.className)&&derived.subclass!==characterDefaults(original).subclass)throw Error('Underklass väljs först på nivå 3.');
-  const classSkills=classSkillRule(derived.className);
-  if(classSkills.count&&derived.classSkillProficiencies.length!==classSkills.count)throw Error(`Välj ${classSkills.count} färdigheter från klassens lista.`);
-  if(derived.backgroundId==='custom'&&derived.backgroundSkillProficiencies.length!==2)throw Error('Välj två färdigheter från bakgrunden.');
-  for(const slot of expertiseSlotsForClass(derived.className,derived.level))if((derived.expertiseChoices.find(item=>item.level===slot.level)?.skills.length??0)!==slot.count)throw Error(`Välj ${slot.count} expertisval på klassnivå ${slot.level}.`);
-  const earnedChoices=advancementOpportunities(derived.className,derived.level);
-  if(earnedChoices.some(slot=>!derived.advancementChoices.some(item=>item.level===slot.level)))throw Error('Gör alla nivåval som din nuvarande nivå har låst upp.');
-  if(derived.hp>derived.maxHp)throw Error('Nuvarande HP kan inte vara högre än max HP.');
-  return derived;
-}
+export {characterDefaults,parseCharacter,numericFields,textFields} from './character-model.js';
+import {characterDefaults,parseCharacter,numericFields,textFields,validateSkillSources} from './character-model.js';
+
 export function bindCharacterSheet(form,character,onDirty=()=>{}){
-  if(!form)return;bindCharacterAttacks(form,character,onDirty);bindCharacterResources(form,character,onDirty);
+  if(!form)return;bindCharacterAttacks(form,character,onDirty);bindCharacterResources(form,character,onDirty);bindRecordEditors(form,onDirty,{getResources:()=>character.resources??[],getSpellPoints:()=>({current:Number(form.querySelector('[name="spellPointsCurrent"]')?.value??character.spellPointsCurrent),maximum:Number(form.querySelector('[name="spellPointsMax"]')?.value??character.spellPointsMax)})});
   const calculatedKeys=new Set(['className','ancestry','experiencePoints',...ABILITIES,'armorId','shieldEquipped','spellcastingAbility']);
   const speciesTraitsField=form.querySelector('[name="speciesTraits"]');
   if(speciesTraitsField&&!speciesTraitsField.value.trim())speciesTraitsField.value=speciesTraitsForName(character.ancestry);
@@ -287,10 +214,10 @@ export function characterFormMarkup(character,{field,area,pair}){
     '<div class="attack-section"><div class="sheet-subhead"><h4>Vapen och attacker</h4><p>Välj ett SRD-vapen för att fylla i skada och räckvidd. Träff- och skadetärning kan slås direkt.</p></div>'+attackEditorMarkup(p.attackEntries,p)+'</div>'+oldAttacks+
     area('Räddningsslag, resistenser, immuniteter och tillstånd','defenses',p.defenses)+end+
     heading('features','Färdigheter, förmågor och resurser','Skriv klassförmågor och feats; spåra användningar och återställning separat.')+
-    area('Färdighetsanteckningar','skills',p.skills)+'<h4 class="derived-heading">Färdigheter · välj träning och expertis</h4><div data-skill-options>'+skillOptionsMarkup(p)+'</div>'+area('Artens egenskaper · exempelvis mörkerseende, motstånd och medfödda förmågor','speciesTraits',p.speciesTraits)+'<p class="field-help">Artens egenskaper sparas som fritext och visas på rollpersonens skrivbord. Feat från bakgrunden visas separat; Alert och Tough påverkar beräknade värden.</p>'+area('Anteckningar om klassförmågor och övriga feats','features',p.features)+'<p class="field-help">Anteckningarna beskriver effekter; nivåvalen ovan styr de beräknade egenskaperna. Antalet ASI/feat-val begränsas av klassnivån.</p>'+area('Språk','languages',p.languages)+'<div class="resource-section"><div class="sheet-subhead"><h4>Förmågor och resurser</h4><p>Spåra klassförmågor, besvärjelseplatser och andra användningar. Välj kort vila, lång vila eller manuell återställning.</p></div>'+characterResourcesMarkup(p.resources)+'</div>'+end+
+    area('Färdighetsanteckningar','skills',p.skills)+'<h4 class="derived-heading">Färdigheter · välj träning och expertis</h4><div data-skill-options>'+skillOptionsMarkup(p)+'</div>'+area('Artens egenskaper · exempelvis mörkerseende, motstånd och medfödda förmågor','speciesTraits',p.speciesTraits)+'<p class="field-help">Artens egenskaper sparas som fritext och visas på rollpersonens skrivbord. Feat från bakgrunden visas separat; Alert och Tough påverkar beräknade värden.</p>'+area('Anteckningar om klassförmågor och övriga feats','features',p.features)+'<p class="field-help">Anteckningarna beskriver effekter; nivåvalen ovan styr de beräknade egenskaperna. Antalet ASI/feat-val begränsas av klassnivån.</p>'+recordEditorMarkup('features',p.featureEntries)+'<div class="resource-section"><div class="sheet-subhead"><h4>Förmågor och resurser</h4><p>Spåra klassförmågor, besvärjelseplatser och andra användningar. Välj kort vila, lång vila eller manuell återställning.</p></div>'+characterResourcesMarkup(p.resources)+'</div>'+area('Språk','languages',p.languages)+end+
     heading('magic','Magi','Besvärjelser och resurser är samlade för snabb åtkomst.')+
-    pair(field('Spellcasting ability','spellcastingAbility',p.spellcastingAbility,'list="srd-abilities"'+(classForName(p.className)?.spellAbility?' readonly aria-readonly="true"':'')),number('Spell attack bonus','spellAttack'))+number('Spell save DC','spellSaveDc')+'<datalist id="srd-abilities"><option value="Strength"><option value="Dexterity"><option value="Constitution"><option value="Intelligence"><option value="Wisdom"><option value="Charisma"></datalist>'+area('Besvärjelser · nivå, förberedda och källa','spells',p.spells)+area('Spell slots · äldre anteckningar','spellSlots',p.spellSlots)+'<p class="field-help">Attackbonus och räddnings-SV beräknas för klasser med spellcasting ability. Välj spell slots och förberedda besvärjelser enligt klassens nivå.</p>'+end+
+    pair(field('Spellcasting ability','spellcastingAbility',p.spellcastingAbility,'list="srd-abilities"'+(classForName(p.className)?.spellAbility?' readonly aria-readonly="true"':'')),number('Spell attack bonus','spellAttack'))+pair(number('Spell save DC','spellSaveDc'),number('Spell points kvar','spellPointsCurrent'))+number('Spell points max','spellPointsMax')+'<datalist id="srd-abilities"><option value="Strength"><option value="Dexterity"><option value="Constitution"><option value="Intelligence"><option value="Wisdom"><option value="Charisma"></datalist>'+area('Besvärjelser · äldre anteckningar','spells',p.spells)+recordEditorMarkup('spells',p.spellEntries,{resources:p.resources,spellPoints:{current:p.spellPointsCurrent,maximum:p.spellPointsMax}})+area('Spell slots · äldre anteckningar','spellSlots',p.spellSlots)+'<p class="field-help">Attackbonus och räddnings-SV beräknas för klasser med spellcasting ability. Välj spell slots och förberedda besvärjelser enligt klassens nivå.</p>'+end+
     heading('gear','Utrustning och anteckningar')+
-    area('Buren och använd utrustning','equipment',p.equipment)+area('Inventory · antal, vikt, behållare och förbrukning','inventory',p.inventory)+
+    area('Buren och använd utrustning','equipment',p.equipment)+recordEditorMarkup('equipment',p.equipmentEntries)+
     pair(number('Koppar (CP)','cp'),number('Silver (SP)','sp'))+pair(number('Elektrum (EP)','ep'),number('Guld (GP)','gp'))+number('Platina (PP)','pp')+area('Spelarens anteckningar','notes',p.notes)+end;
 }
