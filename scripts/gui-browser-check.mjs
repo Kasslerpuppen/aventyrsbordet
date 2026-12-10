@@ -134,10 +134,10 @@ try{
  assert.equal(await page.locator('.desk-detail p').filter({hasText:overview.slice(0,30)}).count(),1,'background details are not repeated in the side panel');
  await page.locator('.desk-detail .close').click();
  await page.locator('#focus').click();
- const dragOriginal=await openingPin.evaluate(el=>({left:el.offsetLeft,top:el.offsetTop})),boardRect=await page.locator('#board').evaluate(el=>{const r=el.getBoundingClientRect();return {left:r.left,top:r.top}}),openingRect=await openingPin.boundingBox();
- await page.mouse.move(openingRect.x+24,openingRect.y+24);await page.mouse.down();await page.mouse.move(boardRect.left-30,boardRect.top-30,{steps:10});await page.mouse.up();
+ const dragOriginal=await openingPin.evaluate(el=>({left:el.offsetLeft,top:el.offsetTop})),boardRect=await page.locator('#board').evaluate(el=>{const r=el.getBoundingClientRect();return {left:r.left,top:r.top}}),dragHandle=await openingPin.locator('.desk-header small').boundingBox();
+ await page.mouse.move(dragHandle.x+dragHandle.width/2,dragHandle.y+dragHandle.height/2);await page.mouse.down();await page.mouse.move(boardRect.left-30,boardRect.top-30,{steps:10});await page.mouse.up();
  const movedOpening=await openingPin.evaluate(el=>({left:el.offsetLeft,top:el.offsetTop}));
- assert.ok(movedOpening.left<0&&movedOpening.top<0,`cards can move into the upper-left canvas gutter (left ${movedOpening.left}, top ${movedOpening.top}; screen ${JSON.stringify({boardRect,openingRect})})`);
+ assert.ok(movedOpening.left<0&&movedOpening.top<0,`cards can move into the upper-left canvas gutter (left ${movedOpening.left}, top ${movedOpening.top}; screen ${JSON.stringify({boardRect,dragHandle})})`);
  await page.evaluate(({id,adventureId,position})=>{const pin=document.getElementById('desk-entry-'+id);pin.style.left=position.left+'px';pin.style.top=position.top+'px';const data=JSON.parse(localStorage.getItem('avbord-ui-campaigns-v2')),campaign=data.find(entry=>entry.items.some(item=>item.id===adventureId));campaign.layouts[adventureId].positions[id]=[position.left,position.top];localStorage.setItem('avbord-ui-campaigns-v2',JSON.stringify(data))},{id:opening.id,adventureId:adventure.id,position:dragOriginal});
  await page.screenshot({path:'/tmp/aventyrsbordet-generated-background.png'});
  await page.locator('[data-page-nav="campaigns"]').first().click();
