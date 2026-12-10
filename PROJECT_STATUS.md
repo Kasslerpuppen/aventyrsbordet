@@ -577,8 +577,8 @@ renderades.
 
 ## Temalänk för QR-koder · 10 december 2026
 
-På arbetsgrenen `feature/qr-minusia-theme-link` kan URL:en ange
-`?theme=minusia` eller `?theme=miriel`. Ett giltigt tema från länken går före
+Main stöder engångsval av utseende via `?theme=minusia` eller
+`?theme=miriel`. Ett giltigt tema från länken går före
 ett tidigare lokalt val, sparas på mottagarens enhet och tas sedan bort ur URL:en;
 andra parametrar, exempelvis `view=player`, behålls. Regressionen i
 `tests/browser/character-portal.mjs` verifierar override, valt Minusia-utseende,
@@ -587,5 +587,6 @@ lokal lagring, query-städning och frihet från browserfel.
 `USE_SPARTICUZ=1 npm run test:portal` passerar och GUI-kontrakttesterna passerar
 3/3. `npm test` är 281/282 med det kända testfelet för utfasade `epic`/`bell`
 ID:n. Två QR-koder för Minusia och Míriel är skapade och payloaden avkodad för
-att verifiera exakt länk. Ändringen är ännu inte mergad eller publicerad;
-QR-länkarna får temaeffekten när denna gren publiceras.
+att verifiera exakt länk. PR #16 är mergad i `70b46c822fcda18ad87c6c6996a53288c2d0faf8`.
+Pages-körning #12 (`48572400844`) avslutades med success. Båda QR-länkarna
+öppnades live och visade rätt tema.
