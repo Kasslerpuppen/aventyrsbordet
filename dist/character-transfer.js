@@ -28,13 +28,13 @@ async function digest(canonical){
 }
 export async function makeTransfer(character,baseRevision){
   const clean=playerCharacter(character),revision=await characterRevision(clean);
-  const value={format:TRANSFER_FORMAT,version:6,ruleset:RULESET,revision,baseRevision:baseRevision===undefined?revision:baseRevision,exportedAt:new Date().toISOString(),character:clean};
+  const value={format:TRANSFER_FORMAT,version:7,ruleset:RULESET,revision,baseRevision:baseRevision===undefined?revision:baseRevision,exportedAt:new Date().toISOString(),character:clean};
   if(new TextEncoder().encode(JSON.stringify(value)).length>MAX_TRANSFER_BYTES)fail('Karaktärsfilen är för stor (max 300 kB). Korta ner textfälten.');
   return value;
 }
 export async function validateTransfer(value){
   if(!value||value.format!==TRANSFER_FORMAT)fail('Det här är inte en karaktärsfil från Äventyrsbordet.');
-  if(value.version!==6)fail('Karaktärsfilens formatversion stöds inte. Skapa en ny export från det aktuella rollformuläret.');
+  if(value.version!==7)fail('Karaktärsfilens formatversion stöds inte. Skapa en ny export från det aktuella rollformuläret.');
   if(value.ruleset!==RULESET)fail('Karaktärens regelbas stöds inte. Den här versionen använder SRD 5.2.1.');
   if(!revisionPattern.test(value.revision)||!(value.baseRevision===null||revisionPattern.test(value.baseRevision)))fail('Versionsuppgifterna är ogiltiga.');
   const input=value.character;
@@ -47,7 +47,7 @@ export async function validateTransfer(value){
   if(expectedRevision!==value.revision)fail('Karaktärsdata stämmer inte med versionen. Be om en ny export.');
   if(typeof value.exportedAt!=='string'||!Number.isFinite(Date.parse(value.exportedAt)))fail('Exportdatumet är ogiltigt.');
   const revision=await characterRevision(character);
-  return {format:TRANSFER_FORMAT,version:6,ruleset:RULESET,revision,baseRevision:value.baseRevision,exportedAt:value.exportedAt,character};
+  return {format:TRANSFER_FORMAT,version:7,ruleset:RULESET,revision,baseRevision:value.baseRevision,exportedAt:value.exportedAt,character};
 }
 export async function parseTransferJSON(text){
   if(typeof text!=='string'||new TextEncoder().encode(text).length>MAX_TRANSFER_BYTES)fail('Karaktärsfilen är för stor (max 300 kB).');

@@ -23,6 +23,8 @@ try{
   await click(dm,'Spara rollperson');await dm.getByRole('alert').getByText('Ange rollpersonens namn.').waitFor();assert.equal(await dm.locator('#character-save-state').innerText(),'Inte sparad');
   await fill(dm,'Rollpersonens namn','Åsa Portaltest');await fill(dm,'Art / folkslag','Alv (Elf)');await fill(dm,'Klass','Wizard');await fill(dm,'Erfarenhetspoäng · XP','300');
   await dm.locator('[data-class-skill-slot="0"]').selectOption('arcana');await dm.locator('[data-class-skill-slot="1"]').selectOption('history');
+  await dm.locator('[name="backgroundId"]').selectOption('soldier');
+  await dm.locator('.skill-grid').getByText('Atletik · träning').waitFor();await dm.locator('.skill-grid').getByText('Hot · träning').waitFor();
   await dm.locator('[data-expertise-slot-level="2"]').first().selectOption('arcana');
   await dm.waitForFunction(()=>document.querySelector('[name="level"]')?.value==='2');assert.equal(await dm.locator('[name="maxHp"]').inputValue(),'10');assert.equal(await dm.locator('[name="spellSaveDc"]').inputValue(),'10');
   await dm.locator('input[type="checkbox"][name="shieldEquipped"]').check();assert.equal(await dm.locator('[name="ac"]').inputValue(),'12');assert.equal(await dm.locator('[data-combat-ac]').innerText(),'12');
@@ -57,7 +59,7 @@ try{
   await click(player,'Spara rollperson');await player.locator('[data-rest-dice]').waitFor();await player.locator('[data-rest-dice]').fill('1');await click(player,'Avsluta kort vila');
   await player.waitForFunction(()=>Number(document.querySelector('.character-caption .tag:nth-child(2)')?.textContent.match(/(\d+)\//)?.[1])>2);
   await click(player,'Avsluta lång vila');await player.waitForFunction(()=>document.querySelector('.character-caption .tag:nth-child(2)')?.textContent.includes('10/10 HP'));
-  assert.equal(await player.evaluate(()=>localStorage.getItem('aventyrsbordet-character-desk-v4')),null,'player storage is separated from the DM character desk');
+  assert.equal(await player.evaluate(()=>localStorage.getItem('aventyrsbordet-character-desk-v5')),null,'player storage is separated from the DM character desk');
   assert.equal(await player.evaluate(()=>document.documentElement.scrollWidth>innerWidth),false,'player desk fits a mobile viewport');
   assert.deepEqual(errors,[]);console.log('PASS: canonical GUI, canvas character pin, player-only route, save validation, XP progression, derived stats, share/import, attack setup, short/long rest and mobile layout.');
 }finally{await browser?.close();server.closeAllConnections();await new Promise(done=>server.close(done));}

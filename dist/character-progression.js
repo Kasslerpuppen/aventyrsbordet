@@ -1,7 +1,7 @@
-import {SRD_ARMOR,SRD_CLASSES,SRD_SPECIES,SRD_SKILLS,classForName} from './character-rules.js';
+import {SRD_ARMOR,SRD_CLASSES,SRD_SPECIES,SRD_SKILLS,backgroundForId,classForName} from './character-rules.js';
 import {advancementAbilityBonuses,expertiseSkillsAtLevel,normalizeAdvancementChoices,normalizeExpertiseChoices} from './character-advancement.js';
 
-export const CHARACTER_PROGRESSION_VERSION='srd-5.2.1-character-progression-v3';
+export const CHARACTER_PROGRESSION_VERSION='srd-5.2.1-character-progression-v4';
 export const EXPERIENCE_THRESHOLDS=[0,300,900,2700,6500,14000,23000,34000,48000,64000,85000,100000,120000,140000,165000,195000,225000,265000,305000,355000];
 export const ABILITIES=['strength','dexterity','constitution','intelligence','wisdom','charisma'];
 export const abilityModifier=score=>Math.floor((Number(score??10)-10)/2);
@@ -37,7 +37,7 @@ export function deriveCharacter(character,{previous=null,preserveCurrentHp=false
   const activeBonuses=advancementAbilityBonuses(result.advancementChoices,result.level);
   for(const ability of ABILITIES)result[ability]=baseScores[ability]+activeBonuses[ability];
   result.classSkillProficiencies=[...new Set(result.classSkillProficiencies??[])];
-  result.backgroundSkillProficiencies=[...new Set(result.backgroundSkillProficiencies??[])];
+  result.backgroundSkillProficiencies=backgroundForId(result.backgroundId)?.skillProficiencies??[...new Set(result.backgroundSkillProficiencies??[])];
   result.skillProficiencies=[...new Set([...result.classSkillProficiencies,...result.backgroundSkillProficiencies])];
   result.expertiseChoices=normalizeExpertiseChoices(result.expertiseChoices,result.className,result.skillProficiencies);
   result.skillExpertise=expertiseSkillsAtLevel(result.expertiseChoices,result.level);

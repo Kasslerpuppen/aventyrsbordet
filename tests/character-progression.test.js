@@ -5,7 +5,7 @@ import {CHARACTER_PROGRESSION_VERSION,EXPERIENCE_THRESHOLDS,abilityModifier,expe
 import {CHARACTER_ADVANCEMENT_VERSION,advancementOpportunities,asiLevelsForClass,expertiseSlotsForClass} from '../dist/character-advancement.js';
 
 test('SRD XP thresholds determine level and proficiency, including deleveling',()=>{
-  assert.equal(CHARACTER_PROGRESSION_VERSION,'srd-5.2.1-character-progression-v3');
+  assert.equal(CHARACTER_PROGRESSION_VERSION,'srd-5.2.1-character-progression-v4');
   assert.deepEqual(EXPERIENCE_THRESHOLDS,[0,300,900,2700,6500,14000,23000,34000,48000,64000,85000,100000,120000,140000,165000,195000,225000,265000,305000,355000]);
   assert.equal(levelForExperience(299),1);assert.equal(levelForExperience(300),2);assert.equal(levelForExperience(355000),20);
   assert.equal(proficiencyForLevel(1),2);assert.equal(proficiencyForLevel(5),3);assert.equal(proficiencyForLevel(17),6);
@@ -35,6 +35,16 @@ test('class level choices are capped and ability increases apply and reverse wit
   assert.throws(()=>parseCharacter({name:'Test',className:'Wizard',experiencePoints:'0',advancementChoices:JSON.stringify([{level:1,choice:'feat',featName:'Extra'}])}),/nivåval/);
   assert.throws(()=>parseCharacter({name:'Test',className:'Fighter',classSkillProficiencies:JSON.stringify(['athletics'])}),/Välj 2 färdigheter/);
   assert.throws(()=>parseCharacter({name:'Test',className:'Wizard',classSkillProficiencies:JSON.stringify(['arcana','history']),expertiseChoices:JSON.stringify([{level:1,skills:['arcana']}])}),/expertis/);
+});
+
+test('SRD background choices grant their fixed skills and custom backgrounds allow two selections',()=>{
+  const sage=characterDefaults({name:'Test',className:'Wizard',backgroundId:'sage',classSkillProficiencies:['investigation','medicine']});
+  assert.deepEqual(sage.backgroundSkillProficiencies,['arcana','history']);
+  assert.deepEqual(sage.skillProficiencies,['investigation','medicine','arcana','history']);
+  const custom=parseCharacter({name:'Test',className:'Fighter',classSkillProficiencies:JSON.stringify(['athletics','perception']),backgroundId:'custom',backgroundName:'Sjöfarare',backgroundSkillProficiencies:JSON.stringify(['insight','survival'])});
+  assert.deepEqual(custom.backgroundSkillProficiencies,['insight','survival']);
+  assert.equal(custom.backgroundName,'Sjöfarare');
+  assert.throws(()=>characterDefaults({name:'Test',className:'Wizard',backgroundId:'sage',classSkillProficiencies:['arcana','history']}),/endast en gång/);
 });
 
 test('class, ability, species and equipment choices recalculate rules fields',()=>{

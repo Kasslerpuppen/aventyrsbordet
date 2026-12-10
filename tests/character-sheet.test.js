@@ -6,7 +6,7 @@ import {weapons,WEAPON_CATALOG_VERSION} from '../dist/weapon-catalog.js';
 import {createInitialState,validateState} from '../dist/model.js';
 test('expanded sheet survives workspace export and reopen',()=>{
   const state=createInitialState(),old=characterDefaults({id:state.players[0].id});
-  const sheet=parseCharacter({name:'Testhjälte',className:'Fighter',classSkillProficiencies:JSON.stringify(['athletics','perception']),backgroundSkillProficiencies:JSON.stringify(['insight','survival']),experiencePoints:'300',tempHp:'7',gp:'42',strength:'17',inventory:'2 rep\n1 lykta',spells:'Ljus',spellSlots:'Nivå 1: 2 av 2',background:'Sjöfarare'},old);
+  const sheet=parseCharacter({name:'Testhjälte',className:'Fighter',classSkillProficiencies:JSON.stringify(['athletics','perception']),backgroundId:'custom',backgroundName:'Sjöfarare',backgroundSkillProficiencies:JSON.stringify(['insight','survival']),experiencePoints:'300',tempHp:'7',gp:'42',strength:'17',inventory:'2 rep\n1 lykta',spells:'Ljus',spellSlots:'Nivå 1: 2 av 2',background:'Sjöfarare på Nordhavet'},old);
   state.players[0]=sheet;
   const reopened=validateState(JSON.parse(JSON.stringify(state))).players[0];
   assert.deepEqual(reopened,sheet);
