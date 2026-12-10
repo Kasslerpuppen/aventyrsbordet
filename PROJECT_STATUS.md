@@ -594,8 +594,8 @@ Pages-körning #12 (`48572400844`) avslutades med success. Båda QR-länkarna
 
 ## Rollformulär: XP, ursprung och PHB 2024 · 10 december 2026
 
-Karaktärsgrenen `feature/character-portal` är lokalt sammanfogad med den
-aktuella `origin/main` (`d28422c`), som innehöll 40 nyare main-commits. Den
+Karaktärsgrenen `feature/character-portal` sammanfogades först med aktuell
+`origin/main` (`d28422c`), som då innehöll 40 nyare main-commits. Den
 senaste main-arbetsytan, kampanj- och V19-generatorn, QR-teman, rollpersonskort,
 utrustningsposter, viloflöden och delningshantering är bevarade. Sammanfogningen
 lägger till rollpersonens XP-styrda nivå 1–20, reversibel nedlevling,
@@ -614,9 +614,10 @@ PR #17 sammanfogades i `main` med commit
 PR #15 (`e902bd836119199ccfdc9f6beb716a50d7162e4b`) är den tidigare
 basintegrationen för rollpersonsskrivbordet.
 
-Efter merge passerar `npm test` med 283/283 och
-`USE_SPARTICUZ=1 npm run test:portal` i Chromium. `test:gui` upptäckte ett
-instabilt dragtest som ibland startade över en knapp. Testet ändrades att dra
-från kortets etikett och passerar nu i Chromium; ändringen ligger i PR #18.
-PR #7 är en äldre, separat portal-PR och innehåller inte det här arbetet.
-Ingen Pages-publicering har manuellt startats.
+Efter merge passerar `npm test` (283/283), `USE_SPARTICUZ=1 npm run test:portal`
+och `USE_SPARTICUZ=1 npm run test:gui` i Chromium. GUI-provet upptäckte ett instabilt
+dragtest som ibland startade över en knapp. Testet
+ändrades att dra från kortets etikett i PR #18, som mergades i
+`5260e169fdf7e9ef28722736108c598ca1255d12`. Samtliga tre testkommandon
+passerade igen på denna slutliga main. PR #7 är en äldre, separat portal-PR
+och innehåller inte det här arbetet. Ingen Pages-publicering har manuellt startats.
