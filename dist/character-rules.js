@@ -1,5 +1,5 @@
 // D&D 5e (2024), SRD 5.2.1 character options. Keep rules data separate from UI.
-export const CHARACTER_RULES_VERSION='dnd-2024-character-rules-v7';
+export const CHARACTER_RULES_VERSION='dnd-2024-character-rules-v8';
 export const SRD_SPECIES=[
   {id:'dragonborn',label:'Drakfödd (Dragonborn)',speed:30},{id:'dwarf',label:'Dvärg (Dwarf)',speed:30},
   {id:'elf',label:'Alv (Elf)',speed:30},{id:'gnome',label:'Gnom (Gnome)',speed:30},
@@ -7,8 +7,25 @@ export const SRD_SPECIES=[
   {id:'human',label:'Människa (Human)',speed:30},{id:'orc',label:'Orch (Orc)',speed:30},
   {id:'tiefling',label:'Tiefling',speed:30}
 ];
-// PHB 2024 adds Aasimar to the nine SRD 5.2.1 species.
-export const PHB_2024_SPECIES=[{id:'aasimar',label:'Aasimar',speed:30},...SRD_SPECIES];
+// PHB 2024 species summaries seed the editable species-traits field.
+const speciesTraitNotes={
+  aasimar:'Mörkerseende 18 m. Celestial Resistance: resistens mot nekrotisk och radiant skada. Healing Hands. Light Bearer: kantrippen Light. Celestial Revelation från nivå 3; välj form när den aktiveras.',
+  dragonborn:'Draconic Ancestry: välj draktyp och skadetyp. Breath Weapon: kon 4,5 m eller linje 9 m; antal användningar lika med träningsbonusen, skada 1d10 (ökar på nivå 5, 11 och 17). Damage Resistance mot din draktyp. Mörkerseende 18 m. Draconic Flight från nivå 5, en gång per lång vila.',
+  dwarf:'Mörkerseende 36 m. Dwarven Resilience: fördel på räddningsslag mot tillståndet Poisoned och resistens mot giftskada. Dwarven Toughness: +1 max-HP per nivå. Stonecunning: tremorsense 18 m när du står på sten, i 10 minuter; användningar lika med träningsbonusen per lång vila.',
+  elf:'Mörkerseende 18 m. Fey Ancestry: fördel på räddningsslag för att undvika eller avsluta Charmed. Keen Senses: välj träning i Insight, Perception eller Survival. Trance. Elven Lineage (Drow, High Elf eller Wood Elf) ger ytterligare egenskaper och besvärjelser.',
+  gnome:'Mörkerseende 18 m. Gnomish Cunning: fördel på Int-, Wis- och Cha-räddningsslag mot magi. Gnomish Lineage: välj Forest Gnome eller Rock Gnome för ytterligare egenskaper och magi.',
+  goliath:'Giant Ancestry: välj Cloud, Fire, Frost, Hill, Stone eller Storm Giant; egenskapen har användningar lika med träningsbonusen per lång vila. Large Form från nivå 5. Powerful Build: ökad bärkapacitet och fördel på räddningsslag för att avsluta Grappled.',
+  halfling:'Brave: fördel på räddningsslag för att undvika eller avsluta Frightened. Halfling Nimbleness: ta dig genom utrymmen hos större varelser. Luck: slå om en naturlig 1:a på ett d20-test. Naturally Stealthy: göm dig bakom en varelse som är minst en storlekskategori större.',
+  human:'Resourceful: få Heroic Inspiration efter lång vila. Skillful: välj träning i en färdighet. Versatile: välj en extra Origin feat utöver bakgrundens feat.',
+  orc:'Adrenaline Rush: Dash som bonusaktion och få tillfälliga HP; användningar lika med träningsbonusen per kort eller lång vila. Mörkerseende 36 m. Relentless Endurance: när du annars skulle nå 0 HP men inte dö, stanna på 1 HP; en gång per lång vila.',
+  tiefling:'Mörkerseende 18 m. Fiendish Legacy: välj Abyssal, Chthonic eller Infernal; arvet ger en skaderesistens, Thaumaturgy och besvärjelser vid nivå 3 och 5.'
+};
+export const PHB_2024_SPECIES=[{id:'aasimar',label:'Aasimar',speed:30},...SRD_SPECIES].map(item=>({...item,traitsText:speciesTraitNotes[item.id]}));
+export function speciesTraitsForName(name){
+  const value=String(name??'').trim().toLowerCase();
+  const species=PHB_2024_SPECIES.find(item=>item.id===value||item.label.toLowerCase()===value||item.label.split(' (')[0].toLowerCase()===value||item.label.match(/\(([^)]+)\)/)?.[1]?.toLowerCase()===value);
+  return species?.traitsText??'';
+}
 export const SRD_CLASSES=[
   {id:'barbarian',label:'Barbarian (barbar)',hitDie:12,spellAbility:'',subclass:'Path of the Berserker',savingThrows:['strength','constitution']},
   {id:'bard',label:'Bard (bard)',hitDie:8,spellAbility:'charisma',subclass:'College of Dance',savingThrows:['dexterity','charisma']},

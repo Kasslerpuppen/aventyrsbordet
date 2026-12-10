@@ -1,5 +1,5 @@
 import {normalizeAttacks,attackEditorMarkup,bindCharacterAttacks} from './character-attacks.js';
-import {SRD_ARMOR,SRD_SPECIES,PHB_2024_SPECIES,SRD_CLASSES,SRD_SUBCLASSES,SRD_SKILLS,PHB_2024_BACKGROUNDS,backgroundForId,classForName,classSkillRule,normalizeResources} from './character-rules.js';
+import {SRD_ARMOR,SRD_SPECIES,PHB_2024_SPECIES,SRD_CLASSES,SRD_SUBCLASSES,SRD_SKILLS,PHB_2024_BACKGROUNDS,backgroundForId,classForName,classSkillRule,normalizeResources,speciesTraitsForName} from './character-rules.js';
 import {characterResourcesMarkup,bindCharacterResources} from './character-resources.js';
 import {ABILITIES,abilityModifier,deriveCharacter,levelForExperience,progressionSummary,savingThrowValues,skillValues,signed} from './character-progression.js';
 import {advancementOpportunities,asiLevelsForClass,expertiseSlotsForClass,normalizeAdvancementChoices,normalizeExpertiseChoices,subclassLevelForClass} from './character-advancement.js';
@@ -90,12 +90,25 @@ export function parseCharacter(values,original={}){
 export function bindCharacterSheet(form,character,onDirty=()=>{}){
   if(!form)return;bindCharacterAttacks(form,character,onDirty);bindCharacterResources(form,character,onDirty);
   const calculatedKeys=new Set(['className','ancestry','experiencePoints',...ABILITIES,'armorId','shieldEquipped','spellcastingAbility']);
-  let previousCalculated=structuredClone(character),lastClassName=character.className,lastBackgroundId=character.backgroundId;
+  const speciesTraitsField=form.querySelector('[name="speciesTraits"]');
+  if(speciesTraitsField&&!speciesTraitsField.value.trim())speciesTraitsField.value=speciesTraitsForName(character.ancestry);
+  if(speciesTraitsField)character.speciesTraits=speciesTraitsField.value;
+  let previousCalculated=structuredClone(character),lastClassName=character.className,lastBackgroundId=character.backgroundId,lastSpeciesName=character.ancestry;
   const updateCalculated=(refreshChoices=false)=>{
     const formData=new FormData(form);
     for(const key of textFields)if(formData.has(key))character[key]=formData.get(key);
-    const speciesPicker=form.querySelector('[data-species-picker]'),customSpecies=form.querySelector('[data-custom-ancestry]'),customSpeciesWrap=form.querySelector('[data-custom-species]');
+    const speciesPicker=form.querySelector('[data-species-picker]'),customSpecies=form.querySelector('[data-custom-ancestry]'),customSpeciesWrap=form.querySelector('[data-custom-species]'),previousSpeciesName=lastSpeciesName;
     if(speciesPicker){const custom=speciesPicker.value==='__custom';if(customSpeciesWrap)customSpeciesWrap.hidden=!custom;character.ancestry=custom?(customSpecies?.value??''):speciesPicker.value;const ancestryValue=form.querySelector('[name="ancestry"]');if(ancestryValue)ancestryValue.value=character.ancestry;}
+    if(String(character.ancestry??'')!==String(previousSpeciesName??'')){
+      const traitsField=form.querySelector('[name="speciesTraits"]'),currentTraits=traitsField?.value??'',oldTemplate=speciesTraitsForName(previousSpeciesName),newTemplate=speciesTraitsForName(character.ancestry);
+      if(traitsField){
+        let nextTraits=currentTraits;
+        if(oldTemplate&&currentTraits.startsWith(oldTemplate))nextTraits=[newTemplate,currentTraits.slice(oldTemplate.length).trim()].filter(Boolean).join('\n\n');
+        else if(!currentTraits.trim()||!oldTemplate)nextTraits=[newTemplate,currentTraits.trim()].filter(Boolean).join('\n\n');
+        traitsField.value=nextTraits;character.speciesTraits=nextTraits;
+      }
+      lastSpeciesName=character.ancestry;
+    }
     for(const key of Object.keys(numericFields))if(formData.has(key)&&formData.get(key)!=='')character[key]=Number(formData.get(key));
     if(character.backgroundId!==lastBackgroundId){
       const fixedSkills=new Set(backgroundForId(character.backgroundId)?.skillProficiencies??[]);

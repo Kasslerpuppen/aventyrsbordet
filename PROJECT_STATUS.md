@@ -22,7 +22,7 @@ vila, lagring, överföring och GUI är separata moduler.
   klasser, rustningar, färdigheter och
   klassernas färdighetslistor/-antal samt samtliga 16 bakgrunder från 2024 års
   Player’s Handbook, med deras färdigheter, tre egenskaper och ursprungsfeat;
-  `dnd-2024-character-rules-v7`.
+  `dnd-2024-character-rules-v8`.
 - `character-progression.js`: XP, nivåer och beräknade värden;
   `dnd-2024-character-progression-v7`.
 - `character-origin.js`: bakgrundens +2/+1- eller +1/+1/+1-val;
@@ -52,8 +52,9 @@ fasta färdighetsträningar; anpassad bakgrund kan ange två färdigheter.
 Expertis kan bara väljas när klassen låser upp den, och kräver en redan tränad
 färdighet. 5e har ingen generell poängpott för färdigheter vid varje nivå.
 Alla tio spelbara arter från 2024 års Player’s Handbook finns i artväljaren.
-Aasimar hade saknats bland de nio SRD-arterna; övriga får sin hastighet
-automatiskt och artens övriga egenskaper antecknas i fritext. Alla PHB-bakgrunder
+Aasimar hade saknats bland de nio SRD-arterna; de tio PHB-arterna får sin
+hastighet automatiskt och deras egenskapssammanfattning fylls i som redigerbar
+fritext vid artval. Egna anteckningar bevaras när art byts. Alla PHB-bakgrunder
 ger automatiskt sin egenskapstrio, valt +2/+1- eller
 +1/+1/+1-fördelning, fasta färdigheter och ursprungsfeat. Alert lägger till
 träningsbonus på initiativ; Tough ger +2 max-HP per nivå. Övriga feats visas på
