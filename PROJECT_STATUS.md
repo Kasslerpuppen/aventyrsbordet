@@ -268,9 +268,9 @@ Installationsförsöket blockerades av HTTP 403 vid Chromium-nedladdningen.
 
 ## Nästa steg
 
-1. Granska den nedladdningsbara HTML-previewen från den lokala rollpersonscommiten.
-2. Fortsätt därefter med eventuell regelautomatisk funktionalitet och komplettera
-   den befintliga GUI-browserkontrollen när dess zoomankarpåstående är utrett.
+1. Granska den uppdaterade nedladdningsbara previewen.
+2. Fortsätt regelautomation med räddningsslag och färdighetsbonusar.
+3. Komplettera GUI-browserkontrollen när körbar Chromium finns tillgänglig.
 
 GitHub Pages publicerar dist/ från main via .github/workflows/pages.yml.
 Motorernas historiska kontrakt finns i ARCHITECTURE.md och DESIGN_RULES.md.
@@ -286,3 +286,264 @@ experiment/miljo-motstand, experiment/npc-generator och experiment/platsgenerato
 Experimenten har egen historik och behålls tills deras innehåll bedömts.
 Den nya rollformulärsprototypen har ingen separat publicerad GitHub-gren i
 kontrollerad grenlista. Anta inte att dess arbete är sparat i portal- eller CI-grenen.
+
+## Separat spelarvy · 9 december 2026
+
+Aktiv lokal gren: `feature/separate-player-desk`, baserad på aktuell main
+`f336c658956c6a338efbbbbcb207b35e170a04f8`. Spelarens portal använder samma
+`#workspace`, skrivbordskort, dragning, zoom, fokus och tärningsbricka som
+kampanjvyn, men får bara data från sin rollperson och egna anteckningar.
+Rollpersonen injiceras inte i kampanjmaterial eller spelledarens kampanjsidor.
+Kortprojektionen ligger i `character-desk-model.js` v1; spelarens kortlayout och
+anteckningar sparas separat från kampanj- och rollpersonsregister.
+
+Spelarvyn visar identitets-, attack-, inventory-, besvärjelse- och förmågekort.
+Attack- och skadeknappar använder befintlig tärningsbricka. `Exportera JSON` finns
+i rollpersonens verktygsrad. Återimport som är exporterad före den befintliga
+versionen visar en uttrycklig fortsätt/ersätt-bekräftelse. SRD 5.2.1-reglernas
+omfattning för rollformuläret är fortsatt manuell där inte befintliga
+attack-/tärningsfunktioner räcker. Spelledarens framtida sätt att granska eller
+välja rollpersoner utreds separat efter spelarvyn.
+
+Verifierat: browserprovet `tests/browser/character-portal.mjs` passerar i Chromium;
+13 riktade tester för kortprojektion, strukturer, transfer och portal passerar;
+`git diff --check` passerar. Ingen push, merge eller Pages-publicering.
+
+## Automatisk träningsbonus · 9 december 2026
+
+GUI-versionen är 1.6.5. Träningsbonus räknas från rollpersonens totala nivå
+enligt SRD 5.2.1, visas som skrivskyddat värde och används i attackbonusar.
+Äldre lokala sparningar och delningar normaliseras från sin nivå; JSON-/länk-
+formatet är fortsatt version 4. Modell- och regelmodulversionerna är nu v3
+respektive v2.
+
+Alla 23 karaktärstester passerar och `git diff --check` passerar. Fristående
+previewen finns från denna ändring efter lokal commit. Visuell browserkontroll
+är blockerad eftersom `/usr/bin/chromium` pekar på en saknad binär.
+
+## Kampanjstart och lokal spelarvy · 9 december 2026
+
+GUI-versionen är 1.6.6. När en vanlig webbapp öppnas utan kampanjer visas
+kampanjlistan med dialogen för att skapa den första kampanjen. En tom delad
+spelportal visar import-/skapaflödet i stället för en tom canvas. Rollpersonens
+formulär och SL-kort har båda en knapp till spelarens skrivbord. Där visas den
+sparade rollpersonens Person-kort och strukturerade attack-, inventarie-,
+besvärjelse- och förmågekort på en isolerad canvas. Kampanjskrivbordet återtas
+när användaren går tillbaka till kampanjsidor; rollpersonskort blandas inte in.
+Spelarens egna anteckningar sparas separat från både kampanj och rollpersonsregister.
+Skrivbordsknappen blockeras medan rollpersonen har osparade ändringar.
+
+26 riktade karaktärs- och GUI-kontrakttester passerar. `npm run test:portal`
+kunde inte starta då Playwrights Chromium-binär saknas. Ingen push, merge eller
+Pages-publicering har gjorts.
+
+## Användbara spelarkort och inventarie · 9 december 2026
+
+GUI-versionen är 1.6.7. Míriels skrivbordspanel använder nu en ljus yta med mörk
+text. Resurser projiceras som egna spelarens skrivbordskort. Förmågor och
+resurser har knappen **Använd**; spellkort får en sådan knapp när besvärjelsen
+kopplats till mana eller en spell slot, och varje användning förbrukar en enhet.
+Cantrips visas som kostnadsfria. Inventariekort har plus/minus och ta bort;
+föremål kan läggas till direkt i rollpersonens sidopanel. Kort och lång vila
+ligger kvar i samma sidopanel under **Vila**.
+
+`character-records.js` är v2 och spell records kan länkas till resurs-ID. Den
+isolerade kortprojektionen är v2. Delningsformatet förblir v4 eftersom nya
+postfält är valfria och äldre exporter normaliseras utan ändring. 23 riktade
+karaktärs-, resurs-, kort- och transferprov passerar. Hela `npm test` ger
+277/278; kvar är det redan kända platsgeneratorstestet med avvecklade
+`epic`/`bell`-ID:n. `npm run test:portal` blockeras innan start eftersom
+Playwrights Chromium-binär saknas. Ingen visuell browserkontroll, push, merge
+eller Pages-publicering har gjorts.
+
+## Inventariegrupper, återställning av kort och börs · 9 december 2026
+
+GUI-versionen är 1.6.8. Inventariet visas nu som ett enda spelarens
+skrivbordskort med poster grupperade efter kategori, till exempel Utrustning,
+Mat, Kläder och Koger. Kategorin sparas per post; äldre utrustningsposter får
+gruppen Utrustning vid inläsning. Antal och borttagning gäller en post i taget.
+En separat Börs-bricka visar koppar, silver, elektrum, guld och platina med
+direkta plus/minusknappar. Spelarens verktygsrad har **Lägg fram kort** så att
+undanlagda kort kan återställas. Klick på porträttbilden öppnar nu sidopanelen;
+knappen **Visa porträtt större** i panelen öppnar fortfarande helbild.
+
+`character-records.js` är v3 och `character-desk-model.js` v3. Delningsformatet
+är kvar på v4; kategorin är ett valfritt postfält och gamla poster normaliseras.
+23 riktade karaktärstester passerar. Det uppdaterade browserprovet innehåller
+kontroller för inventariegrupper, börs och återställning av undanlagt kort men
+kan inte starta utan Playwrights Chromium-binär. Ingen visuell browserkontroll,
+push, merge eller Pages-publicering har gjorts.
+
+## Direktspel på korten · 9 december 2026
+
+GUI-versionen är 1.6.9. Inventariekortet visar nu en gruppväljare och posterna
+direkt på skrivbordskortet. Mängder justeras med en rundad minus/antal/plus-kontroll;
+minus för poster i mat- och dryckesgrupper är märkt **Ät en** och förbrukar en
+enhet. Gruppvalet sparas lokalt mellan omritningar. Den fullständiga grupperade
+listan går fortsatt att öppna i sidopanelen. Attack-, besvärjelse-, förmåge-,
+resurs- och börskort visar vanliga handlingar direkt. Egna anteckningar redigeras direkt på
+skrivbordskortet. Tärningsbrickan finns kvar i verktygsraden; attackslag öppnar
+samma befintliga tärningsvy.
+
+Modulversionerna är fortsatt character model v3, rules v2, records v3,
+player desk projection v3 och transfer v4; generatorer oförändrade (NPC 0.11.0,
+scenario text V19, PlaceEngine 0.3). JS-syntax, `git diff --check` och 23/23
+riktade karaktärstester passerar. `npm test` ger 277/278 med det redan kända
+platsgeneratorstestet som använder inaktuella `epic`/`bell`-ID:n. Browserprovet
+har uppdaterats för gruppval, direkt konsumtion och steppers, men kan inte starta
+utan Playwrights Chromium-binär. Ingen visuell browserkontroll, push, merge eller
+Pages-publicering.
+
+## Rollpersonsvyer och redigerbart inventarie · 9 december 2026
+
+GUI-versionen är 1.7.0. Kampanjväljaren öppnar nu kampanjens skrivbord, även
+direkt efter att en kampanj skapats. När spelledaren sparar ett rollformulär
+återgår vyn till rollpersonslistan. Spelarskrivbordet visar kampanjens vanliga
+canvas och sparade personkort; anteckningar redigeras direkt på kortet med
+markör. Börsens valörer visar justerare för en valuta i taget.
+
+Inventarieformuläret visar en lista per grupp i flera kolumner. Nya poster läggs
+till i vald grupp och befintliga poster kan flyttas. Den gamla fria
+inventory-noteringen visas inte längre; tidigare sparad text finns kvar i
+datat för kompatibilitet. Sidopanelen har en knapp till inventarieredigeraren.
+Spell points är fält under Magi, och besvärjelser har skadeformel och
+poängkostnad; användning drar angivna spell points eller en kopplad resurs.
+
+Modulversioner: character model v4, rules v2, records v4, sheet-formulär och
+desk projection v3, transfer v4. Generatorerna är oförändrade: NPC 0.11.0,
+scenario text V19 och PlaceEngine 0.3. Syntaxkontroll, `git diff --check`,
+27/27 riktade karaktärs- och GUI-kontrakttester passerar. `npm test` ger
+278/279; kvar står samma platsgeneratorstest med de avvecklade `epic`/`bell`
+ID:n. `npm run test:portal` kan inte starta då Playwright-Chromium saknas.
+Ingen visuell browserkontroll, push, merge eller Pages-publicering.
+
+## Snabbanteckning och börslistans layout · 9 december 2026
+
+GUI-versionen är 1.7.1. **＋ Anteckning** skapar nu kortet direkt utan dialog
+eller sidopanel, centrerar det om det hamnar utanför vyn och placerar markören i
+rubriken ”Ny anteckning”. Klick på kortytan utanför redigerbar text öppnar
+sidopanelen. Där finns **Radera anteckning** för användarens anteckningar.
+Börsens fem valörer ligger i en vertikal lista i kortets bredd; bara den valda
+valören visar sin plus/minus-kontroll. Förra versionens grid-regel skrevs över
+av skrivbordskortens generella flexregel, vilket orsakade överlappningen.
+
+Syntaxkontroll, `git diff --check` och de 27 riktade rollperson-/GUI-kontraktstesterna
+passerar. Hela testsviten är 278/279 med samma kända fel för de avvecklade
+`epic`/`bell`-ID:na. Browserprovet och visuell kontroll blockerades eftersom
+Playwright saknar Chromium och `/usr/bin/chromium` pekar på en saknad binär.
+
+## Anteckningens skrivlinjer och sidopanel · 9 december 2026
+
+GUI-versionen är 1.7.2. Anteckningskortets skrivlinjer ligger nu under textens
+baslinje även för enradiga anteckningar. Ny anteckning placerar markören i
+brödtextfältet. Sidopanelen upprepar inte längre den tomma anteckningens
+platshållartext bredvid redigeringsfälten. Redigera, lägg undan och radera visas
+i den ordningen; **Radera anteckning** ligger sist och använder varningsfärg.
+
+Syntaxkontroll, `git diff --check` och 27/27 riktade rollperson-/GUI-kontraktstester
+passerar. `npm test` är 278/279 med samma kända fel i platsgeneratortestet för
+inaktuella `epic`/`bell`-ID:n. Browserprovet blockerat: Playwright-Chromium saknas
+på maskinen; den lokala `/usr/bin/chromium`-launcher saknar sin binär.
+
+## Stabil sidopanel på båda skrivborden · 9 december 2026
+
+GUI-versionen är 1.7.3. Anteckningsflödet, brödtextfokus, raderingsknappens
+placering och varningsfärg gäller både kampanjens skrivbord och spelarens
+skrivbord. Sidopanelen ligger nu som ett överlägg och ändrar inte skrivbordets
+bredd när den öppnas eller stängs. Klick på tom arbetsyta stänger panelen;
+klick på ett kort behåller kortets vanliga öppningsbeteende. Browserprovet har
+kontroller för båda skrivborden och att panelen inte ändrar arbetsytans bredd.
+
+Syntaxkontroll, `git diff --check` och 27/27 riktade rollperson-/GUI-kontraktstester
+passerar. `npm test` är 278/279 med det kända testfelet för inaktuella
+`epic`/`bell`-ID:n. Browserprovet kan inte köras: Playwright-Chromium saknas
+och `/usr/bin/chromium` pekar på en saknad binär.
+
+## Börsens ändringsbelopp · 9 december 2026
+
+GUI-versionen är 1.7.4. Börsens steppers har nu ett redigerbart belopp mellan
+minus och plus, med 1 som standard. Knapparna lägger till eller drar av det
+valda beloppet; saldot visas fortsatt i valörraden, hålls inom 0–999 999 999
+och kan inte bli negativt. Samma styrning finns på spelarkortet och i
+sidopanelen. Browserprovet täcker att lägga till och dra av 10 guld.
+
+Syntaxkontroll, `git diff --check` och 27/27 riktade rollperson-/GUI-kontraktstester
+passerar. `npm test` är 278/279 med det kända testfelet för inaktuella
+`epic`/`bell`-ID:n. Browserprovet blockerat eftersom Playwright-Chromium saknas.
+
+## Skrivlinjer och börskontroller · 9 december 2026
+
+GUI-versionen är 1.7.5. Anteckningens skrivlinjer är förskjutna nedåt från texten;
+radavståndet är kvar på 26 px och bottenutrymmet räcker för två textrader med
+varsin skrivlinje. Börsens beloppsfält följs nu av plus och minus, både på
+spelarens kort och i sidopanelen. Browserprovet kontrollerar radavstånd,
+linjeförskjutning, två rader och knapparnas ordning.
+
+Syntaxkontroll, `git diff --check` och 27/27 riktade rollperson-/GUI-kontraktstester
+passerar. `npm test` är 278/279 med det kända testfelet för inaktuella
+`epic`/`bell`-ID:n. Browserprovet kan inte starta eftersom Playwright-Chromium saknas.
+
+## Vanlig radbrytning i anteckningar · 9 december 2026
+
+GUI-versionen är 1.7.6. Anteckningskortets tidigare skrivlinjeutseende är
+återställt. Enter infogar nu en sparad ny rad med samma 26 px radavstånd;
+Shift+Enter behåller webbläsarens mjuka radbrytning. Browserprovet skickar Enter
+och kontrollerar att texten blir två rader.
+
+## Spelardesk från rollpersonslistan · 9 december 2026
+
+GUI-versionen är 1.7.7. Val av sparad rollperson och knappen **Öppna skrivbord**
+öppnar spelarens skrivbord. Ändringar i formulär sparas automatiskt efter
+fältändring; kort och lång vila ligger nu direkt på personkortet, med Hit Dice
+val för kort vila. Sidopanelens vilakontroller är borttagna.
+
+Syntaxkontroll, `git diff --check` och 27/27 riktade rollperson-/GUI-kontraktstester
+passerar. `npm test` är 278/279 med det kända felet i platsgeneratortestet för
+inaktuella `epic`/`bell`-ID:n. Browserprovet kunde inte starta eftersom
+Playwright-Chromium saknas; de nya klick- och vilaflödena är därför ännu inte
+visuellt körverifierade.
+
+## Porträtt i rollpersons-JSON · 9 december 2026
+
+GUI-versionen är 1.7.8. Rollpersonsredigeraren kan ta emot bildfiler och skalar
+porträtt till högst 600 px längsta sidan. Bilden blir JPEG med vit bakgrund och
+kvalitet som justeras vid behov för att hålla den inbäddade datan under cirka
+112 kB. Porträttet sparas i rollpersonsmodellen, visas på personkortet och följer
+med delning och JSON-export. Om den komprimerade länken blir längre än gränsen
+visar delningsflödet JSON-nedladdningen; exporten har en total gräns på 300 kB.
+Äldre delningsformat v1–v4 importeras fortsatt; formatet är nu v5.
+
+Modulerna är character model v5, transfer v5 och player desk projection v4.
+SRD rules v2, records v4, samt generatorer NPC 0.11.0, scenario text V19 och
+PlaceEngine 0.3 är oförändrade. 20 riktade modell-, blad-, skrivbords- och transferprov passerar.
+`npm test` passerar 281/282; det kvarvarande kända platsgeneratorstestet använder
+avvecklade `epic`/`bell`-ID:n. `npm run test:portal` kan inte starta då
+Playwright-Chromium saknas. Browserprovet har utökats för uppladdning, skalning,
+porträtt på skrivbordskort och JSON-export men kunde inte köras här. Ingen push,
+merge eller Pages-publicering har gjorts.
+
+
+## Stanna kvar i rollpersonsredigeraren · 10 december 2026
+
+GUI-versionen är 1.7.9. Autosparning efter en paus i tangentinmatningen sparar
+nu utan att lämna redigeraren. Skrivbordet öppnas när användaren väljer
+**Öppna skrivbord**. Browserprovet täcker långsam tangentinmatning med pauser
+längre än autosparningsfördröjningen.
+
+Syntaxkontroll, `git diff --check` och 23 riktade modell-/GUI-kontrakttester
+passerar. `npm test` är 281/282; kvar är det kända platsgeneratorstestet med
+`epic`/`bell`. Det långsamma browserprovet lades till men kunde inte köras då
+Playwright-Chromium saknas.
+
+## Återställ touchgest efter avbrott · 10 december 2026
+
+GUI-versionen är 1.8.0. Pinch kräver två aktiva touchpekare. En ny primär
+pekare återställer eventuell gammal gest; pointerup, pointercancel och tappad
+pekarfångst fångas globalt. Flikbyte/blur rensar också gesttillståndet.
+Browserprovet simulerar en kvarlämnad pekare följd av en en-fingerdragning,
+verifierar att zoomnivån inte ändras och kontrollerar att en riktig tvåpekars
+pinch fortfarande zoomar.
+
+Syntaxkontroll, `git diff --check` och 3/3 GUI-kontrakttester passerar. Hela
+`npm test` är 281/282 med det kända platsgeneratorfelet (`epic`/`bell`). Det
+nya browserprovet kunde inte köras då Playwright-Chromium saknas.

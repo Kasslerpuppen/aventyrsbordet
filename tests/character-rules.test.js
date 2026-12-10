@@ -1,15 +1,20 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {CHARACTER_RULES_VERSION,SRD_SPECIES,SRD_CLASSES,SRD_SUBCLASSES,classForName,normalizeResources} from '../dist/character-rules.js';
+import {CHARACTER_RULES_VERSION,SRD_SPECIES,SRD_CLASSES,SRD_SUBCLASSES,classForName,normalizeResources,proficiencyBonusForLevel} from '../dist/character-rules.js';
 import {CHARACTER_REST_VERSION,finishRest} from '../dist/character-rest.js';
 
 test('SRD 5.2.1 character rules include all nine species and twelve classes',()=>{
-  assert.equal(CHARACTER_RULES_VERSION,'srd-5.2.1-character-rules-v1');
+  assert.equal(CHARACTER_RULES_VERSION,'srd-5.2.1-character-rules-v2');
   assert.equal(SRD_SPECIES.length,9);assert.equal(new Set(SRD_SPECIES.map(item=>item.id)).size,9);
   assert.equal(SRD_CLASSES.length,12);assert.equal(new Set(SRD_CLASSES.map(item=>item.id)).size,12);
   assert.equal(SRD_SUBCLASSES.length,12);
   for(const item of SRD_CLASSES){assert.equal(classForName(item.id),item);assert.equal(classForName(item.label.split(' (')[0]),item);}
   assert.equal(classForName('invented'),null);
+});
+
+test('proficiency bonus follows total character level in SRD 5.2.1',()=>{
+  for(const [level,bonus] of [[1,2],[4,2],[5,3],[8,3],[9,4],[12,4],[13,5],[16,5],[17,6],[20,6]])assert.equal(proficiencyBonusForLevel(level),bonus);
+  for(const level of [0,21,1.5,'x'])assert.throws(()=>proficiencyBonusForLevel(level));
 });
 
 test('short rest spends Hit Dice, restores short-rest resources and preserves other state',()=>{

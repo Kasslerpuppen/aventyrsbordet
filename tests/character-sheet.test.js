@@ -14,10 +14,20 @@ test('expanded sheet survives workspace export and reopen, preserving old charac
   assert.equal(reopened.tempHp,7);assert.equal(reopened.gp,42);
   for(const field of [...textFields,...Object.keys(numericFields)])assert.ok(Object.hasOwn(reopened,field),field);
 });
+test('proficiency is derived from level and ignores saved or submitted manual overrides',()=>{
+  assert.equal(characterDefaults({level:17,proficiency:2}).proficiency,6);
+  assert.equal(parseCharacter({name:'Testhjälte',level:'5',proficiency:'20'}).proficiency,3);
+  assert.equal(parseCharacter({name:'Testhjälte',level:'9'}).proficiency,4);
+});
 test('invalid changes fail without mutating the saved sheet',()=>{
   const old=characterDefaults({name:'Test'}),before=structuredClone(old);
   for(const values of [{hp:'11',maxHp:'10'},{tempHp:'-1'},{level:'21'},{gp:'1.5'},{strength:''},{name:'  '},{inventory:{secret:true}}])assert.throws(()=>parseCharacter(values,old));
   assert.deepEqual(old,before);
+});
+test('built-in spell points and optional spell damage survive save and validation',()=>{
+  const sheet=parseCharacter({name:'Magiker',spellPointsCurrent:'3',spellPointsMax:'5',spellEntries:JSON.stringify([{id:'fire',name:'Eldklot',level:3,damage:'8d6',spellPointCost:2,resourceId:'spell-points'}])});
+  assert.equal(sheet.spellPointsCurrent,3);assert.equal(sheet.spellPointsMax,5);assert.equal(sheet.spellEntries[0].damage,'8d6');assert.equal(sheet.spellEntries[0].spellPointCost,2);
+  assert.throws(()=>parseCharacter({name:'Magiker',spellPointsCurrent:'6',spellPointsMax:'5'}),/Spell points/);
 });
 test('SRD weapon catalog produces structured attacks with computed hit and damage rolls',()=>{
   assert.equal(weapons.length,38);assert.equal(new Set(weapons.map(item=>item.id)).size,38);
@@ -35,4 +45,12 @@ test('form parsing preserves attack entries and rejects malformed attack data',(
   assert.equal(sheet.attackEntries[0].name,'Kortbåge');assert.equal(sheet.attackEntries[0].normalRange,80);assert.equal(sheet.attacks,'Gammal sparad text');
   assert.throws(()=>parseCharacter({name:'Testhjälte',attackEntries:'{trasig'}));
   assert.throws(()=>parseCharacter({name:'Testhjälte',attackEntries:JSON.stringify([{...attack,damageDice:'eld'}])}));
+});
+
+test('portrait defaults empty and accepts only bounded JPEG data URLs',()=>{
+  assert.equal(characterDefaults({}).portrait,'');
+  const portrait='data:image/jpeg;base64,'+Buffer.from('small image').toString('base64');
+  assert.equal(parseCharacter({name:'Porträtt',portrait}).portrait,portrait);
+  assert.throws(()=>parseCharacter({name:'Porträtt',portrait:'data:image/png;base64,AAAA'}),/JPEG/);
+  assert.throws(()=>parseCharacter({name:'Porträtt',portrait:'x'.repeat(160001)}),/JPEG/);
 });
