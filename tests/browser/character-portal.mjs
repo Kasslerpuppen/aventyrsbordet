@@ -31,7 +31,7 @@ try{
   await dm.locator('#character-edit-form').waitFor({state:'detached'});
   assert.equal(await dm.locator('.character-page-header h1').innerText(),'Åsa Portaltest');
   await click(dm,'Dela');
-  await dm.locator('.character-dialog [data-link]').waitFor();const link=await dm.locator('.character-dialog [data-link]').inputValue();assert.match(link,/index\.html\?view=player#character=/);await dm.locator('.character-dialog [data-close]').click();
+  await dm.locator('.character-dialog [data-link]').waitFor();const link=await dm.locator('.character-dialog [data-link]').inputValue(),sharedURL=new URL(link);assert.equal(sharedURL.searchParams.get('view'),'player');assert.equal(sharedURL.pathname,new URL(base).pathname);assert.match(sharedURL.hash,/^#character=/);await dm.locator('.character-dialog [data-close]').click();
   await dm.locator('#context-desk').click();
   await dm.locator('.desk-pin.desk-character-pin').waitFor();
   const pin=dm.locator('.desk-pin.desk-character-pin');await pin.scrollIntoViewIfNeeded();

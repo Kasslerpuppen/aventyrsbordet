@@ -24,7 +24,7 @@ const diffValue=(key,value)=>{
 };
 export async function showCharacterShare(character,{baseRevision,returning=false}={}){
   const transfer=await makeTransfer(character,baseRevision);
-  const portalURL=new URL('index.html',window.location.href);portalURL.hash='';portalURL.search='';portalURL.searchParams.set('view','player');
+  const portalURL=new URL(window.location.href);portalURL.hash='';portalURL.search='';portalURL.searchParams.set('view','player');
   let result,reason='';try{result=await transferLink(transfer,portalURL.href);}catch(error){reason=error.message;}
   const usable=result&&!result.tooLong;
   const {el,error}=dialog(returning?'Skicka tillbaka karaktären':'Dela med spelaren',
