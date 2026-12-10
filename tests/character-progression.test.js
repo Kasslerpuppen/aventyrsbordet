@@ -5,7 +5,7 @@ import {CHARACTER_PROGRESSION_VERSION,EXPERIENCE_THRESHOLDS,abilityModifier,expe
 import {CHARACTER_ADVANCEMENT_VERSION,advancementOpportunities,asiLevelsForClass,expertiseSlotsForClass} from '../dist/character-advancement.js';
 
 test('SRD XP thresholds determine level and proficiency, including deleveling',()=>{
-  assert.equal(CHARACTER_PROGRESSION_VERSION,'dnd-2024-character-progression-v5');
+  assert.equal(CHARACTER_PROGRESSION_VERSION,'dnd-2024-character-progression-v6');
   assert.deepEqual(EXPERIENCE_THRESHOLDS,[0,300,900,2700,6500,14000,23000,34000,48000,64000,85000,100000,120000,140000,165000,195000,225000,265000,305000,355000]);
   assert.equal(levelForExperience(299),1);assert.equal(levelForExperience(300),2);assert.equal(levelForExperience(355000),20);
   assert.equal(proficiencyForLevel(1),2);assert.equal(proficiencyForLevel(5),3);assert.equal(proficiencyForLevel(17),6);
@@ -45,6 +45,19 @@ test('SRD background choices grant their fixed skills and custom backgrounds all
   assert.deepEqual(custom.backgroundSkillProficiencies,['insight','survival']);
   assert.equal(custom.backgroundName,'Sjöfarare');
   assert.throws(()=>characterDefaults({name:'Test',className:'Wizard',backgroundId:'sage',classSkillProficiencies:['arcana','history']}),/endast en gång/);
+});
+
+test('2024 background ability choices, origin feats and supported feat bonuses are applied and reversible',()=>{
+  const alert=characterDefaults({name:'Test',className:'Fighter',backgroundId:'guard',dexterity:14,classSkillProficiencies:['intimidation','insight']});
+  assert.deepEqual(alert.backgroundAbilityChoice,{mode:'three-one',abilities:['strength','intelligence','wisdom'],plus2:'',plus1:''});
+  assert.equal(alert.backgroundFeat,'Alert');assert.equal(alert.strength,11);assert.equal(alert.intelligence,11);assert.equal(alert.dexterity,14);
+  assert.equal(alert.initiative,4); // DEX +2 and proficiency +2 from Alert.
+  const custom=parseCharacter({name:'Test',className:'Fighter',backgroundId:'soldier',backgroundAbilityChoice:JSON.stringify({mode:'two-one',plus2:'strength',plus1:'constitution'}),classSkillProficiencies:JSON.stringify(['insight','perception'])});
+  assert.equal(custom.strength,12);assert.equal(custom.constitution,11);assert.equal(custom.backgroundFeat,'Savage Attacker');
+  const farmer=characterDefaults({name:'Test',className:'Fighter',backgroundId:'farmer',experiencePoints:300,classSkillProficiencies:['athletics','perception']});
+  assert.equal(farmer.backgroundFeat,'Tough');assert.equal(farmer.maxHp,20);
+  const undone=parseCharacter({experiencePoints:'0',hp:String(farmer.hp)},farmer);assert.equal(undone.level,1);assert.equal(undone.maxHp,12);
+  assert.throws(()=>characterDefaults({name:'Test',className:'Wizard',backgroundId:'sage',intelligence:20}),/över 20/);
 });
 
 test('class, ability, species and equipment choices recalculate rules fields',()=>{

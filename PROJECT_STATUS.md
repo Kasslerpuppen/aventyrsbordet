@@ -20,19 +20,22 @@ vila, lagring, överföring och GUI är separata moduler.
 - `character-sheet.js`: datamodell, validering och formulär.
 - `character-rules.js`: SRD-arter, klasser, rustningar, färdigheter och
   klassernas färdighetslistor/-antal samt samtliga 16 bakgrunder från 2024 års
-  Player’s Handbook; `dnd-2024-character-rules-v5`.
+  Player’s Handbook, med deras färdigheter, tre egenskaper och ursprungsfeat;
+  `dnd-2024-character-rules-v6`.
 - `character-progression.js`: XP, nivåer och beräknade värden;
-  `dnd-2024-character-progression-v5`.
+  `dnd-2024-character-progression-v6`.
+- `character-origin.js`: bakgrundens +2/+1- eller +1/+1/+1-val;
+  `phb-2024-origin-choices-v1`.
 - `character-advancement.js`: klassbundna ASI-/feat-val, underklassnivå och
   expertisupplåsningar; `srd-5.2.1-class-advancement-v2`.
 - `character-attacks.js` / `weapon-catalog.js`: attacker och vapen;
   `srd-5.2.1-weapons-v1`.
 - `character-resources.js` / `character-rest.js`: resurser och vila;
   `character-rest-v1`.
-- `portal-store.js`: separata lokala kopior, lagringsformat v6.
-- `character-transfer.js`: delning/import, överföringsformat v8.
+- `portal-store.js`: separata lokala kopior, lagringsformat v7.
+- `character-transfer.js`: delning/import, överföringsformat v9.
 - `character-ui.js` / `character-workspace.js`: delningsgränssnitt och GUI;
-  skrivbordsvy v2.
+  rollpersonsskrivbord v7.
 
 XP enligt SRD 5.2.1 styr nivå 1–20; lägre XP sänker nivån igen. Träningsbonus,
 förmågemodifierare, initiativ, träffpoäng med klassens fasta värden, Hit Dice,
@@ -47,21 +50,26 @@ bakgrunder från 2024 års Player’s Handbook väljs i formuläret och ger sina
 fasta färdighetsträningar; anpassad bakgrund kan ange två färdigheter.
 Expertis kan bara väljas när klassen låser upp den, och kräver en redan tränad
 färdighet. 5e har ingen generell poängpott för färdigheter vid varje nivå.
-Featnamn och klassförmågor antecknas. Bakgrundsfeat, egenskapshöjningar,
-verktygsproficienser och startutrustning tillämpas inte automatiskt.
+Alla PHB-bakgrunder ger automatiskt sin egenskapstrio, valt +2/+1- eller
++1/+1/+1-fördelning, fasta färdigheter och ursprungsfeat. Alert lägger till
+träningsbonus på initiativ; Tough ger +2 max-HP per nivå. Övriga feats visas på
+bladet, medan val av exempelvis verktyg, instrument och besvärjelser antecknas
+manuellt. Artens egenskaper har ett eget fritextfält som visas på
+rollpersonsskrivbordet. Verktygsproficienser och startutrustning tillämpas inte
+automatiskt.
 Spell slots, förberedda besvärjelser och individuella rustningsproficienser
 antecknas fortfarande av spelaren. Klassen antas vara en enda klass. Äldre
 rollpersons- och överföringsformat stöds inte; lokal lagring och DM-skrivbord är
-v6, delningsformatet v8.
+v7, delningsformatet v9.
 
 Tomt namn ger nu synlig osparad status och felmeddelande; platshållare och
 utkasttitel gör det tydligt att en rollperson inte sparats.
 
 ## Verifiering
 
-`npm test`: 285 tester passerar. `USE_SPARTICUZ=1 npm run test:gui` passerar
+`npm test`: 286 tester passerar. `USE_SPARTICUZ=1 npm run test:gui` passerar
 Chromium-flödena för generatorer, sparande/återöppning och tärningsbricka.
 `USE_SPARTICUZ=1 npm run test:portal` passerar GUI-, XP-/nedlevlings-, ASI-,
 underklass-, sköld-/AC-, validerings-, överförings-, vila- och mobilflödena.
 Ingen push, merge eller publicering har gjorts. Lokal commit och fristående
-preview skapas från samma verifierade tree.
+preview använder samma verifierade tree.

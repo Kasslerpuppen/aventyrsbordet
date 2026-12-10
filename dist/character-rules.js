@@ -1,5 +1,5 @@
 // D&D 5e (2024), SRD 5.2.1 character options. Keep rules data separate from UI.
-export const CHARACTER_RULES_VERSION='dnd-2024-character-rules-v5';
+export const CHARACTER_RULES_VERSION='dnd-2024-character-rules-v6';
 export const SRD_SPECIES=[
   {id:'dragonborn',label:'Drakfödd (Dragonborn)',speed:30},{id:'dwarf',label:'Dvärg (Dwarf)',speed:30},
   {id:'elf',label:'Alv (Elf)',speed:30},{id:'gnome',label:'Gnom (Gnome)',speed:30},
@@ -49,22 +49,22 @@ export const SRD_SKILLS=[
   {id:'stealth',label:'Smyga',ability:'dexterity'},{id:'survival',label:'Överlevnad',ability:'wisdom'}
 ];
 export const PHB_2024_BACKGROUNDS=[
-  {id:'acolyte',label:'Akolyt (Acolyte)',skillProficiencies:['insight','religion']},
-  {id:'artisan',label:'Hantverkare (Artisan)',skillProficiencies:['investigation','persuasion']},
-  {id:'charlatan',label:'Bedragare (Charlatan)',skillProficiencies:['deception','sleight-of-hand']},
-  {id:'criminal',label:'Brottsling (Criminal)',skillProficiencies:['sleight-of-hand','stealth']},
-  {id:'entertainer',label:'Underhållare (Entertainer)',skillProficiencies:['acrobatics','performance']},
-  {id:'farmer',label:'Bonde (Farmer)',skillProficiencies:['animal-handling','nature']},
-  {id:'guard',label:'Vakt (Guard)',skillProficiencies:['athletics','perception']},
-  {id:'guide',label:'Vägvisare (Guide)',skillProficiencies:['stealth','survival']},
-  {id:'hermit',label:'Eremit (Hermit)',skillProficiencies:['medicine','religion']},
-  {id:'merchant',label:'Handlare (Merchant)',skillProficiencies:['animal-handling','persuasion']},
-  {id:'noble',label:'Adelsperson (Noble)',skillProficiencies:['history','persuasion']},
-  {id:'sage',label:'Lärd (Sage)',skillProficiencies:['arcana','history']},
-  {id:'sailor',label:'Sjöfarare (Sailor)',skillProficiencies:['acrobatics','perception']},
-  {id:'scribe',label:'Skrivare (Scribe)',skillProficiencies:['investigation','perception']},
-  {id:'soldier',label:'Soldat (Soldier)',skillProficiencies:['athletics','intimidation']},
-  {id:'wayfarer',label:'Vandrare (Wayfarer)',skillProficiencies:['insight','stealth']}
+  {id:'acolyte',label:'Akolyt (Acolyte)',skillProficiencies:['insight','religion'],abilityScores:['intelligence','wisdom','charisma'],originFeat:'Magic Initiate (Cleric)'},
+  {id:'artisan',label:'Hantverkare (Artisan)',skillProficiencies:['investigation','persuasion'],abilityScores:['strength','dexterity','intelligence'],originFeat:'Crafter'},
+  {id:'charlatan',label:'Bedragare (Charlatan)',skillProficiencies:['deception','sleight-of-hand'],abilityScores:['dexterity','constitution','charisma'],originFeat:'Skilled'},
+  {id:'criminal',label:'Brottsling (Criminal)',skillProficiencies:['sleight-of-hand','stealth'],abilityScores:['dexterity','constitution','intelligence'],originFeat:'Alert'},
+  {id:'entertainer',label:'Underhållare (Entertainer)',skillProficiencies:['acrobatics','performance'],abilityScores:['strength','dexterity','charisma'],originFeat:'Musician'},
+  {id:'farmer',label:'Bonde (Farmer)',skillProficiencies:['animal-handling','nature'],abilityScores:['strength','constitution','wisdom'],originFeat:'Tough'},
+  {id:'guard',label:'Vakt (Guard)',skillProficiencies:['athletics','perception'],abilityScores:['strength','intelligence','wisdom'],originFeat:'Alert'},
+  {id:'guide',label:'Vägvisare (Guide)',skillProficiencies:['stealth','survival'],abilityScores:['dexterity','constitution','wisdom'],originFeat:'Magic Initiate (Druid)'},
+  {id:'hermit',label:'Eremit (Hermit)',skillProficiencies:['medicine','religion'],abilityScores:['constitution','wisdom','charisma'],originFeat:'Healer'},
+  {id:'merchant',label:'Handlare (Merchant)',skillProficiencies:['animal-handling','persuasion'],abilityScores:['constitution','intelligence','charisma'],originFeat:'Lucky'},
+  {id:'noble',label:'Adelsperson (Noble)',skillProficiencies:['history','persuasion'],abilityScores:['strength','intelligence','charisma'],originFeat:'Skilled'},
+  {id:'sage',label:'Lärd (Sage)',skillProficiencies:['arcana','history'],abilityScores:['constitution','intelligence','wisdom'],originFeat:'Magic Initiate (Wizard)'},
+  {id:'sailor',label:'Sjöfarare (Sailor)',skillProficiencies:['acrobatics','perception'],abilityScores:['strength','dexterity','wisdom'],originFeat:'Tavern Brawler'},
+  {id:'scribe',label:'Skrivare (Scribe)',skillProficiencies:['investigation','perception'],abilityScores:['dexterity','intelligence','wisdom'],originFeat:'Skilled'},
+  {id:'soldier',label:'Soldat (Soldier)',skillProficiencies:['athletics','intimidation'],abilityScores:['strength','dexterity','constitution'],originFeat:'Savage Attacker'},
+  {id:'wayfarer',label:'Vandrare (Wayfarer)',skillProficiencies:['insight','stealth'],abilityScores:['dexterity','wisdom','charisma'],originFeat:'Lucky'}
 ];
 export function backgroundForId(id){return PHB_2024_BACKGROUNDS.find(item=>item.id===String(id??''))??null;}
 const skillIdsByClass={

@@ -1,7 +1,8 @@
 import {SRD_ARMOR,SRD_CLASSES,SRD_SPECIES,SRD_SKILLS,backgroundForId,classForName} from './character-rules.js';
 import {advancementAbilityBonuses,expertiseSkillsAtLevel,normalizeAdvancementChoices,normalizeExpertiseChoices} from './character-advancement.js';
+import {backgroundAbilityBonuses,normalizeBackgroundAbilityChoice} from './character-origin.js';
 
-export const CHARACTER_PROGRESSION_VERSION='dnd-2024-character-progression-v5';
+export const CHARACTER_PROGRESSION_VERSION='dnd-2024-character-progression-v6';
 export const EXPERIENCE_THRESHOLDS=[0,300,900,2700,6500,14000,23000,34000,48000,64000,85000,100000,120000,140000,165000,195000,225000,265000,305000,355000];
 export const ABILITIES=['strength','dexterity','constitution','intelligence','wisdom','charisma'];
 export const abilityModifier=score=>Math.floor((Number(score??10)-10)/2);
@@ -27,15 +28,19 @@ export function deriveCharacter(character,{previous=null,preserveCurrentHp=false
   const xp=Math.max(0,Math.trunc(Number(result.experiencePoints)||0)),oldLevel=Number(previous?.level)||Number(result.level)||1;
   result.experiencePoints=xp;result.level=levelForExperience(xp);result.proficiency=proficiencyForLevel(result.level);
   result.advancementChoices=normalizeAdvancementChoices(result.advancementChoices,result.className);
+  result.backgroundAbilityChoice=normalizeBackgroundAbilityChoice(result.backgroundAbilityChoice,result.backgroundId);
+  const originBonuses=backgroundAbilityBonuses(result.backgroundAbilityChoice,result.backgroundId);
+  const background=backgroundForId(result.backgroundId);
+  result.backgroundFeat=background?.originFeat??String(result.backgroundFeat??'').trim();
   const baseScores={...(result.baseAbilityScores??Object.fromEntries(ABILITIES.map(ability=>[ability,Number(result[ability])||10])))};
   const allBonuses=advancementAbilityBonuses(result.advancementChoices,20);
   for(const ability of ABILITIES){
     baseScores[ability]=Math.max(1,Math.min(30,Math.trunc(Number(baseScores[ability])||10)));
-    if(baseScores[ability]+allBonuses[ability]>20)throw Error('Egenskapshöjningar kan inte höja ett värde över 20.');
+    if(baseScores[ability]+originBonuses[ability]+allBonuses[ability]>20)throw Error('Bakgrundens och nivåvalens egenskapshöjningar kan inte höja ett värde över 20.');
   }
   result.baseAbilityScores=baseScores;
   const activeBonuses=advancementAbilityBonuses(result.advancementChoices,result.level);
-  for(const ability of ABILITIES)result[ability]=baseScores[ability]+activeBonuses[ability];
+  for(const ability of ABILITIES)result[ability]=baseScores[ability]+originBonuses[ability]+activeBonuses[ability];
   result.classSkillProficiencies=[...new Set(result.classSkillProficiencies??[])];
   result.backgroundSkillProficiencies=backgroundForId(result.backgroundId)?.skillProficiencies??[...new Set(result.backgroundSkillProficiencies??[])];
   result.skillProficiencies=[...new Set([...result.classSkillProficiencies,...result.backgroundSkillProficiencies])];
@@ -53,14 +58,14 @@ export function deriveCharacter(character,{previous=null,preserveCurrentHp=false
   result.spellSaveDc=canCast?8+spellMod+result.proficiency:klass?0:Number(result.spellSaveDc)||0;
   const species=speciesForName(result.ancestry);
   if(species)result.speed=species.speed;
-  result.initiative=abilityModifier(result.dexterity);
+  result.initiative=abilityModifier(result.dexterity)+(result.backgroundFeat==='Alert'?result.proficiency:0);
   const armor=armorForId(result.armorId),dex=abilityModifier(result.dexterity),shield=result.shieldEquipped?2:0;
   if(armor.id==='unarmored'&&klass?.id==='barbarian')result.ac=10+dex+abilityModifier(result.constitution)+shield;
   else if(armor.id==='unarmored'&&!result.shieldEquipped&&klass?.id==='monk')result.ac=10+dex+abilityModifier(result.wisdom);
   else result.ac=armor.base+Math.min(dex,armor.maxDex??dex)+shield;
   if(klass){
     const con=abilityModifier(result.constitution),base=Math.max(1,hitDie+con),perLevel=Math.max(1,fixedHpPerLevel(hitDie)+con);
-    result.maxHp=base+(result.level-1)*perLevel;
+    result.maxHp=base+(result.level-1)*perLevel+(result.backgroundFeat==='Tough'?2*result.level:0);
     if(previous&&preserveCurrentHp&&Number(result.hp)===Number(previous.hp))result.hp=Math.max(0,Math.min(result.maxHp,Number(result.hp)+result.maxHp-Number(previous.maxHp)));
     else result.hp=Math.max(0,Math.min(result.maxHp,Number(result.hp)||0));
   }
