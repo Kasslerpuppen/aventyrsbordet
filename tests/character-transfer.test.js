@@ -4,7 +4,7 @@ import {randomBytes} from 'node:crypto';
 import {gzipSync} from 'node:zlib';
 import {makeTransfer,encodeTransfer,decodeTransfer,validateTransfer,parseTransferJSON,characterRevision,importStatus,transferLink,MAX_LINK_LENGTH,playerCharacter} from '../dist/character-transfer.js';
 import {PortalStore,PORTAL_KEY} from '../dist/portal-store.js';
-import {srdSpecies,characterDefaults} from '../dist/character-sheet.js';
+import {srdSpecies,characterDefaults,numericFields,textFields} from '../dist/character-sheet.js';
 import {transferFromInput,escapeHTML} from '../dist/character-ui.js';
 const hero=()=>characterDefaults({id:crypto.randomUUID(),name:'Åsa Älvfot 🐉',inventory:'2 rep\n1 lykta',notes:'Spelarens anteckningar'});
 function storage(){const map=new Map();return {getItem:key=>map.get(key)??null,setItem:(key,value)=>map.set(key,value)};}
@@ -38,6 +38,14 @@ test('all nine SRD species remain manual selections and survive transfer',async(
   assert.equal(srdSpecies.length,9);assert.equal(new Set(srdSpecies).size,9);
   for(const ancestry of srdSpecies){const value=await makeTransfer({...hero(),ancestry});assert.equal((await decodeTransfer(await encodeTransfer(value))).character.ancestry,ancestry);}
 });
+test('new character transfer v4 preserves calculated rules fields and rejects older formats',async()=>{
+  const transfer=await makeTransfer({...hero(),className:'Fighter',experiencePoints:300,ancestry:'Goliat (Goliath)',skillProficiencies:['athletics'],skillExpertise:['athletics']});
+  assert.equal(transfer.version,4);assert.equal(transfer.character.level,2);assert.equal(transfer.character.proficiency,2);
+  assert.equal(transfer.character.speed,35);assert.deepEqual(transfer.character.skillProficiencies,['athletics']);
+  assert.equal(await importStatus(transfer,transfer.character),'same');
+  for(const version of [1,2,3])await assert.rejects(()=>validateTransfer({...transfer,version}));
+  const saved=await parseTransferJSON(JSON.stringify(transfer));assert.deepEqual(saved,transfer);
+});
 test('long links signal JSON fallback and preserve exact data',async()=>{
   const value=await makeTransfer({...hero(),notes:randomBytes(7000).toString('base64')});
   const result=await transferLink(value,'https://example.test/aventyrsbordet/portal.html');
@@ -47,7 +55,7 @@ test('long links signal JSON fallback and preserve exact data',async()=>{
 });
 test('malformed, incomplete, future and tampered transfers fail closed',async()=>{
   const valid=await makeTransfer(hero());
-  for(const change of [{version:2},{ruleset:'srd-5.1'},{baseRevision:'yesterday'},{exportedAt:'no date'},{character:{...valid.character,hp:9999}},{character:{...valid.character,tempHp:true}},{character:{...valid.character,name:''}},{revision:'f'.repeat(64)}])await assert.rejects(()=>validateTransfer({...valid,...change}));
+  for(const change of [{version:5},{ruleset:'srd-5.1'},{baseRevision:'yesterday'},{exportedAt:'no date'},{character:{...valid.character,hp:9999}},{character:{...valid.character,tempHp:true}},{character:{...valid.character,name:''}},{character:{...valid.character,attackEntries:[{id:'bad',source:'custom',name:'broken',damageDice:'fire'}]}},{revision:'f'.repeat(64)}])await assert.rejects(()=>validateTransfer({...valid,...change}));
   const incomplete=structuredClone(valid);delete incomplete.character.inventory;await assert.rejects(()=>validateTransfer(incomplete));
   await assert.rejects(()=>parseTransferJSON('{broken'));
   await assert.rejects(()=>parseTransferJSON(' '.repeat(300001)));
@@ -79,7 +87,7 @@ test('explicit conflict copy gets a new identity and preserves the existing shee
   assert.equal(store.records.find(r=>r.character.id!==incoming.character.id).baseRevision,null);
 });
 test('unsupported saved format and damaged storage preserve the raw original',async()=>{
-  for(const raw of ['{broken',JSON.stringify({version:2,characters:[]})]){
+  for(const raw of ['{broken',JSON.stringify({version:1,characters:[]}),JSON.stringify({version:3,characters:[]})]){
     const backing=storage();backing.setItem(PORTAL_KEY,raw);const store=new PortalStore(backing);
     await assert.rejects(()=>store.load());assert.equal(backing.getItem(PORTAL_KEY),raw);
   }
@@ -88,5 +96,6 @@ test('revision includes combat and every projected field, independent of propert
   const p=hero(),first=await characterRevision(p);
   assert.equal(await characterRevision(Object.fromEntries(Object.entries(p).reverse())),first);
   assert.equal(await characterRevision({...p,secret:'changed'}),first);
-  for(const [key,value]of Object.entries(playerCharacter(p))){if(key==='id')continue;const changed=typeof value==='number'?(key==='hp'?value-1:value+1):value+'x';assert.notEqual(await characterRevision({...p,[key]:changed}),first,key);}
+  const calculatedFields=new Set(['level','ac','initiative','maxHp','speed','proficiency','hitDiceTotal','hitDieSize','spellAttack','spellSaveDc']);
+  for(const [key,value]of Object.entries(playerCharacter(p))){if(key==='id'||calculatedFields.has(key))continue;let changed;if(key==='attackEntries')changed=[{id:'sword',source:'custom',name:'Långsvärd',ability:'strength',damageDice:'1d8',damageType:'slashing'}];else if(key==='resources')changed=[{id:'resource-test',name:'Test',current:0,maximum:1,recovery:'long'}];else if(key==='skillProficiencies')changed=['athletics'];else if(key==='skillExpertise')changed=['athletics'];else if(key==='shieldEquipped')changed=!value;else if(key==='armorId')changed='leather';else if(key==='hitDiceRemaining')changed=Math.max(0,value-1);else changed=typeof value==='number'?(key==='hp'?value-1:value+1):value+'x';const candidate={...p,[key]:changed};if(key==='skillExpertise')candidate.skillProficiencies=['athletics'];assert.notEqual(await characterRevision(candidate),first,key);}
 });

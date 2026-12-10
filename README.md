@@ -183,8 +183,11 @@ behövs. Portalen läser inte spelledarens arbetsyta och skapar inga äventyr.
 
 Lokal lagring är knuten till webbläsare och webbplatsadress; privat läge och
 rensad webbplatsdata kan ta bort den. Behåll JSON-kopior. Alla som får en länk
-eller fil kan läsa karaktären och dess spelaranteckningar. Livesynk, delade bilder
-och kontrollövertagande ingår inte i denna version.
+eller fil kan läsa karaktären och dess spelaranteckningar. Offlineöverföringen är
+första etappen. När en server finns är målbilden liveuppdatering och visning av
+karaktärer, kartor och annan spelinformation under pågående spel. Det arbetet
+kräver ett separat synk- och behörighetslager; nuvarande portal utlovar inte det.
+Delade bilder och kontrollövertagande är fortsatt uppskjutna.
 
 ### Regelbas och täckning
 
@@ -207,17 +210,22 @@ mekaniska egenskaper och härkomstval fylls i manuellt från reglerna.
 | Tiefling | Tiefling | Manuellt blad |
 
 Täckning: **9/9 SRD-arter som namnval och manuellt ifyllbara blad**. Egen text och
-äldre artnamn bevaras. Storlek, härkomst, förmågor, färdigheter, klass, magi och
-utrustning anges av användaren; inga artegenskaper eller klassvärden appliceras
-automatiskt. Regelgiltig slumpning och automatisk regelvalidering ingår inte.
-Bladet kontrollerar numeriska gränser och att HP ligger mellan noll och max HP.
+äldre artnamn bevaras. Vapen väljs som separata attackposter ur den versionsmärkta
+SRD 5.2.1-katalogen (`weapon-catalog.js`). Skada, typ, räckvidd, egenskaper och
+mastery fylls i; träffbonus och skadetärning använder rollpersonens valda
+egenskap, träningsbonus och eventuella justeringar. Tärningarna kan slås direkt
+från attackkortet. Egen attack finns som reserv och använder samma postformat.
+Gamla attacker i fritext bevaras som äldre anteckningar. Övriga egenskaper,
+färdigheter, klass, magi och utrustning anges fortsatt manuellt. Ingen fullständig
+klass-/regelvalidering eller regelgiltig slumpning ingår.
 
 ### Delningskontrakt och versionsskydd
 
 `character-transfer.js` exporterar en uttrycklig lista av karaktärsfält.
 Kampanjer, NPC:er, spelledarhemligheter och okända extrafält följer inte med.
-Formatet heter `aventyrsbordet-character`, formatversion 1, regelbas
-`srd-5.2.1`. En SHA-256 över de delade fälten identifierar innehållsversionen;
+Formatet heter `aventyrsbordet-character`, formatversion 2, regelbas
+`srd-5.2.1`; v1-filer läses och omvandlas med bevarade äldre attackanteckningar.
+En SHA-256 över de delade fälten identifierar innehållsversionen;
 `baseRevision` anger den version spelarkopian utgick från. Datum avgör aldrig
 vilken kopia som ska ersättas. Hashen är en innehållskontroll, inte en signatur
 eller autentisering av avsändaren.

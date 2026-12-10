@@ -150,6 +150,7 @@
 .desk-pin{--material:var(--green);background:var(--paper);border-color:color-mix(in srgb,var(--material) 30%,var(--line))}
 .desk-pin small{font-weight:650;font-size:10px;letter-spacing:.065em;text-transform:uppercase}
 .desk-pin .desk-header{min-height:44px}
+.desk-drag-handle{display:grid;place-items:center;flex:none;width:20px;height:28px;margin-right:5px;border-radius:6px;color:var(--muted);font-size:15px;line-height:1;cursor:grab;touch-action:none;user-select:none}.desk-drag-handle:active{cursor:grabbing}.desk-pin:hover .desk-drag-handle{background:var(--active);color:var(--green)}
 .desk-pin .tags:empty{display:none}
 .desk-pin[data-kind="Scen"]{--material:var(--rust);border-top:4px solid var(--material);background:linear-gradient(160deg,color-mix(in srgb,var(--material) 12%,var(--paper)),var(--paper) 60%)}
 .desk-pin[data-kind="Plats"]{--material:var(--gold);background:color-mix(in srgb,var(--gold) 13%,var(--paper));border-radius:8px 18px 8px 8px}

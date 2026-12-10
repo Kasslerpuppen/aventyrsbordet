@@ -4,7 +4,7 @@ export const TRANSFER_FORMAT='aventyrsbordet-character';
 export const RULESET='srd-5.2.1';
 export const MAX_TRANSFER_BYTES=300_000;
 export const MAX_LINK_LENGTH=6000;
-const keys=['id',...textFields,...Object.keys(numericFields)];
+const keys=['id',...textFields,...Object.keys(numericFields),'attackEntries','resources','skillProficiencies','skillExpertise','shieldEquipped'];
 const revisionPattern=/^[a-f0-9]{64}$/;
 const fail=message=>{throw Error(message);};
 
@@ -18,28 +18,34 @@ export function playerCharacter(character){
 export async function characterRevision(character){
   const sheet=playerCharacter(character);
   const canonical=JSON.stringify(keys.map(key=>[key,sheet[key]]));
+  return digest(canonical);
+}
+async function digest(canonical){
   const digest=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(canonical));
   return [...new Uint8Array(digest)].map(n=>n.toString(16).padStart(2,'0')).join('');
 }
 export async function makeTransfer(character,baseRevision){
   const clean=playerCharacter(character),revision=await characterRevision(clean);
-  const value={format:TRANSFER_FORMAT,version:1,ruleset:RULESET,revision,baseRevision:baseRevision===undefined?revision:baseRevision,exportedAt:new Date().toISOString(),character:clean};
+  const value={format:TRANSFER_FORMAT,version:4,ruleset:RULESET,revision,baseRevision:baseRevision===undefined?revision:baseRevision,exportedAt:new Date().toISOString(),character:clean};
   if(new TextEncoder().encode(JSON.stringify(value)).length>MAX_TRANSFER_BYTES)fail('Karaktärsfilen är för stor (max 300 kB). Korta ner textfälten.');
   return value;
 }
 export async function validateTransfer(value){
   if(!value||value.format!==TRANSFER_FORMAT)fail('Det här är inte en karaktärsfil från Äventyrsbordet.');
-  if(value.version!==1)fail('Karaktärsfilens formatversion stöds inte. Uppdatera sidan eller be om en ny export.');
+  if(value.version!==4)fail('Karaktärsfilens formatversion stöds inte. Skapa en ny export från det aktuella rollformuläret.');
   if(value.ruleset!==RULESET)fail('Karaktärens regelbas stöds inte. Den här versionen använder SRD 5.2.1.');
   if(!revisionPattern.test(value.revision)||!(value.baseRevision===null||revisionPattern.test(value.baseRevision)))fail('Versionsuppgifterna är ogiltiga.');
   const input=value.character;
   if(!input||typeof input!=='object'||Array.isArray(input))fail('Karaktärsdata saknas.');
   for(const key of keys)if(!Object.hasOwn(input,key))fail('Karaktärsfilen är ofullständig: '+key+'.');
   for(const key of Object.keys(numericFields))if(typeof input[key]!=='number')fail('Karaktärsfilen innehåller ogiltiga tal.');
+  if(typeof input.shieldEquipped!=='boolean'||!Array.isArray(input.skillProficiencies)||!Array.isArray(input.skillExpertise))fail('Karaktärsfilen innehåller ogiltiga färdighets- eller rustningsval.');
   const character=playerCharacter(input);
-  if(await characterRevision(character)!==value.revision)fail('Karaktärsdata stämmer inte med versionen. Be om en ny export.');
+  const expectedRevision=await characterRevision(character);
+  if(expectedRevision!==value.revision)fail('Karaktärsdata stämmer inte med versionen. Be om en ny export.');
   if(typeof value.exportedAt!=='string'||!Number.isFinite(Date.parse(value.exportedAt)))fail('Exportdatumet är ogiltigt.');
-  return {format:TRANSFER_FORMAT,version:1,ruleset:RULESET,revision:value.revision,baseRevision:value.baseRevision,exportedAt:value.exportedAt,character};
+  const revision=await characterRevision(character);
+  return {format:TRANSFER_FORMAT,version:4,ruleset:RULESET,revision,baseRevision:value.baseRevision,exportedAt:value.exportedAt,character};
 }
 export async function parseTransferJSON(text){
   if(typeof text!=='string'||new TextEncoder().encode(text).length>MAX_TRANSFER_BYTES)fail('Karaktärsfilen är för stor (max 300 kB).');
@@ -80,5 +86,5 @@ export async function importStatus(incoming,current){
 }
 export function characterDifferences(incoming,current){
   const left=current?playerCharacter(current):null,right=playerCharacter(incoming);
-  return keys.filter(key=>key!=='id'&&(!left||left[key]!==right[key])).map(key=>({key,before:left?.[key]??'',after:right[key]}));
+  return keys.filter(key=>key!=='id'&&(!left||JSON.stringify(left[key])!==JSON.stringify(right[key]))).map(key=>({key,before:left?.[key]??'',after:right[key]}));
 }

@@ -18,9 +18,13 @@ function dialog(title,body){
   document.body.append(el);el.showModal();return {el,close,error:message=>el.querySelector('[data-error]').textContent=message};
 }
 const button=(text,action,style='ghost')=>'<button type="button" class="btn '+style+'" data-tool="'+action+'">'+text+'</button>';
+const diffValue=(key,value)=>{
+  if(key==='attackEntries'&&Array.isArray(value))return value.map(item=>`${item.name||'Egen attack'} · ${item.damageDice||''} ${item.damageType||''} · ${item.normalRange?item.normalRange+'/'+item.longRange+' fot':item.reach?item.reach+' fot':''}`).join('\n')||'Inga attacker';
+  return Array.isArray(value)?value.join(', '):String(value??'');
+};
 export async function showCharacterShare(character,{baseRevision,returning=false}={}){
   const transfer=await makeTransfer(character,baseRevision);
-  const portalURL=new URL('portal.html',window.location.href);portalURL.hash='';portalURL.search='';
+  const portalURL=new URL('index.html',window.location.href);portalURL.hash='';portalURL.search='';portalURL.searchParams.set('view','player');
   let result,reason='';try{result=await transferLink(transfer,portalURL.href);}catch(error){reason=error.message;}
   const usable=result&&!result.tooLong;
   const {el,error}=dialog(returning?'Skicka tillbaka karaktären':'Dela med spelaren',
@@ -57,7 +61,7 @@ export async function showImportReview(incoming,{getCurrent,onApply}){
   const changes=characterDifferences(incoming.character,current);
   const {el,close,error}=dialog('Granska · '+incoming.character.name,
     '<div class="local-copy-notice '+(status==='conflict'?'is-conflict':'')+'" role="status">'+descriptions[status]+'</div><p class="field-help">Exporterad '+escapeHTML(new Date(incoming.exportedAt).toLocaleString('sv-SE'))+' · SRD 5.2.1. Exportdatum avgör inte vilken kopia som är nyast.</p>'+
-    (changes.length?'<div class="character-diff"><table><thead><tr><th>Fält</th><th>Din kopia</th><th>Import</th></tr></thead><tbody>'+changes.map(({key,before,after})=>'<tr><th scope="row">'+escapeHTML(characterLabels[key]??key)+'</th><td>'+escapeHTML(before)+'</td><td>'+escapeHTML(after)+'</td></tr>').join('')+'</tbody></table></div>':'<p>Inga ändrade karaktärsfält.</p>')+
+    (changes.length?'<div class="character-diff"><table><thead><tr><th>Fält</th><th>Din kopia</th><th>Import</th></tr></thead><tbody>'+changes.map(({key,before,after})=>'<tr><th scope="row">'+escapeHTML(characterLabels[key]??key)+'</th><td>'+escapeHTML(diffValue(key,before))+'</td><td>'+escapeHTML(diffValue(key,after))+'</td></tr>').join('')+'</tbody></table></div>':'<p>Inga ändrade karaktärsfält.</p>')+
     (status==='conflict'?'<label class="check-row"><input type="checkbox" data-confirm> Jag vill ersätta min lokala version med den importerade kopian.</label>':'')+
     '<div class="actions rule-line">'+button('Avbryt','cancel')+button(status==='new'?'Lägg till karaktär':status==='conflict'?'Ersätt trots versionskonflikt':status==='same'?'Använd denna kopia':'Importera ändringarna','apply','primary')+(status==='conflict'?button('Spara som separat karaktär','copy'):'')+'</div>');
   el.querySelector('[data-tool="cancel"]').onclick=close;

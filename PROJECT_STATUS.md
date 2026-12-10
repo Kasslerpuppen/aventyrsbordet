@@ -1,49 +1,52 @@
 # Projektstatus · Äventyrsbordet
 
-Uppdaterad 6 december 2026.
+Uppdaterad 10 december 2026.
 
-## Beslut och gemensam bas
+## Gemensam GUI-bas
 
-Användaren har uttryckligen beställt merge av nya GUI:t och borttagning av det
-gamla. GUI-grenen 29841bf innehöll ännu den gamla app-renderaren. Den har nu
-ersatts med GUI:t från aventyrsbordet-gui-arbetsyta-working-tree(1).html.
-PR #5:s historik är sammanfogad i main via e56f79a. Även gui-implementation
-pekar på denna GUI-bas. Pages-publicering 47656099202 lyckades för e56f79a.
-Enda produktentrén är dist/index.html. Läs GUI_CONTRACT.md före UI-arbete.
-App.js är nu en liten entré. Originalets kort, färger, arbetsyta och
-tärningsbricka bevaras. Generatorpanelen använder repots gemensamma moduler,
-inte inbäddade base64-kopior. Ingen äldre app-renderare finns kvar i dist.
+`dist/index.html` är enda produktentrén. Arbetsgrenen `feature/character-portal`
+utgår från aktuell `origin/main` via merge 4281f07. Bevara kanvasskrivbord,
+kort, navigering och tärningsbricka enligt `GUI_CONTRACT.md`.
 
-## Moduler och verifiering
+NPC-generator 0.11.0 och textmotor v5 används. Namn- och platsgeneratorerna
+har ingen fast releaseversion; deras SHA-256 finns i `dist/gui-manifest.json`.
 
-GUI, kampanjbrygga, generatorpanel och motoradapter är separata filer.
-NPC 0.11.0 och textmotor v5 används. Namn- och platsgeneratorerna har inga
-fastställda egna releasenummer; exakta SHA-256 finns i dist/gui-manifest.json.
+## Rollpersoner
 
-262/262 Node-tester passerar. De tre testerna för den borttagna renderaren
-ersattes av GUI-kontrakttester och ett riktigt Chromium-prov.
-Chromium: tre generatorer, tillägg av äventyr, omladdning/lokal lagring och
-originalets tärningsbricka passerar utan sidfel. Skrivbordets skärmbild granskad.
-Samtliga andra GUI-interaktioner, mobil/Safari och gammal lagringsmigrering
-är inte verifierade. GUI-basen innehåller fortfarande originalets skissinnehåll
-och vissa platshållarinteraktioner; detta är inte en färdig produktrelease.
+Rollpersonsbladet ligger i kanoniska `index.html`. Spelarläget har separat
+lokal lagring. Rollpersonens data, SRD-regler, progression, attacker, resurser,
+vila, lagring, överföring och GUI är separata moduler.
 
-## Karaktärer och portal
+- `character-sheet.js`: datamodell, validering och formulär.
+- `character-rules.js`: SRD-arter, klasser, rustningar och färdigheter;
+  `srd-5.2.1-character-rules-v2`.
+- `character-progression.js`: XP, nivåer och beräknade värden;
+  `srd-5.2.1-character-progression-v1`.
+- `character-attacks.js` / `weapon-catalog.js`: attacker och vapen;
+  `srd-5.2.1-weapons-v1`.
+- `character-resources.js` / `character-rest.js`: resurser och vila;
+  `character-rest-v1`.
+- `portal-store.js`: separata lokala kopior, lagringsformat v2.
+- `character-transfer.js`: delning/import, överföringsformat v4.
+- `character-ui.js` / `character-workspace.js`: delningsgränssnitt och GUI;
+  skrivbordsvy v2.
 
-Regelbasen är beslutad: SRD 5.2.1 / D&D 2024. Första portalen ska fungera
-statiskt på Pages: lokala kopior, komprimerad fragmentlänk, JSON-reserv och
-granskad import med konfliktskydd. Livesynk, bilddelning och kontrollövertagande
-är uppskjutna. PR #7 / feature/character-portal är inte sammanfogad.
-Dess gamla formulärlayout är pausad. En separat chatt tar fram karaktärsbladet.
-Portalgrenen måste uppdateras mot den nya main-basen och koppla in sitt arbete
-i rätt GUI före merge. Använd inte dess index.html/app.js som GUI-referens.
+XP enligt SRD 5.2.1 styr nivå 1–20; lägre XP sänker nivån igen. Träningsbonus,
+förmågemodifierare, initiativ, träffpoäng med klassens fasta värden, Hit Dice,
+AC från vald rustning/sköld eller klassens obepansrade försvar, artens hastighet,
+klassens räddningsslag, valda färdigheter samt besvärjelsebonusar beräknas.
+Klassen antas vara en enda klass. Klassförmågor, feats/ASI, spell slots,
+förberedda besvärjelser och individuella rustningsproficienser väljs/antecknas
+fortfarande av spelaren. Äldre rollpersons- och överföringsformat stöds inte;
+nya lokala nycklar och format är v2/v4.
 
-## Nästa steg
+Tomt namn ger nu synlig osparad status och felmeddelande; platshållare och
+utkasttitel gör det tydligt att en rollperson inte sparats.
 
-1. Kontrollera publicerade GUI:t på GitHub Pages; deployen har lyckats.
-2. Fortsätt integrationsgranskningen mot GUI_CONTRACT.md: alla knappar, kort,
-   sidopaneler, arbetsyta, zoom/panorering och sparande. Redovisa kvarstående fel.
-3. Integrera det nya karaktärsbladet och därefter portalens separata logik.
+## Verifiering
 
-GitHub Pages publicerar dist/ från main via .github/workflows/pages.yml.
-Motorernas historiska kontrakt finns i ARCHITECTURE.md och DESIGN_RULES.md.
+`npm test`: 283 tester passerar. `USE_SPARTICUZ=1 npm run test:gui` passerar
+Chromium-flödena för generatorer, sparande/återöppning och tärningsbricka.
+`USE_SPARTICUZ=1 npm run test:portal` passerar GUI-, XP-, validerings-,
+överförings-, vila- och mobilflödena. Ingen push, merge eller publicering har
+gjorts. Lokal commit och fristående preview skapas från samma verifierade tree.
