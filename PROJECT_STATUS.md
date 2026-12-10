@@ -620,4 +620,6 @@ dragtest som ibland startade över en knapp. Testet
 ändrades att dra från kortets etikett i PR #18, som mergades i
 `5260e169fdf7e9ef28722736108c598ca1255d12`. Samtliga tre testkommandon
 passerade igen på denna slutliga main. PR #7 är en äldre, separat portal-PR
-och innehåller inte det här arbetet. Ingen Pages-publicering har manuellt startats.
+och innehåller inte det här arbetet. PR #17:s merge ändrade `dist` och startade
+automatiskt Pages-workflow #13; körningen avslutades med success. Ingen manuell
+Pages-publicering eller separat `workflow_dispatch` gjordes.
