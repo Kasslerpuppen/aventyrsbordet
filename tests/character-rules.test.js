@@ -1,14 +1,16 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {CHARACTER_RULES_VERSION,SRD_SPECIES,SRD_CLASSES,SRD_SUBCLASSES,classForName,normalizeResources} from '../dist/character-rules.js';
+import {CHARACTER_RULES_VERSION,SRD_SPECIES,SRD_CLASSES,SRD_SUBCLASSES,classForName,classSkillRule,normalizeResources} from '../dist/character-rules.js';
 import {CHARACTER_REST_VERSION,finishRest} from '../dist/character-rest.js';
 
 test('SRD 5.2.1 character rules include all nine species and twelve classes',()=>{
-  assert.equal(CHARACTER_RULES_VERSION,'srd-5.2.1-character-rules-v2');
+  assert.equal(CHARACTER_RULES_VERSION,'srd-5.2.1-character-rules-v3');
   assert.equal(SRD_SPECIES.length,9);assert.equal(new Set(SRD_SPECIES.map(item=>item.id)).size,9);
   assert.equal(SRD_CLASSES.length,12);assert.equal(new Set(SRD_CLASSES.map(item=>item.id)).size,12);
   assert.equal(SRD_SUBCLASSES.length,12);
   for(const item of SRD_CLASSES){assert.equal(classForName(item.id),item);assert.equal(classForName(item.label.split(' (')[0]),item);}
+  assert.deepEqual(SRD_CLASSES.map(item=>classSkillRule(item.id).count),[2,3,2,2,2,2,2,3,4,2,2,2]);
+  assert.equal(classSkillRule('Rogue').options.includes('sleight-of-hand'),true);
   assert.equal(classForName('invented'),null);
 });
 

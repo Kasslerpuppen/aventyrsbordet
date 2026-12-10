@@ -66,4 +66,11 @@ body.player-mode .topnav button:not([data-page-nav="players"]){display:none}body
 .advancement-choice label{display:grid;gap:5px;color:var(--muted);font-size:.73rem}
 .advancement-choice [data-advancement-group]{display:grid;gap:7px}
 .advancement-choice [hidden]{display:none}
+.skill-source-choices{display:grid;gap:11px;margin:12px 0}
+.skill-source-choices>div{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px 10px;padding:12px;border:1px solid var(--line);border-radius:8px;background:var(--paper)}
+.skill-source-choices h5,.skill-source-choices p{grid-column:1/-1;margin:0}
+.skill-source-choices h5{color:var(--gold);font-size:.87rem}
+.skill-source-choices p{color:var(--muted);font-size:.75rem}
+.skill-source-choices label{display:grid;gap:5px;color:var(--muted);font-size:.74rem}
 @media(max-width:700px){.advancement-choices{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:700px){.skill-source-choices>div{grid-template-columns:minmax(0,1fr)}}

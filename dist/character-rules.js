@@ -1,5 +1,5 @@
 // D&D 5e (2024), SRD 5.2.1 character options. Keep rules data separate from UI.
-export const CHARACTER_RULES_VERSION='srd-5.2.1-character-rules-v2';
+export const CHARACTER_RULES_VERSION='srd-5.2.1-character-rules-v3';
 export const SRD_SPECIES=[
   {id:'dragonborn',label:'Drakfödd (Dragonborn)',speed:30},{id:'dwarf',label:'Dvärg (Dwarf)',speed:30},
   {id:'elf',label:'Alv (Elf)',speed:30},{id:'gnome',label:'Gnom (Gnome)',speed:30},
@@ -48,6 +48,25 @@ export const SRD_SKILLS=[
   {id:'religion',label:'Religion',ability:'intelligence'},{id:'sleight-of-hand',label:'Fingerfärdighet',ability:'dexterity'},
   {id:'stealth',label:'Smyga',ability:'dexterity'},{id:'survival',label:'Överlevnad',ability:'wisdom'}
 ];
+const skillIdsByClass={
+  barbarian:['animal-handling','athletics','intimidation','nature','perception','survival'],
+  bard:SRD_SKILLS.map(item=>item.id),
+  cleric:['history','insight','medicine','persuasion','religion'],
+  druid:['animal-handling','arcana','insight','medicine','nature','perception','religion','survival'],
+  fighter:['acrobatics','animal-handling','athletics','history','insight','intimidation','persuasion','perception','survival'],
+  monk:['acrobatics','athletics','history','insight','religion','stealth'],
+  paladin:['athletics','insight','intimidation','medicine','persuasion','religion'],
+  ranger:['animal-handling','athletics','insight','investigation','nature','perception','stealth','survival'],
+  rogue:['acrobatics','athletics','deception','insight','intimidation','investigation','perception','persuasion','sleight-of-hand','stealth'],
+  sorcerer:['arcana','deception','insight','intimidation','persuasion','religion'],
+  warlock:['arcana','deception','history','intimidation','investigation','nature','religion'],
+  wizard:['arcana','history','insight','investigation','medicine','nature','religion']
+};
+const skillChoiceCount={barbarian:2,bard:3,cleric:2,druid:2,fighter:2,monk:2,paladin:2,ranger:3,rogue:4,sorcerer:2,warlock:2,wizard:2};
+export function classSkillRule(className){
+  const klass=classForName(className);if(!klass)return {count:0,options:[]};
+  return {count:skillChoiceCount[klass.id],options:[...skillIdsByClass[klass.id]]};
+}
 export const REST_TYPES=['short','long','manual'];
 export const REST_LABELS={short:'Kort vila',long:'Lång vila',manual:'Manuell'};
 export const classForName=name=>SRD_CLASSES.find(item=>item.id===String(name??'').toLowerCase()||item.label.split(' (')[0].toLowerCase()===String(name??'').toLowerCase())??null;

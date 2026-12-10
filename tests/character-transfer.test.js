@@ -38,11 +38,11 @@ test('all nine SRD species remain manual selections and survive transfer',async(
   assert.equal(srdSpecies.length,9);assert.equal(new Set(srdSpecies).size,9);
   for(const ancestry of srdSpecies){const value=await makeTransfer({...hero(),ancestry});assert.equal((await decodeTransfer(await encodeTransfer(value))).character.ancestry,ancestry);}
 });
-test('new character transfer v5 preserves advancement data and rejects older formats',async()=>{
-  const transfer=await makeTransfer({...hero(),className:'Fighter',experiencePoints:2700,ancestry:'Goliat (Goliath)',baseAbilityScores:{...hero().baseAbilityScores,strength:16},advancementChoices:[{level:4,choice:'asi',scores:{strength:2}}],skillProficiencies:['athletics'],skillExpertise:['athletics']});
-  assert.equal(transfer.version,5);assert.equal(transfer.character.level,4);assert.equal(transfer.character.proficiency,2);
+test('new character transfer v6 preserves advancement and skill choices and rejects older formats',async()=>{
+  const transfer=await makeTransfer({...hero(),className:'Rogue',experiencePoints:2700,ancestry:'Goliat (Goliath)',baseAbilityScores:{...hero().baseAbilityScores,strength:16},advancementChoices:[{level:4,choice:'asi',scores:{strength:2}}],classSkillProficiencies:['athletics','stealth','perception','acrobatics'],expertiseChoices:[{level:1,skills:['athletics','stealth']}]});
+  assert.equal(transfer.version,6);assert.equal(transfer.character.level,4);assert.equal(transfer.character.proficiency,2);
   assert.equal(transfer.character.strength,18);assert.equal(transfer.character.baseAbilityScores.strength,16);assert.deepEqual(transfer.character.advancementChoices,[{level:4,choice:'asi',scores:{strength:2}}]);
-  assert.equal(transfer.character.speed,35);assert.deepEqual(transfer.character.skillProficiencies,['athletics']);
+  assert.equal(transfer.character.speed,35);assert.deepEqual(transfer.character.skillProficiencies,['athletics','stealth','perception','acrobatics']);assert.deepEqual(transfer.character.skillExpertise,['athletics','stealth']);
   assert.equal(await importStatus(transfer,transfer.character),'same');
   for(const version of [1,2,3])await assert.rejects(()=>validateTransfer({...transfer,version}));
   const saved=await parseTransferJSON(JSON.stringify(transfer));assert.deepEqual(saved,transfer);
@@ -56,7 +56,7 @@ test('long links signal JSON fallback and preserve exact data',async()=>{
 });
 test('malformed, incomplete, future and tampered transfers fail closed',async()=>{
   const valid=await makeTransfer(hero());
-  for(const change of [{version:6},{ruleset:'srd-5.1'},{baseRevision:'yesterday'},{exportedAt:'no date'},{character:{...valid.character,hp:9999}},{character:{...valid.character,tempHp:true}},{character:{...valid.character,name:''}},{character:{...valid.character,advancementChoices:null}},{character:{...valid.character,attackEntries:[{id:'bad',source:'custom',name:'broken',damageDice:'fire'}]}},{revision:'f'.repeat(64)}])await assert.rejects(()=>validateTransfer({...valid,...change}));
+  for(const change of [{version:7},{ruleset:'srd-5.1'},{baseRevision:'yesterday'},{exportedAt:'no date'},{character:{...valid.character,hp:9999}},{character:{...valid.character,tempHp:true}},{character:{...valid.character,name:''}},{character:{...valid.character,advancementChoices:null}},{character:{...valid.character,attackEntries:[{id:'bad',source:'custom',name:'broken',damageDice:'fire'}]}},{revision:'f'.repeat(64)}])await assert.rejects(()=>validateTransfer({...valid,...change}));
   const incomplete=structuredClone(valid);delete incomplete.character.inventory;await assert.rejects(()=>validateTransfer(incomplete));
   await assert.rejects(()=>parseTransferJSON('{broken'));
   await assert.rejects(()=>parseTransferJSON(' '.repeat(300001)));
@@ -94,9 +94,9 @@ test('unsupported saved format and damaged storage preserve the raw original',as
   }
 });
 test('revision includes combat and every projected field, independent of property order and export time',async()=>{
-  const p=characterDefaults({...hero(),className:'Egen klass',experiencePoints:900,subclass:'Egen specialisering'}),first=await characterRevision(p);
+  const p=characterDefaults({...hero(),className:'Rogue',experiencePoints:900,subclass:'Thief',background:'Sage',classSkillProficiencies:['athletics','stealth','perception','acrobatics'],backgroundSkillProficiencies:['history','survival'],expertiseChoices:[{level:1,skills:['athletics','stealth']}]}),first=await characterRevision(p);
   assert.equal(await characterRevision(Object.fromEntries(Object.entries(p).reverse())),first);
   assert.equal(await characterRevision({...p,secret:'changed'}),first);
-  const calculatedFields=new Set(['level','ac','initiative','maxHp','speed','proficiency','hitDiceTotal','hitDieSize','spellAttack','spellSaveDc','strength','dexterity','constitution','intelligence','wisdom','charisma']);
-  for(const [key,value]of Object.entries(playerCharacter(p))){if(key==='id'||calculatedFields.has(key))continue;let changed;if(key==='attackEntries')changed=[{id:'sword',source:'custom',name:'Långsvärd',ability:'strength',damageDice:'1d8',damageType:'slashing'}];else if(key==='resources')changed=[{id:'resource-test',name:'Test',current:0,maximum:1,recovery:'long'}];else if(key==='skillProficiencies')changed=['athletics'];else if(key==='skillExpertise')changed=['athletics'];else if(key==='baseAbilityScores')changed={...value,strength:value.strength+1};else if(key==='advancementChoices')changed=[{level:4,choice:'feat',featName:'Alert'}];else if(key==='shieldEquipped')changed=!value;else if(key==='armorId')changed='leather';else if(key==='hitDiceRemaining')changed=Math.max(0,value-1);else changed=typeof value==='number'?(key==='hp'?value-1:value+1):value+'x';const candidate={...p,[key]:changed};if(key==='skillExpertise')candidate.skillProficiencies=['athletics'];assert.notEqual(await characterRevision(candidate),first,key);}
+  const calculatedFields=new Set(['level','ac','initiative','maxHp','speed','proficiency','hitDiceTotal','hitDieSize','spellcastingAbility','spellAttack','spellSaveDc','strength','dexterity','constitution','intelligence','wisdom','charisma','skillProficiencies','skillExpertise']);
+  for(const [key,value]of Object.entries(playerCharacter(p))){if(key==='id'||calculatedFields.has(key))continue;let changed;if(key==='attackEntries')changed=[{id:'sword',source:'custom',name:'Långsvärd',ability:'strength',damageDice:'1d8',damageType:'slashing'}];else if(key==='resources')changed=[{id:'resource-test',name:'Test',current:0,maximum:1,recovery:'long'}];else if(key==='classSkillProficiencies')changed=['investigation','stealth','perception','acrobatics'];else if(key==='expertiseChoices')changed=[{level:1,skills:['perception','stealth']}];else if(key==='backgroundSkillProficiencies')changed=['history','insight'];else if(key==='baseAbilityScores')changed={...value,strength:value.strength+1};else if(key==='advancementChoices')changed=[{level:4,choice:'feat',featName:'Alert'}];else if(key==='shieldEquipped')changed=!value;else if(key==='armorId')changed='leather';else if(key==='hitDiceRemaining')changed=Math.max(0,value-1);else changed=typeof value==='number'?(key==='hp'?value-1:value+1):value+'x';const candidate={...p,[key]:changed};if(key==='className'){candidate.classSkillProficiencies=[];candidate.expertiseChoices=[];}if(key==='classSkillProficiencies')candidate.expertiseChoices=[{level:1,skills:['investigation','stealth']}];assert.notEqual(await characterRevision(candidate),first,key);}
 });

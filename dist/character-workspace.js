@@ -4,8 +4,8 @@ import {finishRest} from './character-rest.js';
 import {makeTransfer} from './character-transfer.js';
 import {downloadCharacter,showCharacterImport,showCharacterShare,showImportReview,sheetField,sheetArea,sheetPair,escapeHTML} from './character-ui.js';
 
-export const CHARACTER_DESK_KEY='aventyrsbordet-character-desk-v3';
-export const CHARACTER_DESK_VERSION='character-desk-v3';
+export const CHARACTER_DESK_KEY='aventyrsbordet-character-desk-v4';
+export const CHARACTER_DESK_VERSION='character-desk-v4';
 const root=document.querySelector('#characters-app');
 const playerMode=new URLSearchParams(location.search).get('view')==='player';
 const store=new PortalStore(localStorage,playerMode?PORTAL_KEY:CHARACTER_DESK_KEY);
