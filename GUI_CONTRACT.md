@@ -12,19 +12,44 @@ ska utgå från denna kod, aldrig från en äldre app.js eller separat skiss.
 - `app.js`: liten modulentré; ingen alternativ renderare.
 - `style.css`: originalets stilar, gemensamma för framtida vyer.
 - `character-workspace.js`: rollpersoner och spelarportal i det kanoniska GUI:t.
-- `character-model.js`, `character-rules.js` och `character-sheet.js`: separat
-  modell, SRD-regler och formulär. `character-records.js` hanterar strukturerade
-  poster; `portal-store.js` lokal lagring; `character-transfer.js` delning och
+- `character-model.js` v4, `character-rules.js` v2, `character-records.js` v4
+  och `character-sheet.js`: separat modell, SRD-regler, strukturerade poster och formulär.
+  `character-desk-model.js` v3 projicerar samlat inventarie, börs,
+  besvärjelser, förmågor och resurser som kort.
+  `portal-store.js` lokal lagring; `character-transfer.js` delning och
   importkonflikter; `character-ui.js` kopplar in dessa flöden.
 - `adventure-public-text.js` 1.0.0: skiljer offentlig äventyrstext från äldre
   insats- och spelledarhemlighetsstycken som tidigare hamnat i bakgrundsfältet.
 
-GUI-versionen är 1.6.4. Spelarportalen använder `?view=player` och samma
+GUI-versionen är 1.7.0. Spelarportalen använder `?view=player` och samma
 `#workspace`/canvas som kampanjspelet, med en standardkortstyp `Person` för
 rollpersonen. Spelarläget visar bara den importerade rollpersonen och sparar i
 `aventyrsbordet-player-portal-v2`; spelledarens rollpersonsbibliotek använder
-`aventyrsbordet-character-desk-v2`. Delningsformatet är version 4. Första start
-skapar ingen provkampanj.
+`aventyrsbordet-character-desk-v2`. Träningsbonus räknas från rollpersonens
+totala nivå enligt SRD 5.2.1 och används av attacker. Delningsformatet är
+version 4. Första start skapar ingen provkampanj och öppnar kampanjskapandet
+direkt när ingen kampanj finns. Ett sparat rollformulär eller SL-kort öppnar
+spelarens skrivbord från en tydlig knapp. Den lokala spelarvyn har en isolerad
+rollpersons-canvas; kampanjinnehåll förblir på kampanjens skrivbord. En tom
+delad portal visar import-/skapaflödet i stället för en tom canvas.
+Kortens sidopaneler har användning/förbrukning, inventariekvantiteter och direkt
+tillägg av föremål. Besvärjelser kan kopplas till en spårad mana- eller
+besvärjelseplatsresurs. Kort och lång vila ligger i sidopanelens avsnitt Vila.
+Spelarens inventarie är ett kort med gruppväljare och justerbara mängder direkt
+på kortet; minskning i matgruppen använder posten (t.ex. äter en ranson).
+Redigeringsbladet visar inventarieposter i separata kategorilistor med flera
+kolumner. Den gamla fria inventory-anteckningen bevaras i sparad data men visas
+inte längre som ett förvirrande fält. Rollpersoner sparas tillbaka till listvyn.
+Detaljpanelen visar fortfarande alla grupperade poster. En separat börs visar
+mynt. Valörer väljs en i taget och visar då plus/minus-kontroller. Under Magi
+kan Spell points spåras med kvar/max utan en manuell resursdefinition. Varje
+besvärjelse kan också ha en valfri skada och kostnad. Attack-, resurs-, förmåge-,
+besvärjelse- och börskort har sina vanligaste spelåtgärder direkt på kortet.
+Spelarens egna anteckningskort kan redigeras med markör direkt på kortytan.
+Kampanjväljaren öppnar kampanjens skrivbord. Tärningsbrickan nås från
+skrivbordets verktygsrad och attacker kan öppna den direkt. Undangömda kort kan
+läggas fram igen. Porträtt öppnas i stor vy från
+personkortets sidopanel; klick på bilden öppnar bara sidopanelen.
 
 Källan är aventyrsbordet-gui-arbetsyta-working-tree(1).html (6 december 2026),
 med originalets GUI och inkopplad generatorpanel. Inbäddade generatormoduler

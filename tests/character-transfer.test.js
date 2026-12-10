@@ -15,6 +15,12 @@ function legacyV1(transfer){
   const revision=createHash('sha256').update(JSON.stringify(keys.map(key=>[key,character[key]]))).digest('hex');
   return {...transfer,version:1,revision,baseRevision:revision,character};
 }
+function legacyV4(transfer){
+  const character={...transfer.character};delete character.portrait;
+  const keys=['id',...textFields,...Object.keys(numericFields),'attackEntries','resources','featureEntries','equipmentEntries','spellEntries'];
+  const revision=createHash('sha256').update(JSON.stringify(keys.map(key=>[key,character[key]]))).digest('hex');
+  return {...transfer,version:4,revision,baseRevision:revision,character};
+}
 test('compressed fragment and JSON roundtrip preserve Unicode and only player fields',async()=>{
   const character={...hero(),secret:'GM_SECRET',campaigns:[{notes:'GM_CAMPAIGN'}],npc:{secret:'GM_NPC'}};
   const original=structuredClone(character),transfer=await makeTransfer(character);
@@ -45,13 +51,28 @@ test('all nine SRD species remain manual selections and survive transfer',async(
   assert.equal(srdSpecies.length,9);assert.equal(new Set(srdSpecies).size,9);
   for(const ancestry of srdSpecies){const value=await makeTransfer({...hero(),ancestry});assert.equal((await decodeTransfer(await encodeTransfer(value))).character.ancestry,ancestry);}
 });
-test('v1 character transfer migrates to v4 and preserves old attack notes',async()=>{
+test('v1 character transfer migrates to v5 and preserves old attack notes',async()=>{
   const old=legacyV1(await makeTransfer({...hero(),attacks:'Långsvärd +5 · 1d8+3 huggande'}));
   const migrated=await validateTransfer(old);
-  assert.equal(migrated.version,4);assert.equal(migrated.character.attackEntries.length,0);
+  assert.equal(migrated.version,5);assert.equal(migrated.character.attackEntries.length,0);
   assert.equal(migrated.character.attacks,'Långsvärd +5 · 1d8+3 huggande');
   assert.equal(await importStatus(migrated,migrated.character),'same');
   const saved=await parseTransferJSON(JSON.stringify(migrated));assert.deepEqual(saved,migrated);
+});
+test('v4 character transfer migrates with no portrait',async()=>{
+  const old=legacyV4(await makeTransfer(hero()));
+  const migrated=await validateTransfer(old);
+  assert.equal(migrated.version,5);assert.equal(migrated.character.portrait,'');
+  assert.equal(await importStatus(migrated,migrated.character),'same');
+});
+test('portraits remain in JSON exports and use the long-link JSON fallback',async()=>{
+  const portrait='data:image/jpeg;base64,'+randomBytes(45000).toString('base64');
+  const value=await makeTransfer({...hero(),portrait});
+  const json=JSON.stringify(value);assert.ok(json.length<300000);
+  assert.equal((await parseTransferJSON(json)).character.portrait,portrait);
+  assert.equal((await decodeTransfer(await encodeTransfer(value))).character.portrait,portrait);
+  const result=await transferLink(value,'https://example.test/aventyrsbordet/portal.html');
+  assert.equal(result.tooLong,true,'an image that makes the link too long uses the existing JSON fallback');
 });
 test('long links signal JSON fallback and preserve exact data',async()=>{
   const value=await makeTransfer({...hero(),notes:randomBytes(7000).toString('base64')});
@@ -62,7 +83,7 @@ test('long links signal JSON fallback and preserve exact data',async()=>{
 });
 test('malformed, incomplete, future and tampered transfers fail closed',async()=>{
   const valid=await makeTransfer(hero());
-  for(const change of [{version:5},{ruleset:'srd-5.1'},{baseRevision:'yesterday'},{exportedAt:'no date'},{character:{...valid.character,hp:9999}},{character:{...valid.character,tempHp:true}},{character:{...valid.character,name:''}},{character:{...valid.character,attackEntries:[{id:'bad',source:'custom',name:'broken',damageDice:'fire'}]}},{revision:'f'.repeat(64)}])await assert.rejects(()=>validateTransfer({...valid,...change}));
+  for(const change of [{version:6},{ruleset:'srd-5.1'},{baseRevision:'yesterday'},{exportedAt:'no date'},{character:{...valid.character,hp:9999}},{character:{...valid.character,tempHp:true}},{character:{...valid.character,name:''}},{character:{...valid.character,attackEntries:[{id:'bad',source:'custom',name:'broken',damageDice:'fire'}]}},{revision:'f'.repeat(64)}])await assert.rejects(()=>validateTransfer({...valid,...change}));
   const incomplete=structuredClone(valid);delete incomplete.character.inventory;await assert.rejects(()=>validateTransfer(incomplete));
   await assert.rejects(()=>parseTransferJSON('{broken'));
   await assert.rejects(()=>parseTransferJSON(' '.repeat(300001)));
@@ -103,5 +124,6 @@ test('revision includes combat and every projected field, independent of propert
   const p=hero(),first=await characterRevision(p);
   assert.equal(await characterRevision(Object.fromEntries(Object.entries(p).reverse())),first);
   assert.equal(await characterRevision({...p,secret:'changed'}),first);
-  for(const [key,value]of Object.entries(playerCharacter(p))){if(key==='id')continue;let changed;if(key==='attackEntries')changed=[{id:'sword',source:'custom',name:'Långsvärd',ability:'strength',damageDice:'1d8',damageType:'slashing'}];else if(key==='resources')changed=[{id:'resource-test',name:'Test',current:0,maximum:1,recovery:'long'}];else if(key==='featureEntries')changed=[{name:'Ny förmåga',detail:'Ändrad',uses:1,maximum:1,recovery:'long'}];else if(key==='equipmentEntries')changed=[{name:'Nytt föremål',quantity:1,weight:1}];else if(key==='spellEntries')changed=[{name:'Ny besvärjelse',level:1,prepared:true}];else if(key==='hitDiceRemaining')changed=Math.max(0,value-1);else if(key==='hitDiceTotal')changed=value+1;else if(key==='hitDieSize')changed=([4,6,8,10,12].find(size=>size!==value));else changed=typeof value==='number'?(key==='hp'?value-1:value+1):typeof value==='string'?value+'x':value;assert.notEqual(await characterRevision({...p,[key]:changed}),first,key);}
+  assert.equal(await characterRevision({...p,proficiency:20}),first);
+  for(const [key,value]of Object.entries(playerCharacter(p))){if(key==='id'||key==='proficiency')continue;let changed,candidate;if(key==='attackEntries')changed=[{id:'sword',source:'custom',name:'Långsvärd',ability:'strength',damageDice:'1d8',damageType:'slashing'}];else if(key==='resources')changed=[{id:'resource-test',name:'Test',current:0,maximum:1,recovery:'long'}];else if(key==='featureEntries')changed=[{name:'Ny förmåga',detail:'Ändrad',uses:1,maximum:1,recovery:'long'}];else if(key==='equipmentEntries')changed=[{name:'Nytt föremål',quantity:1,weight:1}];else if(key==='spellEntries')changed=[{name:'Ny besvärjelse',level:1,prepared:true}];else if(key==='hitDiceRemaining')changed=Math.max(0,value-1);else if(key==='hitDiceTotal')changed=value+1;else if(key==='hitDieSize')changed=([4,6,8,10,12].find(size=>size!==value));else if(key==='portrait')changed='data:image/jpeg;base64,'+Buffer.from('different portrait').toString('base64');else changed=typeof value==='number'?(key==='hp'?value-1:value+1):typeof value==='string'?value+'x':value;if(key==='spellPointsCurrent')candidate={...p,spellPointsCurrent:value+1,spellPointsMax:Math.max(p.spellPointsMax,value+1)};else candidate={...p,[key]:changed};assert.notEqual(await characterRevision(candidate),first,key);}
 });

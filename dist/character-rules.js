@@ -1,6 +1,11 @@
 // D&D 2024 character options from System Reference Document 5.2.1.
 // Wizards of the Coast LLC; SRD 5.2.1 is offered under CC BY 4.0. Keep rule data separate from UI.
-export const CHARACTER_RULES_VERSION='srd-5.2.1-character-rules-v1';
+export const CHARACTER_RULES_VERSION='srd-5.2.1-character-rules-v2';
+export function proficiencyBonusForLevel(level){
+  const value=Number(level);
+  if(!Number.isInteger(value)||value<1||value>20)throw Error('Nivån måste vara ett heltal mellan 1 och 20.');
+  return 2+Math.floor((value-1)/4);
+}
 export const SRD_SPECIES=[
   {id:'dragonborn',label:'Drakfödd (Dragonborn)'},{id:'dwarf',label:'Dvärg (Dwarf)'},
   {id:'elf',label:'Alv (Elf)'},{id:'gnome',label:'Gnom (Gnome)'},

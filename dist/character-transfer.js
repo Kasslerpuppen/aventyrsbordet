@@ -1,4 +1,4 @@
-import {characterDefaults,parseCharacter,numericFields,textFields} from './character-model.js';
+import {CHARACTER_MODEL_VERSION,characterDefaults,parseCharacter,numericFields,textFields} from './character-model.js';
 import {CHARACTER_RECORDS_VERSION} from './character-records.js';
 
 export const TRANSFER_FORMAT='aventyrsbordet-character';
@@ -10,10 +10,11 @@ const v1Numbers=['level','ac','initiative','hp','maxHp','tempHp','speed','profic
 const legacyKeys=['id',...v1Text,...v1Numbers];
 const v2Keys=[...legacyKeys,'attackEntries'];
 const v3Keys=['id',...textFields,...Object.keys(numericFields),'attackEntries','resources'];
-const keys=[...v3Keys,'featureEntries','equipmentEntries','spellEntries'];
-export const CHARACTER_TRANSFER_VERSION=4;
+const v4Keys=[...v3Keys,'featureEntries','equipmentEntries','spellEntries'];
+const keys=[...v4Keys,'portrait'];
+export const CHARACTER_TRANSFER_VERSION=5;
 export const CHARACTER_SAVE_VERSION=2;
-export const CHARACTER_SCHEMA_VERSION='character-model-v2+'+CHARACTER_RECORDS_VERSION;
+export const CHARACTER_SCHEMA_VERSION=CHARACTER_MODEL_VERSION+'+'+CHARACTER_RECORDS_VERSION;
 const revisionPattern=/^[a-f0-9]{64}$/;
 const fail=message=>{throw Error(message);};
 
@@ -38,6 +39,7 @@ async function v2Revision(character){
   return digest(JSON.stringify(v2Keys.map(key=>[key,sheet[key]])));
 }
 async function v3Revision(character){const sheet=playerCharacter(character);return digest(JSON.stringify(v3Keys.map(key=>[key,sheet[key]])));}
+async function v4Revision(character){const sheet=playerCharacter(character);return digest(JSON.stringify(v4Keys.map(key=>[key,sheet[key]])));}
 async function digest(canonical){
   const digest=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(canonical));
   return [...new Uint8Array(digest)].map(n=>n.toString(16).padStart(2,'0')).join('');
@@ -50,17 +52,17 @@ export async function makeTransfer(character,baseRevision){
 }
 export async function validateTransfer(value){
   if(!value||value.format!==TRANSFER_FORMAT)fail('Det här är inte en karaktärsfil från Äventyrsbordet.');
-  if(value.version!==1&&value.version!==2&&value.version!==3&&value.version!==CHARACTER_TRANSFER_VERSION)fail('Karaktärsfilens formatversion stöds inte. Uppdatera sidan eller be om en ny export.');
+  if(value.version!==1&&value.version!==2&&value.version!==3&&value.version!==4&&value.version!==CHARACTER_TRANSFER_VERSION)fail('Karaktärsfilens formatversion stöds inte. Uppdatera sidan eller be om en ny export.');
   if(value.ruleset!==RULESET)fail('Karaktärens regelbas stöds inte. Den här versionen använder SRD 5.2.1.');
   if(!revisionPattern.test(value.revision)||!(value.baseRevision===null||revisionPattern.test(value.baseRevision)))fail('Versionsuppgifterna är ogiltiga.');
   const input=value.character;
   if(!input||typeof input!=='object'||Array.isArray(input))fail('Karaktärsdata saknas.');
-  const incomingKeys=value.version===1?legacyKeys:value.version===2?v2Keys:value.version===3?v3Keys:keys;
+  const incomingKeys=value.version===1?legacyKeys:value.version===2?v2Keys:value.version===3?v3Keys:value.version===4?v4Keys:keys;
   for(const key of incomingKeys)if(!Object.hasOwn(input,key))fail('Karaktärsfilen är ofullständig: '+key+'.');
   const numericKeys=value.version===1?v1Numbers:value.version===2?v1Numbers:Object.keys(numericFields);
   for(const key of numericKeys)if(typeof input[key]!=='number')fail('Karaktärsfilen innehåller ogiltiga tal.');
   const character=playerCharacter(input);
-  const expectedRevision=value.version===1?await legacyRevision(character):value.version===2?await v2Revision(character):value.version===3?await v3Revision(character):await characterRevision(character);
+  const expectedRevision=value.version===1?await legacyRevision(character):value.version===2?await v2Revision(character):value.version===3?await v3Revision(character):value.version===4?await v4Revision(character):await characterRevision(character);
   if(expectedRevision!==value.revision)fail('Karaktärsdata stämmer inte med versionen. Be om en ny export.');
   if(typeof value.exportedAt!=='string'||!Number.isFinite(Date.parse(value.exportedAt)))fail('Exportdatumet är ogiltigt.');
   const revision=await characterRevision(character);
