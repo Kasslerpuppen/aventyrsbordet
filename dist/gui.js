@@ -913,7 +913,13 @@ function setTheme(theme,save=true){
   syncAppearancePanel(theme);
   if(save){try{localStorage.setItem(themeKey,theme);localStorage.removeItem(accentKey)}catch{}}
 }
-try{setTheme(localStorage.getItem(themeKey)||'default',false);const savedAccent=localStorage.getItem(accentKey);if(savedAccent&&!isCustomTheme(root.dataset.theme)){document.querySelector('#custom-accent').value=savedAccent;applyAccent(savedAccent);document.querySelectorAll('[data-theme-choice]').forEach(button=>button.setAttribute('aria-pressed','false'))}}catch{setTheme('high-fantasy',false)}
+const themeParameters=new URLSearchParams(location.search),requestedTheme=themeParameters.get('theme'),themeChoices=new Set([...document.querySelectorAll('[data-theme-choice]')].map(button=>button.dataset.themeChoice));themeChoices.add('default');
+const linkedTheme=themeChoices.has(requestedTheme)?requestedTheme:null;
+try{
+  if(linkedTheme)setTheme(linkedTheme,true);
+  else{setTheme(localStorage.getItem(themeKey)||'default',false);const savedAccent=localStorage.getItem(accentKey);if(savedAccent&&!isCustomTheme(root.dataset.theme)){document.querySelector('#custom-accent').value=savedAccent;applyAccent(savedAccent);document.querySelectorAll('[data-theme-choice]').forEach(button=>button.setAttribute('aria-pressed','false'))}}
+}catch{setTheme('high-fantasy',false)}
+if(linkedTheme){themeParameters.delete('theme');const query=themeParameters.toString();try{history.replaceState(history.state,'',location.pathname+(query?'?'+query:'')+location.hash)}catch{}}
 document.querySelector('#appearance-open').onclick=()=>showOverlay('appearance-view');
 document.querySelectorAll('[data-theme-choice]').forEach(button=>button.onclick=()=>setTheme(button.dataset.themeChoice));
 document.querySelector('#custom-accent').addEventListener('input',event=>{applyAccent(event.target.value);document.querySelectorAll('[data-theme-choice]').forEach(button=>button.setAttribute('aria-pressed','false'));try{localStorage.setItem(accentKey,event.target.value)}catch{}});
