@@ -612,4 +612,8 @@ generatorer: NPC 0.11.0, scenariotext V19 och PlaceEngine 0.3. GUI är 1.9.0.
 Verifiering efter lokal integration: `npm test` 283/283; `USE_SPARTICUZ=1
 npm run test:portal` passerar Chromium; `USE_SPARTICUZ=1 npm run test:gui`
 passerar Chromium. Platsgeneratorns gamla format-/scenförväntningar ersattes
-med aktuella V19-kontrakt. Push/merge och slutlig merge-SHA återstår.
+med aktuella V19-kontrakt. Lokal merge-commit:
+`cf33f8c5bc9fe6f9fd8a506cc195097ebde7a8a8`. Push och GitHub-merge återstår:
+`git push` avvisades eftersom Git HTTPS saknar inloggning i arbetsmiljön.
+GitHub-anslutningen kan läsa repot, men den öppna PR #7 pekar fortfarande på
+en äldre branch-head. Ingen publicering har gjorts.
