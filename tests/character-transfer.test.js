@@ -4,7 +4,7 @@ import {randomBytes} from 'node:crypto';
 import {gzipSync} from 'node:zlib';
 import {makeTransfer,encodeTransfer,decodeTransfer,validateTransfer,parseTransferJSON,characterRevision,importStatus,transferLink,MAX_LINK_LENGTH,playerCharacter} from '../dist/character-transfer.js';
 import {PortalStore,PORTAL_KEY} from '../dist/portal-store.js';
-import {srdSpecies,characterDefaults,numericFields,textFields} from '../dist/character-sheet.js';
+import {srdSpecies,playableSpecies,characterDefaults,numericFields,textFields} from '../dist/character-sheet.js';
 import {transferFromInput,escapeHTML} from '../dist/character-ui.js';
 const hero=()=>characterDefaults({id:crypto.randomUUID(),name:'Åsa Älvfot 🐉',inventory:'2 rep\n1 lykta',notes:'Spelarens anteckningar'});
 function storage(){const map=new Map();return {getItem:key=>map.get(key)??null,setItem:(key,value)=>map.set(key,value)};}
@@ -38,13 +38,17 @@ test('all nine SRD species remain manual selections and survive transfer',async(
   assert.equal(srdSpecies.length,9);assert.equal(new Set(srdSpecies).size,9);
   for(const ancestry of srdSpecies){const value=await makeTransfer({...hero(),ancestry});assert.equal((await decodeTransfer(await encodeTransfer(value))).character.ancestry,ancestry);}
 });
-test('new character transfer v9 preserves origin choices, traits, advancement and skills',async()=>{
+test('all ten 2024 Player’s Handbook species are available in the picker and survive transfer',async()=>{
+  assert.equal(playableSpecies.length,10);assert.ok(playableSpecies.includes('Aasimar'));
+  for(const ancestry of playableSpecies){const value=await makeTransfer({...hero(),ancestry});assert.equal((await decodeTransfer(await encodeTransfer(value))).character.ancestry,ancestry);}
+});
+test('new character transfer v10 preserves origin choices, traits, advancement and skills',async()=>{
   const transfer=await makeTransfer({...hero(),className:'Rogue',experiencePoints:2700,ancestry:'Goliat (Goliath)',backgroundId:'sage',baseAbilityScores:{...hero().baseAbilityScores,strength:16},advancementChoices:[{level:4,choice:'asi',scores:{strength:2}}],classSkillProficiencies:['athletics','stealth','perception','acrobatics'],expertiseChoices:[{level:1,skills:['athletics','stealth']}]});
-  assert.equal(transfer.version,9);assert.equal(transfer.character.level,4);assert.equal(transfer.character.proficiency,2);
+  assert.equal(transfer.version,10);assert.equal(transfer.character.level,4);assert.equal(transfer.character.proficiency,2);
   assert.equal(transfer.character.strength,18);assert.equal(transfer.character.baseAbilityScores.strength,16);assert.deepEqual(transfer.character.advancementChoices,[{level:4,choice:'asi',scores:{strength:2}}]);
   assert.equal(transfer.character.speed,35);assert.equal(transfer.character.backgroundId,'sage');assert.equal(transfer.character.backgroundFeat,'Magic Initiate (Wizard)');assert.deepEqual(transfer.character.backgroundAbilityChoice.abilities,['constitution','intelligence','wisdom']);assert.deepEqual(transfer.character.backgroundSkillProficiencies,['arcana','history']);assert.deepEqual(transfer.character.skillProficiencies,['athletics','stealth','perception','acrobatics','arcana','history']);assert.deepEqual(transfer.character.skillExpertise,['athletics','stealth']);
   assert.equal(await importStatus(transfer,transfer.character),'same');
-  for(const version of [1,2,3,4,5,6,7,8])await assert.rejects(()=>validateTransfer({...transfer,version}));
+  for(const version of [1,2,3,4,5,6,7,8,9])await assert.rejects(()=>validateTransfer({...transfer,version}));
   const saved=await parseTransferJSON(JSON.stringify(transfer));assert.deepEqual(saved,transfer);
 });
 test('long links signal JSON fallback and preserve exact data',async()=>{
@@ -56,7 +60,7 @@ test('long links signal JSON fallback and preserve exact data',async()=>{
 });
 test('malformed, incomplete, future and tampered transfers fail closed',async()=>{
   const valid=await makeTransfer(hero());
-  for(const change of [{version:8},{version:10},{ruleset:'srd-5.1'},{baseRevision:'yesterday'},{exportedAt:'no date'},{character:{...valid.character,hp:9999}},{character:{...valid.character,tempHp:true}},{character:{...valid.character,name:''}},{character:{...valid.character,advancementChoices:null}},{character:{...valid.character,attackEntries:[{id:'bad',source:'custom',name:'broken',damageDice:'fire'}]}},{revision:'f'.repeat(64)}])await assert.rejects(()=>validateTransfer({...valid,...change}));
+  for(const change of [{version:9},{version:11},{ruleset:'srd-5.1'},{baseRevision:'yesterday'},{exportedAt:'no date'},{character:{...valid.character,hp:9999}},{character:{...valid.character,tempHp:true}},{character:{...valid.character,name:''}},{character:{...valid.character,advancementChoices:null}},{character:{...valid.character,attackEntries:[{id:'bad',source:'custom',name:'broken',damageDice:'fire'}]}},{revision:'f'.repeat(64)}])await assert.rejects(()=>validateTransfer({...valid,...change}));
   const incomplete=structuredClone(valid);delete incomplete.character.inventory;await assert.rejects(()=>validateTransfer(incomplete));
   await assert.rejects(()=>parseTransferJSON('{broken'));
   await assert.rejects(()=>parseTransferJSON(' '.repeat(300001)));

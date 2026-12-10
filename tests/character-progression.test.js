@@ -5,7 +5,7 @@ import {CHARACTER_PROGRESSION_VERSION,EXPERIENCE_THRESHOLDS,abilityModifier,expe
 import {CHARACTER_ADVANCEMENT_VERSION,advancementOpportunities,asiLevelsForClass,expertiseSlotsForClass} from '../dist/character-advancement.js';
 
 test('SRD XP thresholds determine level and proficiency, including deleveling',()=>{
-  assert.equal(CHARACTER_PROGRESSION_VERSION,'dnd-2024-character-progression-v6');
+  assert.equal(CHARACTER_PROGRESSION_VERSION,'dnd-2024-character-progression-v7');
   assert.deepEqual(EXPERIENCE_THRESHOLDS,[0,300,900,2700,6500,14000,23000,34000,48000,64000,85000,100000,120000,140000,165000,195000,225000,265000,305000,355000]);
   assert.equal(levelForExperience(299),1);assert.equal(levelForExperience(300),2);assert.equal(levelForExperience(355000),20);
   assert.equal(proficiencyForLevel(1),2);assert.equal(proficiencyForLevel(5),3);assert.equal(proficiencyForLevel(17),6);
@@ -71,6 +71,7 @@ test('class, ability, species and equipment choices recalculate rules fields',()
   const barbarian=parseCharacter({className:'Barbarian',classSkillProficiencies:JSON.stringify(['athletics','survival']),expertiseChoices:'[]',armorId:'unarmored',shieldEquipped:'false',constitution:'16',wisdom:'12',dexterity:'14',experiencePoints:'0',hp:String(armored.hp)},armored);
   assert.equal(barbarian.ac,15);assert.equal(barbarian.hitDieSize,12);assert.equal(barbarian.spellAttack,0);assert.equal(barbarian.spellSaveDc,0);
   assert.equal(parseCharacter({shieldEquipped:'true'},barbarian).ac,17);
+  assert.equal(characterDefaults({name:'Test',ancestry:'Aasimar'}).speed,30);
 });
 
 test('missing name has a clear validation error and derived fields cannot be overridden',()=>{

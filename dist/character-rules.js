@@ -1,5 +1,5 @@
 // D&D 5e (2024), SRD 5.2.1 character options. Keep rules data separate from UI.
-export const CHARACTER_RULES_VERSION='dnd-2024-character-rules-v6';
+export const CHARACTER_RULES_VERSION='dnd-2024-character-rules-v7';
 export const SRD_SPECIES=[
   {id:'dragonborn',label:'Drakfödd (Dragonborn)',speed:30},{id:'dwarf',label:'Dvärg (Dwarf)',speed:30},
   {id:'elf',label:'Alv (Elf)',speed:30},{id:'gnome',label:'Gnom (Gnome)',speed:30},
@@ -7,6 +7,8 @@ export const SRD_SPECIES=[
   {id:'human',label:'Människa (Human)',speed:30},{id:'orc',label:'Orch (Orc)',speed:30},
   {id:'tiefling',label:'Tiefling',speed:30}
 ];
+// PHB 2024 adds Aasimar to the nine SRD 5.2.1 species.
+export const PHB_2024_SPECIES=[{id:'aasimar',label:'Aasimar',speed:30},...SRD_SPECIES];
 export const SRD_CLASSES=[
   {id:'barbarian',label:'Barbarian (barbar)',hitDie:12,spellAbility:'',subclass:'Path of the Berserker',savingThrows:['strength','constitution']},
   {id:'bard',label:'Bard (bard)',hitDie:8,spellAbility:'charisma',subclass:'College of Dance',savingThrows:['dexterity','charisma']},

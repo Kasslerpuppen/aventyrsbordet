@@ -1,11 +1,12 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {CHARACTER_RULES_VERSION,SRD_SPECIES,SRD_CLASSES,SRD_SUBCLASSES,PHB_2024_BACKGROUNDS,backgroundForId,classForName,classSkillRule,normalizeResources} from '../dist/character-rules.js';
+import {CHARACTER_RULES_VERSION,SRD_SPECIES,PHB_2024_SPECIES,SRD_CLASSES,SRD_SUBCLASSES,PHB_2024_BACKGROUNDS,backgroundForId,classForName,classSkillRule,normalizeResources} from '../dist/character-rules.js';
 import {CHARACTER_REST_VERSION,finishRest} from '../dist/character-rest.js';
 
 test('SRD 5.2.1 character rules include all nine species and twelve classes',()=>{
-  assert.equal(CHARACTER_RULES_VERSION,'dnd-2024-character-rules-v6');
+  assert.equal(CHARACTER_RULES_VERSION,'dnd-2024-character-rules-v7');
   assert.equal(SRD_SPECIES.length,9);assert.equal(new Set(SRD_SPECIES.map(item=>item.id)).size,9);
+  assert.equal(PHB_2024_SPECIES.length,10);assert.ok(PHB_2024_SPECIES.some(item=>item.id==='aasimar'));
   assert.equal(SRD_CLASSES.length,12);assert.equal(new Set(SRD_CLASSES.map(item=>item.id)).size,12);
   assert.equal(SRD_SUBCLASSES.length,12);
   for(const item of SRD_CLASSES){assert.equal(classForName(item.id),item);assert.equal(classForName(item.label.split(' (')[0]),item);}

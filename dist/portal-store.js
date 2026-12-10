@@ -1,12 +1,12 @@
 import {validateTransfer,makeTransfer} from './character-transfer.js';
-export const PORTAL_KEY='aventyrsbordet-player-portal-v7';
+export const PORTAL_KEY='aventyrsbordet-player-portal-v8';
 export class PortalStore{
   constructor(storage,key=PORTAL_KEY){this.storage=storage;this.key=key;this.snapshot=null;this.records=[];this.activeId=null;}
   async load(){
     const raw=this.storage.getItem(this.key);this.snapshot=raw;
     if(raw===null)return;
     let saved;try{saved=JSON.parse(raw);}catch{throw Error('Sparade karaktärer kunde inte läsas. Originaldata har inte ändrats.');}
-    if(saved?.version!==7||!Array.isArray(saved.characters)||saved.characters.length>100)throw Error('Det sparade portalformatet stöds inte. Originaldata har inte ändrats.');
+    if(saved?.version!==8||!Array.isArray(saved.characters)||saved.characters.length>100)throw Error('Det sparade portalformatet stöds inte. Originaldata har inte ändrats.');
     const characters=[];for(const value of saved.characters)characters.push(await validateTransfer(value));
     if(new Set(characters.map(record=>record.character.id)).size!==characters.length)throw Error('Sparade karaktärer har dubbla identiteter. Originaldata har inte ändrats.');
     this.records=characters;this.activeId=characters.some(r=>r.character.id===saved.activeId)?saved.activeId:characters[0]?.character.id??null;
@@ -14,7 +14,7 @@ export class PortalStore{
   get(id){return this.records.find(r=>r.character.id===id);}
   commit(records,activeId){
     if(this.storage.getItem(this.key)!==this.snapshot)throw Error('En annan flik har ändrat karaktärerna. Hämta en JSON-kopia av formuläret och ladda sedan om sidan.');
-    const raw=JSON.stringify({version:7,characters:records,activeId});
+    const raw=JSON.stringify({version:8,characters:records,activeId});
     try{this.storage.setItem(this.key,raw);}catch{throw Error('Kunde inte spara i webbläsaren. Dina formulärvärden finns kvar. Hämta en JSON-kopia innan du stänger sidan.');}
     this.snapshot=raw;this.records=records;this.activeId=activeId;
   }

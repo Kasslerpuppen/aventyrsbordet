@@ -1,8 +1,8 @@
-import {SRD_ARMOR,SRD_CLASSES,SRD_SPECIES,SRD_SKILLS,backgroundForId,classForName} from './character-rules.js';
+import {SRD_ARMOR,SRD_CLASSES,PHB_2024_SPECIES,SRD_SKILLS,backgroundForId,classForName} from './character-rules.js';
 import {advancementAbilityBonuses,expertiseSkillsAtLevel,normalizeAdvancementChoices,normalizeExpertiseChoices} from './character-advancement.js';
 import {backgroundAbilityBonuses,normalizeBackgroundAbilityChoice} from './character-origin.js';
 
-export const CHARACTER_PROGRESSION_VERSION='dnd-2024-character-progression-v6';
+export const CHARACTER_PROGRESSION_VERSION='dnd-2024-character-progression-v7';
 export const EXPERIENCE_THRESHOLDS=[0,300,900,2700,6500,14000,23000,34000,48000,64000,85000,100000,120000,140000,165000,195000,225000,265000,305000,355000];
 export const ABILITIES=['strength','dexterity','constitution','intelligence','wisdom','charisma'];
 export const abilityModifier=score=>Math.floor((Number(score??10)-10)/2);
@@ -11,7 +11,7 @@ export const experienceForLevel=level=>EXPERIENCE_THRESHOLDS[Math.max(1,Math.min
 export const proficiencyForLevel=level=>2+Math.floor((Math.max(1,Math.min(20,Number(level)||1))-1)/4);
 export const signed=value=>`${value>=0?'+':''}${value}`;
 
-const speciesForName=name=>SRD_SPECIES.find(item=>item.id===String(name??'').toLowerCase()||item.label.split(' (')[0].toLowerCase()===String(name??'').split(' (')[0].toLowerCase())??null;
+const speciesForName=name=>PHB_2024_SPECIES.find(item=>item.id===String(name??'').toLowerCase()||item.label.split(' (')[0].toLowerCase()===String(name??'').split(' (')[0].toLowerCase())??null;
 const armorForId=id=>SRD_ARMOR.find(item=>item.id===id)??SRD_ARMOR[0];
 const fixedHpPerLevel=hitDie=>Math.floor(hitDie/2)+1;
 
