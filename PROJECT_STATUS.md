@@ -609,13 +609,14 @@ Karaktärsmodellen, regler, progression, advancement, origin, formulär, poster,
 lagring och transfer är fortsatt separata versionerade moduler. Använda
 generatorer: NPC 0.11.0, scenariotext V19 och PlaceEngine 0.3. GUI är 1.9.0.
 
-Verifiering efter lokal integration: `npm test` 283/283; `USE_SPARTICUZ=1
-npm run test:portal` passerar Chromium; `USE_SPARTICUZ=1 npm run test:gui`
-passerar Chromium. Platsgeneratorns gamla format-/scenförväntningar ersattes
-med aktuella V19-kontrakt. Lokal merge-commit:
-`cf33f8c5bc9fe6f9fd8a506cc195097ebde7a8a8`. Grenen är pushad som
-`feature/character-progression` och PR #17 är öppnad mot `main`.
-PR #15 (`e902bd836119199ccfdc9f6beb716a50d7162e4b`) är den redan mergade
-basintegrationen för rollpersonsskrivbordet. Den öppna PR #7 är äldre och dess
-head beskriver inte detta nya arbete. PR #17:s lokala Chromium- och Node-prov
-passerar; merge och eftermerge-kontroll återstår. Ingen publicering har gjorts.
+PR #17 sammanfogades i `main` med commit
+`6a2617e0e1e8e4852a64f7cd0138c3b0317c3d1b`, ovanpå main `d28422c`.
+PR #15 (`e902bd836119199ccfdc9f6beb716a50d7162e4b`) är den tidigare
+basintegrationen för rollpersonsskrivbordet.
+
+Efter merge passerar `npm test` med 283/283 och
+`USE_SPARTICUZ=1 npm run test:portal` i Chromium. `test:gui` upptäckte ett
+instabilt dragtest som ibland startade över en knapp. Testet ändrades att dra
+från kortets etikett och passerar nu i Chromium; ändringen ligger i PR #18.
+PR #7 är en äldre, separat portal-PR och innehåller inte det här arbetet.
+Ingen Pages-publicering har manuellt startats.
