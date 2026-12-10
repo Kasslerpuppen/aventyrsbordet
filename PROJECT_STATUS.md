@@ -590,3 +590,32 @@ ID:n. Två QR-koder för Minusia och Míriel är skapade och payloaden avkodad f
 att verifiera exakt länk. PR #16 är mergad i `70b46c822fcda18ad87c6c6996a53288c2d0faf8`.
 Pages-körning #12 (`48572400844`) avslutades med success. Båda QR-länkarna
 öppnades live och visade rätt tema.
+
+
+## Rollformulär: XP, ursprung och PHB 2024 · 10 december 2026
+
+Karaktärsgrenen `feature/character-portal` är lokalt sammanfogad med den
+aktuella `origin/main` (`d28422c`), som innehöll 40 nyare main-commits. Den
+senaste main-arbetsytan, kampanj- och V19-generatorn, QR-teman, rollpersonskort,
+utrustningsposter, viloflöden och delningshantering är bevarade. Sammanfogningen
+lägger till rollpersonens XP-styrda nivå 1–20, reversibel nedlevling,
+klassens begränsade färdighetsval och nivåval, PHB 2024:s arter och bakgrunder,
+bakgrundens egenskapsval/feat samt automatisk beräkning av regelstyrda värden.
+Artens egenskapstext kan redigeras som fritext. Sparformat v3 och
+delningsformat v6 är nya; gamla rollpersoner/delningar stöds inte enligt
+användarens besked att inga gamla karaktärer finns.
+
+Karaktärsmodellen, regler, progression, advancement, origin, formulär, poster,
+lagring och transfer är fortsatt separata versionerade moduler. Använda
+generatorer: NPC 0.11.0, scenariotext V19 och PlaceEngine 0.3. GUI är 1.9.0.
+
+Verifiering efter lokal integration: `npm test` 283/283; `USE_SPARTICUZ=1
+npm run test:portal` passerar Chromium; `USE_SPARTICUZ=1 npm run test:gui`
+passerar Chromium. Platsgeneratorns gamla format-/scenförväntningar ersattes
+med aktuella V19-kontrakt. Lokal merge-commit:
+`cf33f8c5bc9fe6f9fd8a506cc195097ebde7a8a8`. Grenen är pushad som
+`feature/character-progression` och PR #17 är öppnad mot `main`.
+PR #15 (`e902bd836119199ccfdc9f6beb716a50d7162e4b`) är den redan mergade
+basintegrationen för rollpersonsskrivbordet. Den öppna PR #7 är äldre och dess
+head beskriver inte detta nya arbete. PR #17:s lokala Chromium- och Node-prov
+passerar; merge och eftermerge-kontroll återstår. Ingen publicering har gjorts.

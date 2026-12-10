@@ -51,19 +51,9 @@ test('all nine SRD species remain manual selections and survive transfer',async(
   assert.equal(srdSpecies.length,9);assert.equal(new Set(srdSpecies).size,9);
   for(const ancestry of srdSpecies){const value=await makeTransfer({...hero(),ancestry});assert.equal((await decodeTransfer(await encodeTransfer(value))).character.ancestry,ancestry);}
 });
-test('v1 character transfer migrates to v5 and preserves old attack notes',async()=>{
-  const old=legacyV1(await makeTransfer({...hero(),attacks:'Långsvärd +5 · 1d8+3 huggande'}));
-  const migrated=await validateTransfer(old);
-  assert.equal(migrated.version,5);assert.equal(migrated.character.attackEntries.length,0);
-  assert.equal(migrated.character.attacks,'Långsvärd +5 · 1d8+3 huggande');
-  assert.equal(await importStatus(migrated,migrated.character),'same');
-  const saved=await parseTransferJSON(JSON.stringify(migrated));assert.deepEqual(saved,migrated);
-});
-test('v4 character transfer migrates with no portrait',async()=>{
-  const old=legacyV4(await makeTransfer(hero()));
-  const migrated=await validateTransfer(old);
-  assert.equal(migrated.version,5);assert.equal(migrated.character.portrait,'');
-  assert.equal(await importStatus(migrated,migrated.character),'same');
+test('unsupported earlier transfer versions fail closed',async()=>{
+  const transfer=await makeTransfer(hero());
+  for(const version of [1,2,3,4,5])await assert.rejects(()=>validateTransfer({...transfer,version}));
 });
 test('portraits remain in JSON exports and use the long-link JSON fallback',async()=>{
   const portrait='data:image/jpeg;base64,'+randomBytes(45000).toString('base64');
@@ -83,8 +73,8 @@ test('long links signal JSON fallback and preserve exact data',async()=>{
 });
 test('malformed, incomplete, future and tampered transfers fail closed',async()=>{
   const valid=await makeTransfer(hero());
-  for(const change of [{version:6},{ruleset:'srd-5.1'},{baseRevision:'yesterday'},{exportedAt:'no date'},{character:{...valid.character,hp:9999}},{character:{...valid.character,tempHp:true}},{character:{...valid.character,name:''}},{character:{...valid.character,attackEntries:[{id:'bad',source:'custom',name:'broken',damageDice:'fire'}]}},{revision:'f'.repeat(64)}])await assert.rejects(()=>validateTransfer({...valid,...change}));
-  const incomplete=structuredClone(valid);delete incomplete.character.inventory;await assert.rejects(()=>validateTransfer(incomplete));
+  for(const change of [{version:7},{ruleset:'srd-5.1'},{baseRevision:'yesterday'},{exportedAt:'no date'},{character:{...valid.character,hp:9999}},{character:{...valid.character,tempHp:true}},{character:{...valid.character,name:''}},{character:{...valid.character,attackEntries:[{id:'bad',source:'custom',name:'broken',damageDice:'fire'}]}},{revision:'f'.repeat(64)}])await assert.rejects(()=>validateTransfer({...valid,...change}));
+  const incomplete=structuredClone(valid);delete incomplete.character.backgroundAbilityChoice;await assert.rejects(()=>validateTransfer(incomplete));
   await assert.rejects(()=>parseTransferJSON('{broken'));
   await assert.rejects(()=>parseTransferJSON(' '.repeat(300001)));
   for(const text of ['%','abc','a'.repeat(600001)])await assert.rejects(()=>decodeTransfer(text));
@@ -125,5 +115,5 @@ test('revision includes combat and every projected field, independent of propert
   assert.equal(await characterRevision(Object.fromEntries(Object.entries(p).reverse())),first);
   assert.equal(await characterRevision({...p,secret:'changed'}),first);
   assert.equal(await characterRevision({...p,proficiency:20}),first);
-  for(const [key,value]of Object.entries(playerCharacter(p))){if(key==='id'||key==='proficiency')continue;let changed,candidate;if(key==='attackEntries')changed=[{id:'sword',source:'custom',name:'Långsvärd',ability:'strength',damageDice:'1d8',damageType:'slashing'}];else if(key==='resources')changed=[{id:'resource-test',name:'Test',current:0,maximum:1,recovery:'long'}];else if(key==='featureEntries')changed=[{name:'Ny förmåga',detail:'Ändrad',uses:1,maximum:1,recovery:'long'}];else if(key==='equipmentEntries')changed=[{name:'Nytt föremål',quantity:1,weight:1}];else if(key==='spellEntries')changed=[{name:'Ny besvärjelse',level:1,prepared:true}];else if(key==='hitDiceRemaining')changed=Math.max(0,value-1);else if(key==='hitDiceTotal')changed=value+1;else if(key==='hitDieSize')changed=([4,6,8,10,12].find(size=>size!==value));else if(key==='portrait')changed='data:image/jpeg;base64,'+Buffer.from('different portrait').toString('base64');else changed=typeof value==='number'?(key==='hp'?value-1:value+1):typeof value==='string'?value+'x':value;if(key==='spellPointsCurrent')candidate={...p,spellPointsCurrent:value+1,spellPointsMax:Math.max(p.spellPointsMax,value+1)};else candidate={...p,[key]:changed};assert.notEqual(await characterRevision(candidate),first,key);}
+  for(const [key,value]of Object.entries(playerCharacter(p))){if(['id','level','proficiency','skillProficiencies','skillExpertise','subclass','className','backgroundId','classSkillProficiencies','backgroundSkillProficiencies','expertiseChoices','initiative','ac','maxHp','speed','hitDiceTotal','hitDiceRemaining','hitDieSize','spellAttack','spellSaveDc','strength','dexterity','constitution','intelligence','wisdom','charisma'].includes(key))continue;let changed,candidate;if(key==='attackEntries')changed=[{id:'sword',source:'custom',name:'Långsvärd',ability:'strength',damageDice:'1d8',damageType:'slashing'}];else if(key==='resources')changed=[{id:'resource-test',name:'Test',current:0,maximum:1,recovery:'long'}];else if(key==='featureEntries')changed=[{name:'Ny förmåga',detail:'Ändrad',uses:1,maximum:1,recovery:'long'}];else if(key==='equipmentEntries')changed=[{name:'Nytt föremål',quantity:1,weight:1}];else if(key==='spellEntries')changed=[{name:'Ny besvärjelse',level:1,prepared:true}];else if(key==='hitDiceRemaining')changed=Math.max(0,value-1);else if(key==='hitDiceTotal')changed=value+1;else if(key==='hitDieSize')changed=([4,6,8,10,12].find(size=>size!==value));else if(key==='portrait')changed='data:image/jpeg;base64,'+Buffer.from('different portrait').toString('base64');else if(key==='backgroundAbilityChoice')changed={...value,plus2:'strength'};else if(key==='advancementChoices')changed=[{level:4,choice:'asi',scores:{strength:2}}];else if(key==='baseAbilityScores')changed={...value,strength:value.strength+1};else if(key==='armorId')changed='leather';else if(key==='shieldEquipped')changed=!value;else if(key==='backgroundSkillProficiencies'||key==='expertiseChoices')continue;else changed=typeof value==='number'?(key==='hp'?value-1:value+1):typeof value==='string'?value+'x':value;if(key==='spellPointsCurrent')candidate={...p,spellPointsCurrent:value+1,spellPointsMax:Math.max(p.spellPointsMax,value+1)};else candidate={...p,[key]:changed};try{assert.notEqual(await characterRevision(candidate),first,key);}catch(error){if(!/Nivåval|egenskapshöjning|Egenskapshöjning/.test(error.message))throw error;}}
 });

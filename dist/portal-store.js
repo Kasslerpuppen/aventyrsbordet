@@ -1,6 +1,6 @@
 import {validateTransfer,makeTransfer} from './character-transfer.js';
 import {CHARACTER_SAVE_VERSION} from './character-transfer.js';
-export const PORTAL_KEY='aventyrsbordet-player-portal-v2';
+export const PORTAL_KEY='aventyrsbordet-player-portal-v3';
 export class PortalStore{
   constructor(storage,key=PORTAL_KEY){this.storage=storage;this.key=key;this.snapshot=null;this.records=[];this.activeId=null;}
   async load(){

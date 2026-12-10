@@ -164,3 +164,91 @@ This work includes material from the System Reference Document 5.2.1
 https://www.dndbeyond.com/srd. The SRD 5.2.1 is licensed under the Creative
 Commons Attribution 4.0 International License, available at
 https://creativecommons.org/licenses/by/4.0/legalcode.
+
+## Karaktärer och statisk spelarportal
+
+Spelarbiblioteket har **Ny rollperson**, **Öppna / redigera**, **Dela karaktär**
+och **Importera karaktär**. Spelaren öppnar `portal.html`, som fungerar direkt
+under samma GitHub Pages-sökväg. Ingen server, databas eller tjänstekonfiguration
+behövs. Portalen läser inte spelledarens arbetsyta och skapar inga äventyr.
+
+1. Spelledaren delar en karaktär med **Dela karaktär** och kopierar portal-länken.
+2. Spelaren öppnar länken på sin enhet, granskar och lägger till karaktären.
+3. Spelaren redigerar bladet och väljer **Spara på den här enheten**.
+4. **Skicka tillbaka till spelledaren** skapar en ny länk. Spelledaren klistrar
+   in den under **Importera karaktär**, granskar skillnaderna och bekräftar.
+5. Vid lång länk (över 6000 tecken), eller om komprimering saknas i webbläsaren,
+   används **Hämta JSON-fil**. Samma importdialog tar emot filen. En osparad
+   formulärkopia kan också hämtas som JSON, exempelvis när lagringsutrymmet är slut.
+
+Lokal lagring är knuten till webbläsare och webbplatsadress; privat läge och
+rensad webbplatsdata kan ta bort den. Behåll JSON-kopior. Alla som får en länk
+eller fil kan läsa karaktären och dess spelaranteckningar. Offlineöverföringen är
+första etappen. När en server finns är målbilden liveuppdatering och visning av
+karaktärer, kartor och annan spelinformation under pågående spel. Det arbetet
+kräver ett separat synk- och behörighetslager; nuvarande portal utlovar inte det.
+Delade bilder och kontrollövertagande är fortsatt uppskjutna.
+
+### Regelbas och täckning
+
+Beslut 6 december 2026: D&D 5e (2024), SRD 5.2.1, i linje med befintliga
+regelreferenser i `dist/bestiary.js` och mötesgeneratorn i `dist/app.js`.
+Källa: [officiella SRD 5.2.1](https://www.dndbeyond.com/srd), Character Creation
+s. 20 och Character Origins s. 83–87. Artbenämningarna är översatta namnval;
+mekaniska egenskaper och härkomstval fylls i manuellt från reglerna.
+
+| SRD-art | Namnval i bladet | Stöd |
+| --- | --- | --- |
+| Dragonborn | Drakfödd | Manuellt blad |
+| Dwarf | Dvärg | Manuellt blad |
+| Elf | Alv | Manuellt blad |
+| Gnome | Gnom | Manuellt blad |
+| Goliath | Goliat | Manuellt blad |
+| Halfling | Halvling | Manuellt blad |
+| Human | Människa | Manuellt blad |
+| Orc | Orch | Manuellt blad |
+| Tiefling | Tiefling | Manuellt blad |
+
+Täckning: **9/9 SRD-arter som namnval och manuellt ifyllbara blad**. Egen text och
+äldre artnamn bevaras. Vapen väljs som separata attackposter ur den versionsmärkta
+SRD 5.2.1-katalogen (`weapon-catalog.js`). Skada, typ, räckvidd, egenskaper och
+mastery fylls i; träffbonus och skadetärning använder rollpersonens valda
+egenskap, träningsbonus och eventuella justeringar. Tärningarna kan slås direkt
+från attackkortet. Egen attack finns som reserv och använder samma postformat.
+Gamla attacker i fritext bevaras som äldre anteckningar. Övriga egenskaper,
+färdigheter, klass, magi och utrustning anges fortsatt manuellt. Ingen fullständig
+klass-/regelvalidering eller regelgiltig slumpning ingår.
+
+### Delningskontrakt och versionsskydd
+
+`character-transfer.js` exporterar en uttrycklig lista av karaktärsfält.
+Kampanjer, NPC:er, spelledarhemligheter och okända extrafält följer inte med.
+Formatet heter `aventyrsbordet-character`, formatversion 2, regelbas
+`srd-5.2.1`; v1-filer läses och omvandlas med bevarade äldre attackanteckningar.
+En SHA-256 över de delade fälten identifierar innehållsversionen;
+`baseRevision` anger den version spelarkopian utgick från. Datum avgör aldrig
+vilken kopia som ska ersättas. Hashen är en innehållskontroll, inte en signatur
+eller autentisering av avsändaren.
+
+Länken använder gzip och base64url i `#character=…`. Fragmentet skickas inte
+till webbservern och tas bort ur adressfältet när portalen läst länken.
+Import kräver alltid granskning. Vid skilda versioner krävs ett extra uttryckligt
+ersättningsval; alternativet är en separat karaktär med ny identitet. Den som
+redigerat sedan granskningen öppnades får inte tyst överskrivas. Gamla portalflikar
+blockeras vid lagringskonflikt. JSON- och uppackad länkinmatning begränsas till
+300 kB; okänd formatversion/regelbas, skadade länkar och ofullständiga data avvisas.
+Portalen använder `aventyrsbordet-player-portal-v1`, separat från spelledarens
+`aventyrsklubben-v1`. Ingen delad lagring eller samtidig redigeringsrätt utlovas.
+
+### Körning och verifiering
+
+- Kör granskningsgrenen statiskt: `python -m http.server 8765 --directory dist`.
+  Öppna `http://localhost:8765/` för spelledaren och `/portal.html` för spelaren.
+- `npm test` kör motor-, formulär-, codec-, lagrings- och konfliktregressioner.
+- För verkligt webbläsartest: `npm ci`, `npx playwright install chromium`,
+  `npm run test:portal`. Testet startar en tillfällig statisk server och använder
+  separata webbläsarkontexter för spelledare och spelare. Vid installerad Chromium
+  kan `BROWSER_EXECUTABLE=/sökväg/till/chromium npm run test:portal` användas.
+- Webbläsartestet täcker länk/JSON, omladdning, mobilbredd, konfliktbekräftelse,
+  separat kopia, ändringar i annan flik, trasig länk och JSON-räddning vid sparfel.
+  Det är ingen verifiering på en fysisk iPad/Safari eller genom en faktisk SMS-app.

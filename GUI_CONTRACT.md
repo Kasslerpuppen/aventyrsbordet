@@ -1,4 +1,4 @@
-# Gemensamt GUI · 1.0.0
+# Gemensamt GUI · 1.9.0
 
 `dist/index.html` är den enda produktentrén. Alla nya vyer och förhandsversioner
 ska utgå från denna kod, aldrig från en äldre app.js eller separat skiss.
@@ -12,22 +12,32 @@ ska utgå från denna kod, aldrig från en äldre app.js eller separat skiss.
 - `app.js`: liten modulentré; ingen alternativ renderare.
 - `style.css`: originalets stilar, gemensamma för framtida vyer.
 - `character-workspace.js`: rollpersoner och spelarportal i det kanoniska GUI:t.
-- `character-model.js` v4, `character-rules.js` v2, `character-records.js` v4
-  och `character-sheet.js`: separat modell, SRD-regler, strukturerade poster och formulär.
-  `character-desk-model.js` v3 projicerar samlat inventarie, börs,
+- `character-model.js` v6, `character-rules.js` v8, `character-progression.js` v7,
+  `character-advancement.js` v2, `character-origin.js` v1, `character-records.js` v4
+  och `character-sheet.js`: separat modell, SRD/PHB-regler, progression, ursprungsval,
+  klassval, strukturerade poster och formulär. `character-desk-model.js` v4 projicerar samlat inventarie, börs,
   besvärjelser, förmågor och resurser som kort.
   `portal-store.js` lokal lagring; `character-transfer.js` delning och
   importkonflikter; `character-ui.js` kopplar in dessa flöden.
 - `adventure-public-text.js` 1.0.0: skiljer offentlig äventyrstext från äldre
   insats- och spelledarhemlighetsstycken som tidigare hamnat i bakgrundsfältet.
 
-GUI-versionen är 1.8.0. Spelarportalen använder `?view=player` och samma
+GUI-versionen är 1.9.0. Spelarportalen använder `?view=player` och samma
 `#workspace`/canvas som kampanjspelet, med en standardkortstyp `Person` för
 rollpersonen. Spelarläget visar bara den importerade rollpersonen och sparar i
-`aventyrsbordet-player-portal-v2`; spelledarens rollpersonsbibliotek använder
-`aventyrsbordet-character-desk-v2`. Träningsbonus räknas från rollpersonens
-totala nivå enligt SRD 5.2.1 och används av attacker. Delningsformatet är
-version 4. Första start skapar ingen provkampanj och öppnar kampanjskapandet
+`aventyrsbordet-player-portal-v3`; spelledarens rollpersonsbibliotek använder
+`aventyrsbordet-character-desk-v3`. Sparformatet är v3 och delningsformatet v6;
+äldre rollpersonskopior och delningar stöds inte. XP enligt SRD 5.2.1 styr nivå 1–20,
+och XP-sänkning tar bort nivåbundna värden igen. Träningsbonus, grundegenskaper,
+initiativ, räddningsslag, färdighetsbonusar, HP, Hit Dice, hastighet,
+besvärjelsebonusar och AC beräknas från valen. Klassens färdighetsval och antal,
+bakgrundens fasta färdigheter, PHB 2024:s 16 bakgrunder och tio arter visas i
+formuläret. Bakgrundens egenskaper (+2/+1 eller +1/+1/+1), ursprungsfeat,
+klassens ASI/feat-val och nivå 19-val begränsas av reglerna; underklass är låst
+före nivå 3. Alert och Tough påverkar initiativ respektive max HP. Artens
+egenskapstext fylls i som redigerbar fritext, och egna anteckningar bevaras när
+art byts. Spell slots, förberedda besvärjelser och vissa klass-, verktygs- och
+utrustningsval anges fortfarande manuellt. Första start skapar ingen provkampanj och öppnar kampanjskapandet
 direkt när ingen kampanj finns. Ett sparat rollformulär eller SL-kort öppnar
 spelarens skrivbord från en tydlig knapp. Den lokala spelarvyn har en isolerad
 rollpersons-canvas; kampanjinnehåll förblir på kampanjens skrivbord. En tom
@@ -71,8 +81,10 @@ Karaktärsbladet ersätter portalprototypens gamla formulär. Rollpersonskort,
 spelarportal och kampanjmaterial behåller sina separata modeller och lagring,
 men använder det gemensamma skrivbordets canvas och sidopaneler.
 
-`npm test` kontrollerar motorer och GUI-kontrakt. `npm run test:gui` kör riktiga
-Chromium-flöden: tre generatorer, spara/återöppna och originalets tärningsbricka.
+`npm test` kontrollerar motorer, modell-/regler-/överföringsgränssnitt och GUI-kontrakt.
+`npm run test:gui` kör riktiga Chromium-flöden för generatorerna, kampanjskrivbordet
+och originalets tärningsbricka. `npm run test:portal` kör spelarportalen,
+rollpersonsformuläret, progression, delning och spelarkort i Chromium.
 Installera Playwright Chromium med `npx playwright install chromium` eller ange
 BROWSER_EXECUTABLE. USE_SPARTICUZ=1 stöds för miljöer med det paketet installerat.
 
