@@ -547,3 +547,29 @@ pinch fortfarande zoomar.
 Syntaxkontroll, `git diff --check` och 3/3 GUI-kontrakttester passerar. Hela
 `npm test` är 281/282 med det kända platsgeneratorfelet (`epic`/`bell`). Det
 nya browserprovet kunde inte köras då Playwright-Chromium saknas.
+
+
+## Integration av spelarportal och skrivbordsfixar · 10 december 2026
+
+Den godkända ändringen från `34c40edb5abc1a7702dc4f3054d0d6ad46f1527e`
+är integrerad i main via PR #15. Slutlig merge-commit:
+`e902bd836119199ccfdc9f6beb716a50d7162e4b`. Den befintliga V20-filen och
+V20-innehållet har inte ändrats. GUI_CONTRACT.md beskriver nu GUI 1.8.0.
+
+Efter browserkontroll korrigerades tre portal-/skrivbordsdetaljer: Enter i
+anteckningar skapar en faktisk ny rad; importerad rollperson öppnar spelarvyn;
+öppen detaljpanel uppdateras efter ändringar. Browserprovet fick robusta vänt-
+och väljare utan fasta pauser.
+
+Verifiering efter integration: `USE_SPARTICUZ=1 npm run test:portal` passerar i
+Chromium. 30/30 riktade karaktärs- och GUI-kontrakttester passerar.
+`npm test` passerar 281/282; det enda kvarvarande felet är det kända
+`place-generator-integration.test.js` med avvecklade `epic`/`bell`-ID:n.
+`USE_SPARTICUZ=1 npm run test:gui` har ett känt fel i kontrollen av zoomankare
+under muspekaren.
+
+Pages-workflow #9 misslyckades vid artifact/deploy-steget. En ny, separat
+`workflow_dispatch` (#10, run `48567678867`) publicerade merge-commiten med
+success och ett Pages-artifact. Den publicerade sidan
+https://kasslerpuppen.github.io/aventyrsbordet/ öppnades och appens skrivbord
+renderades.
