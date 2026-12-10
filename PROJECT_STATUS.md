@@ -615,5 +615,7 @@ passerar Chromium. Platsgeneratorns gamla format-/scenförväntningar ersattes
 med aktuella V19-kontrakt. Lokal merge-commit:
 `cf33f8c5bc9fe6f9fd8a506cc195097ebde7a8a8`. Push och GitHub-merge återstår:
 `git push` avvisades eftersom Git HTTPS saknar inloggning i arbetsmiljön.
-GitHub-anslutningen kan läsa repot, men den öppna PR #7 pekar fortfarande på
-en äldre branch-head. Ingen publicering har gjorts.
+GitHub-anslutningen kan läsa repot, men Git HTTPS saknar push-autentisering.
+PR #15 (`e902bd836119199ccfdc9f6beb716a50d7162e4b`) är den redan mergade
+basintegrationen för rollpersonsskrivbordet. Den öppna PR #7 är äldre och dess
+head beskriver inte detta nya arbete. Ingen publicering har gjorts.
