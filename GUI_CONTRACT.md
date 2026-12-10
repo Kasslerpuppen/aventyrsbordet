@@ -21,7 +21,7 @@ ska utgå från denna kod, aldrig från en äldre app.js eller separat skiss.
 - `adventure-public-text.js` 1.0.0: skiljer offentlig äventyrstext från äldre
   insats- och spelledarhemlighetsstycken som tidigare hamnat i bakgrundsfältet.
 
-GUI-versionen är 1.7.0. Spelarportalen använder `?view=player` och samma
+GUI-versionen är 1.8.0. Spelarportalen använder `?view=player` och samma
 `#workspace`/canvas som kampanjspelet, med en standardkortstyp `Person` för
 rollpersonen. Spelarläget visar bara den importerade rollpersonen och sparar i
 `aventyrsbordet-player-portal-v2`; spelledarens rollpersonsbibliotek använder
