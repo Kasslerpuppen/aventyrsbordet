@@ -23,6 +23,11 @@ try{
   await click(dm,'Spara rollperson');await dm.getByRole('alert').getByText('Ange rollpersonens namn.').waitFor();assert.equal(await dm.locator('#character-save-state').innerText(),'Inte sparad');
   await fill(dm,'Rollpersonens namn','Åsa Portaltest');await fill(dm,'Art / folkslag','Alv (Elf)');await fill(dm,'Klass','Wizard');await fill(dm,'Erfarenhetspoäng · XP','300');
   await dm.waitForFunction(()=>document.querySelector('[name="level"]')?.value==='2');assert.equal(await dm.locator('[name="maxHp"]').inputValue(),'10');assert.equal(await dm.locator('[name="spellSaveDc"]').inputValue(),'10');
+  await dm.locator('input[type="checkbox"][name="shieldEquipped"]').check();assert.equal(await dm.locator('[name="ac"]').inputValue(),'12');assert.equal(await dm.locator('[data-combat-ac]').innerText(),'12');
+  await dm.locator('input[type="checkbox"][name="shieldEquipped"]').uncheck();assert.equal(await dm.locator('[name="ac"]').inputValue(),'10');
+  assert.equal(await dm.locator('[name="subclass"]').isDisabled(),true);await fill(dm,'Erfarenhetspoäng · XP','900');await dm.waitForFunction(()=>document.querySelector('[name="level"]')?.value==='3');assert.equal(await dm.locator('[name="subclass"]').isDisabled(),false);
+  await fill(dm,'Erfarenhetspoäng · XP','2700');await dm.waitForFunction(()=>document.querySelector('[name="level"]')?.value==='4');await dm.locator('[data-advancement-kind]').first().selectOption('asi');await dm.locator('[data-advancement-score="one"]').first().selectOption('strength:2');assert.equal(await dm.locator('[data-ability-total="strength"]').innerText(),'12');
+  await fill(dm,'Erfarenhetspoäng · XP','300');await dm.waitForFunction(()=>document.querySelector('[name="level"]')?.value==='2');assert.equal(await dm.locator('[data-ability-total="strength"]').innerText(),'10');
   await fill(dm,'Erfarenhetspoäng · XP','0');await dm.waitForFunction(()=>document.querySelector('[name="level"]')?.value==='1');assert.equal(await dm.locator('[name="maxHp"]').inputValue(),'6');
   await fill(dm,'Erfarenhetspoäng · XP','300');await dm.waitForFunction(()=>document.querySelector('[name="level"]')?.value==='2');await fill(dm,'Nuvarande HP','2');await fill(dm,'Hit Dice kvar','2');
   await dm.locator('[data-add-resource]').click();await fill(dm,'Resursnamn','Arcane Recovery');await dm.locator('[data-resource-key="maximum"]').fill('1');await dm.locator('[data-resource-key="current"]').fill('0');
@@ -50,7 +55,7 @@ try{
   await click(player,'Spara rollperson');await player.locator('[data-rest-dice]').waitFor();await player.locator('[data-rest-dice]').fill('1');await click(player,'Avsluta kort vila');
   await player.waitForFunction(()=>Number(document.querySelector('.character-caption .tag:nth-child(2)')?.textContent.match(/(\d+)\//)?.[1])>2);
   await click(player,'Avsluta lång vila');await player.waitForFunction(()=>document.querySelector('.character-caption .tag:nth-child(2)')?.textContent.includes('10/10 HP'));
-  assert.equal(await player.evaluate(()=>localStorage.getItem('aventyrsbordet-character-desk-v2')),null,'player storage is separated from the DM character desk');
+  assert.equal(await player.evaluate(()=>localStorage.getItem('aventyrsbordet-character-desk-v3')),null,'player storage is separated from the DM character desk');
   assert.equal(await player.evaluate(()=>document.documentElement.scrollWidth>innerWidth),false,'player desk fits a mobile viewport');
   assert.deepEqual(errors,[]);console.log('PASS: canonical GUI, canvas character pin, player-only route, save validation, XP progression, derived stats, share/import, attack setup, short/long rest and mobile layout.');
 }finally{await browser?.close();server.closeAllConnections();await new Promise(done=>server.close(done));}

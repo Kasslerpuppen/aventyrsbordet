@@ -21,7 +21,9 @@ vila, lagring, överföring och GUI är separata moduler.
 - `character-rules.js`: SRD-arter, klasser, rustningar och färdigheter;
   `srd-5.2.1-character-rules-v2`.
 - `character-progression.js`: XP, nivåer och beräknade värden;
-  `srd-5.2.1-character-progression-v1`.
+  `srd-5.2.1-character-progression-v2`.
+- `character-advancement.js`: klassbundna ASI-/feat-val och nivå för underklass;
+  `srd-5.2.1-class-advancement-v1`.
 - `character-attacks.js` / `weapon-catalog.js`: attacker och vapen;
   `srd-5.2.1-weapons-v1`.
 - `character-resources.js` / `character-rest.js`: resurser och vila;
@@ -35,18 +37,24 @@ XP enligt SRD 5.2.1 styr nivå 1–20; lägre XP sänker nivån igen. Träningsb
 förmågemodifierare, initiativ, träffpoäng med klassens fasta värden, Hit Dice,
 AC från vald rustning/sköld eller klassens obepansrade försvar, artens hastighet,
 klassens räddningsslag, valda färdigheter samt besvärjelsebonusar beräknas.
-Klassen antas vara en enda klass. Klassförmågor, feats/ASI, spell slots,
-förberedda besvärjelser och individuella rustningsproficienser väljs/antecknas
-fortfarande av spelaren. Äldre rollpersons- och överföringsformat stöds inte;
-nya lokala nycklar och format är v2/v4.
+ASI-val visas bara på klassens nivåer (fighter får extra val på 6 och 14, rogue
+på 10); nivå 19 ger Epic Boon/feat och underklass låses upp på nivå 3. En
+egenskapshöjning (+2 eller +1/+1) räknas in i bonusar och andra beräknade fält,
+och tas bort från den aktiva nivån vid nedlevling medan valet sparas. Featnamn
+och klassförmågor antecknas; 5e har inte en generell poängpott för färdigheter.
+Spell slots, förberedda besvärjelser och individuella rustningsproficienser
+antecknas fortfarande av spelaren. Klassen antas vara en enda klass. Äldre
+rollpersons- och överföringsformat stöds inte; lokal lagring och DM-skrivbord är
+v3, delningsformatet v5.
 
 Tomt namn ger nu synlig osparad status och felmeddelande; platshållare och
 utkasttitel gör det tydligt att en rollperson inte sparats.
 
 ## Verifiering
 
-`npm test`: 283 tester passerar. `USE_SPARTICUZ=1 npm run test:gui` passerar
+`npm test`: 284 tester passerar. `USE_SPARTICUZ=1 npm run test:gui` passerar
 Chromium-flödena för generatorer, sparande/återöppning och tärningsbricka.
-`USE_SPARTICUZ=1 npm run test:portal` passerar GUI-, XP-, validerings-,
-överförings-, vila- och mobilflödena. Ingen push, merge eller publicering har
+`USE_SPARTICUZ=1 npm run test:portal` passerar GUI-, XP-/nedlevlings-, ASI-,
+underklass-, sköld-/AC-, validerings-, överförings-, vila- och mobilflödena.
+Ingen push, merge eller publicering har
 gjorts. Lokal commit och fristående preview skapas från samma verifierade tree.

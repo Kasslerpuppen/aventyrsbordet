@@ -2,9 +2,10 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {characterDefaults,parseCharacter} from '../dist/character-sheet.js';
 import {CHARACTER_PROGRESSION_VERSION,EXPERIENCE_THRESHOLDS,abilityModifier,experienceForLevel,levelForExperience,progressionSummary,proficiencyForLevel,savingThrowValues,skillValues} from '../dist/character-progression.js';
+import {CHARACTER_ADVANCEMENT_VERSION,advancementOpportunities,asiLevelsForClass} from '../dist/character-advancement.js';
 
 test('SRD XP thresholds determine level and proficiency, including deleveling',()=>{
-  assert.equal(CHARACTER_PROGRESSION_VERSION,'srd-5.2.1-character-progression-v1');
+  assert.equal(CHARACTER_PROGRESSION_VERSION,'srd-5.2.1-character-progression-v2');
   assert.deepEqual(EXPERIENCE_THRESHOLDS,[0,300,900,2700,6500,14000,23000,34000,48000,64000,85000,100000,120000,140000,165000,195000,225000,265000,305000,355000]);
   assert.equal(levelForExperience(299),1);assert.equal(levelForExperience(300),2);assert.equal(levelForExperience(355000),20);
   assert.equal(proficiencyForLevel(1),2);assert.equal(proficiencyForLevel(5),3);assert.equal(proficiencyForLevel(17),6);
@@ -12,6 +13,22 @@ test('SRD XP thresholds determine level and proficiency, including deleveling',(
   const hero=characterDefaults({name:'Test',className:'Fighter'});
   const advanced=parseCharacter({experiencePoints:'300',hp:String(hero.hp)},hero);assert.equal(advanced.level,2);assert.equal(advanced.hitDiceTotal,2);assert.equal(advanced.hitDiceRemaining,2);assert.equal(advanced.maxHp,16);assert.equal(advanced.hp,advanced.maxHp);
   const undone=parseCharacter({experiencePoints:'0',hp:String(advanced.hp)},advanced);assert.equal(undone.level,1);assert.equal(undone.maxHp,10);assert.equal(undone.hp,10);
+});
+
+test('class level choices are capped and ability increases apply and reverse with XP',()=>{
+  assert.equal(CHARACTER_ADVANCEMENT_VERSION,'srd-5.2.1-class-advancement-v1');
+  assert.deepEqual(asiLevelsForClass('Fighter'),[4,6,8,12,14,16]);
+  assert.deepEqual(asiLevelsForClass('Rogue'),[4,8,10,12,16]);
+  assert.deepEqual(advancementOpportunities('Wizard',3),[]);
+  assert.deepEqual(advancementOpportunities('Wizard',20),[
+    {level:4,type:'asi'},{level:8,type:'asi'},{level:12,type:'asi'},{level:16,type:'asi'},{level:19,type:'epic-boon'}
+  ]);
+  const hero=characterDefaults({name:'Test',className:'Fighter',strength:16,experiencePoints:2700,advancementChoices:[{level:4,choice:'asi',scores:{strength:2}}]});
+  assert.equal(hero.level,4);assert.equal(hero.strength,18);assert.equal(hero.baseAbilityScores.strength,16);
+  const undone=parseCharacter({experiencePoints:'0',strength:'16',hp:String(hero.hp)},hero);
+  assert.equal(undone.level,1);assert.equal(undone.strength,16);assert.equal(undone.advancementChoices.length,1);
+  assert.throws(()=>characterDefaults({name:'Test',className:'Fighter',strength:19,advancementChoices:[{level:4,choice:'asi',scores:{strength:2}}]}),/över 20/);
+  assert.throws(()=>parseCharacter({name:'Test',className:'Wizard',experiencePoints:'0',advancementChoices:JSON.stringify([{level:1,choice:'feat',featName:'Extra'}])}),/nivåval/);
 });
 
 test('class, ability, species and equipment choices recalculate rules fields',()=>{
