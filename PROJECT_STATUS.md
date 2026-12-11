@@ -1058,5 +1058,15 @@ Verifiering: `npm test` passerar 338/338. Riktade modell-, kompositions-,
 käll- och GUI-kontrakttester passerar 16/16. Chromium-provet för separata
 scriptade/snabba flöden passerar inklusive skapa, radera, skrivbordskoppling,
 stridskarta, reload och återöppning. `test:gui`, `test:portal` och
-`test:npc-statblocks` passerar utan sidfel. Preview byggs efter lokal commit från
-exakt leverans-SHA. Ingen push, merge till main eller Pages-publicering.
+`test:npc-statblocks` passerar utan sidfel. Previewn byggdes från exakt lokal leveranscommit
+`0220b2db4fd5b20afd5659de86cd9debe404ea8b`. GitHub-commiten
+`18ee5b8ee7267a5a5d504345eb4de0ef8928231c` har identiskt träd.
+PR #29 är integrerad i `main` via mergecommit
+`f2a364dbf446e2058e10262cdae00325cf8f1ea2`.
+
+Efter integration passerar `npm test` (338/338), Chromium-proven
+`test:encounter-flow`, `test:gui`, `test:portal` och
+`test:npc-statblocks`, samt `git diff --check`. GitHub Pages-körning #23
+(`48861310288`) för mergecommiten slutfördes med `success`. Den publicerade
+sidan öppnades och verifierades med separata stridsflöden och sparade strider:
+https://kasslerpuppen.github.io/aventyrsbordet/.
