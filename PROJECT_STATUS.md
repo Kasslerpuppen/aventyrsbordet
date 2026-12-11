@@ -31,6 +31,25 @@ Det integrerade trädet är identiskt med den testade lokala trädbasen; efter
 integration passerar `npm test` 297/297. Ingen Pages-publicering gjordes för
 den här ändringen.
 
+## Artbesvärjelser på rollpersonens skrivbord · 11 december 2026
+
+Arbetet ligger på `codex/high-elf-spells`, baserad på verifierad GitHub-`main`
+och lokal `origin/main`, båda `80e12206102192f98e069ff8db1d90ab4947806a`.
+High Elf-cantrip beräknades och sparades, men tappades eftersom skrivbordets
+kortprojektion bara tog med manuella `spellEntries`. Artbesvärjelser projiceras
+nu som separata, regelhärledda besvärjelsekort utan att gå genom hanteringen för
+spårade användningar. Byte av artval uppdaterar listan; omladdning behåller valen.
+
+Granskningen hittade också att High Elf utan valt cantrip visade en dold default
+(Prestidigitation), och att Aasimarens fasta Light-cantrip fanns i egenskapstext
+men saknades i besvärjelsedata. Inget valt cantrip ger nu ingen cantrip, Aasimar
+ger Light med Charisma och fasta artföljder visas även när det saknas ett
+nivåbundet val. GUI är 1.12.0. Regressionen täcker artbesvärjelser för alla
+konfigurerade härkomstlinjer; browserprovet byter High Elf till Drow, verifierar
+att gammal cantrip tas bort och bekräftar sparning/återöppning samt Aasimarens
+Light/Charisma. `npm test` passerar 299/299 och `USE_SPARTICUZ=1 npm run
+test:portal` passerar i Chromium.
+
 ## Genererade NPC-statblock · 11 december 2026
 
 Arbetet sker på `codex/npc-statblocks-default`, baserad på verifierad GitHub-

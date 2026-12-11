@@ -22,6 +22,8 @@ test('species choices are stored separately and only the selected species expose
   assert.match(elfMarkup,/Drow/);assert.match(elfMarkup,/High Elf/);assert.match(elfMarkup,/Wood Elf/);assert.doesNotMatch(elfMarkup,/name="lineage"/);
   const gnomeMarkup=characterFormMarkup(hero({ancestry:'Gnom (Gnome)'}),{field:sheetField,area:sheetArea,pair:sheetPair});
   assert.match(gnomeMarkup,/Forest Gnome/);assert.match(gnomeMarkup,/Rock Gnome/);assert.doesNotMatch(gnomeMarkup,/Drow/);
+  const aasimarMarkup=characterFormMarkup(hero({ancestry:'Aasimar'}),{field:sheetField,area:sheetArea,pair:sheetPair});
+  assert.match(aasimarMarkup,/species-effects-preview/);assert.match(aasimarMarkup,/Light Bearer: Light cantrip/);assert.match(aasimarMarkup,/<strong>Light<\/strong>/,'fixed species spells remain visible even without a level-one choice');
 });
 
 test('elf lineage choices grant the selected skills, cantrips and level-gated spells',()=>{
@@ -33,6 +35,8 @@ test('elf lineage choices grant the selected skills, cantrips and level-gated sp
   assert.equal(wood.speed,35);assert.deepEqual(wood.speciesSpells.map(item=>item.name),['Druidcraft','Longstrider']);assert.ok(wood.skillProficiencies.includes('insight'));
   const high=hero({ancestry:'Alv (Elf)',speciesChoices:{lineage:'high-elf',spellAbility:'intelligence',cantrip:'mage-hand'}});
   assert.equal(high.speciesSpells[0].name,'Mage Hand');assert.equal(high.speciesSpells.length,1);
+  const unselected=hero({ancestry:'Alv (Elf)',speciesChoices:{lineage:'high-elf',spellAbility:'intelligence'}});
+  assert.deepEqual(unselected.speciesSpells,[],'High Elf has no implicit cantrip before a choice is saved');
 });
 
 test('other ancestry choices apply their derived combat, spell and trait consequences',()=>{
@@ -50,6 +54,9 @@ test('other ancestry choices apply their derived combat, spell and trait consequ
   const toughHuman=hero({ancestry:'Människa (Human)',experiencePoints:300,speciesChoices:{feat:'Tough'}});assert.equal(toughHuman.maxHp,20);
   const dwarf=hero({ancestry:'Dvärg (Dwarf)',experiencePoints:300});
   assert.equal(dwarf.maxHp,18);
+  const aasimar=hero({ancestry:'Aasimar',charisma:16});
+  assert.deepEqual(aasimar.speciesSpells.map(item=>item.name),['Light'],'Aasimar Light Bearer grants a listed cantrip');
+  assert.equal(aasimar.speciesSpellAbility,'charisma');assert.equal(aasimar.speciesSpellAttack,5);assert.equal(aasimar.speciesSpellSaveDc,13);
 });
 
 test('selected species choices survive local save and reopening',async()=>{
