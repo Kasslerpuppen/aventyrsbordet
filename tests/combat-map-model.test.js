@@ -62,6 +62,11 @@ test('map templates keep optional background images and upgrade older templates'
  const combat=createCombatMap(participants,template);assert.equal(combat.backgroundImage,image);
 });
 
+test('unnamed map templates get an automatic editable name',()=>{
+ const created=createCombatMapTemplate({id:'unnamed',name:' ',width:8,height:8});assert.equal(created.name,'Ny stridskarta');
+ assert.equal(normalizeCombatMapTemplate({...created,name:''}).name,'Ny stridskarta');
+});
+
 test('wall brush snaps pointer positions to the nearest rendered grid intersection',()=>{
  assert.deepEqual(nearestWallCellAtPoint(8,8,4/8,5/8),{x:3,y:4});
  assert.deepEqual(nearestWallCellAtPoint(8,8,-1,2),{x:0,y:7});

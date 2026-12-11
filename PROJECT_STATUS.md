@@ -4,36 +4,35 @@ Uppdaterad 11 december 2026.
 
 ## Sammanhållen strid och varelsepaket · 11 december 2026
 
-Arbetet ligger på `codex/npc-monsters-encounters` och tar med stridskartor, stridsledning, mötesgenerering och varelseimport. Grenen uppdaterades mot aktuell `origin/main` `d9de03f` innan integration; nyare art- och portalarbete bevarades. Förberedelse, genererad
-situation och pågående strid ägs nu av samma sparbara `Strid`-post på kampanjens
-skrivbord. Versionskontraktet `aventyrsbordet.combat-session` v1.0.0 rymmer
-kampens deltagare, scenunderlag, karta, initiativ, HP och tillstånd. Stridsvyn
-kan skapa flera strider, växla mellan dem och återöppna dem från skrivbordet.
-Äldre sparade `Slumpmöte`-poster migreras till stridsposter när stridsvyn öppnas;
-äldre `campaign.combatState` tas in i en session och den parallella kopian tas
-bort. Genererade situationer skapar inte en separat resurs.
+Arbetet levereras från `codex/combat-desk-context`, baserad direkt på aktuell
+`50dd75ff70db7569231acfc7b8b5bfe48b5b0a6c` (merge av tidigare stridskarta- och
+mötesarbete). Befintlig kartmodell v2, kartvy 1.4.0, editor 1.5.0, token-/rutnätsstöd,
+vatten- och vägglager samt tidigare stridsfunktionalitet är bevarade.
 
-`creature-pack.js` v1.0.0 validerar egna, fullständiga statblock i
-`aventyrsbordet.creature-pack` v1.0.0. Importerade profiler sparas per kampanj,
-kan läggas direkt till striden och är tillgängliga i mötesgeneratorns urval.
-Testdata verifierar parser, provenance, attack-/förmågedata och generatorurval.
-Inbyggt register har fortfarande 14 SRD 5.2.1-poster; fyra har kompletta
-statblock. Ingen Volo’s Guide-databas hittades lokalt och inget sådant
-bokmaterial ingår. Importvägen är klar, men användarens licensierade Volo-data
-har inte importerats.
+Granskningen fann att nya `Strid`-poster alltid lades i rotens extra-lista och
+att legacy-möten sparades utan skrivbordskoppling. Äventyr och scener visade inte
+sina stridskort, vilket gjorde sparade möten svåra att hitta. Stridsession v1.1.0
+bevarar nu skrivbordets `parent` genom skapande, migration och återöppning; strider
+från äventyr/scener visas där och rotlistan används bara när striden saknar kontext.
+En dold stridsvy skapar inte en oavsiktlig rotstrid vid kampanjladdning. Kartor får
+automatiska redigerbara namn och sparas/visas på skrivbordet där de skapas.
 
-Öppen regelbasfråga: mötesbudgeten är fortfarande SRD 5.2.1 / D&D 2024 medan
-Volo’s Guide hör till den äldre 5e-utgåvan. Import av 2014-statblock ändrar inte
-automatiskt XP-/svårighetsreglerna. Innan svårighetsvärden presenteras som
-2014-korrekta behöver mötesreglerna få ett uttryckligt 2014-läge med antal-
-monster-multiplikatorn, eller användaren behöver godkänna fortsatt 2024-budget.
+Det inbyggda registret hade 14 varelser men endast fyra fullständiga profiler,
+och mötesgeneratorn använde bara dessa fyra. Ny separat `creature-statblocks.js`
+1.0.0 innehåller fullständiga stridsprofiler för samtliga 14 SRD 5.2.1-varelser.
+`creature-registry.js` är 1.1.0, `combat-profile.js` 1.0.0 och
+`encounter-engine.js` 1.2.0. Profilerna bär källa, regelversion och modulversion
+in i stridsledaren. `combat-session.js` är 1.1.0; GUI är 1.15.0.
+Ingen Volo’s Guide-databas hittades lokalt och bokmaterial ingår inte. Äldre
+statusposter längre ned dokumenterar respektive historiskt läge; de ersätter inte
+versions- och beteendekontrakten ovan.
 
-Nya tester täcker sessionformat/återöppning, creature-pack-validering och
-genererat möte i samma stridspost. Chromium-flödet verifierar förberedelse,
-importerat statblock, generator, lokal sparning, omladdning, skrivbordskort,
-återöppning och HP-ändring. Ändringarna är verifierade lokalt före integration. Användaren har godkänt
-push, merge och Pages-verifiering. Slutlig merge-commit och publiceringsstatus
-registreras efter att GitHub-integrationen är klar.
+Verifierat: `npm test` passerar 333/333. Chromium-flödena `test:encounter-flow`,
+`test:portal`, `test:npc-statblocks` och `test:gui` passerar. Det första GUI-försöket
+stannade i ett befintligt canvas-dragtest; omkörningen passerade alla steg.
+`git diff --check` passerar. Fristående preview och GitHub-integration inväntar
+leveranscommit. Användaren har uttryckligen godkänt push, merge till aktuell main
+och Pages-verifiering efter granskad version.
 
 ## Artval och rasbundna följder · 11 december 2026
 

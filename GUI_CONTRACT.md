@@ -1,4 +1,4 @@
-# Gemensamt GUI · 1.14.0
+# Gemensamt GUI · 1.15.0
 
 `dist/index.html` är den enda produktentrén. Alla nya vyer och förhandsversioner
 ska utgå från denna kod, aldrig från en äldre app.js eller separat skiss.
@@ -26,45 +26,49 @@ ska utgå från denna kod, aldrig från en äldre app.js eller separat skiss.
   insats- och spelledarhemlighetsstycken som tidigare hamnat i bakgrundsfältet.
 - `combat-map-model.js` v2 lagrar stridskartmallar med separata vatten- och
   vägglager; `combat-map-view.js` 1.4.0 och `combat-map-builder.js` 1.5.0
-  hanterar rendering, editor och skrivbordskort.
+  hanterar rendering, editor och skrivbordskort. Nya kartor får ett redigerbart
+  standardnamn direkt; namn krävs inte för att spara. Kartor sparas i layouten där
+  de skapas.
 - `combat-model.js`, `combat-rules.js` och `combat-page.js` håller stridens
   deltagartillstånd, regler och hantering separata. Rollpersoners skadebesvärjelser
   använder träffslag eller målets räddningsslag enligt formulärvalet; striden
   jämför träff med AC och visar utfallet.
-- `combat-session.js` v1.0.0 äger hela förberedda och pågående striden i den
+- `combat-session.js` v1.1.0 äger hela förberedda och pågående striden i den
   versionsmärkta kampanjposten `aventyrsbordet.combat-session`. Deltagare,
   mötessituation, initiativ, karta, HP och tillstånd ligger kvar i samma post.
-  Striden kan öppnas från skrivbordet och sparas löpande; `Slumpmöte`-poster
-  migreras till strider vid första öppningen. Den gamla kampanjroten används
-  inte längre som parallell ägare.
+  Striden sparas på skrivbordet där den förbereds; sessionens valfria `parent`
+  bevaras genom migration och återöppning. Rotens extra-lista används endast för
+  strider utan skrivbordskontext. `Slumpmöte`-poster migreras vid öppning. En dold
+  stridsvy skapar inte en oavsiktlig rotstrid vid kampanjladdning.
 - `combat-profile.js` 1.0.0 normaliserar NPC:er och varelseregister till det
   gemensamma, versionsmärkta stridskontraktet `aventyrsbordet.combat-profile`:
   grundprofil, AC, HP, hastighet, egenskaper, räddningsslag, färdigheter,
   resistenser, immuniteter, sårbarheter, attacker, förmågor och magi.
   Varelseprofilen är skild från stridsdeltagarens aktuella HP, tillstånd,
   reaktion och initiativ.
-- `creature-registry.js` 1.0.0 bygger på bestiariets SRD 5.2.1-poster. Alla 14
-  registervarelser är valbara med kompakt stridsdata; Bandit, Wolf, Ghost och
-  Shield Guardian har kompletta statblock i den första täckningsversionen.
+- `creature-registry.js` 1.1.0 bygger på bestiariets SRD 5.2.1-poster och använder
+  separat `creature-statblocks.js` 1.0.0. Alla 14 registervarelser har fullständiga
+  stridsprofiler med källa, SRD-version och registreringsversion.
   NPC-generatorn (0.11.0) behålls separat; dess Guard-, Scout- och Duelist-profiler
   anpassas vid behov till samma stridskontrakt.
 - `creature-pack.js` v1.0.0 validerar egna, fullständiga statblockspaket i
   `aventyrsbordet.creature-pack` v1.0.0. Importerade profiler sparas per kampanj,
   väljs i stridsuppställningen och kan användas av mötesgeneratorn. Inget
-  Volo’s Guide-material ingår i repot; inbyggd täckning är fortsatt 14 SRD-
-  poster varav fyra fullständiga. Importerat källfält följer varje profil.
+  Volo’s Guide-material ingår i repot. Importerat källfält följer varje profil.
 - `encounter-rules.js` använder SRD 5.2.1 / D&D 2024:s XP-gränser per
   rollperson och svårighetsgrad. `encounter-stories.js` 1.0.0 håller situation,
   beteende, konfliktsignal och möjliga icke-stridshandlingar separata från
-  deltagarurvalet. `encounter-engine.js` 1.1.0 väljer varelser efter miljö och
+  deltagarurvalet. `encounter-engine.js` 1.2.0 väljer varelser efter miljö och
   XP-budget; `encounter-model.js` 1.0.0 versionsmärker mötessparningen.
   `encounter-generator.js` 1.2.0 monteras i stridens deltagarberedning och
   använder valda rollpersoners gruppstorlek och genomsnittsnivå. `combat-page.js`
-  visar kopplade NPC:er från vald befintlig scen. Generatorn skriver situation
-  och profiler direkt till den aktuella stridsposten; inget separat möteskort
-  skapas. Äldre slumpmöten förs över till samma stridsformat.
+  visar kopplade NPC:er från vald befintlig scen. Strider kan förberedas från kampanj,
+  äventyr eller scen och förblir på samma skrivbord efter omladdning; äventyr och
+  scener visar sina kopplade strider. Generatorn skriver situation och profiler
+  direkt till stridsposten; inget separat möteskort skapas. Äldre slumpmöten förs
+  över till samma stridsformat.
 
-GUI-versionen är 1.14.0. Karaktärsbladet erbjuder automatisk SRD-beräkning och ett
+GUI-versionen är 1.15.0. Karaktärsbladet erbjuder automatisk SRD-beräkning och ett
 manuellt läge för homebrew/custom-rollpersoner. I manuellt läge bevaras redigerade
 grundvärden, stridsvärden, nivå, träningsbonus, färdighetsbonusar och räddningsslag
 utan att XP eller val skriver över dem. Delningsformatet är v8 och kan läsa in v6/v7

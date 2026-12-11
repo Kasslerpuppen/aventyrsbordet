@@ -1,5 +1,5 @@
-// Canonical 5e names and unscaled SRD 5.2.1 statistics. Scenario hooks and
-// suggested approaches are authored separately; they never replace these rules.
+// Canonical creature identifiers and encounter selection data for SRD 5.2.1.
+// Full combat statblocks live in creature-statblocks.js and are joined by ID.
 export const monsterSource='https://www.dndbeyond.com/sources/dnd/br-2024/creature-stat-blocks';
 export const srdSource='https://www.dndbeyond.com/srd';
 export const srdLicense='https://creativecommons.org/licenses/by/4.0/legalcode';
@@ -21,8 +21,7 @@ export const monsters=[
   {id:'shield-guardian',name:'Shield Guardian',cr:'7',xp:2900,ac:17,hp:142,initiative:-1,bonus:7,damage:'2d6+4 + 2d6',attack:'Fist',attacks:2,terrains:['Stad','Ruin'],rulesNote:'Fist ger både kross- och kraftskada. Bound, Regeneration, Spell Storing och Protection hör till den ordinarie profilen.'}
 ].map(monster=>({...monster,source:monsterSource,edition:'SRD 5.2.1 · 5e (2024)'}));
 
-// Saving throw bonuses copied from the full SRD 5.2.1 stat blocks. The compact
-// encounter records above intentionally keep their existing presentation data.
+// Saving throw modifiers retained for encounter summary and filtering data.
 const monsterSavingThrows={
   bandit:{strength:0,dexterity:1,constitution:1,intelligence:0,wisdom:0,charisma:0},
   guard:{strength:1,dexterity:1,constitution:1,intelligence:0,wisdom:0,charisma:0},

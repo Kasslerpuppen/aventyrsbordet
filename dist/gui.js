@@ -1,4 +1,4 @@
-// AdventureDeskGUI 1.14.0 — canonical GUI, from working-tree source.
+// AdventureDeskGUI 1.15.0 — canonical GUI, from working-tree source.
 
 const playerPortalMode=new URLSearchParams(location.search).get('view')==='player';
 const inspect=document.querySelector('#inspect'),toast=document.querySelector('#toast');let activeCard='place';const details={npc:['Person','Noro den långväga','NPC · Budbärare','Ett kompakt kort visar bild, roll och ett par spelbara ledtrådar. Tryck för hela personkortet, relationer och egna noteringar.'],place:['Plats','Stengården','Plats · Vadställe','Platskortet visar miljö och vad gruppen kan upptäcka eller göra här. Kampanjkartan och scenen är länkade som separata kort.'],scene:['Scen','Portarna sjunger','Scen','Scenkortet samlar spelledarens stöd: vad som händer, uppläsning, val och möjliga följder.'],map:['Karta','Flodvägen','Karta · Kampanjöversikt','Kartkort kan placeras bredvid personer, platser och scener. Markörer visar bara kampanjens platser och kopplingar.'],photo:['Bild','Stengården','Bild · Stämning','Bilder kan användas som handouts eller privata SL-referenser. Källa, bildtext och synlighet finns i detaljpanelen.'],note:['Anteckning','Fråga om lyktorna','Anteckning · Privat för SL','Egna lappar får finnas löst på skrivbordet eller fästas vid en scen eller person.'],battle:['Stridsledare','Kajen','Strid · turordning och HP','Hantera initiativ, tursteg, deltagarnas HP, tillstånd och reaktioner på samma sida.']};
@@ -963,13 +963,14 @@ function material(){
   let ids=[];
   if(owner?.type==='Scen'){
     const data=sceneData(owner);
-    ids=[owner.id,...data.links,...data.media.map(key=>'media-'+key)];
+    ids=[owner.id,...data.links,...data.media.map(key=>'media-'+key),...all.filter(i=>['Strid','Slumpmöte'].includes(i.type)&&i.parent===owner.id).map(i=>i.id)];
     if(String(data.notes??'').trim())ids.push('gm-notes-'+owner.id);
     if(owner.id==='port')ids.push('demo-note','media-karta','media-strid');
-  }else if(owner?.type==='Äventyr')ids=[all.find(i=>i.type==='Äventyrsbakgrund'&&i.adventureId===owner.id)?.id,...all.filter(i=>i.parent===owner.id&&i.type==='Scen').map(i=>i.id)].filter(Boolean);
+  }else if(owner?.type==='Äventyr')ids=[all.find(i=>i.type==='Äventyrsbakgrund'&&i.adventureId===owner.id)?.id,...all.filter(i=>i.parent===owner.id&&['Scen','Strid','Slumpmöte'].includes(i.type)).map(i=>i.id)].filter(Boolean);
   else{
     const adventures=all.filter(i=>i.type==='Äventyr'&&(!owner||i.parent===owner.id));
-    ids=adventures.map(adventure=>adventure.id);
+    const nestedMapIds=new Set(Object.entries(campaignDraft.layouts??{}).filter(([id])=>id!=='root').flatMap(([,state])=>(state.extra??[])));
+    ids=[...adventures.map(adventure=>adventure.id),...all.filter(i=>i.type==='Strid'&&i.parent===owner?.id).map(i=>i.id),...all.filter(i=>i.type==='Stridskarta'&&i.mapTemplate&&!nestedMapIds.has(i.id)).map(i=>i.id)];
   }
   return [...new Set([...ids,...layout().extra])].map(id=>catalog().find(i=>i.id===id)).filter(Boolean);
 }
@@ -1396,6 +1397,7 @@ function drawDesk(autoFrame=false){
   }else if(!characterOnly){
     const primary=owner?.type==='Äventyr'?'Scen':owner?.type==='Scen'?null:'Äventyr';
     if(primary)bar.append(button('＋ Lägg till '+primary.toLowerCase(),()=>addOnDesk(primary),''));
+    bar.append(button('＋ Förbered strid',()=>{window.dispatchEvent(new CustomEvent('ab:new-combat-session'));showPage('battle')},'primary'));
     for(const type of [...(primary?[]:['Scen']),'Person','Plats','Anteckning','Bild','Karta','Stridskarta'])bar.append(button('＋ '+type,()=>type==='Anteckning'?createDeskNote():addOnDesk(type),''));
   }
   contextActions.replaceChildren();
@@ -1468,6 +1470,6 @@ if(!restoreNav(initialRoute)){
 restoringNav=false;rememberNav(true);
 syncCampaignContext();
 window.addEventListener('ab:character-change',()=>{if(!campaignDraft&&!playerPortalMode||playerPortalMode&&!window.abCharacterDeskCharacter)return;if(currentPage==='desk'){const openItem=deskPanel.classList.contains('open')?deskPanel.dataset.item:null;drawDesk(true);if(openItem){const entry=material().find(item=>item.id===openItem);if(entry)showDeskDetail(entry,{toggle:false});}}});
-window.avbordCombatHost={getCampaign:()=>playerPortalMode||campaignDraft?.characterOnly?null:campaignDraft,saveCampaign,showPage,openCampaigns:()=>showPage('campaigns'),openCharacters:()=>showPage('players'),getCharacters:()=>window.abCombatCharacters?.()??[],getCurrentSceneId:()=>deskItem()?.type==='Scen'?deskId:null,saveEncounter:encounter=>window.avbordEncounterHost?.save(encounter),openDice:loadDiceFormula,toast:showToast};
-window.avbordEncounterHost={toast:showToast,save(encounter){if(playerPortalMode||!campaignDraft||campaignDraft.characterOnly)throw Error('Öppna en kampanj för att spara mötet.');const item={id:newId(),type:'Slumpmöte',parent:null,name:resourceName('Slumpmöte',campaignDraft.items.filter(entry=>entry.type==='Slumpmöte')),encounter:structuredClone(encounter)};campaignDraft.items.push(item);const layouts=campaignDraft.layouts??={};const rootDesk=layouts.root??(layouts.root={hidden:[],extra:[],positions:{},folds:{}});rootDesk.extra??=[];if(!rootDesk.extra.includes(item.id))rootDesk.extra.push(item.id);saveCampaign();showToast('Slumpmötet sparades på skrivbordet.')}};
+window.avbordCombatHost={getCampaign:()=>playerPortalMode||campaignDraft?.characterOnly?null:campaignDraft,saveCampaign,showPage,openCampaigns:()=>showPage('campaigns'),openCharacters:()=>showPage('players'),getCharacters:()=>window.abCombatCharacters?.()??[],getCurrentSceneId:()=>deskItem()?.type==='Scen'?deskId:null,getCurrentDeskId:()=>deskItem()&&['Akt','Äventyr','Scen'].includes(deskItem().type)?deskId:null,defaultResourceName:(type,existing)=>resourceName(type,existing),saveEncounter:encounter=>window.avbordEncounterHost?.save(encounter),openDice:loadDiceFormula,toast:showToast};
+window.avbordEncounterHost={toast:showToast,save(encounter){if(playerPortalMode||!campaignDraft||campaignDraft.characterOnly)throw Error('Öppna en kampanj för att spara mötet.');const parent=window.avbordCombatHost.getCurrentDeskId(),item={id:newId(),type:'Slumpmöte',parent,name:resourceName('Slumpmöte',campaignDraft.items.filter(entry=>entry.type==='Slumpmöte')),encounter:structuredClone(encounter)};campaignDraft.items.push(item);if(!parent){const layouts=campaignDraft.layouts??={};const rootDesk=layouts.root??(layouts.root={hidden:[],extra:[],positions:{},folds:{}});rootDesk.extra??=[];if(!rootDesk.extra.includes(item.id))rootDesk.extra.push(item.id);}saveCampaign();showToast('Slumpmötet sparades på skrivbordet.')}};
 if(playerPortalMode){document.body.classList.add('player-mode');window.abShowCharacterDesk();}
