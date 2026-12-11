@@ -9,12 +9,12 @@ import {ENCOUNTER_GENERATOR_UI_VERSION,mountEncounterGenerator} from '../dist/en
 import {addParticipant,appendParticipants,createCombat,makeParticipant,setInitiative,startCombat,applyDamage,normalizeCombat} from '../dist/combat-model.js';
 
 test('registry has complete profiles for representative creature types and the bandit saves',()=>{
- assert.equal(CREATURE_REGISTRY_VERSION,'1.1.0');assert.equal(CREATURE_STATBLOCK_DATA_VERSION,'creature-statblocks-1.0.0');
- assert.equal(creatures.length,14);assert.deepEqual(completeCreatures().map(creature=>creature.id).sort(),creatures.map(creature=>creature.id).sort());
- for(const creature of creatures){const profile=creatureProfile(creature);assert.equal(profile.dataCoverage,'full',creature.id);assert.equal(profile.sourceVersion,'SRD 5.2.1');assert.equal(profile.ruleset,'SRD 5.2.1 / D&D 2024');assert.ok(profile.registryVersion);assert.ok(profile.attacks.length||profile.features.length,creature.id);assert.ok(profile.abilities.strength&&profile.savingThrows.strength!==undefined,creature.id)}
+ assert.equal(CREATURE_REGISTRY_VERSION,'1.2.0');assert.equal(CREATURE_STATBLOCK_DATA_VERSION,'2.0.0+data-1.1.0');
+ assert.equal(creatures.length,322);assert.deepEqual(completeCreatures().map(creature=>creature.id).sort(),creatures.map(creature=>creature.id).sort());assert.ok(creatureById('goblin'));assert.equal(creatureById('goblin-warrior'),undefined);assert.ok(creatureById('tarrasque'));
+ for(const creature of creatures){const profile=creatureProfile(creature);assert.equal(profile.dataCoverage,'full',creature.id);assert.equal(profile.sourceVersion,'SRD 5.2.1');assert.match(profile.source,/dndbeyond\.com\/srd/);assert.match(profile.datasetSource,/srd-5\.2\.1\/blob\/539e3d89fab0ab96c623a2bcce6874e91854acb3/);assert.equal(profile.ruleset,'SRD 5.2.1 / D&D 2024');assert.ok(profile.registryVersion);assert.ok(profile.attacks.length||profile.features.length,creature.id);assert.ok(profile.abilities.strength&&profile.savingThrows.strength!==undefined,creature.id)}
  const bandit=creatureProfile(creatureById('bandit'));
  assert.equal(bandit.contract,'aventyrsbordet.combat-profile');assert.equal(bandit.version,'1.0.0');
- assert.equal(bandit.savingThrows.dexterity,1);assert.equal(bandit.attacks.length,2);const guardian=creatureProfile(creatureById('shield-guardian'));assert.equal(guardian.attacks[0].damageExpression,'2d6+4 + 2d6');assert.equal(guardian.attacks[0].damageType,'bludgeoning + force');
+ assert.equal(bandit.savingThrows.dexterity,1);assert.equal(bandit.attacks.length,2);const guardian=creatureProfile(creatureById('shield-guardian'));assert.equal(guardian.attacks.find(attack=>attack.name==='Fist').damageExpression,'2d6+4');assert.equal(guardian.attacks.find(attack=>attack.name==='Fist').damageType,'bludgeoning');
  const ghost=creatureProfile(creatureById('ghost'));
  assert.ok(ghost.resistances.includes('necrotic')===false);assert.ok(ghost.immunities.includes('necrotic'));
  assert.ok(ghost.features.some(feature=>feature.name.startsWith('Possession')));
@@ -30,9 +30,9 @@ test('encounter generation is reproducible and spends the official XP budget',()
  assert.ok(first.situation.approaches.some(text=>text.startsWith('Undvikande:')));
 });
 
-test('encounter generator can draw every registered full profile',()=>{
- const seen=new Set();for(let index=0;index<1200&&seen.size<creatures.length;index++){const encounter=generateEncounter({environment:['Skog','Stad','Ruin','Kust'][index%4],partySize:4,level:20,difficulty:'high',seed:`registry-${index}`});for(const participant of encounter.participants)seen.add(participant.profile.id)}
- assert.deepEqual([...seen].sort(),creatures.map(creature=>creature.id).sort());
+test('encounter generator can draw every licensed SRD profile within its XP budget',()=>{
+ const seen=new Set();for(let index=0;index<1800&&seen.size<creatures.length;index++){const encounter=generateEncounter({environment:['Skog','Stad','Ruin','Kust'][index%4],partySize:4,level:20,difficulty:'high',seed:`registry-${index}`});for(const participant of encounter.participants)seen.add(participant.profile.id)}
+ const budgetEligible=creatures.filter(creature=>creature.id!=='tarrasque');assert.deepEqual([...seen].sort(),budgetEligible.map(creature=>creature.id).sort());assert.equal(creatureById('tarrasque').xp,155000);
 });
 
 test('encounter setup UI is a mountable module with a separate version',()=>{

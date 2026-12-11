@@ -7,7 +7,7 @@ const overlay=document.querySelector('#combat-map-editor-view');
 const esc=value=>String(value??'').replace(/[&<>"']/g,char=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[char]));
 const copy=value=>JSON.parse(JSON.stringify(value));
 const id=()=>globalThis.crypto?.randomUUID?.()??`map-${Date.now().toString(36)}-${Math.random().toString(36).slice(2,7)}`;
-let selectedId=null,draft=null,draftOwnerId=null,draftDeskId=null,replaceDeskItemId=null,dirty=false,isNewDraft=false,saveMode=false,tool='wall',painting=false,libraryFilter='all';
+let selectedId=null,draft=null,draftOwnerId=null,draftDeskId=null,replaceDeskItemId=null,dirty=false,isNewDraft=false,saveMode=false,tool='wall',painting=false,libraryFilter='all',attachToCombat=false;
 const host=()=>window.avbordCombatHost;
 const campaign=()=>host()?.getCampaign?.()??null;
 
@@ -19,6 +19,7 @@ function openEditor(){host()?.showPage?.('create');overlay?.classList.add('show'
 function closeEditor(){
  if(dirty&&draft&&!confirm('Kartan har osparade ändringar. Stäng ändå?'))return;
  overlay?.classList.remove('show');overlay?.setAttribute('aria-hidden','true');
+ if(attachToCombat){attachToCombat=false;host()?.showPage?.('battle')}
 }
 function saveDraft(){
  if(!draft||(!dirty&&!isNewDraft))return true;
@@ -28,7 +29,7 @@ function saveDraft(){
   const normalized=normalizeCombatMapTemplate(draft),maps=mapsFor(current),index=maps.findIndex(map=>map.id===normalized.id);
   if(index<0)maps.push(normalized);else maps[index]=normalized;
   if(replaceDeskItemId){const placeholder=current.items?.find(item=>item.id===replaceDeskItemId&&item.type==='Stridskarta'&&!item.mapTemplate&&!String(item.note??'').trim());if(placeholder){current.items=current.items.filter(item=>item!==placeholder);for(const state of Object.values(current.layouts??{})){state.hidden=(state.hidden??[]).filter(id=>id!==placeholder.id);state.extra=(state.extra??[]).filter(id=>id!==placeholder.id);delete state.positions?.[placeholder.id];delete state.folds?.[placeholder.id];}}replaceDeskItemId=null;}
-  current.combatMaps=maps;if(isNewDraft){const deskId=draftDeskId,layouts=current.layouts??={};if(deskId){const layout=layouts[deskId]??(layouts[deskId]={hidden:[],extra:[],positions:{},folds:{}});layout.extra??=[];const cardId=`combat-map-${normalized.id}`;if(!layout.extra.includes(cardId))layout.extra.push(cardId);}}host()?.saveCampaign?.();window.dispatchEvent(new CustomEvent('ab:combat-map-templates-change'));draft=copy(normalized);selectedId=normalized.id;dirty=false;isNewDraft=false;saveMode=false;return true;
+  current.combatMaps=maps;if(isNewDraft){const deskId=draftDeskId,layouts=current.layouts??={};if(deskId){const layout=layouts[deskId]??(layouts[deskId]={hidden:[],extra:[],positions:{},folds:{}});layout.extra??=[];const cardId=`combat-map-${normalized.id}`;if(!layout.extra.includes(cardId))layout.extra.push(cardId);}}host()?.saveCampaign?.();window.dispatchEvent(new CustomEvent('ab:combat-map-templates-change',{detail:{id:normalized.id,attachToCombat}}));draft=copy(normalized);selectedId=normalized.id;dirty=false;isNewDraft=false;saveMode=false;return true;
  }catch(error){const status=root?.querySelector('[data-map-save-status]');if(status)status.textContent=error.message;return false;}
 }
 function markDirty(){dirty=true;const status=root?.querySelector('[data-map-save-status]');if(status)status.textContent='Osparade ändringar';}
@@ -106,7 +107,7 @@ root?.addEventListener('click',event=>{
  const toolButton=event.target.closest('[data-map-tool]');if(toolButton){tool=toolButton.dataset.mapTool;root.querySelectorAll('[data-map-tool]').forEach(button=>button.setAttribute('aria-pressed',String(button===toolButton)));return;}
  if(event.target.closest('[data-save-map]')){
   const nameInput=root.querySelector('[data-map-name]');if(nameInput&&draft)draft.name=nameInput.value.trim();
-  if(saveDraft()){saveMode=false;render();}return;
+  if(saveDraft()){saveMode=false;render();if(attachToCombat)closeEditor();}return;
  }
  if(event.target.closest('[data-delete-map]')){const current=campaign();if(!current||!draft||current.id!==draftOwnerId)return;if(!confirm(`Radera stridskartan ”${draft.name}”?`))return;current.combatMaps=mapsFor(current).filter(map=>map.id!==draft.id);host()?.saveCampaign?.();window.dispatchEvent(new CustomEvent('ab:combat-map-templates-change'));selectedId=null;draft=null;dirty=false;render();}
  if(event.target.closest('[data-clear-map]')){if(!draft)return;const hasPaint=Object.keys(draft.terrain??{}).length||Object.keys(draft.walls??{}).length;if(!hasPaint)return;if(!confirm('Radera alla väggar och vattenmarkeringar?'))return;draft.terrain={};draft.walls={};refreshGrid();}
@@ -127,6 +128,6 @@ overlay?.addEventListener('click',event=>{if(event.target===overlay)closeEditor(
 document.querySelectorAll('[data-library-filter]').forEach(tab=>tab.addEventListener('click',()=>{libraryFilter=tab.dataset.libraryFilter;renderLibrary()}));
 window.addEventListener('ab:campaign-change',()=>{if(dirty&&!isNewDraft)saveDraft();render()});
 window.addEventListener('ab:edit-combat-map',event=>{const id=event.detail?.id,map=mapsFor().find(item=>item.id===id);if(!map)return;selectedId=id;isNewDraft=false;saveMode=false;draft=copy(map);draftOwnerId=campaign()?.id??null;draftDeskId=host()?.getCurrentDeskId?.()??'root';dirty=false;openEditor();render()});
-window.addEventListener('ab:focus-combat-map-creator',()=>{openEditor()});
-window.addEventListener('ab:new-combat-map',beginNewMap);
+window.addEventListener('ab:focus-combat-map-creator',event=>{attachToCombat=event.detail?.attachToCombat===true;openEditor()});
+window.addEventListener('ab:new-combat-map',event=>{attachToCombat=event.detail?.attachToCombat===true;beginNewMap(event)});
 render();

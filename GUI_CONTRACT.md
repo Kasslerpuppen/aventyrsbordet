@@ -46,15 +46,19 @@ ska utgå från denna kod, aldrig från en äldre app.js eller separat skiss.
   resistenser, immuniteter, sårbarheter, attacker, förmågor och magi.
   Varelseprofilen är skild från stridsdeltagarens aktuella HP, tillstånd,
   reaktion och initiativ.
-- `creature-registry.js` 1.1.0 bygger på bestiariets SRD 5.2.1-poster och använder
-  separat `creature-statblocks.js` 1.0.0. Alla 14 registervarelser har fullständiga
-  stridsprofiler med källa, SRD-version och registreringsversion.
-  NPC-generatorn (0.11.0) behålls separat; dess Guard-, Scout- och Duelist-profiler
-  anpassas vid behov till samma stridskontrakt.
-- `creature-pack.js` v1.0.0 validerar egna, fullständiga statblockspaket i
-  `aventyrsbordet.creature-pack` v1.0.0. Importerade profiler sparas per kampanj,
-  väljs i stridsuppställningen och kan användas av mötesgeneratorn. Inget
-  Volo’s Guide-material ingår i repot. Importerat källfält följer varje profil.
+- `creature-registry.js` 1.2.0 bygger på separat `creature-statblocks.js` 2.0.0
+  och datamängd 1.1.0: 322 fullständiga varelseprofiler ur SRD 5.2.1.
+  Källa och regelversion följer varje profil och full CC BY 4.0-attribution samt
+  licenslänk visas i stridsförberedelsen. Registret omfattar SRD:s publicerade
+  urval, inte hela Monster Manual. NPC-generatorn (0.11.0) behålls separat; dess
+  Guard-, Scout- och Duelist-profiler anpassas vid behov till samma stridskontrakt.
+- `custom-creature.js` 1.0.0 skapar en fullständig användarprofil med valfri
+  käll- och regelversionsmärkning. `creature-pack.js` 1.0.0 validerar fullständiga
+  JSON-paket i `aventyrsbordet.creature-pack` v1.0.0. Egna och importerade profiler
+  sparas per kampanj, väljs i stridsuppställningen och kan användas av
+  mötesgeneratorn. Paketformat och fält finns i `docs/creature-pack-format.md`;
+  import kräver att JSON följer kontraktet och hämtar inte bokdata från D&D Beyond.
+  Importerat källfält följer varje profil.
 - `encounter-rules.js` använder SRD 5.2.1 / D&D 2024:s XP-gränser per
   rollperson och svårighetsgrad. `encounter-stories.js` 1.0.0 håller situation,
   beteende, konfliktsignal och möjliga icke-stridshandlingar separata från

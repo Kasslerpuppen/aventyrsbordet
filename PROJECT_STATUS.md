@@ -4,63 +4,35 @@ Uppdaterad 11 december 2026.
 
 ## Sammanhållen strid och varelsepaket · 11 december 2026
 
-Arbetet fortsätter från aktuell GitHub-main `de3317c401f3fa20ca751f347da05792d4b65d62`.
-Den innehåller PR #25:s stridskartor, stridsledning och monsterstöd samt PR #26:s
-kompatibilitetsfix för äldre rollpersonsbesvärjelser. Ändringen i
-`character-transfer.js` och regressionen för importer från sparformat v8 bevaras.
+Arbetet fortsätter på `codex/combat-flow` från verifierad `origin/main`
+`ad082b836ed2931e04735d714ba144a2edb2dabb`. Stridskartmodell v2, kartvy 1.4.0,
+editor 1.5.0, token-/rutnätsstöd, vatten-/vägglager, stridssession v1.1.0 och
+skrivbordskoppling från PR #25/#27 är bevarade. Sammanhållen UX har en väg för
+`Förbered strid`, slumpmöte är ett val inne i förberedelsen, och stridskort har
+`Redigera`/`Starta`. `Spara strid` sparar och återgår till skrivbordet där mötet
+skapades. Kartor skapas från förberedelsen, kan kopplas till striden och sparas
+på samma skrivbord. Äventyr och scener visar sina kopplade strider även efter
+omladdning.
 
-Befintlig kartmodell v2, kartvy 1.4.0, editor 1.5.0, token-/rutnätsstöd,
-vatten- och vägglager samt tidigare stridsfunktionalitet är bevarade. Granskningen
-fann att nya `Strid`-poster alltid lades i rotens extra-lista och att äldre möten
-sparades utan skrivbordskoppling. Äventyr och scener visade inte sina stridskort.
-Stridssession v1.1.0 bevarar nu skrivbordets `parent` genom skapande, migration och
-återöppning; strider från äventyr/scener visas där och rotlistan används bara när
-striden saknar kontext. En dold stridsvy skapar inte en oavsiktlig rotstrid vid
-kampanjladdning. Kartor får automatiska redigerbara namn och sparas/visas på
-skrivbordet där de skapas.
+Det inbyggda stridsregistret har utökats från 14 ofullständiga poster (4 fulla
+profiler) till 322 fullständiga varelser ur SRD 5.2.1 / D&D 2024. `creature-statblocks.js`
+2.0.0, strukturerad datamängd 1.1.0 och `creature-registry.js` 1.2.0 är separata.
+Varje profil bär källa och regelversion; CC BY 4.0-attribution och licenslänk
+visas i stridsförberedelsen. Det är SRD:s publicerade urval, inte hela Monster
+Manual. `custom-creature.js` 1.0.0 låter användaren skapa en fullständig profil
+med egen källmärkning; `creature-pack.js` 1.0.0 importerar fullständiga
+versionsmärkta JSON-profiler. Dessa sparas per kampanj och visas i stridsledaren.
+Import kräver vårt dokumenterade JSON-kontrakt; appen hämtar inte bokdata från
+D&D Beyond. Slumpgeneratorn fortsätter respektera XP-budgeten; Tarrasque är
+fullständigt valbar manuellt men ligger över maximal slumpmötesbudget.
 
-Det inbyggda registret hade 14 varelser men endast fyra fullständiga profiler,
-och mötesgeneratorn använde bara dessa fyra. Ny separat `creature-statblocks.js`
-1.0.0 innehåller fullständiga stridsprofiler för samtliga 14 SRD 5.2.1-varelser.
-`creature-registry.js` är 1.1.0, `combat-profile.js` 1.0.0 och
-`encounter-engine.js` 1.2.0. Profilerna bär källa, regelversion och modulversion
-in i stridsledaren. `combat-session.js` är 1.1.0; GUI är 1.15.0. Ingen Volo’s
-Guide-databas hittades lokalt och bokmaterial ingår inte. Äldre statusposter längre
-ned dokumenterar historiska lägen; de ersätter inte kontrakten ovan.
+Verifiering före integration: `npm test` passerar 336/336. Chromium-proven
+`test:encounter-flow`, `test:portal`, `test:gui` och `test:npc-statblocks` passerar;
+`git diff --check` passerar. Encounter-provet täcker scen-/äventyrskoppling,
+kartskapande/sparning/återöppning, profilkällor och stridsåteröppning efter reload.
+Leveranscommit, preview-SHA/länk och efterföljande main/Pages-verifiering
+registreras när de är slutförda.
 
-PR #25 etablerade stridskartor, stridsledning och monsterstöd. PR #26:s
-kompatibilitetsfix för äldre rollpersonsbesvärjelser och dess v8-importregressioner
-bevarades när PR #27 integrerades.
-
-Befintlig kartmodell v2, kartvy 1.4.0, editor 1.5.0, token-/rutnätsstöd,
-vatten- och vägglager samt tidigare stridsfunktionalitet är bevarade. Granskningen
-fann att nya Strid-poster alltid lades i rotens extra-lista och att äldre möten
-sparades utan skrivbordskoppling. Äventyr och scener visade inte sina stridskort.
-Stridssession v1.1.0 bevarar nu skrivbordets parent genom skapande, migration och
-återöppning; strider från äventyr/scener visas där och rotlistan används bara när
-striden saknar kontext. En dold stridsvy skapar inte en oavsiktlig rotstrid vid
-kampanjladdning. Kartor får automatiska redigerbara namn och sparas/visas på
-skrivbordet där de skapas.
-
-Det inbyggda registret hade 14 varelser men endast fyra fullständiga profiler,
-och mötesgeneratorn använde bara dessa fyra. Ny separat creature-statblocks.js
-1.0.0 innehåller fullständiga stridsprofiler för samtliga 14 SRD 5.2.1-varelser.
-creature-registry.js är 1.1.0, combat-profile.js 1.0.0 och
-encounter-engine.js 1.2.0. Profilerna bär källa, regelversion och modulversion
-in i stridsledaren. combat-session.js är 1.1.0; GUI är 1.15.0. Ingen Volo’s
-Guide-databas hittades lokalt och bokmaterial ingår inte. Äldre statusposter längre
-ned dokumenterar historiska lägen; de ersätter inte kontrakten ovan.
-
-PR #27 integrerades i main som merge-commit
-18057c2d1212d26a5219f24656b86e29276a5903. Efter lokal integration mot basen
-de3317c401f3fa20ca751f347da05792d4b65d62 passerar npm test 334/334.
-Chromium-proven test:encounter-flow, test:portal, test:npc-statblocks och
-test:gui passerar; git diff --check passerar.
-
-Pages-workflow #19 efter PR #25 misslyckades. Deploy-run #21 för PR #27:s merge
-slutfördes med success. Den publicerade sidan öppnades direkt och visade
-Äventyrsbordet på den kanoniska Pages-adressen. Inga ytterligare ändringar av
-stridsarbetet återstår.
 ## Artval och rasbundna följder · 11 december 2026
 
 På `codex/elf-lineage-choices`, skapad från aktuell `main` och `origin/main`,
