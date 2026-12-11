@@ -4,36 +4,38 @@ Uppdaterad 11 december 2026.
 
 ## Sammanhållen strid och varelsepaket · 11 december 2026
 
-Arbetet fortsätter på `codex/combat-flow` från verifierad `origin/main`
-`ad082b836ed2931e04735d714ba144a2edb2dabb`. Stridskartmodell v2, kartvy 1.4.0,
-editor 1.5.0, token-/rutnätsstöd, vatten-/vägglager, stridssession v1.1.0 och
-skrivbordskoppling från PR #25/#27 är bevarade. Sammanhållen UX har en väg för
-`Förbered strid`, slumpmöte är ett val inne i förberedelsen, och stridskort har
-`Redigera`/`Starta`. `Spara strid` sparar och återgår till skrivbordet där mötet
-skapades. Kartor skapas från förberedelsen, kan kopplas till striden och sparas
-på samma skrivbord. Äventyr och scener visar sina kopplade strider även efter
-omladdning.
+PR #28 integrerades i `main` som merge-commit
+`79edf2766a4b9417a14d98e2ca457fd908ebba01`. Dess innehållsträd är samma som
+lokalt verifierade trädet. Stridskartmodell v2, kartvy 1.4.0, editor 1.5.0,
+token-/rutnätsstöd, vatten-/vägglager, stridssession v1.1.0 och skrivbordskoppling
+från tidigare stridsarbete är bevarade. Stridsförberedelsen har en ingång;
+slumpmöte är ett val inne i förberedelsen. Kort erbjuder `Redigera` och `Starta`,
+medan `Spara strid` sparar och återgår till ursprungsskrivbordet. Kartor skapas,
+kopplas, sparas och återöppnas därifrån. Äventyr och scener visar sina strider
+efter omladdning.
 
 Det inbyggda stridsregistret har utökats från 14 ofullständiga poster (4 fulla
-profiler) till 322 fullständiga varelser ur SRD 5.2.1 / D&D 2024. `creature-statblocks.js`
-2.0.0, strukturerad datamängd 1.1.0 och `creature-registry.js` 1.2.0 är separata.
-Varje profil bär källa och regelversion; CC BY 4.0-attribution och licenslänk
-visas i stridsförberedelsen. Det är SRD:s publicerade urval, inte hela Monster
-Manual. `custom-creature.js` 1.0.0 låter användaren skapa en fullständig profil
-med egen källmärkning; `creature-pack.js` 1.0.0 importerar fullständiga
-versionsmärkta JSON-profiler. Dessa sparas per kampanj och visas i stridsledaren.
-Import kräver vårt dokumenterade JSON-kontrakt; appen hämtar inte bokdata från
-D&D Beyond. Slumpgeneratorn fortsätter respektera XP-budgeten; Tarrasque är
-fullständigt valbar manuellt men ligger över maximal slumpmötesbudget.
+profiler) till 322 fullständiga varelser ur SRD 5.2.1 / D&D 2024. Separata
+versioner: `creature-statblocks.js` 2.0.0, datamängd 1.1.0 och
+`creature-registry.js` 1.2.0. Källa, datamängdsversion och regelversion följer
+profilerna. CC BY 4.0-attribution och licenslänk visas i stridsförberedelsen.
+Detta är SRD:s publicerade urval, inte hela Monster Manual. `custom-creature.js`
+1.0.0 skapar profiler med användarvald källa/regelversion. `creature-pack.js`
+1.0.0 importerar fullständiga profiler ur det versionsmärkta
+`aventyrsbordet.creature-pack` v1.0.0; profiler sparas per kampanj. Bokdata hämtas
+inte automatiskt från D&D Beyond. Tarrasque är manuellt valbar, men slumpmöten
+fortsätter följa XP-budgeten.
 
-Verifiering före integration: `npm test` passerar 336/336. Chromium-proven
-`test:encounter-flow`, `test:portal`, `test:gui` och `test:npc-statblocks` passerar;
-`git diff --check` passerar. Encounter-provet täcker scen-/äventyrskoppling,
-kartskapande/sparning/återöppning, profilkällor och stridsåteröppning efter reload.
-Fristående HTML-preview är byggd från exakt kodcommit
-`8a128558c9bf4201a6c7190494568f0488962a68` och klicktestad i Chromium: filen
-öppnas, visar 322 profiler, sparar en karta och strid och startar dem igen utan
-sidfel. Integrering mot main och Pages-verifiering återstår.
+Efter merge passerar `npm test` 336/336. Chromium-proven `test:encounter-flow`,
+`test:portal`, `test:gui` och `test:npc-statblocks` samt `git diff --check`
+passerar. Previewn byggdes från exakt lokal kodcommit
+`8a128558c9bf4201a6c7190494568f0488962a68` och klicktestades som fristående HTML;
+GitHub-branchens motsvarande featurecommit
+`eb49f9df2e86ef6c030f68af529f94f6ec6d6f60` har identiskt Git-träd. Pages-deploy
+#22 (`48819927902`) för mergecommiten slutfördes med `success`. Den publicerade
+sidan på https://kasslerpuppen.github.io/aventyrsbordet/ öppnades och verifierades:
+Äventyrsbordet laddade och stridsförberedelsen visade 322 SRD-profiler och
+licensinformationen.
 
 ## Artval och rasbundna följder · 11 december 2026
 
