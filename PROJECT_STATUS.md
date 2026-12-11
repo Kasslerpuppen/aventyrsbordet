@@ -4,7 +4,10 @@ Uppdaterad 11 december 2026.
 
 ## Sammanhållen strid och varelsepaket · 11 december 2026
 
-Arbetet ligger på `codex/npc-monsters-encounters` och tar med stridskartor, stridsledning, mötesgenerering och varelseimport. Grenen uppdaterades mot aktuell `origin/main` `d9de03f` innan integration; nyare art- och portalarbete bevarades. Förberedelse, genererad
+PR #25 integrerades i `main` som merge-commit
+`50dd75ff70db7569231acfc7b8b5bfe48b5b0a6c`. Pages-workflow #19 misslyckades;
+den publicerade sidan kör fortfarande GUI 1.12.1 medan merge-trädet kör GUI
+1.14.0. Förberedelse, genererad
 situation och pågående strid ägs nu av samma sparbara `Strid`-post på kampanjens
 skrivbord. Versionskontraktet `aventyrsbordet.combat-session` v1.0.0 rymmer
 kampens deltagare, scenunderlag, karta, initiativ, HP och tillstånd. Stridsvyn
@@ -31,9 +34,25 @@ monster-multiplikatorn, eller användaren behöver godkänna fortsatt 2024-budge
 Nya tester täcker sessionformat/återöppning, creature-pack-validering och
 genererat möte i samma stridspost. Chromium-flödet verifierar förberedelse,
 importerat statblock, generator, lokal sparning, omladdning, skrivbordskort,
-återöppning och HP-ändring. Ändringarna är verifierade lokalt före integration. Användaren har godkänt
-push, merge och Pages-verifiering. Slutlig merge-commit och publiceringsstatus
-registreras efter att GitHub-integrationen är klar.
+återöppning och HP-ändring.
+
+Versionsöverskridande kontroll av rollpersonsdata från Pages 1.12.1 till GUI
+1.14.0 hittade att gamla delningsformat v8 med besvärjelser avvisades efter att
+`attackType` och `saveAbility` lagts till i postmodellen utan formatversionsbyte.
+Eftersom biblioteket validerar alla poster tillsammans syntes inga sparade
+rollpersoner. Lokal fix i `character-transfer.js` provar dessutom den gamla v8-
+revisionen och normaliserar godkända poster; den skriver inte om rådata vid
+inläsning. Regressionen täcker ett bibliotek med en vanlig besvärjelse och en
+utan, samt import av gammal JSON med bevarande av befintlig sparning.
+
+Efter fixen passerar `npm test` 331/331, `USE_SPARTICUZ=1 npm run test:portal`,
+`USE_SPARTICUZ=1 npm run test:encounter-flow` och Chromium-kontrollen från
+Pages 1.12.1 till 1.14.0. Fixen ligger lokalt på
+`codex/pr25-save-migration-fix`; ingen push, merge eller ny Pages-publicering
+har gjorts. Pages återstår att verifiera efter att den tidigare misslyckade
+deployen har åtgärdats. Kodfixen är committad lokalt som
+`a57a8654be604cc3e91e501739f7f0f19034d123`. En fristående preview byggd från
+den committen laddar i Chromium utan sidfel.
 
 ## Artval och rasbundna följder · 11 december 2026
 
