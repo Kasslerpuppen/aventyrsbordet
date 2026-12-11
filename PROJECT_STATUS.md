@@ -2,6 +2,25 @@
 
 Uppdaterad 11 december 2026.
 
+## Genererade NPC-statblock · 11 december 2026
+
+Arbetet sker på `codex/npc-statblocks-default`, baserad på verifierad GitHub-
+`main` och lokal `origin/main`, båda SHA
+`64885a856d26bbfe856d20083cc54ffbefbea96a`. Genererade NPC:er får nu statblock
+som standard i person-, äventyrs- och platsgeneratorerna. Kampanjbryggan bevarar
+regeldata och berättelseroll i redigerbara personkort; platsers personal sparas
+som länkade Person-kort. Statblock visas i generatorförhandsvisning, personkort
+och personredigering. Regeldata, generatorer/brygga och presentation är separata.
+NPC 0.11.0:s befintliga profiler `guard`, `scout` och `duelist` återanvänds.
+
+Regressioner täcker fristående NPC, båda äventyrsvägarna, plats-/verksamhetspersonal,
+äldre NPC- och rollfabriker samt sparning/redigering/återöppning i Chromium.
+`npm test` passerar 293/293; `USE_SPARTICUZ=1 npm run test:gui`,
+`test:portal` och `test:npc-statblocks` passerar i Chromium utan sidfel.
+Ändringarna är lokalt committade. Den fristående HTML-previewn är byggd och
+klicktestad i Chromium från exakt leveranscommit. Ingen push, merge eller
+Pages-publicering har gjorts.
+
 ## Beräkningsläge för rollpersoner · 11 december 2026
 
 Rollpersonsformuläret har en väljare före porträttdelen för automatisk eller

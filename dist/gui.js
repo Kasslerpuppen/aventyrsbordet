@@ -1,4 +1,4 @@
-// AdventureDeskGUI 1.9.0 — canonical GUI, from working-tree source.
+// AdventureDeskGUI 1.11.0 — canonical GUI, from working-tree source.
 
 const playerPortalMode=new URLSearchParams(location.search).get('view')==='player';
 const inspect=document.querySelector('#inspect'),toast=document.querySelector('#toast');let activeCard='place';const details={npc:['Person','Noro den långväga','NPC · Budbärare','Ett kompakt kort visar bild, roll och ett par spelbara ledtrådar. Tryck för hela personkortet, relationer och egna noteringar.'],place:['Plats','Stengården','Plats · Vadställe','Platskortet visar miljö och vad gruppen kan upptäcka eller göra här. Kampanjkartan och scenen är länkade som separata kort.'],scene:['Scen','Portarna sjunger','Scen','Scenkortet samlar spelledarens stöd: vad som händer, uppläsning, val och möjliga följder.'],map:['Karta','Flodvägen','Karta · Kampanjöversikt','Kartkort kan placeras bredvid personer, platser och scener. Markörer visar bara kampanjens platser och kopplingar.'],photo:['Bild','Stengården','Bild · Stämning','Bilder kan användas som handouts eller privata SL-referenser. Källa, bildtext och synlighet finns i detaljpanelen.'],note:['Anteckning','Fråga om lyktorna','Anteckning · Privat för SL','Egna lappar får finnas löst på skrivbordet eller fästas vid en scen eller person.'],battle:['Stridskarta','Kajen','Strid · 2 mot 2','Stridskartan öppnas i ett eget fokuserat läge med rutnät, terräng, markörer, initiativ och tärningar.']};
@@ -434,7 +434,7 @@ function addItem(type,name,note=''){
   campaignDraft.items.push(item);selectItem(item.id);showPage('campaign');
 }
 const npcGroups = [
-  ['Identitet', [['ancestry','Art / folkslag'],['profession','Yrke eller funktion'],['tags','Egenskaper för rollförslag (kommaseparerade)']]],
+  ['Identitet', [['generatedRole','Berättelseroll'],['ancestry','Art / folkslag'],['profession','Yrke eller funktion'],['tags','Egenskaper för rollförslag (kommaseparerade)']]],
   ['Att läsa upp', [['appearance','Utseende och klädsel']]],
   ['Vid spelbordet', [['voice','Röst'],['manner','Manér'],['line','Öppningsreplik'],['goal','Vill just nu'],['pressure','Reaktion under press']]],
   ['För spelledaren', [['secret','Hemlighet'],['notes','Egna anteckningar']]]
@@ -537,6 +537,20 @@ function cardDetail(host,entry){
       detailText(host,label,value);
     }
     if(entry.id==='demo-noro')detailText(host,'Flodkniv','Skada: 2d4+2');
+    const statBlock=window.AventyrsbordetNPCStatBlockView?.npcStatBlockMarkup(entry.rules,{open:true});
+    if(statBlock)host.insertAdjacentHTML('beforeend',statBlock);
+  }
+  if(entry.type==='Plats'){
+    const place=entry.placeData??{},businesses=place.businesses??place.placeContext?.businesses??[];
+    const staff=[...(place.staff??[]),...businesses.flatMap(business=>business.staff??[])];
+    if(staff.length){
+      const section=document.createElement('section'),heading=document.createElement('h4');heading.textContent='Personal och statblock';section.append(heading);
+      for(const person of staff){
+        const card=campaignDraft.items.find(item=>item.id===person.personCardId);
+        if(card)section.append(button(`${card.generatedRole||person.roleLabel||'Personal'} · ${card.name}`,()=>showDeskDetail(card),'secondary'));
+      }
+      if(section.children.length>1)host.append(section);
+    }
   }
   if(entry.type==='Scen'){
     const scene=sceneData(entry);
@@ -590,6 +604,19 @@ function npcFields(host,person,onChange){
       wrap.append(input);group.append(wrap);
     }
     host.append(group);
+  }
+  const markup=window.AventyrsbordetNPCStatBlockView?.npcStatBlockMarkup(person.rules,{editable:true,open:true});
+  if(markup){
+    const section=document.createElement('section');section.className='npc-stat-editor';section.innerHTML=markup;host.append(section);
+    section.querySelectorAll('[data-npc-stat-path]').forEach(input=>input.addEventListener('input',()=>{
+      const path=input.dataset.npcStatPath.split('.');let target=person.rules;
+      for(const key of path.slice(0,-1))target=target[key];
+      const key=path.at(-1),raw=input.value;
+      if(key==='rangeFeet'){const range=raw.split(/[\/,\s]+/).filter(Boolean).map(Number).filter(Number.isFinite);if(range.length)target[key]=range;else delete target[key];}
+      else if(input.type==='number')target[key]=Number(raw)||0;
+      else target[key]=raw;
+      onChange();
+    }));
   }
 }
 function createPerson(after=()=>{}){
@@ -1073,7 +1100,7 @@ function deskSummary(entry){
     if(entry.id==='demo-place')return document.querySelector('#card-place p').textContent;
     return '';
   }
-  const identity=[entry.ancestry,entry.profession].filter(Boolean).join(' · ');
+  const identity=[entry.generatedRole,entry.ancestry,entry.profession].filter(Boolean).join(' · ');
   const description=[entry.appearance,entry.line,entry.voice,entry.manner,entry.goal,entry.pressure].find(Boolean);
   const tags=entry.tags?.join(', ');
   const text=[identity,description,tags].filter(Boolean).join(' — ');

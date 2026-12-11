@@ -8,7 +8,7 @@ test('canonical entry loads original GUI, campaign bridge and module bootstrap w
  assert.match(html,/src="\.\/gui.js"/);assert.match(html,/src="\.\/campaign-bridge.js"/);assert.match(html,/type="module" src="\.\/app.js"/);
  for(const id of ['dice-grid','dice-stage','dice-formula','canvas','campaign-detail-page','open-generators'])assert.ok(html.includes('id="'+id+'"'));
  assert.doesNotMatch(html,/type="importmap"|data:text\/javascript|id="adventure-generator"/);
- assert.equal((await read('app.js')).trim(),"// Canonical GUI entry point. Do not restore the retired application renderer.\nimport {defaultResourceName} from './resource-names.js';\nimport './generator-ui.js';\nimport './character-workspace.js';\nwindow.AventyrsbordetResourceNames={defaultResourceName};");
+ assert.equal((await read('app.js')).trim(),"// Canonical GUI entry point. Do not restore the retired application renderer.\nimport {defaultResourceName} from './resource-names.js';\nimport {npcStatBlockMarkup} from './npc-statblock-view.js';\nimport './generator-ui.js';\nimport './character-workspace.js';\nwindow.AventyrsbordetResourceNames={defaultResourceName};\nwindow.AventyrsbordetNPCStatBlockView={npcStatBlockMarkup};");
  assert.match(await read('app.js'),/resource-names\.js/);assert.doesNotMatch(html,/new-campaign-view|structure-form-view|campaign-name.*required|structure-name.*required/);
  const naming=await read('resource-names.js');assert.match(naming,/RESOURCE_NAMES_VERSION='resource-names-v1'/);assert.match(naming,/export function defaultResourceName/);
  assert.ok(html.includes('id="characters-app"')); assert.ok(html.includes('data-page-nav="players"'));

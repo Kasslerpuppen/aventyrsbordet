@@ -26,3 +26,12 @@ bilder, anteckningar och andra resurser. Använd redigerbara standardnamn från
 av namn. Tomt namn vid senare sparning normaliseras till ett standardnamn; visa
 ingen obligatorisk namndialog, `required`-namnfält eller namnvalidering. Behåll
 obligatoriska innehållsval och mängder som behövs för resursen.
+
+## Genererade NPC:er och statblock
+
+Genererade NPC:er ska ha statblock som standard, oavsett om de skapas fristående,
+i ett äventyrs rollbesättning eller som personal på en plats. Återanvänd NPC-
+generatorns regelprofiler. Produktflöden får inte stänga av statblock med en
+default-opt-out. Bevara personens berättelseroll och profil när NPC:n blir ett
+personkort; reglerna ska sparas, kunna öppnas från kortet och redigeras där.
+Håll regeldata, generering och presentation i separata moduler.

@@ -1,5 +1,5 @@
 import {buildScenario,validScenario} from './scenario-generator.js';
-import {generateNPC as generateNPC011} from './npc-generator/index.js';
+import {generateNPC as generateNPC011,withDnd5eProfile} from './npc-generator/index.js';
 import {PlaceEngine} from './place-engine.js';
 import {generatePlaceStaff} from './place-staff.js';
 import {supportsExpedition as supportsExpedition11,expeditionEligibility as expeditionEligibility11,expeditionThreatPreview as expeditionThreatPreview11,expeditionEffects as expeditionEffects11,expeditionSceneRoles as expeditionSceneRoles11} from './expedition11-engine.js';
@@ -74,7 +74,8 @@ export function generateNPC(options={}) {
   const style = choose(portrayals);
   const ancestry=options.ancestry||choose(npcAncestries);
   const name=generateName({style:options.nameStyle??styleForAncestry(ancestry),form:options.nameForm??'Blandat',pick:choose,exclude:options.excludeNames??[]}).name;
-  return {id:uid(),name,ancestry,profession:job.name,tags:[...job.tags],appearance:choose(looks),voice:style.voice,manner:style.manner,goal:'Vill '+job.goal+'.',pressure:style.pressure,line:style.line,secret:choose(['Har lovat någon att tiga och vill hitta ett sätt att hålla löftet utan att ljuga.','Vet vem som kom tillbaka ensam förra natten.','Har en skuld till en person som gruppen ännu inte träffat.','Bär på en halv karta och vet inte vem som har den andra halvan.']),notes:'',memories:[],reactions:[],archived:false};
+  const npc={id:uid(),name,ancestry,profession:job.name,tags:[...job.tags],appearance:choose(looks),voice:style.voice,manner:style.manner,goal:'Vill '+job.goal+'.',pressure:style.pressure,line:style.line,secret:choose(['Har lovat någon att tiga och vill hitta ett sätt att hålla löftet utan att ljuga.','Vet vem som kom tillbaka ensam förra natten.','Har en skuld till en person som gruppen ännu inte träffat.','Bär på en halv karta och vet inte vem som har den andra halvan.']),notes:'',memories:[],reactions:[],archived:false};
+  return options.statBlock===false?npc:withDnd5eProfile(npc,options.statBlock,options.seed??npc.id);
 }
 function generateScenarioPerson(options={}) {
   const {professionProfile,...settings}=options;
@@ -212,7 +213,7 @@ export function generateSituationAdventure(options={},history=[]){
   if([5,6,7,8,9,10,11,12].includes(config.contentVersion))return materializeNewSituation(data,config,options);
   const rng=seededRandom(config.seed+'-presentation'),choose=items=>items[Math.floor(rng()*items.length)];
   const npcs=[],cast=castRoles.map(role=>{
-    const actor=data.situation.actors.find(a=>a.key===role.key),npc=generateRoleNPC(role,[...(options.recentNames??[]),...npcs.map(n=>n.name)],{pick:choose,actor,...(actor.ancestry?{ancestry:actor.ancestry}:{})});
+    const actor=data.situation.actors.find(a=>a.key===role.key),npc=generateRoleNPC(role,[...(options.recentNames??[]),...npcs.map(n=>n.name)],{pick:choose,actor,seed:`${config.seed}|npc|${role.key}`,...(actor.ancestry?{ancestry:actor.ancestry}:{})});
     npcs.push(npc);return {...clone(role),label:actor.label,need:actor.goal,npcId:npc.id};
   });
   const generatedSettlement=generateName({kind:'place',placeKind:'Ort',pick:choose,exclude:options.recentSettlements??[]}).name;
@@ -226,7 +227,7 @@ export function generateSituationAdventure(options={},history=[]){
 function materializeNewSituation(data,config,options){
   const rng=seededRandom(config.seed+'-presentation'),choose=items=>items[Math.floor(rng()*items.length)];
   const settlement=typeof options.settlement==='string'&&options.settlement.trim()&&options.settlement.length<=140?options.settlement:generateName({kind:'place',placeKind:'Ort',pick:choose,exclude:options.recentSettlements??[]}).name;
-  const world=(config.contentVersion===12&&config.family==='expedition'||config.contentVersion===11?materializeExpedition11:config.contentVersion===10?materializeExpedition:config.contentVersion===9?materializeReview:config.contentVersion===8?materializeSpread:config.contentVersion===7?materializeRescue:materializeBlueprint)(data,{choose,makeId:uid,settlement,...(config.contentVersion===6?{profiles:profilesForEdition6(config.family)}:{}),recentNames:options.recentNames??[],npcFactory:(actor,exclude)=>generateRoleNPC({key:actor.key,label:actor.label,need:actor.goal,tags:actor.tags},exclude,{pick:choose,actor})});
+  const world=(config.contentVersion===12&&config.family==='expedition'||config.contentVersion===11?materializeExpedition11:config.contentVersion===10?materializeExpedition:config.contentVersion===9?materializeReview:config.contentVersion===8?materializeSpread:config.contentVersion===7?materializeRescue:materializeBlueprint)(data,{choose,makeId:uid,settlement,...(config.contentVersion===6?{profiles:profilesForEdition6(config.family)}:{}),recentNames:options.recentNames??[],npcFactory:(actor,exclude)=>generateRoleNPC({key:actor.key,label:actor.label,need:actor.goal,tags:actor.tags},exclude,{pick:choose,actor,seed:`${config.seed}|npc|${actor.key}`})});
   const scenes=data.scenes.map(scene=>({...scene,id:uid(),placeId:world.places.find(place=>place.fingerprint.endsWith('|'+scene.key)).id}));
   const partyMode=options.partyMode==='custom'?'custom':'campaign',partyLevels=partyMode==='custom'?parsePartyLevels(options.partyLevels??''):[];
   const adventure={id:uid(),campaignId:null,...data,title:data.title+' · '+settlement,settlement,scenes,cast:world.cast,bindings:world.bindings,partyMode,partyLevels,level:partyLevels.length&&new Set(partyLevels).size===1?partyLevels[0]:null,partySize:partyLevels.length,status:'Planerat',notes:'',createdAt:now()};
@@ -769,7 +770,7 @@ export function generatePlace(options={},recent=[]){
     const businesses=business?[{
       type:business.type??null,name:root.name,label:business.label??PlaceEngine.labels[business.type]??root.name,
       operations:business.type?engine.operations(root):null,
-      staff:business.type?engine.staff(root).map(({name,ancestry,profession,roleLabel})=>({name,ancestry,profession,roleLabel})):[]
+      staff:business.type?engine.staff(root):[]
     }]:[];
     const placeContext={type:root.type,setting:root.setting,population:root.population,
       businesses};
