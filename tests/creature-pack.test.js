@@ -9,8 +9,8 @@ test('creature packs preserve a complete statblock and provenance',()=>{
  const pack=normalizeCreaturePack({contract:CREATURE_PACK_CONTRACT,version:CREATURE_PACK_VERSION,name:'Volo import',source:'User licensed source',creatures:[profile]});
  assert.equal(pack.creatures[0].id,'volo-test-ogre');assert.equal(pack.creatures[0].savingThrows.strength,4);assert.equal(pack.creatures[0].attacks[0].damageExpression,'2d8+4');assert.equal(pack.creatures[0].source,'User provided');assert.equal(pack.creatures[0].dataCoverage,'full');
  assert.deepEqual(parseCreaturePack(JSON.stringify(pack)),pack);
- const generated=Array.from({length:80},(_,index)=>generateEncounter({environment:'Skog',partySize:4,level:5,difficulty:'moderate',seed:`custom-${index}`,creatureProfiles:pack.creatures})).find(encounter=>encounter.participants.some(person=>person.profile.id==='volo-test-ogre'));
- assert.ok(generated,'imported full profiles enter the same encounter selection pool');
+ const generated=generateEncounter({environment:'Skog',partySize:4,level:5,difficulty:'moderate',seed:'custom-profile',creatureProfiles:pack.creatures,creatureId:'volo-test-ogre'});
+ assert.ok(generated.participants.length>0&&generated.participants.every(person=>person.profile.id==='volo-test-ogre'),'imported full profiles can be chosen directly in the encounter selection pool');
 });
 
 test('creature packs reject unsupported versions, duplicate IDs and incomplete statblocks',()=>{

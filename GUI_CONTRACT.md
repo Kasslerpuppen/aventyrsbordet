@@ -60,17 +60,24 @@ ska utgå från denna kod, aldrig från en äldre app.js eller separat skiss.
   import kräver att JSON följer kontraktet och hämtar inte bokdata från D&D Beyond.
   Importerat källfält följer varje profil.
 - `encounter-rules.js` använder SRD 5.2.1 / D&D 2024:s XP-gränser per
-  rollperson och svårighetsgrad. `encounter-stories.js` 1.0.0 håller situation,
-  beteende, konfliktsignal och möjliga icke-stridshandlingar separata från
-  deltagarurvalet. `encounter-engine.js` 1.2.0 väljer varelser efter miljö och
-  XP-budget; `encounter-model.js` 1.0.0 versionsmärker mötessparningen.
-  `encounter-generator.js` 1.2.0 monteras i stridens deltagarberedning och
-  använder valda rollpersoners gruppstorlek och genomsnittsnivå. `combat-page.js`
-  visar kopplade NPC:er från vald befintlig scen. Strider kan förberedas från kampanj,
-  äventyr eller scen och förblir på samma skrivbord efter omladdning; äventyr och
-  scener visar sina kopplade strider. Generatorn skriver situation och profiler
-  direkt till stridsposten; inget separat möteskort skapas. Äldre slumpmöten förs
-  över till samma stridsformat.
+  rollperson och svårighetsgrad. `encounter-composition.js` 1.0.0 håller
+  motståndartyp, gruppsammansättning och budgetanpassning skild från reglerna.
+  En slumpad grupp använder en varelseprofil och 1–6 instanser; generatorn blandar
+  inte längre orelaterade profiler. Alla 322 inbyggda profiler, kampanjens egna
+  profiler och importerade profiler går att välja uttryckligen.
+  `encounter-stories.js` 2.0.0 har tre krokar för var och en av 14 SRD-typer,
+  fyra miljöer med fyra scener och komplikationer vardera, tydliga mål, konfliktutlösare,
+  terräng, tidsförändring och alternativ till strid. Taktikråd härleds från
+  profilens attacker eller rörelse när statblocket saknar egen taktik.
+  `encounter-engine.js` 2.0.0 använder gruppens XP-budget;
+  `encounter-generator.js` UI 2.0.0 är en separat snabbmötesvy och visar även
+  käll- och versionsmärkning. `encounter-model.js` 1.0.0 versionsmärker sparningen.
+  Menyn Strid leder till separata val för scriptad stridsförberedelse och oväntat
+  möte, med stridskarta som en tredje valfri handling. Ett oväntat möte skapar en
+  ny sparad strid med deltagare och situationsdata; generatorn finns inte längre
+  inne i den scriptade förberedelsen. Sparade strider kan öppnas, startas och
+  raderas från stridsvyn. Strider kan förberedas från kampanj, äventyr eller scen
+  och återfinns efter omladdning på rätt skrivbord.
 
 GUI-versionen är 1.15.0. Karaktärsbladet erbjuder automatisk SRD-beräkning och ett
 manuellt läge för homebrew/custom-rollpersoner. I manuellt läge bevaras redigerade

@@ -3,6 +3,8 @@ import assert from 'node:assert/strict';
 import {completeCreatures,creatureById,creatures,CREATURE_REGISTRY_VERSION,CREATURE_STATBLOCK_DATA_VERSION} from '../dist/creature-registry.js';
 import {creatureProfile,npcCombatProfile,participantSnapshot} from '../dist/combat-profile.js';
 import {generateEncounter,ENCOUNTER_GENERATOR_VERSION} from '../dist/encounter-engine.js';
+import {ENCOUNTER_STORY_VERSION} from '../dist/encounter-stories.js';
+import {ENCOUNTER_COMPOSITION_VERSION,encounterCreatureTypes} from '../dist/encounter-composition.js';
 import {createEncounterSnapshot} from '../dist/encounter-model.js';
 import {encounterBudget,encounterDifficulty} from '../dist/encounter-rules.js';
 import {ENCOUNTER_GENERATOR_UI_VERSION,mountEncounterGenerator} from '../dist/encounter-generator.js';
@@ -20,23 +22,37 @@ test('registry has complete profiles for representative creature types and the b
  assert.ok(ghost.features.some(feature=>feature.name.startsWith('Possession')));
 });
 
-test('encounter generation is reproducible and spends the official XP budget',()=>{
+test('encounter generation is reproducible, coherent and builds a playable situation',()=>{
  const input={environment:'Ruin',partySize:4,level:5,difficulty:'moderate',seed:'ruin-5'};
  const first=generateEncounter(input),second=generateEncounter(input);
- assert.equal(ENCOUNTER_GENERATOR_VERSION,'1.2.0');assert.deepEqual(first,second);
+ assert.equal(ENCOUNTER_GENERATOR_VERSION,'2.0.0');assert.equal(ENCOUNTER_STORY_VERSION,'2.0.0');assert.equal(ENCOUNTER_COMPOSITION_VERSION,'1.0.0');assert.deepEqual(first,second);
  assert.equal(first.budget,encounterBudget(input));assert.ok(first.xp<=first.budget);
  assert.equal(first.difficulty,encounterDifficulty({xp:first.xp,partySize:input.partySize,level:input.level}));
+ assert.equal(new Set(first.participants.map(person=>person.profile.id)).size,1,'one generated enemy group must not randomly combine unrelated creatures');
+ assert.ok(first.situation.objective);assert.ok(first.situation.terrain);assert.ok(first.situation.tacticalNote);assert.ok(first.situation.twist);assert.match(first.situation.situation,/gravkammare|trappa|arkiv|sigill/i);
  assert.ok(first.situation.conflictTrigger);assert.ok(first.situation.approaches.some(text=>text.startsWith('Samtal:')));
- assert.ok(first.situation.approaches.some(text=>text.startsWith('Undvikande:')));
+ assert.ok(first.situation.approaches.some(text=>text.startsWith('Undvikande:')));assert.ok(encounterCreatureTypes.length>=14);
 });
 
-test('encounter generator can draw every licensed SRD profile within its XP budget',()=>{
- const seen=new Set();for(let index=0;index<1800&&seen.size<creatures.length;index++){const encounter=generateEncounter({environment:['Skog','Stad','Ruin','Kust'][index%4],partySize:4,level:20,difficulty:'high',seed:`registry-${index}`});for(const participant of encounter.participants)seen.add(participant.profile.id)}
- const budgetEligible=creatures.filter(creature=>creature.id!=='tarrasque');assert.deepEqual([...seen].sort(),budgetEligible.map(creature=>creature.id).sort());assert.equal(creatureById('tarrasque').xp,155000);
+test('every official profile can be deliberately selected and keeps its provenance',()=>{
+ for(const creature of creatures){const encounter=generateEncounter({environment:'Skog',partySize:12,level:20,difficulty:'high',creatureId:creature.id,seed:`select-${creature.id}`});assert.ok(encounter.participants.length>0,creature.id);assert.ok(encounter.participants.every(person=>person.profile.id===creature.id),creature.id);assert.equal(encounter.participants[0].profile.sourceVersion,'SRD 5.2.1',creature.id);assert.ok(encounter.participants.length<=6,creature.id)}
+ assert.equal(creatureById('tarrasque').xp,155000);
+});
+
+test('unknown-XP custom creatures never crowd budgeted random encounters and remain explicitly usable',()=>{
+ const custom={id:'zero-xp-creature',name:'Egen varelse',ac:12,hp:10,xp:0,source:'Eget material',attacks:[{name:'Klo',kind:'melee',hitBonus:2,damageExpression:'1d4',damageType:'slashing'}]};
+ const random=generateEncounter({partySize:4,level:3,difficulty:'moderate',seed:'budget-no-zero-xp',creatureProfiles:[custom]});assert.ok(random.xp>0);assert.notEqual(random.participants[0].profile.id,custom.id);
+ const chosen=generateEncounter({partySize:4,level:3,difficulty:'moderate',seed:'explicit-zero-xp',creatureProfiles:[custom],creatureId:custom.id});assert.equal(chosen.participants[0].profile.id,custom.id);assert.match(chosen.notes,/ingen XP-uppgift/);
+});
+
+test('encounter situation library varies across creature hooks and the four scene environments',()=>{
+ const scenes=new Set();for(let index=0;index<64;index++){const encounter=generateEncounter({environment:['Skog','Stad','Ruin','Kust'][index%4],partySize:4,level:5,difficulty:'moderate',creatureId:'wolf',seed:`story-variation-${index}`});scenes.add(encounter.situation.situation)}
+ assert.ok(scenes.size>=20,`expected broad situation variation, got ${scenes.size}`);
+ const undead=generateEncounter({environment:'Ruin',partySize:4,level:5,difficulty:'moderate',creatureType:'undead',seed:'type-filter'});assert.ok(undead.participants.every(person=>person.profile.creatureType==='undead'));
 });
 
 test('encounter setup UI is a mountable module with a separate version',()=>{
- assert.equal(ENCOUNTER_GENERATOR_UI_VERSION,'1.2.0');assert.equal(typeof mountEncounterGenerator,'function');
+ assert.equal(ENCOUNTER_GENERATOR_UI_VERSION,'2.0.0');assert.equal(typeof mountEncounterGenerator,'function');
 });
 
 test('saved encounter survives storage round trip with statblock and instance values',()=>{
@@ -62,8 +78,8 @@ test('encounter transfer appends full profiles without changing existing combat 
 });
 
 test('stridssituationen följer med genom stridsmodellens sparning och normalisering',()=>{
- const combat=normalizeCombat({...createCombat(),encounterSituation:{environment:'Skog',situation:'Vakter blockerar bron.',behavior:'De håller formation.',conflictTrigger:'Någon går till attack.',approaches:['Samtal: visa ett sigill.','Undvikande: ta stigen.']}});
- assert.equal(combat.encounterSituation.environment,'Skog');assert.equal(combat.encounterSituation.situation,'Vakter blockerar bron.');assert.equal(combat.encounterSituation.conflictTrigger,'Någon går till attack.');assert.equal(combat.encounterSituation.approaches.length,2);
+ const combat=normalizeCombat({...createCombat(),encounterSituation:{environment:'Skog',version:'2.0.0',creatureType:'beast',situation:'Vakter blockerar bron.',objective:'Rädda resenären.',terrain:'Hala plankor.',behavior:'De håller formation.',tacticalNote:'Använd flyghastigheten.',conflictTrigger:'Någon går till attack.',approaches:['Samtal: visa ett sigill.','Undvikande: ta stigen.'],twist:'Bron brister.'}});
+ assert.equal(combat.encounterSituation.environment,'Skog');assert.equal(combat.encounterSituation.situation,'Vakter blockerar bron.');assert.equal(combat.encounterSituation.objective,'Rädda resenären.');assert.equal(combat.encounterSituation.terrain,'Hala plankor.');assert.equal(combat.encounterSituation.tacticalNote,'Använd flyghastigheten.');assert.equal(combat.encounterSituation.twist,'Bron brister.');assert.equal(combat.encounterSituation.conflictTrigger,'Någon går till attack.');assert.equal(combat.encounterSituation.approaches.length,2);
  assert.equal(normalizeCombat({...combat,encounterSituation:{situation:'x'.repeat(5000)}}).encounterSituation.situation.length,2000);
 });
 
