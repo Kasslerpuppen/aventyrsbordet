@@ -30,9 +30,11 @@ versions- och beteendekontrakten ovan.
 Verifierat: `npm test` passerar 333/333. Chromium-flödena `test:encounter-flow`,
 `test:portal`, `test:npc-statblocks` och `test:gui` passerar. Det första GUI-försöket
 stannade i ett befintligt canvas-dragtest; omkörningen passerade alla steg.
-`git diff --check` passerar. Fristående preview och GitHub-integration inväntar
-leveranscommit. Användaren har uttryckligen godkänt push, merge till aktuell main
-och Pages-verifiering efter granskad version.
+`git diff --check` passerar. Fristående HTML-preview är byggd från leverans-
+committens träd och har öppnats direkt i Chromium; kampanjstart fungerar utan
+sidfel. PR-merge, tester efter integration och Pages-verifiering återstår.
+Användaren har uttryckligen godkänt push, merge till aktuell main och Pages-
+verifiering efter granskad version.
 
 ## Artval och rasbundna följder · 11 december 2026
 
