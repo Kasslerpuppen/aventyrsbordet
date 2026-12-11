@@ -1030,3 +1030,33 @@ GUI, portal och NPC-statblock passerar utan sidfel. Preview byggs efter lokal
 commit från exakt leverans-SHA. GitHub `main` och lokal `origin/main` är
 verifierade på `80e12206102192f98e069ff8db1d90ab4947806a`; ingen push,
 main-merge eller Pages-publicering.
+
+## Stridsingångar och mötesgenerator · 11 december 2026
+
+På arbetsgrenen `codex/encounter-generator-redesign` utgår arbetet från
+`707ef4b5d68bdaa0241b19708346696aea0e2638`, som då var `origin/main`.
+Stridsvyn får en startsida med separata val för **Skapa strid**, **Skapa
+oväntat möte** och valfri stridskarta. En strid kan skapas och raderas direkt i
+stridsvyn; sparade strider listas och öppnas där. Snabbmötet skapar en egen
+stridspost med motståndare, fullständiga profiler, mötessituation och karta
+separerade och sparade. Den scriptade förberedelsen innehåller inte längre
+snabbgeneratorn.
+
+Granskningen visade att tidigare miljöfilter inte filtrerade någon av de 322
+SRD-varelserna eftersom profilerna saknade `terrains`, och att urvalet kunde
+blanda många orelaterade arter i samma möte. `encounter-composition.js` 1.0.0
+skapar nu budgetanpassade grupper med en profil åt gången, högst sex instanser,
+med stöd för typfilter, direktval av varje inbyggd profil och kampanjens egna
+profiler. XP-okända varelser kan väljas direkt men tar inte över slumpurvalet.
+`encounter-stories.js` 2.0.0 kombinerar 42 typkrokar med 16 miljöscener,
+konfliktutlösare, mål, spelplan, tidskomplikationer och alternativa handlingar.
+Taktikråd kommer från profilens attacker/förflyttning om profilen saknar taktik.
+Encounter-save-formatet är fortsatt v1 bakåtkompatibelt; stridsnormaliseringen
+bevarar nu de nya valfria situationsfälten.
+
+Verifiering: `npm test` passerar 338/338. Riktade modell-, kompositions-,
+käll- och GUI-kontrakttester passerar 16/16. Chromium-provet för separata
+scriptade/snabba flöden passerar inklusive skapa, radera, skrivbordskoppling,
+stridskarta, reload och återöppning. `test:gui`, `test:portal` och
+`test:npc-statblocks` passerar utan sidfel. Preview byggs efter lokal commit från
+exakt leverans-SHA. Ingen push, merge till main eller Pages-publicering.
