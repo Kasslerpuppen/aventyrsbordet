@@ -1,5 +1,5 @@
 {
-  "guiVersion": "1.14.0",
+  "guiVersion": "1.15.0",
   "bridgeVersion": "1.5.0",
   "generatorAdapterVersion": "1.1.0",
   "npcVersion": "0.11.0",
@@ -17,7 +17,7 @@
     "app.js": "ebbe151533e0564861f578648daae13ecc87d7383518c53bdc7ba1f5e712c533",
     "campaign-bridge.js": "bae047625a06983b114a89134ba4c3e20fdfab8646b3448de6c66c36c52302bf",
     "generator-engine.js": "3e67c22f568859128efbd56fa951c244e92ce78adaba216361e9b719f12a2dc0",
-    "gui.js": "2a5a1a23d8c911edcd02066be1e859eea6b288b2510df49fb33c660623a41e1f",
+    "gui.js": "2328348f6ae32769ab9e11eda49e4a6d9151d7b60743504eb2708b0f913e7867",
     "model.js": "0787e5352f139f0d34ff16d6917dfc2feab21140d5976f8e9350ddb2fd550cb5",
     "npc-statblock-view.js": "9983c151b2dd27883b135f4ebe8c62b09cd7fb857bf71e2ae93e8d1607d83ac1",
     "npc-generator/dnd5e.js": "9014c790c3a5fb8f9cb799f22bf11a029393513d8404b457d5baa7b2c2f97b8e",

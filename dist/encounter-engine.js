@@ -4,7 +4,7 @@ import {createEncounterSnapshot} from './encounter-model.js';
 import {ENCOUNTER_RULES_VERSION,encounterBudget,encounterDifficultyLabels} from './encounter-rules.js';
 import {encounterStory,encounterStoryVersion} from './encounter-stories.js';
 
-export const ENCOUNTER_GENERATOR_VERSION='1.1.0';
+export const ENCOUNTER_GENERATOR_VERSION='1.2.0';
 const esc=value=>String(value??'').replace(/[&<>"']/g,char=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[char]));
 const hash=seed=>{let h=2166136261;for(const char of String(seed)){h^=char.charCodeAt(0);h=Math.imul(h,16777619)}return h>>>0};
 function seeded(seed){let state=hash(seed);return()=>{state+=0x6D2B79F5;let t=state;t=Math.imul(t^t>>>15,t|1);t^=t+Math.imul(t^t>>>7,t|61);return((t^t>>>14)>>>0)/4294967296}}

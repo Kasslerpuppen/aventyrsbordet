@@ -27,12 +27,12 @@ export function waterCornerFills(terrain,x,y){
  if(north&&west)corners.push('nw');if(north&&east)corners.push('ne');if(south&&east)corners.push('se');if(south&&west)corners.push('sw');return corners;
 }
 export function createCombatMapTemplate({id=globalThis.crypto?.randomUUID?.()??`map-${Date.now().toString(36)}`,name='Ny stridskarta',width=24,height=16,gridFeet=5,terrain={},walls={},backgroundImage=''}={}){
- if(typeof name!=='string'||!name.trim())throw Error('Stridskartan behöver ett namn.');if(!validSize(width,8,60)||!validSize(height,8,60))throw Error('Kartans storlek måste vara mellan 8 och 60 rutor.');if(![5,10].includes(gridFeet))throw Error('Rutstorleken måste vara 5 eller 10 fot.');
- return {version:COMBAT_MAP_TEMPLATE_VERSION,id:String(id),name:name.trim(),width,height,gridFeet,terrain:normalizeMapTerrain(terrain,width,height),walls:{...wallsFromTerrain(terrain,width,height),...normalizeMapWalls(walls,width,height)},backgroundImage:validBackgroundImage(backgroundImage)};
+ name=typeof name==='string'&&name.trim()?name.trim():'Ny stridskarta';if(!validSize(width,8,60)||!validSize(height,8,60))throw Error('Kartans storlek måste vara mellan 8 och 60 rutor.');if(![5,10].includes(gridFeet))throw Error('Rutstorleken måste vara 5 eller 10 fot.');
+ return {version:COMBAT_MAP_TEMPLATE_VERSION,id:String(id),name,width,height,gridFeet,terrain:normalizeMapTerrain(terrain,width,height),walls:{...wallsFromTerrain(terrain,width,height),...normalizeMapWalls(walls,width,height)},backgroundImage:validBackgroundImage(backgroundImage)};
 }
 export function normalizeCombatMapTemplate(value){
- if(!value||![1,2,COMBAT_MAP_TEMPLATE_VERSION].includes(value.version)||typeof value.id!=='string'||!value.id||typeof value.name!=='string'||!value.name.trim()||!validSize(value.width,8,60)||!validSize(value.height,8,60)||![5,10].includes(value.gridFeet))throw Error('Stridskartans mall stöds inte.');
- return {...value,version:COMBAT_MAP_TEMPLATE_VERSION,name:value.name.trim(),terrain:normalizeMapTerrain(value.terrain,value.width,value.height),walls:{...wallsFromTerrain(value.terrain,value.width,value.height),...normalizeMapWalls(value.walls,value.width,value.height)},backgroundImage:validBackgroundImage(value.backgroundImage)};
+ if(!value||![1,2,COMBAT_MAP_TEMPLATE_VERSION].includes(value.version)||typeof value.id!=='string'||!value.id||typeof value.name!=='string'||!validSize(value.width,8,60)||!validSize(value.height,8,60)||![5,10].includes(value.gridFeet))throw Error('Stridskartans mall stöds inte.');
+ return {...value,version:COMBAT_MAP_TEMPLATE_VERSION,name:value.name.trim()||'Ny stridskarta',terrain:normalizeMapTerrain(value.terrain,value.width,value.height),walls:{...wallsFromTerrain(value.terrain,value.width,value.height),...normalizeMapWalls(value.walls,value.width,value.height)},backgroundImage:validBackgroundImage(value.backgroundImage)};
 }
 function spawnPoint(participant,index,width,height){
  const sideIndex=index;

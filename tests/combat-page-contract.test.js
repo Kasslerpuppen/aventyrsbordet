@@ -14,9 +14,9 @@ test('combat page replaces the static modal and loads separate rule, model, and 
   assert.match(app,/combat-map-builder\.js/);
   assert.match(gui,/battle:document\.querySelector\('#combat-page'\)/);
   assert.match(gui,/avbordCombatHost=/);
-  assert.match(gui,/ab:edit-combat-map/);assert.match(gui,/if\(type==='Stridskarta'\)/);
+  assert.match(gui,/ab:edit-combat-map/);assert.match(gui,/if\(type==='Stridskarta'\)/);assert.match(gui,/getCurrentDeskId/);assert.match(gui,/Förbered strid/);
   const builder=await readFile(new URL('../dist/combat-map-builder.js',import.meta.url),'utf8');
-  assert.match(builder,/COMBAT_MAP_BUILDER_VERSION/);assert.match(builder,/data-terrain-cell/);assert.match(builder,/data-library-filter/);assert.match(builder,/data-map-background-file/);
+  assert.match(builder,/COMBAT_MAP_BUILDER_VERSION/);assert.doesNotMatch(builder,/data-map-name[^>]*required/);assert.match(builder,/data-terrain-cell/);assert.match(builder,/data-library-filter/);assert.match(builder,/data-map-background-file/);
   const page=await readFile(new URL('../dist/combat-page.js',import.meta.url),'utf8');
   assert.match(page,/combat-map-model\.js/);assert.match(page,/combat-map-view\.js/);
   assert.match(page,/combat-session\.js/);assert.match(page,/ab:open-combat-session/);assert.match(page,/activeCombatSessionId/);
