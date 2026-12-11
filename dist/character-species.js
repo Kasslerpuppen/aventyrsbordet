@@ -43,7 +43,7 @@ export function speciesEffectsFor(character){
   if(choice.skill)traits.push(`Keen Senses: träning i ${SRD_SKILLS.find(item=>item.id===choice.skill)?.label??choice.skill}`);
   const lineage=choice.lineage;
   if(lineage==='drow'){traits.push('Darkvision 36 m');add('Dancing Lights',0,'alltid känd');if(level>=3)add('Faerie Fire',1,'alltid förberedd · 1 gratis kast per lång vila');if(level>=5)add('Darkness',2,'alltid förberedd · 1 gratis kast per lång vila');}
-  if(lineage==='high-elf'){const cantrip=wizardCantrips.find(([id])=>id===choice.cantrip)?.[1]??'Prestidigitation';add(cantrip,0,'alltid känd; kan bytas till en Wizard-cantrip efter lång vila');if(level>=3)add('Detect Magic',1,'alltid förberedd · 1 gratis kast per lång vila');if(level>=5)add('Misty Step',2,'alltid förberedd · 1 gratis kast per lång vila');}
+  if(lineage==='high-elf'){const cantrip=wizardCantrips.find(([id])=>id===choice.cantrip)?.[1];if(cantrip)add(cantrip,0,'alltid känd; kan bytas till en Wizard-cantrip efter lång vila');if(level>=3)add('Detect Magic',1,'alltid förberedd · 1 gratis kast per lång vila');if(level>=5)add('Misty Step',2,'alltid förberedd · 1 gratis kast per lång vila');}
   if(lineage==='wood-elf'){traits.push('Hastighet 35 ft');add('Druidcraft',0,'alltid känd');if(level>=3)add('Longstrider',1,'alltid förberedd · 1 gratis kast per lång vila');if(level>=5)add('Pass without Trace',2,'alltid förberedd · 1 gratis kast per lång vila');}
  }
  if(species==='gnome'){
@@ -75,7 +75,7 @@ export function speciesEffectsFor(character){
   if(choice.feat)traits.push(`Versatile · extra Origin feat: ${choice.feat}`);
  }
  if(species==='dragonborn'&&!choice.dragon)traits.push('Draconic Ancestry: välj draktyp för skadetyp, andningsvapen och resistens');
- if(species==='aasimar')traits.push('Darkvision 18 m','Celestial Resistance: resistens mot nekrotisk och radiant skada',`Healing Hands: återställ ${pb}d4 HP vid beröring, en gång per lång vila`,'Light Bearer: Light cantrip',level>=3?(choice.revelation?`Celestial Revelation, nästa aktivering: ${choice.revelation}`:'Celestial Revelation: välj Radiant Soul, Inner Radiance eller Necrotic Shroud vid aktivering'):'Celestial Revelation låses upp på nivå 3');
- const spellAbility=choice.spellAbility||'',spellMod=spellAbility?Math.floor(((Number(character?.[spellAbility])||10)-10)/2):0;
+ if(species==='aasimar'){traits.push('Darkvision 18 m','Celestial Resistance: resistens mot nekrotisk och radiant skada',`Healing Hands: återställ ${pb}d4 HP vid beröring, en gång per lång vila`,'Light Bearer: Light cantrip',level>=3?(choice.revelation?`Celestial Revelation, nästa aktivering: ${choice.revelation}`:'Celestial Revelation: välj Radiant Soul, Inner Radiance eller Necrotic Shroud vid aktivering'):'Celestial Revelation låses upp på nivå 3');add('Light',0,'alltid känd · använder Charisma');}
+ const spellAbility=species==='aasimar'?'charisma':choice.spellAbility||'',spellMod=spellAbility?Math.floor(((Number(character?.[spellAbility])||10)-10)/2):0;
  return {species,choice,traits,spells,spellAbility,size:species==='tiefling'?choice.size:'',speed:species==='elf'&&choice.lineage==='wood-elf'?35:species==='dragonborn'?30:species==='goliath'?35:undefined,skill:species==='elf'||species==='human'?choice.skill:'',hpPerLevel:species==='dwarf'?1:0,spellAttack:spellAbility?spellMod+pb:0,spellSaveDc:spellAbility?8+spellMod+pb:0};
 }

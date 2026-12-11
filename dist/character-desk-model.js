@@ -1,5 +1,6 @@
 // Versioned projection from the character record to player desk cards.
-export const CHARACTER_DESK_CARDS_VERSION='character-desk-cards-v4';
+import {speciesEffectsFor} from './character-species.js';
+export const CHARACTER_DESK_CARDS_VERSION='character-desk-cards-v5';
 
 export function characterDeskCards(character){
   if(!character)return [];
@@ -30,6 +31,14 @@ export function characterDeskCards(character){
       kind==='spells'?`Nivå ${record.level}${record.prepared?' · förberedd':''}${record.range?` · ${record.range}`:''}${record.damage?` · Skada ${record.damage}`:''}${record.notes?` · ${record.notes}`:''}`:
       [record.detail,record.maximum?`${record.uses}/${record.maximum} användningar`:null].filter(Boolean).join(' · ')
   });
+  const knownSpellNames=new Set((character.spellEntries??[]).map(item=>String(item.name??'').trim().toLocaleLowerCase()));
+  const species=speciesEffectsFor(character);
+  for(const spell of species.spells){
+    if(knownSpellNames.has(spell.name.toLocaleLowerCase()))continue;
+    const id=`species-spell-${character.id}-${spell.name.toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'')}`;
+    const record={id,name:spell.name,level:spell.level,notes:spell.detail,speciesSpell:true,spellAbility:species.spellAbility,spellAttack:species.spellAttack,spellSaveDc:species.spellSaveDc};
+    cards.push({id,type:'Spell',playerCard:true,speciesSpell:true,name:spell.name,record,summary:`Artens besvärjelse · nivå ${spell.level} · ${spell.detail}`});
+  }
   for(const record of character.resources??[])cards.push({
     id:`resources-${character.id}-${record.id}`,type:'Resource',playerCard:true,name:record.name,record,
     summary:`${record.current}/${record.maximum} · ${record.recovery==='short'?'kort vila':record.recovery==='long'?'lång vila':'manuell återställning'}`

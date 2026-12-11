@@ -75,7 +75,8 @@ window.abCharacterDeskDetails=deskDetails;
 window.abCharacterDeskCardActions=entry=>{
  const item=entry.record??{};
  if(entry.type==='Inventory')return `<div class="inventory-card-groups">${inventoryGroups(entry.entries)}</div>`;
- if(entry.type==='Spell')return spellButton(window.abCharacterDeskCharacter??{},item);
+  if(entry.type==='Spell'&&item.speciesSpell)return `<div class="tracked-resource spell-row"><div><strong>${esc(item.name)}</strong><small>Artens besvärjelse · nivå ${Number(item.level)||0}${item.notes?` · ${esc(item.notes)}`:''}${item.spellAbility?` · ${esc(item.spellAbility)} · attack ${item.spellAttack>=0?'+':''}${Number(item.spellAttack)||0} · Save DC ${Number(item.spellSaveDc)||0}`:''}</small></div></div>`;
+  if(entry.type==='Spell')return spellButton(window.abCharacterDeskCharacter??{},item);
  if(entry.type==='Feature')return item.maximum?`<div class="tracked-resource"><span>${item.uses}/${item.maximum} användningar</span><button type="button" data-use-feature="${esc(item.id)}" ${item.uses<=0?'disabled':''} aria-label="Använd ${esc(item.name)}">Använd</button></div>`:'';
  if(entry.type==='Resource')return `<div class="tracked-resource"><span>${item.current}/${item.maximum} · ${esc(item.recovery==='short'?'kort vila':item.recovery==='long'?'lång vila':'manuell återställning')}</span><button type="button" data-use-resource="${esc(item.id)}" ${item.current<=0?'disabled':''} aria-label="Använd ${esc(item.name)}">Använd</button></div>`;
  if(entry.type==='Purse')return purseRows(window.abCharacterDeskCharacter?.id??'player',entry.coins);
