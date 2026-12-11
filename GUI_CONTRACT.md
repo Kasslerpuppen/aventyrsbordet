@@ -1,4 +1,4 @@
-# Gemensamt GUI · 1.21.0
+# Gemensamt GUI · 1.25.0
 
 `dist/index.html` är den enda produktentrén. Alla nya vyer och förhandsversioner
 ska utgå från denna kod, aldrig från en äldre app.js eller separat skiss.
@@ -51,13 +51,20 @@ kategoriväljaren behåller övriga grupper som separata val. Den äldre fritext
   deltagartillstånd, regler och hantering separata. Rollpersoners skadebesvärjelser
   använder träffslag eller målets räddningsslag enligt formulärvalet; striden
   jämför träff med AC och visar utfallet.
-- `combat-session.js` v1.1.0 äger hela förberedda och pågående striden i den
-  versionsmärkta kampanjposten `aventyrsbordet.combat-session`. Deltagare,
-  mötessituation, initiativ, karta, HP och tillstånd ligger kvar i samma post.
-  Striden sparas på skrivbordet där den förbereds; sessionens valfria `parent`
-  bevaras genom migration och återöppning. Rotens extra-lista används endast för
-  strider utan skrivbordskontext. `Slumpmöte`-poster migreras vid öppning. En dold
-  stridsvy skapar inte en oavsiktlig rotstrid vid kampanjladdning.
+- `combat-plan.js` v1.0.0 sparar scriptade förberedelser som separata
+  `aventyrsbordet.combat-plan`-poster av typen `Stridsupplägg`, med karta,
+  deltagarprofiler och mötessituation. De hör till skrivbordet där de skapas.
+  Att starta ett upplägg skapar en ny spelomgång med ett fristående snapshotsläge;
+  initiativ rullas om, och HP, tillstånd och turordning ändras inte i upplägget.
+- `combat-session.js` v1.2.0 äger pågående och avslutade stridstillfällen i
+  `aventyrsbordet.combat-session`; varje session kan länka till sitt `planId`.
+  Äldre sessioner i v1.0.0 och v1.1.0 läses vidare. Snabbmöten skapar ett eget
+  stridstillfälle och går direkt till stridsläget efter granskning. Upplägg och
+  stridstillfällen visas på sitt skrivbord och kan raderas därifrån; radering av
+  ett upplägg lämnar redan startade stridstillfällen kvar. Stridssidan har två
+  huvudval och en sekundär kartgenväg, utan global lista över sparade strider.
+  `Slumpmöte`-poster migreras vid öppning. En dold stridsvy skapar inte en
+  oavsiktlig rotstrid vid kampanjladdning.
 - `combat-profile.js` 1.0.0 normaliserar NPC:er och varelseregister till det
   gemensamma, versionsmärkta stridskontraktet `aventyrsbordet.combat-profile`:
   grundprofil, AC, HP, hastighet, egenskaper, räddningsslag, färdigheter,
@@ -83,21 +90,24 @@ kategoriväljaren behåller övriga grupper som separata val. Den äldre fritext
   En slumpad grupp använder en varelseprofil och 1–6 instanser; generatorn blandar
   inte längre orelaterade profiler. Alla 322 inbyggda profiler, kampanjens egna
   profiler och importerade profiler går att välja uttryckligen.
-  `encounter-stories.js` 2.0.0 har tre krokar för var och en av 14 SRD-typer,
-  fyra miljöer med fyra scener och komplikationer vardera, tydliga mål, konfliktutlösare,
-  terräng, tidsförändring och alternativ till strid. Taktikråd härleds från
-  profilens attacker eller rörelse när statblocket saknar egen taktik.
-  `encounter-engine.js` 2.0.0 använder gruppens XP-budget;
-  `encounter-generator.js` UI 2.0.0 är en separat snabbmötesvy och visar även
+  `encounter-stories.js` 2.2.0 väljer ett av sexton sammanhängande scenkort för
+  var och en av fyra miljöer. Situation, mål, terräng, konfliktutlösare och följd
+  kommer från samma kort; motståndarens beteende hålls separat. Taktikråd härleds
+  från profilens attacker eller rörelse när statblocket saknar egen taktik.
+  Stadsspecifika händelser kan inte hamna i skogsscener. `encounter-engine.js`
+  2.0.0 använder gruppens XP-budget.
+  `encounter-generator.js` UI 2.1.0 är en separat snabbmötesvy och visar även
   käll- och versionsmärkning. `encounter-model.js` 1.0.0 versionsmärker sparningen.
-  Menyn Strid leder till separata val för scriptad stridsförberedelse och oväntat
-  möte, med stridskarta som en tredje valfri handling. Ett oväntat möte skapar en
-  ny sparad strid med deltagare och situationsdata; generatorn finns inte längre
-  inne i den scriptade förberedelsen. Sparade strider kan öppnas, startas och
-  raderas från stridsvyn. Strider kan förberedas från kampanj, äventyr eller scen
-  och återfinns efter omladdning på rätt skrivbord.
+  Stridsingången visar scriptad förberedelse och oväntat möte som de två primära
+  flödena. Mötesresultat granskas innan det startas. Kartor skapas under **Skapa** eller väljs/skapas i
+  stridsförberedelsen; stridssidan har ingen separat kartgenväg. Snabbmötet har
+  ett rollpersonsval med alla sparade rollpersoner
+  förvalda; urvalet styr både svårighetsbudgeten och vilka som följer med in i
+  den startade striden. Scriptade upplägg och stridstillfällen visas på sitt skrivbord och
+  kan öppnas och raderas där. Strider kan förberedas från kampanj, äventyr eller
+  scen och återfinns efter omladdning på rätt skrivbord.
 
-GUI-versionen är 1.21.0. Karaktärsbladet erbjuder automatisk SRD-beräkning och ett
+GUI-versionen är 1.25.0. Karaktärsbladet erbjuder automatisk SRD-beräkning och ett
 manuellt läge för homebrew/custom-rollpersoner. I manuellt läge bevaras redigerade
 grundvärden, stridsvärden, nivå, träningsbonus, färdighetsbonusar och räddningsslag
 utan att XP eller val skriver över dem. Delningsformatet är v10 och kan läsa in v6–v9

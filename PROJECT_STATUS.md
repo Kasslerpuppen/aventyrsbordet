@@ -1,5 +1,41 @@
 # Projektstatus · Äventyrsbordet
 
+## Stridsflöden och scenbundna upplägg · 11 december 2026
+
+Arbetet sker på `codex/combat-creation-hub`, baserad på verifierad GitHub-main
+`9a930e930e62626758bfaa2674ac96651993703a`. Stridssidan är en skapa-sida med två
+primära val: **Förbered strid** och **Skapa oväntat möte**. Kartor skapas under
+**Skapa** eller väljs/skapas i stridsförberedelsen; stridssidan har ingen separat
+kartgenväg. Den globala listan över kampanjens alla strider är borttagen.
+
+`combat-plan.js` 1.0.0 sparar ett upplägg separat. Start från upplägget skapar en
+ny `combat-session.js` 1.2.0-spelomgång med länk till upplägget och nytt initiativ;
+HP, tillstånd och turordning under spel ändrar inte förberedelsen. Snabbmöte
+visas först för granskning och startar sedan direkt som en egen stridssession.
+`encounter-generator.js` UI 2.1.0 låter välja deltagande rollpersoner; alla är
+förvalda. Valet styr både svårighetsbudgeten och rollpersonerna som tas med in i
+den startade sessionen. Om valet ändras efter generering behöver mötet skapas om.
+Granskningen av slumpmöten visade att tre oberoende delar slogs ihop till en
+situationstext: en typkrok, ett motståndarmotiv och en miljöscen. En av
+humanoidkrokarna nämnde en folkmassa oavsett vald miljö. `encounter-stories.js`
+2.2.0 använder nu ett sammanhållet scenkort per generering, med situation, mål,
+terräng, konfliktutlösare och följd från samma kort. Motståndarens beteende hålls
+separat. Varje miljö har nu sexton scener med fler slags mål och hinder;
+skogsstugan behåller lägre slumpvikt. En matris med 1 120 genereringar
+(14 motståndartyper × 4 miljöer × 20 frön) gav 16 unika scen-/målsignaturer per
+miljö, noll miljöfel och 11 stugutfall av 280 skogsmöten (3,93 %).
+Upplägg och sessioner visas på det skrivbord där de skapades och kan öppnas eller
+raderas därifrån. Att radera ett upplägg lämnar redan startade sessioner kvar.
+Äldre combat-session v1.0.0 och v1.1.0 läses vidare.
+
+GUI-kontraktet är 1.25.0. Riktade Node-tester passerar (mötesmotor 11/11 och
+stridssidekontrakt 1/1), liksom syntaxkontroller och `git diff --check`.
+Fristående preview byggs från lokal commit och är inte browserklicktestad.
+Chromium-provet kunde inte starta eftersom Playwrights Chromium-binär saknas;
+webbläsarklicktest är därför inte verifierat. En fristående HTML-preview byggs
+efter lokal commit från exakt käll-SHA. Ingen push, merge eller Pages-publicering
+ingår.
+
 Uppdaterad 11 december 2026.
 
 ## Magiska föremål och utrustningseffekter · 11 december 2026
