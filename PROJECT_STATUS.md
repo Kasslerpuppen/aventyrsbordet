@@ -17,9 +17,12 @@ Regressioner täcker fristående NPC, båda äventyrsvägarna, plats-/verksamhet
 äldre NPC- och rollfabriker samt sparning/redigering/återöppning i Chromium.
 `npm test` passerar 293/293; `USE_SPARTICUZ=1 npm run test:gui`,
 `test:portal` och `test:npc-statblocks` passerar i Chromium utan sidfel.
-Ändringarna är lokalt committade. Den fristående HTML-previewn är byggd och
-klicktestad i Chromium från exakt leveranscommit. Ingen push, merge eller
-Pages-publicering har gjorts.
+PR #20 integrerades i `main` 11 december 2026 som merge-commit
+`0d590806b67e8f2df1fd468569a608f583b035cb`. Merge-trädet är identiskt med den
+testade lokala leveranscommitten. Samma fyra testkommandon passerade efter merge.
+GitHub Pages-workflow #15 slutfördes med `success`; den publicerade webbplatsen
+öppnades och NPC-generatorn visade statblock. Inga ytterligare kodändringar
+återstår för denna uppgift.
 
 ## Beräkningsläge för rollpersoner · 11 december 2026
 
