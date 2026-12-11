@@ -13,6 +13,8 @@ test('features, equipment and spells stay structured across parse, save and reop
  const spellForm=recordEditorMarkup('spells',reopened.spellEntries,{resources:reopened.resources,spellPoints:{current:3,maximum:5}});assert.match(spellForm,/Spell points · 3\/5/);assert.match(spellForm,/Mana · 4\/4/);assert.match(spellForm,/data-record-key="damage"/);assert.match(spellForm,/data-record-key="spellPointCost"/);
  assert.equal(reopened.spellEntries[1].resourceId,'mana');
  assert.equal(reopened.spellEntries[1].spellPointCost,1,'legacy leveled spells receive a default editable point cost');
+ assert.equal(reopened.spellEntries[0].attackType,'other','legacy spell records default to non-attack');
+ assert.match(spellForm,/Besvärjelseattack/);assert.match(spellForm,/data-record-key="attackType"/);
 });
 test('structured rows default blank names and still validate counts, recovery labels and duplicate IDs',()=>{
  const nameless=normalizeRecords('features',[{id:'draft',name:' ',uses:0,maximum:0,recovery:'manual'}]);assert.equal(nameless[0].name,'Ny förmåga');assert.equal(nameless[0].id,'draft');

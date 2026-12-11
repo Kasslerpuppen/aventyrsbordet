@@ -1,4 +1,4 @@
-# Gemensamt GUI · 1.12.1
+# Gemensamt GUI · 1.14.0
 
 `dist/index.html` är den enda produktentrén. Alla nya vyer och förhandsversioner
 ska utgå från denna kod, aldrig från en äldre app.js eller separat skiss.
@@ -14,16 +14,57 @@ ska utgå från denna kod, aldrig från en äldre app.js eller separat skiss.
 - `style.css`: originalets stilar, gemensamma för framtida vyer.
 - `character-workspace.js`: rollpersoner och spelarportal i det kanoniska GUI:t.
 - `character-model.js` v8, `character-rules.js` v9, `character-progression.js` v7,
-  `character-advancement.js` v3, `character-origin.js` v1, `character-records.js` v5
+  `character-advancement.js` v3, `character-origin.js` v1, `character-records.js` v6
   och `character-sheet.js`: separat modell, SRD/PHB-regler, progression, ursprungsval,
   klassval, strukturerade poster och formulär. `character-desk-model.js` v4 projicerar samlat inventarie, börs,
   besvärjelser, förmågor och resurser som kort.
   `portal-store.js` lokal lagring; `character-transfer.js` delning och
   importkonflikter; `character-ui.js` kopplar in dessa flöden.
+- `character-species.js` v1 håller D&D 2024-artval och deras följder skilda från
+  rollformulär och lagring. Delningsformat v8 och lokalt sparformat v3.
 - `adventure-public-text.js` 1.0.0: skiljer offentlig äventyrstext från äldre
   insats- och spelledarhemlighetsstycken som tidigare hamnat i bakgrundsfältet.
+- `combat-map-model.js` v2 lagrar stridskartmallar med separata vatten- och
+  vägglager; `combat-map-view.js` 1.4.0 och `combat-map-builder.js` 1.5.0
+  hanterar rendering, editor och skrivbordskort.
+- `combat-model.js`, `combat-rules.js` och `combat-page.js` håller stridens
+  deltagartillstånd, regler och hantering separata. Rollpersoners skadebesvärjelser
+  använder träffslag eller målets räddningsslag enligt formulärvalet; striden
+  jämför träff med AC och visar utfallet.
+- `combat-session.js` v1.0.0 äger hela förberedda och pågående striden i den
+  versionsmärkta kampanjposten `aventyrsbordet.combat-session`. Deltagare,
+  mötessituation, initiativ, karta, HP och tillstånd ligger kvar i samma post.
+  Striden kan öppnas från skrivbordet och sparas löpande; `Slumpmöte`-poster
+  migreras till strider vid första öppningen. Den gamla kampanjroten används
+  inte längre som parallell ägare.
+- `combat-profile.js` 1.0.0 normaliserar NPC:er och varelseregister till det
+  gemensamma, versionsmärkta stridskontraktet `aventyrsbordet.combat-profile`:
+  grundprofil, AC, HP, hastighet, egenskaper, räddningsslag, färdigheter,
+  resistenser, immuniteter, sårbarheter, attacker, förmågor och magi.
+  Varelseprofilen är skild från stridsdeltagarens aktuella HP, tillstånd,
+  reaktion och initiativ.
+- `creature-registry.js` 1.0.0 bygger på bestiariets SRD 5.2.1-poster. Alla 14
+  registervarelser är valbara med kompakt stridsdata; Bandit, Wolf, Ghost och
+  Shield Guardian har kompletta statblock i den första täckningsversionen.
+  NPC-generatorn (0.11.0) behålls separat; dess Guard-, Scout- och Duelist-profiler
+  anpassas vid behov till samma stridskontrakt.
+- `creature-pack.js` v1.0.0 validerar egna, fullständiga statblockspaket i
+  `aventyrsbordet.creature-pack` v1.0.0. Importerade profiler sparas per kampanj,
+  väljs i stridsuppställningen och kan användas av mötesgeneratorn. Inget
+  Volo’s Guide-material ingår i repot; inbyggd täckning är fortsatt 14 SRD-
+  poster varav fyra fullständiga. Importerat källfält följer varje profil.
+- `encounter-rules.js` använder SRD 5.2.1 / D&D 2024:s XP-gränser per
+  rollperson och svårighetsgrad. `encounter-stories.js` 1.0.0 håller situation,
+  beteende, konfliktsignal och möjliga icke-stridshandlingar separata från
+  deltagarurvalet. `encounter-engine.js` 1.1.0 väljer varelser efter miljö och
+  XP-budget; `encounter-model.js` 1.0.0 versionsmärker mötessparningen.
+  `encounter-generator.js` 1.2.0 monteras i stridens deltagarberedning och
+  använder valda rollpersoners gruppstorlek och genomsnittsnivå. `combat-page.js`
+  visar kopplade NPC:er från vald befintlig scen. Generatorn skriver situation
+  och profiler direkt till den aktuella stridsposten; inget separat möteskort
+  skapas. Äldre slumpmöten förs över till samma stridsformat.
 
-GUI-versionen är 1.12.1. Karaktärsbladet erbjuder automatisk SRD-beräkning och ett
+GUI-versionen är 1.14.0. Karaktärsbladet erbjuder automatisk SRD-beräkning och ett
 manuellt läge för homebrew/custom-rollpersoner. I manuellt läge bevaras redigerade
 grundvärden, stridsvärden, nivå, träningsbonus, färdighetsbonusar och räddningsslag
 utan att XP eller val skriver över dem. Delningsformatet är v8 och kan läsa in v6/v7
@@ -47,12 +88,12 @@ goliatens jätteförfader, mänsklig färdighet/Origin feat, aasimarens Celestia
 Revelation-form, samt artbundna färdighets-, cantrip-, spellcasting ability-,
 andningsform- och storleksval där reglerna ger dem. Valen sparas i ett separat,
 versionsmärkt species-modulformat och deras följder visas på formuläret och
-rollpersonens skrivbord. Alla regelhärledda artbesvärjelser ska också visas som
+rollpersonens skrivbord. Alla regelhärledda artbesvärjelser visas som
 besvärjelsekort på spelarens skrivbord även när de inte finns bland spelarens
-egna redigerade besvärjelser. Dessa kort är härledda och ska inte använda den
-sparade besvärjelsens förbrukningshantering. Fasta artbesvärjelser, som Aasimarens
-Light, ska visas även när arten saknar ett val på aktuell nivå.
-Relevanta följder räknas in i färdighetsträning,
+egna redigerade besvärjelser. Korten är härledda och använder inte den sparade
+besvärjelsens förbrukningshantering. Fasta artbesvärjelser, som Aasimarens
+Light, visas även när arten saknar ett val på aktuell nivå. Relevanta följder
+räknas in i färdighetsträning,
 hastighet, storlek, dwarfens max HP, Alert/Tough från human Versatile-val,
 besvärjelsebonusar och nivåbundna artbesvärjelser. Fältet för artanteckningar är
 bara för egna tillägg; äldre artanteckningar bevaras. Anpassade arter kan fortsatt

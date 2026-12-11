@@ -1,5 +1,5 @@
 {
-  "guiVersion": "1.12.1",
+  "guiVersion": "1.14.0",
   "bridgeVersion": "1.5.0",
   "generatorAdapterVersion": "1.1.0",
   "npcVersion": "0.11.0",
@@ -14,13 +14,13 @@
     "adventure-payload-schema-1.0.0.json": "20803b8001bc1029851a0bc9fcc06b7eb893fd11f99280ae79174f51dfed40d9",
     "generator-ui.js": "0af477089feecb56310f1c696a27f5338944ec40d7bab160c2737ae23733d3ba",
     "scenario-view.js": "5d912a9a9c886ace8688b6bbb61f8192d525edaadedf9f244ae1c5fa32d8b7ff",
-    "app.js": "6b02cb9104804558348b65eb714789b0b425018a4cbd5afe5c4542d21fb1103f",
+    "app.js": "ebbe151533e0564861f578648daae13ecc87d7383518c53bdc7ba1f5e712c533",
     "campaign-bridge.js": "bae047625a06983b114a89134ba4c3e20fdfab8646b3448de6c66c36c52302bf",
     "generator-engine.js": "3e67c22f568859128efbd56fa951c244e92ce78adaba216361e9b719f12a2dc0",
-    "gui.js": "6553c956846b7b7b82f74c8ccec07004699f5b8b77bd16961346c14c0f75bb17",
+    "gui.js": "2a5a1a23d8c911edcd02066be1e859eea6b288b2510df49fb33c660623a41e1f",
     "model.js": "0787e5352f139f0d34ff16d6917dfc2feab21140d5976f8e9350ddb2fd550cb5",
     "npc-statblock-view.js": "9983c151b2dd27883b135f4ebe8c62b09cd7fb857bf71e2ae93e8d1607d83ac1",
     "npc-generator/dnd5e.js": "9014c790c3a5fb8f9cb799f22bf11a029393513d8404b457d5baa7b2c2f97b8e",
-    "style.css": "62269bd65b440e6cb2a38ff7dd249d83a1ce41d958c5f264eb678952cea6ac8d"
+    "style.css": "f80648c7aeda1d2aa4a23f0b9adb7f373570fe968dbbf8e5f690d8b53c19bfae"
   }
 }

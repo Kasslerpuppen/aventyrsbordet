@@ -2,6 +2,39 @@
 
 Uppdaterad 11 december 2026.
 
+## Sammanhållen strid och varelsepaket · 11 december 2026
+
+Arbetet ligger på `codex/npc-monsters-encounters` och tar med stridskartor, stridsledning, mötesgenerering och varelseimport. Grenen uppdaterades mot aktuell `origin/main` `d9de03f` innan integration; nyare art- och portalarbete bevarades. Förberedelse, genererad
+situation och pågående strid ägs nu av samma sparbara `Strid`-post på kampanjens
+skrivbord. Versionskontraktet `aventyrsbordet.combat-session` v1.0.0 rymmer
+kampens deltagare, scenunderlag, karta, initiativ, HP och tillstånd. Stridsvyn
+kan skapa flera strider, växla mellan dem och återöppna dem från skrivbordet.
+Äldre sparade `Slumpmöte`-poster migreras till stridsposter när stridsvyn öppnas;
+äldre `campaign.combatState` tas in i en session och den parallella kopian tas
+bort. Genererade situationer skapar inte en separat resurs.
+
+`creature-pack.js` v1.0.0 validerar egna, fullständiga statblock i
+`aventyrsbordet.creature-pack` v1.0.0. Importerade profiler sparas per kampanj,
+kan läggas direkt till striden och är tillgängliga i mötesgeneratorns urval.
+Testdata verifierar parser, provenance, attack-/förmågedata och generatorurval.
+Inbyggt register har fortfarande 14 SRD 5.2.1-poster; fyra har kompletta
+statblock. Ingen Volo’s Guide-databas hittades lokalt och inget sådant
+bokmaterial ingår. Importvägen är klar, men användarens licensierade Volo-data
+har inte importerats.
+
+Öppen regelbasfråga: mötesbudgeten är fortfarande SRD 5.2.1 / D&D 2024 medan
+Volo’s Guide hör till den äldre 5e-utgåvan. Import av 2014-statblock ändrar inte
+automatiskt XP-/svårighetsreglerna. Innan svårighetsvärden presenteras som
+2014-korrekta behöver mötesreglerna få ett uttryckligt 2014-läge med antal-
+monster-multiplikatorn, eller användaren behöver godkänna fortsatt 2024-budget.
+
+Nya tester täcker sessionformat/återöppning, creature-pack-validering och
+genererat möte i samma stridspost. Chromium-flödet verifierar förberedelse,
+importerat statblock, generator, lokal sparning, omladdning, skrivbordskort,
+återöppning och HP-ändring. Ändringarna är verifierade lokalt före integration. Användaren har godkänt
+push, merge och Pages-verifiering. Slutlig merge-commit och publiceringsstatus
+registreras efter att GitHub-integrationen är klar.
+
 ## Artval och rasbundna följder · 11 december 2026
 
 På `codex/elf-lineage-choices`, skapad från aktuell `main` och `origin/main`,
@@ -725,27 +758,273 @@ och innehåller inte det här arbetet. PR #17:s merge ändrade `dist` och starta
 automatiskt Pages-workflow #13; körningen avslutades med success. Ingen manuell
 Pages-publicering eller separat `workflow_dispatch` gjordes.
 
-## Skapa först, namnge när det passar · 11 december 2026
+## Stridskarta · 10 december 2026
 
-Arbetet ligger på `codex/remove-name-blockers`, baserad på verifierad GitHub-main
-och lokal `origin/main` SHA `a0353147992b923de3f38e940b523fd266502c7f`.
-Skapa/Lägg till skapar nu direkt med redigerbara standardnamn. ID:n och länkar
-är oberoende av namn; tomma namn normaliseras vid sparning. Namnkrav togs bort
-från kampanjstart, strukturmeny, personformulär, scenens platslänk,
-skrivbordets materialknappar, anteckningar, inventarie, resurs-/förmåge-/besvärjelseposter,
-rollpersoner och valda feats. Generatorernas innehållsval, inventariekvantiteter,
-resursvärden och andra nödvändiga innehållsval valideras fortsatt.
+Riktningen är implementerad: fullkartan visas som helskärmsvy med 24×16 rutor,
+5 fot per ruta och flyttbara allierade-/motståndarmarkörer. Tangentbordets
+piltangenter flyttar fokuserad markör en ruta. Stridsledarwidgeten ligger kvar
+över kartan med aktiv tur, HP-justering och Nästa tur. Stridsledarlägets minimap
+visar samma sparade positioner och öppnar fullvyn; den är avsiktligt bara
+översikt och navigering. Positioner sparas under kampanjens `combatState.map`.
+Mappdata (v1), kartvy (1.0.0) och stridsledaren är separata moduler.
+Rörelseavstånd kontrolleras inte automatiskt mot hastighet eller terräng.
 
-Gemensam namngivning finns i `dist/resource-names.js` v1. GUI är 1.10.0;
-character model v7, rules v9, records v5 och advancement v3. Separata generatorer
-i bruk är NPC 0.11.0, scenariotext V19 och PlaceEngine 0.3. Principen är dokumenterad
-i `AGENTS.md` och `GUI_CONTRACT.md`.
+Arbetsgrenen uppdaterades mot `origin/main` (`d28422c`) via merge `be9f20b`;
+QR-temalänksstödet bevaras. 14/14 riktade kart-, stridsmodell- och
+sidkontrakttester passerar. `npm test` passerar 298/299; det enda felet är det
+kända `place-generator-integration.test.js` med utgångna `epic`/`bell`-ID:n.
+`npm run test:gui` kan inte starta då Playwright-paketet saknas; visuell
+browserkontroll återstår.
 
-`npm test` passerar 286/286. `USE_SPARTICUZ=1 npm run test:portal` passerar med
-Chromium: standardnamngiven kampanj, kampanjbyte/namnbyte, scen och länkad plats,
-ID-/länkintegritet, skrivbordsmedia och anteckningars sparning/återöppning samt
-portalflöden. `USE_SPARTICUZ=1 npm run test:gui` passerar generatorerna,
-äventyrssparning/återöppning, tärningsbrickan och formatet Beskyddaren.
-Ändringarna är lokalt committade. En fristående HTML-preview har byggts från
-leveranscommitten och öppnats/klicktestats i Chromium för kampanj-, kampanjbyte-
-och scenflöde utan namnkrav. Ingen push, merge eller Pages-publicering.
+## Stridsledare · 10 december 2026
+
+En ny Strid-sida ersätter den statiska stridsmodalen. Stridsmodellen (`combat-model.js` v1), SRD 5.2.1-stridsstöd (`combat-rules.js`) och vy/controller (`combat-page.js`) är separata. Formatet sparas per kampanj som `combatState` v1 med separat `rulesVersion`; kampanjsparningen behåller stridsläget. Rollpersoner läses från rollpersonsbiblioteket och kopieras som stridssnapshot. Monster hämtas ur den befintliga SRD-katalogen. Karaktärsattacker använder `character-attacks.js`.
+
+Stridsledaren har initiativslag, delade initiativ för identiska monster, handdragen turordning som inte ändrar slagresultat, rundor, stegvis turstöd för rörelse/handling/bonushandling/föremålsinteraktion, reaktionsstatus, attack- och skadeslag, tillämpning/ångring av HP, tillfälliga HP och tillstånd. Deltagarna och snabbkontrollerna visas samtidigt. Ingen taktisk karta ingår i denna första version. Stridsvärden är snapshots och synkas inte tillbaka till rollformuläret.
+
+Riktade modell-, sidkontrakts- och GUI-kontrakttester passerar 10/10. Syntaxkontroll och `git diff --check` passerar. Hela `npm test` passerar 288/289; det kvarvarande felet är det tidigare kända `place-generator-integration.test.js`, som använder de avvecklade `epic`/`bell`-ID:na. `npm run test:gui` blockerades av saknad Playwright-Chromium; systemets `/usr/bin/chromium`-launcher pekar på en saknad binär. Webbläsarflöde och visuell kontroll är därför inte verifierade.
+
+## Stridsutfall och dödsslag · 10 december 2026
+
+Stridsledarens attackkort jämför nu d20-resultatet med målets AC och visar
+träff i grönt, miss/fummel i rött och kritisk träff i guld. Nat 20 träffar
+automatiskt och dubblar skadetärningarna; nat 1 missar automatiskt. Skada kan
+bara slås efter träff. Reaktionshjälpen ger ett konkret exempel med
+tillfällesattack när en synlig fiende lämnar räckvidd.
+
+Vid start utan deltagare läggs alla sparade rollpersoner till; saknat initiativ
+rullas automatiskt för deltagare och delade monstergrupper. Gruppvarelser får
+unika namn, till exempel Bandit 1–3. Dödade motståndare markeras döda, tas bort
+från mållistan och hoppas över i turordningen. Rollpersoner på 0 HP får en
+rundvisad panel för lyckade/misslyckade dödsslag och automatisk död efter tre
+misslyckanden; skada kan ge misslyckanden och nat 20 återhämtar 1 HP. HP-ångra
+återställer också dödsstatus.
+
+Rollpersonsbesvärjelser har nu ett uttryckligt val mellan besvärjelseattack,
+räddningsslag och annat. Endast markerade besvärjelseattacker visas som attacker.
+Karaktärsmodell/records är v6/v5 och delningsformatet v6; format v1–v5 läses,
+med särskild v5-revisionskontroll. Stridsmodellens sparversion är fortsatt v1
+med normaliserade tilläggsfält för status och dödsslag.
+
+27/27 riktade strids-, karaktärsrecords-, transfer- och sidkontrakttester passerar.
+`npm test` passerar 294/295; enda felet är det sedan tidigare kända
+`place-generator-integration.test.js` med avvecklade `epic`/`bell`-ID:n.
+Kodcommiten är `906bab22d3e1f6d2db4900212272e3d672661ebc`; standalone-previewen
+är byggd direkt från den commiten.
+`npm run test:gui` kan inte starta då Playwright saknas; visuell browserkontroll
+är inte verifierad. Ingen push, merge eller Pages-publicering har gjorts.
+
+## Stridskarta · 10 december 2026
+
+Stridsledaren har en delad 24 × 16-rutorskarta (5 fot per ruta): minimap i
+stridsledningen och fullvy med stridswidget. Kartmodell och vy är separata
+versionerade moduler (`combat-map-model.js` v1, `combat-map-view.js` v1), och
+positioner sparas i stridens `combatState.map`. Fullvyn förhandsvisar nu
+markörens cell medan den dras och sparar när draget släpps inom kartan.
+Dimensioneringen följer både tillgänglig bredd och höjd så att cellerna blir
+kvadratiska; mobilvyn behåller en minsta kartbredd för läsbarhet. Riktade
+kartmodell- och sidkontrakttester passerar 5/5, syntaxkontroll och
+`git diff --check` passerar. Webbläsarprov är inte verifierat eftersom
+Playwright saknas. Ingen push, merge eller Pages-publicering har gjorts.
+
+## Stridskarta · avståndsmätare · 10 december 2026
+
+Fullkartan har ett valbart avståndsverktyg: klicka start- och slutruta för en
+markerad rak linje och visning av fot, rutkostnad och antal diagonalsteg.
+Mätningen har ingen hastighetsgräns och räknar inte in terräng eller hinder.
+Beräkningen använder växelvis diagonalsteg (5–10–5 vid 5-fotsrutor) och är en
+ren kartfunktion; den ändrar inte deltagarnas sparade positioner. Den nya
+modellfunktionen och sidkontraktet täcks av 6/6 riktade tester. Syntaxkontroll
+och `git diff --check` passerar; webbläsarkontroll saknas fortsatt då Playwright
+inte finns i miljön.
+
+## Stridskartor · ruteditor · 10 december 2026
+
+Skapa-sidan har nu en ruteditor för stridskartor utan bakgrundsbild. Kampanjens
+återanvändbara mallar sparas i `combatMaps` v1; vägg- och vattenrutor är
+separata markeringar i `combat-map-model.js` v1. `combat-map-builder.js` v1.1.0
+hanterar skapande och målning; kartvyn (`combat-map-view.js` v1.3.0) renderar
+terrängen. Väggar visas som smala linjer mellan angränsande rutor. Diagonala
+kopplingar ritas bara när de inte skär en rak koppling mellan väggar, vilket
+undviker korsande linjer och trianglar vid täta förgreningar. Vattenrenderaren
+fyller celler och lägger till triangulära hörn där vatten möts från två
+vinkelräta grannar.
+Målning fungerar med klick och drag, med verktygen vägg, vatten och radera.
+Skapa-kortets **＋ Lägg till** öppnar editorn; namn efterfrågas först i
+kartans sparsteg. Bibliotekets befintliga
+Stridskartor-flik listar sparade
+mallar, och stridsförberedelserna kan välja en mall. Varje möte sparar sin egen
+terrängkopia och pjäspositioner. Skrivbordets befintliga Stridskarta-genväg
+öppnar nu materialfickan där sparade kartmallar kan läggas fram som skrivbordskort;
+kortet visar terrängminiatyr och öppnar karteditorn. När en pjäs dras i
+fullkartan visas sträckan i fot bredvid dess namn och den försvinner vid släpp.
+Avståndet använder samma växelvisa diagonalregel som mätverktyget. Föregående
+implementation hade 10/10 riktade tester; den här uppdateringen har inte
+testkörts. Kvarstående tidigare testbegränsningar är ett känt fel i
+`place-generator-integration.test.js` med utgångna ID:n och avsaknad av
+Playwright för webbläsarkontroll. Ingen push, merge eller Pages-publicering har
+gjorts.
+
+## Gitbas verifierad · 11 december 2026
+
+Arbetsgrenen `codex/combat-manager` har integrerat verifierad GitHub `main`
+(`a0353147992b923de3f38e940b523fd266502c7f`) i lokal merge-commit
+`991746f332abf12e5e0cbfbd82b70efe164ba35b`. Konflikterna i status, rollpersonsmodell
+och transferlogik löstes med både uppdaterade rollpersonsregler och
+stridskartearbetet bevarat. Main är förfader till arbetsgrenens HEAD; inga
+commits från den verifierade main återstår att integrera. Ingen push, merge
+till main eller Pages-publicering har gjorts.
+
+## Stridskartor: bakgrundsbild och vägglinjer · 11 december 2026
+
+Karteditorn kan nu spara en valfri uppladdad bakgrundsbild i kartmallen. Bilden
+komprimeras lokalt till JPEG och återanvänds i editor, bibliotek, skrivbord,
+minimap och full karta under rutnät och handmålad terräng. Kartmallens format
+är v2; v1-mallar normaliseras utan att förlora terräng eller inställningar.
+Kartor utan bild fungerar fortsatt som tidigare.
+
+Vägggeometrin ligger nu i ett eget SVG-lager med en halv rutas förskjutning i
+båda riktningarna och en extra rad/kolumn i ritområdet, så sammanfogade väggar
+följer rutornas gränser. Vatten och rutnät behåller kartans ordinarie mått.
+GUI, kartvy och karteditor är separata; kartvy 1.4.0 och karteditor 1.2.0.
+
+`npm test` passerar 302/302. Riktade kart-/stridstester passerar 17/17;
+syntaxkontroll och `git diff --check` passerar. Interaktiv webbläsarkontroll
+återstår eftersom Playwright saknas i körmiljön. Ändringen är lokal på
+`codex/combat-manager`; ingen push, main-merge eller Pages-publicering har
+gjorts. Använda generatorer är oförändrade: NPC 0.11.0, scenariotext V19 och
+PlaceEngine 0.3.
+
+## Väggpenselns rutkorsningar · 11 december 2026
+
+Väggpenseln snäpper nu pekarens position till närmaste rutkorsning. Samma
+koordinatomvandling används när man klickar och drar, och raderaren följer den
+synliga vägglinjen. Hjälptexten förklarar snäppningen. Karteditor v1.3.0.
+`npm test` passerar 303/303; syntaxkontroll och `git diff --check` passerar.
+Interaktiv webbläsarkontroll är inte körd eftersom Playwright saknas.
+
+## Integrerad uppdaterad main · 11 december 2026
+
+GitHub main `64885a856d26bbfe856d20083cc54ffbefbea96a` har verifierats mot
+`origin/main` och integrerats lokalt i `codex/combat-manager`. Den innehåller
+namnfria resursskapanden och manuellt beräkningsläge för rollpersoner. Main är
+förfader till arbetsgrenen efter integrationscommiten; ingen main-commit återstår
+att integrera. Inga ändringar har pushats eller publicerats.
+
+## Stridskarta: fristående vägglager · 11 december 2026
+
+Väggar lagras i `walls` oberoende av `terrain`, så samma ruta kan innehålla både
+vatten och vägg. Rendering av väggnät och diagonala anslutningar läser grannar
+från vägglagret och visar linjerna ovanpå vattenfyllningen. Äldre mallar med
+väggmarkeringar i `terrain` uppgraderas vid normalisering. Kartmodell v2,
+mallformat v3, kartvy 1.4.0 och karteditor 1.4.0. Editorens rutetikett visar
+båda lagren när de överlappar. Koden är ännu inte testkörd eller webbläsarprovad.
+Använda generatorer är oförändrade: NPC 0.11.0, scenariotext V19 och
+PlaceEngine 0.3. Ingen push, merge till main eller Pages-publicering.
+
+## Stridskarta: skrivbordsflöde och pekarmappning · 11 december 2026
+
+Skrivbordets **＋ Stridskarta** öppnar nu karteditorn direkt när inga mallar
+finns; det skapar inte längre en tom anteckningsliknande kampanjpost. Finns
+mallar öppnas materialfickan så en sparad karta kan läggas fram eller en ny
+skapas. Äldre tomma stridskartsposter öppnar den riktiga karteditorn och tas bort
+när en ersättande karta sparas, så länge posten fortfarande saknar egen anteckning.
+Pekarhanteringen sitter på kartytan och räknar position från dess faktiska
+rutnätsyta med border/padding borttagna. Därmed fungerar väggklick också i glappen
+och korsningen mellan fyra rutor, samtidigt som väggen snäpper till samma linje
+som renderas. **Radera allt** rensar väggar och vatten, lämnar bakgrundsbilden kvar,
+och kräver bekräftelse. Karteditor v1.5.0. Ändringen är inte testkörd eller
+webbläsarprovad ännu. Ingen push eller publicering.
+
+## Rollpersonsnav och besvärjelser i strid · 11 december 2026
+
+Rollpersoner öppnar alltid listvyn. Fliken SL-kort är borttagen; spelarens
+skrivbord och redigering finns kvar som egna vyer. Skadebesvärjelser läggs till
+i rollpersonens stridsattacker även om de är markerade som räddningsslag eller
+annat. Besvärjelseattacker markerade mot AC använder spell attack och kräver
+träff före skaderullning; räddnings-/övriga skadebesvärjelser kan slå skadan
+direkt och räddningsslag visar spell save DC. Stridens befintliga rollpersoner
+hämtar attacker och förmågor från det aktuella rollformuläret vid visning och
+handling, så nyss tillagda besvärjelser kräver inte att deltagaren tas bort och
+läggs till igen. Besvärjelseattacker har en särskild knapp för träffslag som
+visar Spell attack bonus mot målets AC. Ändringen är inte testkörd eller
+webbläsarprovad ännu.
+Generatorerna oförändrade: NPC 0.11.0, scenariotext V19
+och PlaceEngine 0.3. Ingen push eller publicering.
+
+## Besvärjelsers räddningsslag · 11 december 2026
+
+Rollformulärets besvärjelsepost lagrar nu effekt i strid (träffslag, målets
+räddningsslag eller annan effekt) och målegenskap för räddningsslag. Stridsvyn
+rullar målets räddning mot rollpersonens DC; rollpersoners räddningsbonus hämtas
+från bladet och bonusar för motståndare sparas per egenskap. Vid lyckat slag kan
+halv eller full skada tillämpas efter besvärjelsens text. Äldre besvärjelseposter
+får kompatibla standardvärden. Postkontraktet är `character-records-v6`,
+delningsformatet v8 läser in v7/v6. Arbetsgrenen är uppdaterad mot verifierad
+GitHub main `fe46f54d8353a9ccf6c0d59da814bd0ae837edef` via mergecommit
+`811a96c3894885a0be4cdfc7352b8405d129dcb9`. Syntax- och diffkontroller
+passerar; funktionella tester och webbläsarprov är inte körda. Ingen push eller
+Pages-publicering.
+
+## Varelser och slumpmöten · 11 december 2026
+
+Arbetet görs på `codex/npc-monsters-encounters`, med verifierad GitHub
+`main`/`origin/main` `80e12206102192f98e069ff8db1d90ab4947806a` som integrerad
+bas. NPC-generatorn återanvänds separat (0.11.0; profiler Guard, Scout och
+Duelist). Bestiariet behåller alla 14 registervarelser; den nya
+`creature-registry.js` 1.0.0 markerar Bandit, Wolf, Ghost och Shield Guardian
+med kompletta stridsprofiler. Övriga 10 har än så länge kompakt profil med
+AC, HP, hastighet, räddningsslag och grundattack; slumpmötesurvalet använder
+endast de fyra kompletta profilerna. NPC:er och varelser normaliseras via
+`combat-profile.js` 1.0.0 till `aventyrsbordet.combat-profile` v1.0.0.
+Individens aktuella HP, initiativ och tillstånd ligger kvar på
+stridsdeltagaren, skilt från statblocket.
+
+`encounter-engine.js` 1.0.0 använder miljö, gruppstorlek, nivå och målsvårighet
+för att välja bland kompletta profiler i miljön. `encounter-stories.js` 1.0.0
+har fem situationer för Skog, Stad, Ruin och Kust, med beteende, tydlig
+konfliktutlösare samt vägar för samtal, undvikande och annan handling.
+Svårighetsbudgeten följer D&D 2024: XP-gräns per rollperson × gruppstorlek;
+varelsernas XP summeras, och visad nivå är den högsta budgetgräns summan når.
+Ingen 2014-multiplikator används. Se [officiella 2024 Basic Rules, DM’s
+Toolbox, Combat Encounter Difficulty](https://www.dndbeyond.com/sources/dnd/br-2024/dms-toolbox).
+Sparat möte är `aventyrsbordet.encounter` v1.0.0, namnges automatiskt, kan
+öppnas på skrivbordet och läggas till i pågående strid med befintliga deltagares
+HP och tillstånd bevarade.
+
+Verifiering efter implementation och senaste main-integration: `npm test` 322/322; Chromium-proven för GUI,
+portal, NPC-statblock och mötets skapa/spara/återöppna/stridsöverföring passerar.
+Syntaxkontroll och `git diff --check` passerar. En fristående HTML-preview
+byggs från den lokala leveranscommitten; dess SHA anges i leveransrapporten.
+Ingen push, merge till main eller Pages-publicering.
+
+## Senaste main-integrering · 11 december 2026
+
+GitHub `main` och `origin/main` verifierades igen efter att main hann flyttas
+under arbetet: båda pekar på `80e12206102192f98e069ff8db1d90ab4947806a`.
+Grenen har integrerat denna commit och samtidigt bevarat strids-, mötes- och
+rollpersonsändringarna. Den innehåller nu också den nya separat versionsmärkta
+D&D 2024-artmodulen. Automatisk testsvit passerar 322/322.
+
+## Stridssituation i stridsberedningen · 11 december 2026
+
+Slumpmöten skapas nu under befintlig **Strid**-vy. Flödet samlar rollpersoner,
+kopplade statblock-NPC:er från vald befintlig scen och registervarelser i samma
+uppställning. Generatorn använder valda rollpersoners antal och avrundade
+genomsnittsnivå; när inga rollpersoner är valda används kampanjens sparade
+rollpersoner som beräkningsunderlag. Att starta utan manuella personval tar med
+alla sparade rollpersoner och rullar saknade initiativ.
+
+En genererad situation läggs direkt till stridsuppställningen och dess
+situationstext, beteende, konfliktutlösare och alternativa lösningar följer med
+in i aktiv strid. Möten kan även sparas på skrivbordet utan att lämna stridsvyn,
+och gamla sparade möten går fortfarande att importera utan att befintliga HP
+eller tillstånd ändras. `encounter-generator.js` UI 1.1.0 är en separat
+mountbar modul; `encounter-engine.js`, mötesmodellen och stridsprofilkontraktet
+behåller sina versioner. GUI 1.13.0.
+
+Verifiering: `npm test` 324/324; Chromium-proven för integrerat mötesflöde,
+GUI, portal och NPC-statblock passerar utan sidfel. Preview byggs efter lokal
+commit från exakt leverans-SHA. GitHub `main` och lokal `origin/main` är
+verifierade på `80e12206102192f98e069ff8db1d90ab4947806a`; ingen push,
+main-merge eller Pages-publicering.

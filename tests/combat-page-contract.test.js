@@ -1,0 +1,31 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {readFile} from 'node:fs/promises';
+
+test('combat page replaces the static modal and loads separate rule, model, and UI modules',async()=>{
+  const html=await readFile(new URL('../dist/index.html',import.meta.url),'utf8');
+  const app=await readFile(new URL('../dist/app.js',import.meta.url),'utf8');
+  const gui=await readFile(new URL('../dist/gui.js',import.meta.url),'utf8');
+  assert.match(html,/id="combat-page"/);
+  assert.doesNotMatch(html,/id="battle-view"/);
+  assert.match(html,/combat\.css/);
+  assert.match(html,/id="combat-map-builder-root"/);assert.match(html,/data-library-filter="combat-maps"/);
+  assert.match(app,/combat-page\.js/);
+  assert.match(app,/combat-map-builder\.js/);
+  assert.match(gui,/battle:document\.querySelector\('#combat-page'\)/);
+  assert.match(gui,/avbordCombatHost=/);
+  assert.match(gui,/ab:edit-combat-map/);assert.match(gui,/if\(type==='Stridskarta'\)/);
+  const builder=await readFile(new URL('../dist/combat-map-builder.js',import.meta.url),'utf8');
+  assert.match(builder,/COMBAT_MAP_BUILDER_VERSION/);assert.match(builder,/data-terrain-cell/);assert.match(builder,/data-library-filter/);assert.match(builder,/data-map-background-file/);
+  const page=await readFile(new URL('../dist/combat-page.js',import.meta.url),'utf8');
+  assert.match(page,/combat-map-model\.js/);assert.match(page,/combat-map-view\.js/);
+  assert.match(page,/combat-session\.js/);assert.match(page,/ab:open-combat-session/);assert.match(page,/activeCombatSessionId/);
+  assert.match(page,/data-open-combat-map/);assert.match(page,/data-map-token/);
+  assert.match(page,/measureCombatDistance/);assert.match(page,/data-toggle-map-measure/);assert.match(page,/data-map-measure-layer/);
+  assert.match(page,/data-combat-map-select/);assert.match(page,/data-open-map-creator/);
+  const mapView=await readFile(new URL('../dist/combat-map-view.js',import.meta.url),'utf8');
+  assert.match(mapView,/Översikt · klicka för att öppna full karta/);
+  assert.match(mapView,/Mät avstånd/);assert.match(mapView,/data-map-measure-readout/);
+  assert.match(mapView,/terrainSvgMarkup/);assert.match(mapView,/combat-map-terrain/);assert.match(mapView,/backgroundImageMarkup/);assert.match(mapView,/combat-map-walls/);
+  assert.match(mapView,/Stridsledarwidget/);assert.doesNotMatch(mapView.match(/export function minimapMarkup[\s\S]*?export function fullMapMarkup/)?.[0]??'',/data-map-token/);
+});

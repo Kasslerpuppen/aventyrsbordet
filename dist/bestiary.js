@@ -19,7 +19,27 @@ export const monsters=[
   {id:'ghost',name:'Ghost',cr:'4',xp:1100,ac:11,hp:45,initiative:1,bonus:5,damage:'3d10+3',attack:'Withering Touch',attacks:2,terrains:['Ruin','Kust'],rulesNote:'Etherealness, rörelse genom materia, resistenser och Possession är viktiga. Vanliga väggar stänger inte inne en Ghost.'},
   {id:'troll',name:'Troll',cr:'5',xp:1800,ac:15,hp:94,initiative:1,bonus:7,damage:'2d6+4',attack:'Rend',attacks:3,terrains:['Skog','Ruin','Kust'],rulesNote:'Regeneration påverkas av syra och eld. Loathsome Limbs och Charge finns i statblocket.'},
   {id:'shield-guardian',name:'Shield Guardian',cr:'7',xp:2900,ac:17,hp:142,initiative:-1,bonus:7,damage:'2d6+4 + 2d6',attack:'Fist',attacks:2,terrains:['Stad','Ruin'],rulesNote:'Fist ger både kross- och kraftskada. Bound, Regeneration, Spell Storing och Protection hör till den ordinarie profilen.'}
-].map(monster=>Object.freeze({...monster,source:monsterSource,edition:'SRD 5.2.1 · 5e (2024)'}));
+].map(monster=>({...monster,source:monsterSource,edition:'SRD 5.2.1 · 5e (2024)'}));
+
+// Saving throw bonuses copied from the full SRD 5.2.1 stat blocks. The compact
+// encounter records above intentionally keep their existing presentation data.
+const monsterSavingThrows={
+  bandit:{strength:0,dexterity:1,constitution:1,intelligence:0,wisdom:0,charisma:0},
+  guard:{strength:1,dexterity:1,constitution:1,intelligence:0,wisdom:0,charisma:0},
+  'giant-crab':{strength:1,dexterity:1,constitution:0,intelligence:-5,wisdom:-1,charisma:-4},
+  'goblin-warrior':{strength:-1,dexterity:2,constitution:0,intelligence:0,wisdom:-1,charisma:-1},
+  skeleton:{strength:0,dexterity:3,constitution:2,intelligence:-2,wisdom:-1,charisma:-3},
+  wolf:{strength:2,dexterity:2,constitution:1,intelligence:-4,wisdom:1,charisma:-2},
+  'swarm-of-rats':{strength:-1,dexterity:2,constitution:-1,intelligence:-4,wisdom:0,charisma:-4},
+  'rust-monster':{strength:1,dexterity:1,constitution:1,intelligence:-4,wisdom:1,charisma:-2},
+  'animated-armor':{strength:2,dexterity:0,constitution:1,intelligence:-5,wisdom:-4,charisma:-5},
+  doppelganger:{strength:0,dexterity:4,constitution:2,intelligence:0,wisdom:1,charisma:2},
+  owlbear:{strength:5,dexterity:1,constitution:3,intelligence:-4,wisdom:1,charisma:-2},
+  ghost:{strength:-2,dexterity:1,constitution:0,intelligence:0,wisdom:1,charisma:3},
+  troll:{strength:4,dexterity:1,constitution:5,intelligence:-2,wisdom:-1,charisma:-2},
+  'shield-guardian':{strength:4,dexterity:-1,constitution:4,intelligence:-2,wisdom:0,charisma:-4}
+};
+for(const monster of monsters){monster.savingThrows=Object.freeze({...monsterSavingThrows[monster.id]});Object.freeze(monster);}
 export const monsterById=id=>monsters.find(monster=>monster.id===id);
 export function creatureReferences(adventure){return adventure.situation?.creatures??[];}
 export function validCreatureReferences(references,locations){

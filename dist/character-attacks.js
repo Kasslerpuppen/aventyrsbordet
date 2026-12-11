@@ -53,6 +53,14 @@ export function attackValues(attack,character={}){
   const range=attack.normalRange?(attack.reach&&attack.properties.includes('Thrown')?`${attack.reach} fot · kast ${attack.normalRange}/${attack.longRange} fot`:`${attack.normalRange}/${attack.longRange} fot`):attack.reach?`${attack.reach} fot räckvidd`:'—';
   return {abilityMod,proficiency,attackBonus,damageExpression,range};
 }
+export function combatAttacksForCharacter(character={}){
+  const attacks=(character.attackEntries??[]).map(attack=>{const values=attackValues(attack,character);return {...attack,...values,hitBonus:values.attackBonus,damage:values.damageExpression,kind:'weapon'}});
+  for(const spell of character.spellEntries??[]){
+    const attackType=['attack','save','other'].includes(spell.attackType)?spell.attackType:'other',damageExpression=String(spell.damage??'').trim();
+    if(attackType==='attack'||attackType==='save'||damageExpression)attacks.push({id:spell.id,name:spell.name,...(attackType==='attack'?{hitBonus:Number(character.spellAttack)||0}:{}),damageExpression,range:spell.range,kind:'spell',attackType,saveAbility:spell.saveAbility??'',saveDc:Number(character.spellSaveDc)||0});
+  }
+  return attacks;
+}
 export function rollAttackDice(expression){
   const match=String(expression).match(rollFormulaPattern);if(!match)throw Error('Tärningsuttrycket kunde inte slås.');
   const formula=match[1],modifier=Number((match[2]??'0').replace(/^\+/,'')||0),diceMatch=formula.match(/^(\d{1,2})d(\d{1,3})$/i);

@@ -11,10 +11,11 @@ import {speciesEffectsFor} from './character-species.js';
 export const CHARACTER_DESK_KEY='aventyrsbordet-character-desk-v3';
 export const CHARACTER_DESK_VERSION='character-desk-v3';
 const root=document.querySelector('#characters-app');
+const saveAbilityNames={strength:'Styrka (STR)',dexterity:'Smidighet (DEX)',constitution:'Fysik (CON)',intelligence:'Intelligens (INT)',wisdom:'Visdom (WIS)',charisma:'Karisma (CHA)'};
 const playerMode=new URLSearchParams(location.search).get('view')==='player';
 const store=new PortalStore(localStorage,playerMode?PORTAL_KEY:CHARACTER_DESK_KEY);
 const esc=escapeHTML;
-let active=null,draft=null,view=playerMode?'player':'sl',dirty=false,busy=false,errorMessage='',saveTimer=null,saveQueue=Promise.resolve(),editRevision=0;
+let active=null,draft=null,view=playerMode?'player':'list',dirty=false,busy=false,errorMessage='',saveTimer=null,saveQueue=Promise.resolve(),editRevision=0;
 const getCharacter=()=>draft?.character??active?.character??null;
 const recordFor=id=>store.get(id);
 const options={getCurrent:id=>recordFor(id)?.character,getRecord:id=>recordFor(id),onApply:async request=>{
@@ -23,9 +24,10 @@ const options={getCurrent:id=>recordFor(id)?.character,getRecord:id=>recordFor(i
 }};
 function status(message){const el=document.querySelector('#character-status');if(el)el.textContent=message;}
 function publishedCharacter(){window.abCharacterDeskCharacter=active?.character??null;window.abPlayerDeskCards=()=>characterDeskCards(window.abCharacterDeskCharacter);window.dispatchEvent(new CustomEvent('ab:character-change'));}
+window.abCombatCharacters=()=>playerMode?[]:store.records.map(record=>record.character);
 function topActions(){
   const canOpenPlayerDesk=!!active||!!draft;
-  return `<div class="character-toolbar"><div class="character-view-tabs" role="group" aria-label="Rollpersonens vy">${!playerMode?`<button type="button" data-character-view="list" aria-pressed="${view==='list'}" class="${view==='list'?'active':''}">Rollpersoner</button>`:''}<button type="button" data-character-view="player" aria-pressed="${view==='player'}" class="${view==='player'?'active':''}" ${canOpenPlayerDesk?'':'disabled title="Spara rollpersonen innan spelarvyn öppnas"'}>Spelarens skrivbord</button>${!playerMode?`<button type="button" data-character-view="sl" aria-pressed="${view==='sl'}" class="${view==='sl'?'active':''}">SL-kort</button>`:''}<button type="button" data-character-view="edit" aria-pressed="${view==='edit'}" class="${view==='edit'?'active':''}">Redigera</button></div><div class="character-toolbar-actions">${!playerMode?'<button type="button" class="secondary" data-character-action="new">＋ Ny rollperson</button>':''}<button type="button" class="secondary" data-character-action="import">Importera</button>${getCharacter()?'<button type="button" class="secondary" data-character-action="export">Exportera JSON</button>':''}${getCharacter()&&!draft?'<button type="button" class="primary" data-character-action="share">Dela</button>':''}</div></div>`;
+  return `<div class="character-toolbar"><div class="character-view-tabs" role="group" aria-label="Rollpersonens vy">${!playerMode?`<button type="button" data-character-view="list" aria-pressed="${view==='list'}" class="${view==='list'?'active':''}">Rollpersoner</button>`:''}<button type="button" data-character-view="player" aria-pressed="${view==='player'}" class="${view==='player'?'active':''}" ${canOpenPlayerDesk?'':'disabled title="Spara rollpersonen innan spelarvyn öppnas"'}>Spelarens skrivbord</button><button type="button" data-character-view="edit" aria-pressed="${view==='edit'}" class="${view==='edit'?'active':''}">Redigera</button></div><div class="character-toolbar-actions">${!playerMode?'<button type="button" class="secondary" data-character-action="new">＋ Ny rollperson</button>':''}<button type="button" class="secondary" data-character-action="import">Importera</button>${getCharacter()?'<button type="button" class="secondary" data-character-action="export">Exportera JSON</button>':''}${getCharacter()&&!draft?'<button type="button" class="primary" data-character-action="share">Dela</button>':''}</div></div>`;
 }
 function entryLines(entries,format){return entries.map(format).map(esc).join('<br>')||'Inga poster ännu.';}
 function featureText(character){return entryLines(character.featureEntries??[],item=>[item.name,item.detail,item.uses?`${item.uses}/${item.maximum} användningar`:'' ].filter(Boolean).join(' · '));}
@@ -48,8 +50,9 @@ function spellButton(character,item){
  const resource=(character.resources??[]).find(entry=>entry.id===item.resourceId),free=Number(item.level)===0,pointCost=Math.max(0,Number(item.spellPointCost??1));
  const points=item.resourceId==='spell-points',usable=free||points?free||Number(character.spellPointsCurrent??0)>=pointCost:!!resource&&resource.current>0;
  const cost=free?'Cantrip · kostar inget':points?`Spell points · ${character.spellPointsCurrent}/${character.spellPointsMax} kvar · kostar ${pointCost}`:resource?`${resource.name} · ${resource.current}/${resource.maximum} kvar`:'Ingen resurs vald';
+ const effect=item.attackType==='attack'?'Träff mot AC':item.attackType==='save'?`Räddningsslag ${saveAbilityNames[item.saveAbility]??'egenskap saknas'} · SV ${character.spellSaveDc||'—'}`:'';
  const damage=item.damage?`<button type="button" class="dice-link" data-roll="${esc(item.damage)}" data-roll-label="${esc(item.name)} · skada">Slå skada ${esc(item.damage)}</button>`:'';
- return `<div class="tracked-resource spell-row"><div><strong>${esc(item.name)}</strong><small>Nivå ${item.level}${item.prepared?' · förberedd':''}${item.range?` · ${esc(item.range)}`:''} · ${esc(cost)}${item.damage?` · Skada ${esc(item.damage)}`:''}${item.notes?` · ${esc(item.notes)}`:''}</small></div><div class="spell-actions">${damage}<button type="button" data-use-spell="${esc(item.id)}" ${usable?'':'disabled'} aria-label="Använd ${esc(item.name)}">Använd</button></div></div>`;
+ return `<div class="tracked-resource spell-row"><div><strong>${esc(item.name)}</strong><small>Nivå ${item.level}${item.prepared?' · förberedd':''}${effect?` · ${esc(effect)}`:''}${item.range?` · ${esc(item.range)}`:''} · ${esc(cost)}${item.damage?` · Skada ${esc(item.damage)}`:''}${item.notes?` · ${esc(item.notes)}`:''}</small></div><div class="spell-actions">${damage}<button type="button" data-use-spell="${esc(item.id)}" ${usable?'':'disabled'} aria-label="Använd ${esc(item.name)}">Använd</button></div></div>`;
 }
 function spellCards(character){const entries=character.spellEntries??[],species=speciesEffectsFor(character),speciesCards=species.spells.length?`<h4>Artens besvärjelser</h4>${species.spells.map(item=>`<div class="tracked-resource spell-row"><div><strong>${esc(item.name)}</strong><small>Nivå ${item.level} · ${esc(item.detail)}${species.spellAbility?` · Spellcasting ability: ${esc(species.spellAbility)} · attack ${species.spellAttack>=0?'+':''}${species.spellAttack} · Save DC ${species.spellSaveDc}`:''}</small></div></div>`).join('')}`:'';return `${speciesCards}${entries.length?entries.map(item=>spellButton(character,item)).join(''):!speciesCards?'<p class="field-help">Lägg till besvärjelser under Redigera.</p>':''}`;}
 const coinTypes=[['cp','Koppar'],['sp','Silver'],['ep','Elektrum'],['gp','Guld'],['pp','Platina']];
@@ -114,7 +117,7 @@ function render(){
   if(view==='player'){root.closest('#characters-page')?.classList.remove('active');window.abShowCharacterDesk?.();return;}
   const character=getCharacter();
   const list=playerMode||view==='list'?'':`<aside class="character-library"><div class="eyebrow">LOKALA ROLLPERSONER</div>${store.records.map(item=>`<button type="button" class="character-list-item ${item.character.id===active?.character.id?'active':''}" data-select-character="${esc(item.character.id)}"><strong>${esc(item.character.name)}</strong><small>${esc(item.character.className||'Klass ej angiven')} · nivå ${item.character.level}</small></button>`).join('')||'<p class="field-help">Inga sparade rollpersoner ännu.</p>'}</aside>`;
-  const body=view==='list'?characterIndex():!character?noCharacter():view==='edit'||view==='sheet'?editor(character):compactCard(character);
+  const body=view==='list'?characterIndex():view==='welcome'?noCharacter():!character?noCharacter():view==='edit'||view==='sheet'?editor(character):compactCard(character);
   const heading=view==='list'?'Rollpersoner':character?.name||'Rollpersonens skrivbord',description=view==='list'?'Välj ett sparat blad för att fortsätta.':playerMode?'Din karaktär, samlad för spel.':'Samma rollperson som personkort, spelarskrivbord och redigerbart blad.';
   root.innerHTML=`<header class="character-page-header"><div><div class="eyebrow">${playerMode?'SPELARSKRIVBORD':'ROLLPERSONER · SKYMNINGSLANDEN'}</div><h1>${esc(heading)}</h1><p>${esc(description)}</p></div>${character?topActions():''}</header><div class="character-page-layout ${view==='list'?'character-index-layout':''}">${list}<div class="character-page-content">${body}<p class="character-status" id="character-status" role="status">${esc(errorMessage|| (playerMode?'Sparas som en lokal kopia på den här enheten.':'Sparas lokalt i spelledarens bibliotek.'))}</p></div></div>`;
   if(view==='edit'&&character){const form=root.querySelector('#character-edit-form');bindCharacterSheet(form,character,markCharacterDirty);const file=form.querySelector('[data-character-portrait]'),portrait=form.querySelector('[name="portrait"]'),portraitStatus=form.querySelector('[data-character-portrait-status]');file.onchange=async()=>{if(!file.files?.[0])return;portraitStatus.textContent='Bearbetar bilden…';try{portrait.value=await shrinkPortrait(file.files[0]);paintCharacterPortrait(form,portrait.value,character.name);portraitStatus.textContent='Bilden är skalad och sparas automatiskt.';markCharacterDirty();}catch(error){portraitStatus.textContent=error.message;}finally{file.value='';}};form.querySelector('[data-character-portrait-clear]').onclick=()=>{portrait.value='';paintCharacterPortrait(form,'');portraitStatus.textContent='Porträttet tas bort när ändringen sparas.';markCharacterDirty();};}
@@ -225,7 +228,7 @@ document.addEventListener('submit',event=>{
   const c=structuredClone(active.character),name=typedName||defaultResourceName('equipment',c.equipmentEntries);c.equipmentEntries.push({id:crypto.randomUUID(),name,category,quantity,weight:0,notes:''});
   persistUpdated(c,`${name} lades till (${quantity} st).`).catch(error=>status(error.message));
 });
-document.querySelectorAll('[data-page-nav="players"]').forEach(button=>button.addEventListener('click',()=>{if(view==='player'){view='sl';render();}}));
+document.querySelectorAll('[data-page-nav="players"]').forEach(button=>button.addEventListener('click',()=>{if(playerMode)return;if(dirty)flushCharacterEdits().catch(error=>status(error.message));view='list';errorMessage='';render();}));
 root?.addEventListener('input',event=>{
   if(event.target.closest('#character-edit-form')){
     markCharacterDirty();
@@ -239,8 +242,8 @@ root?.addEventListener('change',event=>{if(event.target.closest('#character-edit
 root?.addEventListener('submit',event=>{
   if(event.target.id==='character-edit-form'){event.preventDefault();clearTimeout(saveTimer);saveTimer=null;saveCharacter(new FormData(event.target),{navigate:true,revision:editRevision}).catch(()=>{});}
 });
-window.abOpenCharacter=(viewName,sectionId)=>{view=viewName==='sl'?'sl':'edit';document.querySelector('[data-page-nav="players"]')?.click();render();if(sectionId)requestAnimationFrame(()=>root.querySelector('#sheet-'+CSS.escape(sectionId))?.scrollIntoView({block:'start'}));};
-window.abShowPlayerWelcome=()=>{view='sl';render();};
+window.abOpenCharacter=(_viewName,sectionId)=>{document.querySelector('[data-page-nav="players"]')?.click();view='edit';render();if(sectionId)requestAnimationFrame(()=>root.querySelector('#sheet-'+CSS.escape(sectionId))?.scrollIntoView({block:'start'}));};
+window.abShowPlayerWelcome=()=>{view='welcome';render();};
 window.addEventListener('beforeunload',event=>{if(dirty){event.preventDefault();event.returnValue='';}});
 window.addEventListener('storage',event=>{if(event.key===store.key||event.key===null)status('En annan flik har ändrat karaktärerna. Ladda om sidan innan du sparar.');});
 
