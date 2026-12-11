@@ -21,6 +21,13 @@ function legacyV4(transfer){
   const revision=createHash('sha256').update(JSON.stringify(keys.map(key=>[key,character[key]]))).digest('hex');
   return {...transfer,version:4,revision,baseRevision:revision,character};
 }
+function legacyV8BeforeSpellCombatFields(transfer){
+  const character=structuredClone(transfer.character);
+  character.spellEntries=character.spellEntries.map(({attackType,saveAbility,...spell})=>spell);
+  const keys=['id',...textFields,...Object.keys(numericFields),'portrait','attackEntries','resources','featureEntries','equipmentEntries','spellEntries','skillProficiencies','skillExpertise','classSkillProficiencies','backgroundSkillProficiencies','backgroundAbilityChoice','speciesChoices','expertiseChoices','advancementChoices','baseAbilityScores','shieldEquipped','calculationMode','manualSkillBonuses','manualSaveBonuses','automaticBaseAbilityScores'];
+  const revision=createHash('sha256').update(JSON.stringify(keys.map(key=>[key,character[key]]))).digest('hex');
+  return {...transfer,version:8,revision,baseRevision:revision,character};
+}
 test('create, save, reopen and rename an unnamed character without changing its identity or linked records',async()=>{
   const backing=storage(),store=new PortalStore(backing);await store.load();
   const draft=characterDefaults({id:'nameless-pc',name:'',equipmentEntries:[{id:'linked-rope',name:'',quantity:1,category:'Utrustning'}],resources:[{id:'linked-mana',name:'',current:0,maximum:2,recovery:'long'}]});
@@ -55,6 +62,29 @@ test('manual homebrew values survive share transfer and legacy v6/v7 imports upg
   const legacyV7Character=Object.fromEntries(legacyV7Keys.map(key=>[key,current.character[key]])),legacyV7Revision=createHash('sha256').update(JSON.stringify(legacyV7Keys.map(key=>[key,legacyV7Character[key]]))).digest('hex');
   const upgradedV7=await validateTransfer({...current,version:7,revision:legacyV7Revision,baseRevision:legacyV7Revision,character:legacyV7Character});
   assert.equal(upgradedV7.version,8);assert.equal(upgradedV7.character.id,current.character.id);
+});
+test('pre-PR25 v8 libraries and JSON imports retain saved spells and unrelated characters',async()=>{
+  const spellCharacter={...hero(),id:'legacy-spell-pc',name:'Legacy spell',spellEntries:[{id:'legacy-magic-missile',name:'Magic Missile',level:1,prepared:false,range:'120 fot',damage:'3d4+3 kraftskada',spellPointCost:1,notes:'V,S',resourceId:''}]};
+  const plainCharacter={...hero(),id:'legacy-plain-pc',name:'Legacy utan spell',spellEntries:[]};
+  const legacySpell=legacyV8BeforeSpellCombatFields(await makeTransfer(spellCharacter));
+  const legacyPlain=legacyV8BeforeSpellCombatFields(await makeTransfer(plainCharacter));
+  const key='aventyrsbordet-character-desk-v3',legacyRaw=JSON.stringify({version:3,characters:[legacySpell,legacyPlain],activeId:plainCharacter.id});
+  const legacyBacking=storage();legacyBacking.setItem(key,legacyRaw);
+  const upgradedLibrary=new PortalStore(legacyBacking,key);await upgradedLibrary.load();
+  assert.equal(upgradedLibrary.records.length,2);
+  assert.equal(upgradedLibrary.get(spellCharacter.id).character.spellEntries[0].name,'Magic Missile');
+  assert.equal(upgradedLibrary.get(spellCharacter.id).character.spellEntries[0].attackType,'other');
+  assert.equal(upgradedLibrary.get(plainCharacter.id).character.spellEntries.length,0);
+  assert.equal(legacyBacking.getItem(key),legacyRaw,'opening the library does not rewrite or discard the original saved bytes');
+
+  const existing={...hero(),id:'newer-existing-pc',name:'Existing upgraded save',notes:'Preserve me.'};
+  const importBacking=storage(),importStore=new PortalStore(importBacking,key);await importStore.load();
+  await importStore.save(existing,null,null);
+  await importStore.import({incoming:legacySpell,expectedRevision:null,copy:false});
+  const reopened=new PortalStore(importBacking,key);await reopened.load();
+  assert.deepEqual(reopened.records.map(record=>record.character.id).sort(),[existing.id,spellCharacter.id].sort());
+  assert.equal(reopened.get(existing.id).character.notes,'Preserve me.');
+  assert.equal(reopened.get(spellCharacter.id).character.spellEntries[0].name,'Magic Missile');
 });
 test('DM to separate player storage, edit, reload and return retains the base version',async()=>{
   const dm=hero(),initial=await makeTransfer(dm),playerStorage=storage(),store=new PortalStore(playerStorage);await store.load();
