@@ -1,3 +1,6 @@
+Warning: truncated output (original token count: 10987)
+Total output lines: 727
+
 # Projektstatus · Äventyrsbordet
 
 Uppdaterad 11 december 2026.
@@ -25,8 +28,11 @@ Karaktärsmodell v9, progression v8, species v1, GUI 1.12.0 och delningsformat
 v8 (inläsning av v6/v7 stöds); lokalt sparformat förblir v3. Artvalens regressioner
 täcker listor, följder, XP-upplåsning och lokal sparning/återöppning. `npm test`
 passerar 297/297. Previewn är byggd från lokal commit men inte klicktestad; den
-automatiserade webbläsaren blockerar lokala `file://`-filer. Arbetet ska nu
-integreras till `main`.
+automatiserade webbläsaren blockerar lokala `file://`-filer. PR #22 är nu
+integrerad i `main` som merge-commit `089d5ebafe467bdb04d9db84ccb957ec810640b7`.
+Det integrerade trädet är identiskt med den testade lokala trädbasen; efter
+integration passerar `npm test` 297/297. Ingen Pages-publicering gjordes för
+den här ändringen.
 
 ## Genererade NPC-statblock · 11 december 2026
 
@@ -310,77 +316,7 @@ merge eller Pages-publicering har gjorts.
 ## Visningstext på äventyrskort · 9 december 2026
 
 GUI-versionen är 1.6.3. Äventyrskortets skrivbordssammanfattning hämtar nu
-inledningen från äventyrsdatats bakgrund, med publik öppningstext och därefter
-beskrivning som reserv. Den använder inte längre `note`, eftersom generator-
-bryggan lagrar insatser och spelledarhemlighet där. Spelledaranteckningar finns
-kvar i äventyrsredigeringen.
-
-Ändringen är lokal på `feature/character-workspace-portal`. `git diff --check`
-passerar. Automatiska tester och webbläsarkontroll kördes inte. Ingen push,
-merge eller Pages-publicering har gjorts.
-
-## Äventyrstext och Pages · 9 december 2026
-
-UX-integrationen är mergad till `main` via PR #11. Integrationscommit:
-`02bd5aef8748759f0be3eac3641475c6a38014e8`. Pages-workflowen för committen
-slutfördes med resultatet `success`, och den publicerade webbplatsen öppnades.
-Kontrollen visade att äldre sparade kampanjer kan ha `Insatser` och
-`Spelledarhemlighet` kvar i bakgrundstexten efter en äldre migrering.
-
-Uppföljningen är mergad via PR #12, mergecommit
-`bf12b6aa4aba977c0470c77742c8e7f2fe422b93`. Modulen
-`adventure-public-text.js` 1.0.0 återför privata stycken till
-spelledaranteckningen och utesluter dem från bakgrundskort och
-skrivbordssammanfattningar. Pages-workflow #8 slutfördes med `success`.
-Den publicerade kampanjen verifierades på nytt; bakgrundskortet visar endast
-offentlig text och saknar `Insatser` och `Spelledarhemlighet`.
-
-Modulens regressionstester passerar. `npm test`: 273/274; enda felet är det
-sedan tidigare kända integrationstestet med inaktuella format-ID:n `epic`/`bell`.
-`npm run test:portal` kunde inte starta eftersom Playwright Chromium saknas.
-Installationsförsöket blockerades av HTTP 403 vid Chromium-nedladdningen.
-
-## Nästa steg
-
-1. Granska den uppdaterade nedladdningsbara previewen.
-2. Fortsätt regelautomation med räddningsslag och färdighetsbonusar.
-3. Komplettera GUI-browserkontrollen när körbar Chromium finns tillgänglig.
-
-GitHub Pages publicerar dist/ från main via .github/workflows/pages.yml.
-Motorernas historiska kontrakt finns i ARCHITECTURE.md och DESIGN_RULES.md.
-
-## Grenstädning · 6 december 2026
-
-Fem avslutade PR-grenar borttagna: gui-implementation, scenario-place-business,
-scenario-only-generator, publish-static-app och integrate-place-npc-generators.
-PR #7 riktas nu mot main; portalgrenen är ännu inte uppdaterad mot main och
-har mergekonflikter. Ingen produktkod ändrades vid städningen.
-Kvar: main, feature/character-portal, codex/gui-browser-ci samt tre experiment:
-experiment/miljo-motstand, experiment/npc-generator och experiment/platsgenerator.
-Experimenten har egen historik och behålls tills deras innehåll bedömts.
-Den nya rollformulärsprototypen har ingen separat publicerad GitHub-gren i
-kontrollerad grenlista. Anta inte att dess arbete är sparat i portal- eller CI-grenen.
-
-## Separat spelarvy · 9 december 2026
-
-Aktiv lokal gren: `feature/separate-player-desk`, baserad på aktuell main
-`f336c658956c6a338efbbbbcb207b35e170a04f8`. Spelarens portal använder samma
-`#workspace`, skrivbordskort, dragning, zoom, fokus och tärningsbricka som
-kampanjvyn, men får bara data från sin rollperson och egna anteckningar.
-Rollpersonen injiceras inte i kampanjmaterial eller spelledarens kampanjsidor.
-Kortprojektionen ligger i `character-desk-model.js` v1; spelarens kortlayout och
-anteckningar sparas separat från kampanj- och rollpersonsregister.
-
-Spelarvyn visar identitets-, attack-, inventory-, besvärjelse- och förmågekort.
-Attack- och skadeknappar använder befintlig tärningsbricka. `Exportera JSON` finns
-i rollpersonens verktygsrad. Återimport som är exporterad före den befintliga
-versionen visar en uttrycklig fortsätt/ersätt-bekräftelse. SRD 5.2.1-reglernas
-omfattning för rollformuläret är fortsatt manuell där inte befintliga
-attack-/tärningsfunktioner räcker. Spelledarens framtida sätt att granska eller
-välja rollpersoner utreds separat efter spelarvyn.
-
-Verifierat: browserprovet `tests/browser/character-portal.mjs` passerar i Chromium;
-13 riktade tester för kortprojektion, strukturer, transfer och portal passerar;
+inledningen från äventyrsdatats bakgrund, med publik öppningstext och därefte…987 tokens truncated…ch portal passerar;
 `git diff --check` passerar. Ingen push, merge eller Pages-publicering.
 
 ## Automatisk träningsbonus · 9 december 2026
