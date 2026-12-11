@@ -25,7 +25,7 @@ test('registry has complete profiles for representative creature types and the b
 test('encounter generation is reproducible, coherent and builds a playable situation',()=>{
  const input={environment:'Ruin',partySize:4,level:5,difficulty:'moderate',seed:'ruin-5'};
  const first=generateEncounter(input),second=generateEncounter(input);
- assert.equal(ENCOUNTER_GENERATOR_VERSION,'2.0.0');assert.equal(ENCOUNTER_STORY_VERSION,'2.0.0');assert.equal(ENCOUNTER_COMPOSITION_VERSION,'1.0.0');assert.deepEqual(first,second);
+ assert.equal(ENCOUNTER_GENERATOR_VERSION,'2.0.0');assert.equal(ENCOUNTER_STORY_VERSION,'2.2.0');assert.equal(ENCOUNTER_COMPOSITION_VERSION,'1.0.0');assert.deepEqual(first,second);
  assert.equal(first.budget,encounterBudget(input));assert.ok(first.xp<=first.budget);
  assert.equal(first.difficulty,encounterDifficulty({xp:first.xp,partySize:input.partySize,level:input.level}));
  assert.equal(new Set(first.participants.map(person=>person.profile.id)).size,1,'one generated enemy group must not randomly combine unrelated creatures');
@@ -46,13 +46,30 @@ test('unknown-XP custom creatures never crowd budgeted random encounters and rem
 });
 
 test('encounter situation library varies across creature hooks and the four scene environments',()=>{
- const scenes=new Set();for(let index=0;index<64;index++){const encounter=generateEncounter({environment:['Skog','Stad','Ruin','Kust'][index%4],partySize:4,level:5,difficulty:'moderate',creatureId:'wolf',seed:`story-variation-${index}`});scenes.add(encounter.situation.situation)}
- assert.ok(scenes.size>=20,`expected broad situation variation, got ${scenes.size}`);
+ const environments=['Skog','Stad','Ruin','Kust'],scenes=new Map(environments.map(environment=>[environment,new Set()]));for(let index=0;index<256;index++){const environment=environments[index%4],encounter=generateEncounter({environment,partySize:4,level:5,difficulty:'moderate',creatureId:'wolf',seed:`story-variation-${index}`});scenes.get(environment).add(encounter.situation.situation)}
+ for(const [environment,values] of scenes)assert.ok(values.size>=14,`${environment} should show broad scene variation, got ${values.size}`);
  const undead=generateEncounter({environment:'Ruin',partySize:4,level:5,difficulty:'moderate',creatureType:'undead',seed:'type-filter'});assert.ok(undead.participants.every(person=>person.profile.creatureType==='undead'));
 });
 
+test('all sixteen scenes stay inside their selected environment and the cabin remains uncommon',()=>{
+ const examples={
+  Skog:/timmerbro|skogshuggarglänta|jaktstuga|bäck|skogsväg|glödbrand|vägmarkeringarna|packhäst|träklockspel|kolgrop|skogsmarken|gränssten|död gran|järnring|kartor hänger|bikupa/i,
+  Stad:/marknadsstånden|portvakt|kanalbro|gränd|lagerlokal|vattenpump|procession|tornur|husnumren|tvättlina|bageri|kritmärke|stadsport|urmakarlärling|lös vagn|offentligt anslagen karta/i,
+  Ruin:/arkivrum|sigillkammare|trappa har brustit|gravkammare|runristad dörr|cistern|stenstaty|rötter har brutit|vägginskrift|stenmasker|stenaltare|mosaikgolv|sand rinner|tre små klockor|en karta har huggits|festmåltid/i,
+  Kust:/skeppsvrak|fyr har slocknat|fiskebåt|grottöppning|klippstig|fisknät|tidvattenpölar|nödsignal|säl har fastnat|tidvattenmärken|tre flaskor|signalmast|stenport|dykarklocka|svarta stenar|stenlagd väg/i,
+ };
+ const scenes=new Map(Object.keys(examples).map(environment=>[environment,new Set()]));let forestCabins=0;
+ for(const [environment,pattern] of Object.entries(examples))for(let index=0;index<240;index++){
+  const encounter=generateEncounter({environment,partySize:4,level:5,difficulty:'moderate',creatureId:'bandit',seed:`environment-${environment}-${index}`}),situation=encounter.situation.situation;
+  assert.match(situation,pattern,`${environment} must use a scene from its own environment`);scenes.get(environment).add(situation);
+  if(environment==='Skog'){assert.doesNotMatch(JSON.stringify(encounter.situation),/marknadsstånd|torg|portvakt|kanalbro|gränd|värdshus|lagerlokal|tornur|procession|folkmassan/i);if(/jaktstuga/i.test(situation))forestCabins++;}
+ }
+ for(const [environment,values] of scenes)assert.equal(values.size,16,`${environment} should provide sixteen distinct scenes`);
+ assert.ok(forestCabins<=20,'the cabin should remain an uncommon forest scene');
+});
+
 test('encounter setup UI is a mountable module with a separate version',()=>{
- assert.equal(ENCOUNTER_GENERATOR_UI_VERSION,'2.0.0');assert.equal(typeof mountEncounterGenerator,'function');
+ assert.equal(ENCOUNTER_GENERATOR_UI_VERSION,'2.1.0');assert.equal(typeof mountEncounterGenerator,'function');
 });
 
 test('saved encounter survives storage round trip with statblock and instance values',()=>{

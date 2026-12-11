@@ -205,3 +205,27 @@
 .combat-setup-intro{justify-content:space-between;align-items:center}.combat-setup-intro>div:nth-child(2){flex:1}.custom-creature-form{display:grid;grid-template-columns:repeat(auto-fit,minmax(125px,1fr));gap:9px;margin:12px 0}.custom-creature-form label{display:flex;flex-direction:column;gap:4px;font-size:11px;font-weight:650}.custom-creature-form input,.custom-creature-form textarea{min-width:0;padding:7px;border:1px solid var(--line);border-radius:7px;background:var(--paper);color:var(--ink);font:inherit}.custom-creature-form .wide{grid-column:1/-1}.custom-creature-form button{justify-self:start}
 
 .combat-entry-choices{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:14px;margin:22px 0}.combat-entry-card{display:flex;flex-direction:column;align-items:flex-start;gap:8px;min-height:210px;padding:20px;border:1px solid var(--line);border-radius:16px;background:var(--card);box-shadow:var(--shadow)}.combat-entry-card h2{margin:0;font:700 22px/1.15 var(--display-font)}.combat-entry-card p{flex:1;margin:0;color:var(--muted);font-size:13px;line-height:1.55}.combat-entry-card button{margin-top:8px}.combat-entry-map{min-height:170px}.combat-saved-list{margin:24px 0;padding:20px;border:1px solid var(--line);border-radius:16px;background:var(--paper)}.combat-saved-list h2{margin:0 0 12px;font:700 20px var(--display-font)}.combat-saved-list ul{display:grid;gap:8px;margin:0;padding:0;list-style:none}.combat-saved-list li{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:11px 12px;border:1px solid var(--line);border-radius:10px;background:var(--card)}.combat-saved-list li div{display:grid;gap:3px}.combat-saved-list li small{color:var(--muted);font-size:11px}.combat-hub .combat-page-header{margin-bottom:20px}.combat-header-actions{flex-wrap:wrap;justify-content:flex-end}@media(max-width:680px){.combat-entry-choices{grid-template-columns:1fr}.combat-entry-card{min-height:0}.combat-saved-list li{align-items:flex-start}.combat-header-actions{justify-content:flex-start}}
+
+/* The combat start page presents the two distinct workflows as its primary choices. */
+.combat-entry-choices{grid-template-columns:repeat(2,minmax(0,1fr));gap:20px;margin:28px 0 18px}
+.combat-entry-card{position:relative;min-height:290px;gap:12px;padding:26px;overflow:hidden}
+.combat-entry-card h2{font-size:clamp(23px,3vw,30px)}
+.combat-entry-card p{max-width:48ch;font-size:14px}
+.combat-entry-card button{min-height:46px;padding-inline:20px}
+.combat-entry-icon{display:grid;place-items:center;width:44px;height:44px;margin-bottom:4px;border-radius:13px;background:var(--paper);color:var(--ink);font-size:25px}
+.combat-entry-planned{border-color:color-mix(in srgb,var(--accent) 45%,var(--line))}
+.combat-entry-quick{border-color:color-mix(in srgb,var(--accent-2,var(--accent)) 35%,var(--line))}
+.combat-hub .combat-page-header h1{font-size:clamp(30px,5vw,42px)}
+@media(max-width:680px){.combat-entry-choices{grid-template-columns:1fr;gap:12px;margin-top:18px}.combat-entry-card{min-height:0;padding:20px}}
+
+.encounter-character-picker{display:grid;grid-template-columns:minmax(180px,.7fr) minmax(0,1.3fr);gap:14px;align-items:start;margin:16px 0 0;padding:15px;border:1px solid var(--line);border-radius:13px;background:var(--card)}
+.encounter-character-picker strong{display:block;margin-bottom:4px;font-size:14px}
+.encounter-character-picker p{margin:0;color:var(--muted);font-size:12px;line-height:1.45}
+.encounter-character-list{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:7px}
+.encounter-character-option{display:flex;align-items:center;gap:9px;min-height:48px;padding:8px 10px;border:1px solid var(--line);border-radius:9px;background:var(--paper);cursor:pointer}
+.encounter-character-option input{flex:none;width:18px;height:18px;min-height:0;margin:0;accent-color:var(--green)}
+.encounter-character-option span{display:grid;gap:2px;min-width:0;font-size:12px;font-weight:700}
+.encounter-character-option small{color:var(--muted);font-size:11px;font-weight:500}
+.encounter-character-empty,.encounter-selection-notice{grid-column:1/-1;margin:0;padding:10px 12px;border-radius:8px;background:var(--paper);color:var(--muted);font-size:12px}
+.encounter-selection-notice{margin:12px 0;color:var(--ink)}
+@media(max-width:680px){.encounter-character-picker{grid-template-columns:1fr}.encounter-character-list{grid-template-columns:1fr}}

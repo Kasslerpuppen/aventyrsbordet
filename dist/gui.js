@@ -1,1479 +1,31 @@
-// AdventureDeskGUI 1.21.0 â€” canonical GUI, from working-tree source.
-
-const playerPortalMode=new URLSearchParams(location.search).get('view')==='player';
-const inspect=document.querySelector('#inspect'),toast=document.querySelector('#toast');let activeCard='place';const details={npc:['Person','Noro den lÃ¥ngvÃ¤ga','NPC Â· BudbÃ¤rare','Ett kompakt kort visar bild, roll och ett par spelbara ledtrÃ¥dar. Tryck fÃ¶r hela personkortet, relationer och egna noteringar.'],place:['Plats','StengÃ¥rden','Plats Â· VadstÃ¤lle','Platskortet visar miljÃ¶ och vad gruppen kan upptÃ¤cka eller gÃ¶ra hÃ¤r. Kampanjkartan och scenen Ã¤r lÃ¤nkade som separata kort.'],scene:['Scen','Portarna sjunger','Scen','Scenkortet samlar spelledarens stÃ¶d: vad som hÃ¤nder, upplÃ¤sning, val och mÃ¶jliga fÃ¶ljder.'],map:['Karta','FlodvÃ¤gen','Karta Â· KampanjÃ¶versikt','Kartkort kan placeras bredvid personer, platser och scener. MarkÃ¶rer visar bara kampanjens platser och kopplingar.'],photo:['Bild','StengÃ¥rden','Bild Â· StÃ¤mning','Bilder kan anvÃ¤ndas som handouts eller privata SL-referenser. KÃ¤lla, bildtext och synlighet finns i detaljpanelen.'],note:['Anteckning','FrÃ¥ga om lyktorna','Anteckning Â· Privat fÃ¶r SL','Egna lappar fÃ¥r finnas lÃ¶st pÃ¥ skrivbordet eller fÃ¤stas vid en scen eller person.'],battle:['Stridsledare','Kajen','Strid Â· turordning och HP','Hantera initiativ, tursteg, deltagarnas HP, tillstÃ¥nd och reaktioner pÃ¥ samma sida.']};
-function showToast(msg){toast.textContent=msg;toast.classList.add('show');clearTimeout(window.tt);window.tt=setTimeout(()=>toast.classList.remove('show'),2100)}
-function renderFormulaText(el,text){el.replaceChildren();const expr=/\b\d*d\d+(?:\s*[+-]\s*(?:\d*d\d+|\d+))*/gi;let last=0,match;while((match=expr.exec(text))){el.append(document.createTextNode(text.slice(last,match.index)));const formula=match[0].replace(/\s+/g,'');const link=document.createElement('button');link.type='button';link.className='dice-link';link.dataset.roll=formula;link.dataset.rollLabel='Vapenskada';link.textContent=match[0];link.setAttribute('aria-label','SlÃ¥ '+formula);el.append(link);last=expr.lastIndex}el.append(document.createTextNode(text.slice(last)))}
-const diceSides=[4,6,8,10,12,20,100];let diceCounts={},diceModifier=0,diceInstances=[],diceSequence=0,diceDrag=null,skipDieClick=false;
-function parseDiceFormula(raw){const expression=raw.replace(/\s+/g,'').toLowerCase();if(!expression||!(/^[+-]?(?:\d*d\d+|\d+)(?:[+-](?:\d*d\d+|\d+))*$/.test(expression)))return null;const terms=expression.match(/[+-]?(?:\d*d\d+|\d+)/g);if(!terms||terms.join('')!==expression)return null;const counts={};let modifier=0;for(const term of terms){const die=term.match(/^([+-]?)(\d*)d(\d+)$/);if(die){if(die[1]==='-')return null;const count=Number(die[2]||1),face=Number(die[3]);if(face<2||face>1000||count>50)return null;counts[face]=(counts[face]||0)+count}else modifier+=Number(term)}return{counts,modifier}}
-const tray = document.querySelector('#dice-stage');
-const formulaInput = document.querySelector('#dice-formula');
-const bonusInput = document.querySelector('#dice-modifier');
-const trayStatus = document.querySelector('#dice-status');
-const glyphs = {4:[50,80],6:[50,52],8:[48,50],10:[50,45],12:[50,51],20:[50,58],100:[50,51]};
-function graphic(face,value,palette=false){
-  const key=glyphs[face]?face:100;
-  const [x,y]=glyphs[key];
-  const svg=document.createElementNS('http://www.w3.org/2000/svg','svg');
-  svg.dataset.die=key;
-  svg.setAttribute('viewBox','0 0 100 100');
-  svg.setAttribute('aria-hidden','true');
-  svg.innerHTML='<use href="#facets-'+key+'" width="100" height="100"/><text x="'+x+'" y="'+y+'" text-anchor="middle" dominant-baseline="central" fill="var(--die-number)" font-size="'+(String(value).length>2?18:24)+'" font-weight="700">'+Number(value)+'</text>';
-  if(palette && glyphs[face]) svg.innerHTML='<use href="#palette-'+face+'" width="100" height="100"/>';
-  return svg;
-}
-function rollDie(die){
-  const roll=()=>1+Math.floor(Math.random()*die.sides);
-  die.normal=roll(); die.other=roll();
-}
-function rows(){return Math.max(3,Math.ceil(diceInstances.length/4))}
-function updateResults(){
-  const target=document.querySelector('#dice-totals');
-  if(!diceInstances.length){target.replaceChildren();return}
-  const total=key=>diceInstances.reduce((sum,d)=>sum+d[key],diceModifier);
-  const a=total('normal'), b=total('other');
-  target.innerHTML='<output aria-label="Normalt slag">'+a+'</output><small>Adv: '+Math.max(a,b)+'</small><small>Dis: '+Math.min(a,b)+'</small>';
-}
-function paintTokens(){
-  tray.replaceChildren();
-  tray.style.height=Math.max(210,rows()*72)+'px';
-  diceInstances.forEach((die,i)=>{
-    const token=document.createElement('button');
-    token.className='die-token';token.type='button';token.dataset.sides=die.sides;
-    token.style.left=(die.x??[22,57,38,77][i%4])+'%';
-    token.style.top=(die.y??((Math.floor(i/4)+.55+(i%2)*.24)/rows()*100))+'%';
-    token.title='SlÃ¥ om d'+die.sides;
-    function draw(){
-      token.replaceChildren(graphic(die.sides,die.normal));
-      token.setAttribute('aria-label','SlÃ¥ om d'+die.sides+', visar '+die.normal);
-    }
-    draw();
-    let drag=null, moved=false;
-    token.onpointerdown=e=>{
-      if(!e.isPrimary||e.button!==0)return;
-      moved=false;drag={x:e.clientX,y:e.clientY,left:token.offsetLeft,top:token.offsetTop};
-      token.setPointerCapture(e.pointerId);
-    };
-    token.onpointermove=e=>{
-      if(!drag||!e.isPrimary)return;
-      const dx=e.clientX-drag.x,dy=e.clientY-drag.y;
-      if(!moved&&Math.hypot(dx,dy)<5)return;
-      moved=true;
-      const clamp=(n,limit,half)=>100*Math.min(limit-half,Math.max(half,n))/limit;
-      die.x=clamp(drag.left+dx,tray.clientWidth,token.offsetWidth/2);
-      die.y=clamp(drag.top+dy,tray.clientHeight,token.offsetHeight/2);
-      token.style.left=die.x+'%';token.style.top=die.y+'%';
-    };
-    token.onpointerup=()=>{if(drag && moved) rememberDiceSetup();drag=null};
-    token.onpointercancel=()=>{if(drag && moved) rememberDiceSetup();drag=null;moved=true};
-    token.onclick=e=>{
-      if(moved&&e.detail){moved=false;return}
-      rollDie(die);draw();updateResults();trayStatus.textContent='d'+die.sides+' omslagen';
-    };
-    tray.append(token);
-  });
-}
-function refreshTray(){
-  rememberDiceSetup();
-  const counts={};
-  diceInstances.forEach(d=>counts[d.sides]=(counts[d.sides]||0)+1);
-  formulaInput.value=Object.entries(counts).map(([s,n])=>(n===1?'':n)+'d'+s).join('+');
-  bonusInput.value=formatBonus(diceModifier);
-  const grid=document.querySelector('#dice-grid');grid.replaceChildren();
-  for(const face of new Set([...diceSides,...Object.keys(counts).map(Number)])){
-    const cell=document.createElement('div');cell.className='die-control';
-    const add=document.createElement('button');add.className='die-face';add.setAttribute('aria-label','LÃ¤gg till d'+face);
-    add.append(graphic(face,face,true));add.onclick=()=>{
-      if(diceInstances.length>=50)return;
-      const d={sides:face};rollDie(d);diceInstances.push(d);refreshTray();
-    };
-    const remove=document.createElement('button');remove.className='die-change';remove.textContent='Ã—';remove.disabled=!counts[face];
-    remove.setAttribute('aria-label','Ta bort en d'+face);
-    remove.onclick=()=>{diceInstances.splice(diceInstances.map(d=>d.sides).lastIndexOf(face),1);refreshTray()};
-    cell.append(add,remove);grid.append(cell);
-  }
-  paintTokens();updateResults();trayStatus.textContent=diceInstances.length?'Tryck fÃ¶r att slÃ¥ om Â· dra fÃ¶r att flytta':'VÃ¤lj en tÃ¤rning ovan';
-}
-function replacePool(parsed){
-  diceInstances=[];
-  for(const [sides,n] of Object.entries(parsed.counts)){
-    for(let i=0;i<n;i++){const d={sides:Number(sides)};rollDie(d);diceInstances.push(d)}
-  }
-  refreshTray();
-}
-function validPool(parsed){
-  const n=parsed&&Object.values(parsed.counts).reduce((a,b)=>a+b,0);
-  return n>0&&n<=50&&Number.isSafeInteger(parsed.modifier);
-}
-function loadDiceFormula(formula){
-  const parsed=parseDiceFormula(formula);
-  if(!validPool(parsed)){showToast('Ogiltig tÃ¤rningsformel');return}
-  diceModifier=parsed.modifier; replacePool(parsed);showOverlay('dice-view');
-}
-const diceSetupKey = 'aventyrsbordet.dice-setup.v1';
-let sessionDiceSetup;
-function rememberDiceSetup(){
-  sessionDiceSetup = {
-    modifier: diceModifier,
-    dice: diceInstances.map(({sides,x,y}) => ({sides,x,y}))
-  };
-  try { localStorage.setItem(diceSetupKey, JSON.stringify(sessionDiceSetup)) } catch {}
-}
-function openLastDiceSetup(){
-  let setup = sessionDiceSetup;
-  if (!setup) {
-    try { setup = JSON.parse(localStorage.getItem(diceSetupKey)) } catch {}
-  }
-  const positionOK = n => n === undefined || (Number.isFinite(n) && n >= 0 && n <= 100);
-  if (!setup || !Number.isSafeInteger(setup.modifier) || !Array.isArray(setup.dice)
-      || setup.dice.length > 50 || !setup.dice.every(d => d && Number.isInteger(d.sides)
-        && d.sides >= 2 && d.sides <= 1000 && positionOK(d.x) && positionOK(d.y))) {
-    loadDiceFormula('d20');
-    return;
-  }
-  diceModifier = setup.modifier;
-  diceInstances = setup.dice.map(d => ({...d}));
-  diceInstances.forEach(rollDie);
-  refreshTray();
-  showOverlay('dice-view');
-}
-document.querySelector('#open-dice').onclick = openLastDiceSetup;
-document.querySelectorAll('[data-open-dice]').forEach(b => b.onclick = openLastDiceSetup);
-document.addEventListener('click',e=>{const link=e.target.closest('.dice-link');if(link)loadDiceFormula(link.dataset.roll)});
-formulaInput.onchange=()=>{
-  const parsed=parseDiceFormula(formulaInput.value);
-  if(!validPool(parsed)){refreshTray();trayStatus.textContent='Ogiltig formel. Det tidigare slaget visas.';return}
-  if(/[+-]\d+$/i.test(formulaInput.value.replace(/\s/g,'')))diceModifier=parsed.modifier;
-  replacePool(parsed);
-};
-function formatBonus(value){
-  return value > 0 ? '+' + value : String(value).replace('-', 'âˆ’');
-}
-function setBonus(value){
-  if (!Number.isSafeInteger(value)) return;
-  diceModifier = value;
-  rememberDiceSetup();
-  updateResults();
-}
-bonusInput.oninput = () => {
-  const raw = bonusInput.value.trim().replace('âˆ’', '-');
-  if (/^[+-]?\d+$/.test(raw)) setBonus(Number(raw));
-};
-bonusInput.onblur = () => {
-  if (!bonusInput.value.trim()) setBonus(0);
-  bonusInput.value = formatBonus(diceModifier);
-};
-for (const [id, delta] of [['mod-minus', -1], ['mod-plus', 1]]) {
-  document.getElementById(id).onclick = () => {
-    setBonus(diceModifier + delta);
-    bonusInput.value = formatBonus(diceModifier);
-  };
-}
-document.querySelector('#roll-dice').onclick=()=>{diceInstances.forEach(rollDie);refreshTray()};
-document.querySelector('#clear-dice').onclick=()=>{diceInstances=[];diceModifier=0;refreshTray()};
-function showOverlay(id){document.querySelector('#'+id).classList.add('show')}function closeOverlay(id){document.querySelector('#'+id).classList.remove('show')}
-function showLightbox(title,meta='StÃ¤mningsbild',portrait=false){document.querySelector('#lightbox-art').replaceChildren();document.querySelector('#lightbox-title').textContent=title;document.querySelector('#lightbox-meta').textContent=meta;document.querySelector('#lightbox-art').classList.toggle('portrait-art',portrait);document.querySelector('#lightbox-art').setAttribute('aria-label',meta+' Â· '+title);document.querySelector('#lightbox-caption').textContent=portrait?'PortrÃ¤ttvisning. StÃ¤ng fÃ¶r att Ã¥tergÃ¥ till personkortet.':'StÃ¶rre bildvy. KÃ¤lltext och synlighet finns i bildkortets detaljer.';showOverlay('lightbox')}
-function raiseCard(p){document.querySelectorAll('.pin.raised').forEach(x=>x.classList.remove('raised'));p.classList.add('raised')}function openCard(id){if(id==='npc'||id==='scene'){const item=material().find(i=>original[i.id]===id);if(item){showDeskDetail(item);return}}if(id==='photo'){showLightbox('StengÃ¥rden');return}if(id==='map'){showOverlay('map-view');return}if(id==='battle'){showPage('battle');return}if(inspect.classList.contains('open')&&activeCard===id){inspect.classList.remove('open');return}activeCard=id;const d=details[id];document.querySelector('#i-type').textContent=d[0].toUpperCase();document.querySelector('#i-title').textContent=d[1];document.querySelector('#i-meta').textContent=d[2];renderFormulaText(document.querySelector('#i-copy'),d[3]);document.querySelector('#i-weapon').hidden=id!=='npc';if(id==='npc')renderFormulaText(document.querySelector('#i-weapon-copy'),'Skada: 2d4+2');inspect.classList.add('open')}
-const canvas=document.querySelector('#canvas'),board=document.querySelector('#board'),boardScale=document.querySelector('#boardScale');let zoom=1,baseW=0,baseH=0,dragState=null,skipPinClick=false;const touchPoints=new Map();let pinchState=null,panState=null;const boardGutter=1100;
-function sizeBoardSurface(preserveView=true){const pad=boardGutter*zoom,oldLeft=parseFloat(boardScale.style.paddingLeft)||0,oldTop=parseFloat(boardScale.style.paddingTop)||0;boardScale.style.boxSizing='content-box';boardScale.style.maxWidth='none';boardScale.style.minWidth='0';boardScale.style.padding=pad+'px';boardScale.style.width=(baseW*zoom)+'px';boardScale.style.height=(baseH*zoom)+'px';if(preserveView){canvas.scrollLeft=Math.max(0,canvas.scrollLeft+pad-oldLeft);canvas.scrollTop=Math.max(0,canvas.scrollTop+pad-oldTop)}}
-let lastDesktopZoomAnchor=null;
-function applyZoom(next,anchor=null){
-  if(!baseW){baseW=Math.max(850,board.clientWidth,canvas.clientWidth/zoom);baseH=Math.max(760,canvas.clientHeight/zoom)}
-  const previousZoom=zoom,nextZoom=Math.max(.25,Math.min(1.6,Math.round(next*100)/100));
-  if(nextZoom===previousZoom)return;
-  const x=Math.max(0,Math.min(canvas.clientWidth,anchor?.x??canvas.clientWidth/2)),y=Math.max(0,Math.min(canvas.clientHeight,anchor?.y??canvas.clientHeight/2)),oldPad=boardGutter*previousZoom;
-  const boardX=(canvas.scrollLeft+x-oldPad)/previousZoom,boardY=(canvas.scrollTop+y-oldPad)/previousZoom;
-  zoom=nextZoom;board.style.width=baseW+'px';board.style.height=baseH+'px';board.style.minWidth='0';board.style.transformOrigin='top left';board.style.transform=`scale(${zoom})`;sizeBoardSurface(false);
-  const newPad=boardGutter*zoom;canvas.scrollLeft=newPad+boardX*zoom-x;canvas.scrollTop=newPad+boardY*zoom-y;
-  document.querySelector('#zoom-level').textContent=Math.round(zoom*100)+'%';updateConnections();
-}
-canvas.addEventListener('pointermove',e=>{if(e.pointerType!=='mouse')return;const r=canvas.getBoundingClientRect();lastDesktopZoomAnchor={x:e.clientX-r.left-canvas.clientLeft,y:e.clientY-r.top-canvas.clientTop}});
-function focusCards(announce=true,behavior='smooth'){
-  const pins=[...board.querySelectorAll('.desk-pin')].filter(pin=>!pin.hidden&&getComputedStyle(pin).display!=='none');
-  if(!pins.length){canvas.scrollTo({top:0,left:0,behavior:'smooth'});if(announce)showToast('Inga kort att fokusera pÃ¥');return}
-  const bounds=pins.reduce((box,pin)=>({left:Math.min(box.left,pin.offsetLeft),top:Math.min(box.top,pin.offsetTop),right:Math.max(box.right,pin.offsetLeft+pin.offsetWidth),bottom:Math.max(box.bottom,pin.offsetTop+pin.offsetHeight)}),{left:Infinity,top:Infinity,right:-Infinity,bottom:-Infinity});
-  const margin=48,width=Math.max(1,bounds.right-bounds.left),height=Math.max(1,bounds.bottom-bounds.top);
-  const fit=Math.min((canvas.clientWidth-margin*2)/width,(canvas.clientHeight-margin*2)/height);
-  applyZoom(Math.min(1.6,Math.max(.25,fit)));
-  const pad=boardGutter*zoom;
-  canvas.scrollTo({left:pad+(bounds.left+width/2)*zoom-canvas.clientWidth/2,top:pad+(bounds.top+height/2)*zoom-canvas.clientHeight/2,behavior});
-  if(announce)showToast('Alla kort visas');
-}
-function distance(a,b){return Math.hypot(a.x-b.x,a.y-b.y)}
-function updateConnections(){if(!baseW){baseW=Math.max(850,board.clientWidth);baseH=Math.max(760,board.clientHeight,canvas.clientHeight)}const svg=document.querySelector('#connections');svg.setAttribute('viewBox',`0 0 ${board.clientWidth||baseW} ${board.clientHeight||baseH}`);const br=board.getBoundingClientRect();for(const line of svg.querySelectorAll('line')){const from=document.getElementById('desk-entry-'+line.dataset.from),to=document.getElementById('desk-entry-'+line.dataset.to);if(!from||!to)continue;const a=from.getBoundingClientRect(),b=to.getBoundingClientRect();const ax=(a.left+a.width/2-br.left)/zoom,ay=(a.top+a.height/2-br.top)/zoom,bx=(b.left+b.width/2-br.left)/zoom,by=(b.top+b.height/2-br.top)/zoom,dx=bx-ax,dy=by-ay;const edge=(cx,cy,w,h,dx,dy)=>{if(!dx&&!dy)return [cx,cy];const t=1/Math.max(Math.abs(dx)/(w/2||1),Math.abs(dy)/(h/2||1));return [cx+dx*t,cy+dy*t]};const p1=edge(ax,ay,a.width/zoom,a.height/zoom,dx,dy),p2=edge(bx,by,b.width/zoom,b.height/zoom,-dx,-dy);line.setAttribute('x1',p1[0]);line.setAttribute('y1',p1[1]);line.setAttribute('x2',p2[0]);line.setAttribute('y2',p2[1])}}
-
-document.querySelectorAll('.pin').forEach(p=>{p.addEventListener('pointerdown',e=>{if(e.target.closest('.collapse-control')||e.button>0&&e.pointerType==='mouse')return;const r=p.getBoundingClientRect();dragState={p,id:e.pointerId,startX:e.clientX,startY:e.clientY,offX:e.clientX-r.left,offY:e.clientY-r.top,moved:false};try{p.setPointerCapture(e.pointerId)}catch{}});p.addEventListener('pointermove',e=>{if(!dragState||dragState.id!==e.pointerId)return;const dx=e.clientX-dragState.startX,dy=e.clientY-dragState.startY;if(!dragState.moved&&Math.hypot(dx,dy)<6)return;if(!dragState.moved){dragState.moved=true;dragState.p.classList.add('dragging')}const r=board.getBoundingClientRect();const left=(e.clientX-r.left)/zoom-dragState.offX/zoom;const top=(e.clientY-r.top)/zoom-dragState.offY/zoom;dragState.p.style.left=left+'px';dragState.p.style.top=top+'px';dragState.p.style.transform='none';updateConnections()});p.addEventListener('pointerup',e=>{if(!dragState||dragState.id!==e.pointerId)return;if(dragState.moved){skipPinClick=true;dragState.p.classList.remove('dragging');raiseCard(dragState.p);setTimeout(()=>skipPinClick=false,0)}dragState=null});p.addEventListener('pointercancel',()=>{if(dragState){dragState.p.classList.remove('dragging');dragState=null}});p.addEventListener('click',e=>{if(skipPinClick){e.preventDefault();e.stopPropagation();return}raiseCard(p);openCard(p.dataset.card)});const c=p.querySelector('.collapse-control');c.addEventListener('click',e=>{e.preventDefault();e.stopPropagation();p.classList.toggle('collapsed');const isCollapsed=p.classList.contains('collapsed');c.setAttribute('aria-pressed',String(isCollapsed));c.setAttribute('aria-label',(isCollapsed?'FÃ¤ll ut ':'FÃ¤ll ihop ')+details[p.dataset.card][0].toLowerCase());c.textContent=isCollapsed?'â–¾':'â–´';raiseCard(p);updateConnections()});c.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();c.click()}})});
-function resetTouchGesture(){touchPoints.clear();pinchState=null;panState=null}
-canvas.addEventListener('pointerdown',e=>{if(e.pointerType!=='touch')return;if(e.isPrimary&&touchPoints.size)resetTouchGesture();touchPoints.set(e.pointerId,{x:e.clientX,y:e.clientY});if(touchPoints.size===2){dragState=null;panState=null;const pts=[...touchPoints.values()];pinchState={distance:distance(pts[0],pts[1]),zoom};e.preventDefault()}else if(touchPoints.size===1&&!e.target.closest('.pin,.desk-pin')){panState={id:e.pointerId,x:e.clientX,y:e.clientY,left:canvas.scrollLeft,top:canvas.scrollTop}}},true);
-canvas.addEventListener('pointermove',e=>{if(!touchPoints.has(e.pointerId))return;touchPoints.set(e.pointerId,{x:e.clientX,y:e.clientY});if(pinchState&&touchPoints.size>=2){const pts=[...touchPoints.values()];applyZoom(pinchState.zoom*distance(pts[0],pts[1])/pinchState.distance);e.preventDefault()}else if(panState&&panState.id===e.pointerId){canvas.scrollLeft=panState.left-(e.clientX-panState.x);canvas.scrollTop=panState.top-(e.clientY-panState.y)}},true);
-function endTouch(e){touchPoints.delete(e.pointerId);if(touchPoints.size<2)pinchState=null;if(panState&&panState.id===e.pointerId)panState=null}
-window.addEventListener('pointerup',endTouch,true);window.addEventListener('pointercancel',endTouch,true);window.addEventListener('lostpointercapture',endTouch,true);window.addEventListener('blur',resetTouchGesture);document.addEventListener('visibilitychange',()=>{if(document.hidden)resetTouchGesture()});
-document.querySelectorAll('[data-zoom]').forEach(b=>b.onclick=()=>applyZoom(zoom+(b.dataset.zoom==='in'?.1:-.1),lastDesktopZoomAnchor));canvas.addEventListener('wheel',e=>{if(e.ctrlKey){e.preventDefault();const r=canvas.getBoundingClientRect();applyZoom(zoom+(e.deltaY<0?.1:-.1),{x:e.clientX-r.left-canvas.clientLeft,y:e.clientY-r.top-canvas.clientTop})}},{passive:false});document.addEventListener('keydown',e=>{if(e.ctrlKey&&(e.key==='+'||e.key==='=')){e.preventDefault();applyZoom(zoom+.1,lastDesktopZoomAnchor)}else if(e.ctrlKey&&e.key==='-'){e.preventDefault();applyZoom(zoom-.1,lastDesktopZoomAnchor)}});
-document.querySelector('#close').onclick=()=>inspect.classList.remove('open');document.querySelector('#lightbox-info').onclick=()=>{closeOverlay('lightbox');activeCard='photo';const d=details.photo;document.querySelector('#i-type').textContent=d[0].toUpperCase();document.querySelector('#i-title').textContent=d[1];document.querySelector('#i-meta').textContent=d[2];document.querySelector('#i-copy').textContent=d[3];inspect.classList.add('open')};document.querySelector('#card-npc .portrait').addEventListener('click',e=>{e.preventDefault();e.stopPropagation();viewPortrait(campaignDraft?.items?.find(i=>i.id==='demo-noro')||{name:'Noro den lÃ¥ngvÃ¤ga',id:'demo-noro'})});
-let currentPage = 'desk';
-let editorOrigin=null, restoringNav=true;
-function syncCampaignContext(){
-  const bar=document.querySelector('.context');
-  const anchor=bar.querySelector('.context-right');
-  bar.querySelectorAll('.crumb,.slash').forEach(node=>node.remove());
-  const c=campaignDraft;
-  document.querySelector('.campaign strong').textContent=c?.name||'Ingen kampanj vald';
-  if(!c)return;
-  const path=[{id:'root',name:c.name}];
-  if(currentPage==='campaign'||currentPage==='desk'){
-    const parts=[];
-    for(let i=currentPage==='desk'?deskItem():selected();i;i=c.items.find(parent=>parent.id===i.parent))parts.unshift(i);
-    path.push(...parts);
-  }
-  path.forEach((part,index)=>{
-    if(index){const slash=document.createElement('span');slash.className='slash';slash.textContent='/';bar.insertBefore(slash,anchor)}
-    const crumb=button(part.name,()=>{
-      if(currentPage==='desk')visitDesk(part.id);
-      else openCampaign(c.id,part.id==='root'?null:part.id);
-    },'crumb'+(index===path.length-1?' current':''));
-    if(index===path.length-1)crumb.setAttribute('aria-current','location');
-    bar.insertBefore(crumb,anchor);
-  });
-}
-document.querySelectorAll('[data-add]').forEach(b=>b.onclick=()=>{const type=b.dataset.add;if(type==='Anteckning')createDeskNote();else addOnDesk(type)});document.querySelector('#focus').onclick=focusCards;document.querySelector('#share').onclick=()=>showToast('Fler skrivbordsval');document.querySelector('#open-card').onclick=()=>{inspect.classList.remove('open');if(activeCard==='scene'){openDeskScene()}else{const d=details[activeCard];document.querySelector('#full-title').textContent=d[1];document.querySelector('#full-meta').textContent=d[2];renderFormulaText(document.querySelector('#full-copy'),activeCard==='npc'?d[3]+' Noro bÃ¤r en flodkniv som gÃ¶r 2d4+2 skada.':d[3]);showOverlay('full-card')}};
-document.querySelectorAll('[data-close]').forEach(b=>b.onclick=()=>closeOverlay(b.dataset.close));document.querySelectorAll('.overlay').forEach(o=>o.addEventListener('click',e=>{if(e.target===o)closeOverlay(o.id)}));document.addEventListener('keydown',e=>{if(e.key==='Escape'){document.querySelectorAll('.overlay.show').forEach(o=>closeOverlay(o.id));inspect.classList.remove('open')}});document.querySelectorAll('[data-map-place]').forEach(b=>b.onclick=()=>{closeOverlay('map-view');openCard('place')});document.querySelector('#scene-action').onclick=()=>{closeOverlay('scene-view');if(campaignDraft)visitDesk('port');else showPage('campaigns')};
-new ResizeObserver(()=>{if(zoom===1){baseW=0;baseH=0}updateConnections()}).observe(canvas);requestAnimationFrame(updateConnections);
-const pages={desk:document.querySelector('#workspace'),players:document.querySelector('#characters-page'),campaigns:document.querySelector('#campaigns-page'),campaign:document.querySelector('#campaign-detail-page'),create:document.querySelector('#create-page'),library:document.querySelector('#library-page'),battle:document.querySelector('#combat-page')};function showPage(name){if(name!=='desk'&&!playerPortalMode&&campaignDraft?.characterOnly){const resume=campaignResume;campaignDraft=campaigns.find(c=>c.id===resume?.id)||campaigns[0]||null;deskId=resume?.desk||campaignDraft?.lastDesk||'root';campaignResume=null;}currentPage=name;syncCampaignContext();Object.entries(pages).forEach(([key,el])=>{if(key==='desk'){el.style.display=name==='desk'?'flex':'none'}else el.classList.toggle('active',key===name)});document.querySelectorAll('[data-page-nav]').forEach(b=>b.classList.toggle('active',b.dataset.pageNav===name||name==='campaign'&&b.dataset.pageNav==='campaigns'));if(name==='desk')requestAnimationFrame(updateConnections);rememberNav();window.dispatchEvent(new CustomEvent('ab:campaign-change'))}
-document.querySelectorAll('[data-page-nav]').forEach(b=>b.addEventListener('click',()=>{if(b.dataset.pageNav==='battle'){if(playerPortalMode){showToast('Stridsledningen Ã¤r tillgÃ¤nglig i spelledarvyn');return}showPage('battle');window.dispatchEvent(new CustomEvent('ab:combat-home'));return}if(b.dataset.pageNav==='desk')deskFromContext();else showPage(b.dataset.pageNav)}));document.querySelectorAll('[data-new-campaign]').forEach(b=>b.onclick=createCampaign);
-const el = id => document.getElementById(id);
-const newId = () => 'item-'+Date.now().toString(36)+'-'+Math.random().toString(36).slice(2);
-let campaigns=[];
-const storageKey='avbord-ui-campaigns-v2';
-try {
-  const saved=JSON.parse(localStorage.getItem(storageKey));
-  if(Array.isArray(saved)) campaigns=saved;
-  else {
-    const old=JSON.parse(localStorage.getItem('avbord-ui-demo-campaign'));
-    if(old?.name) campaigns.push({...old,id:newId(),items:(old.items||[]).map(item=>({...item,id:newId(),parent:null}))});
-  }
-} catch {}
-function formattedBackgroundText(data,format){
-  const parts=data?.parts??data?.delar??[];
-  const groups=format==='protector'?[[0],[1],[2,3],[4]]:parts.map((_,index)=>[index]);
-  return groups.map(group=>group.map(index=>typeof parts[index]==='string'?parts[index]:parts[index]?.text).filter(Boolean).join(' ')).filter(Boolean).join('\n\n');
-}
-function migrateBackgroundCards(campaign){
-  if(!Array.isArray(campaign.items))campaign.items=[];
-  const legacy=campaign.items.filter(item=>item.type==='Ã„ventyrsbakgrund');
-  for(const card of legacy){
-    const adventure=campaign.items.find(item=>item.id===card.adventureId&&item.type==='Ã„ventyr');
-    if(!adventure)continue;
-    adventure.backgroundCardId??=card.id;
-    adventure.openingSceneId??=card.openingSceneId;
-    if(!adventure.background&&!adventure.generatedAdventure?.bakgrund)adventure.background=card.background;
-    campaign.layouts??={};
-    const oldRoot=campaign.layouts.root,target=campaign.layouts[adventure.id]??=( {hidden:[],extra:[],positions:{},folds:{}} );
-    if(oldRoot?.positions?.[card.id]&&!target.positions?.[card.id])(target.positions??={})[card.id]=oldRoot.positions[card.id];
-    if(oldRoot?.hidden?.includes(card.id)&&!target.hidden?.includes(card.id))(target.hidden??=[]).push(card.id);
-    const typed=adventure.generatedAdventure,openingData=typed?.['Ã¶ppning'],oldOpening=campaign.items.find(item=>item.id===card.openingSceneId&&item.type==='Scen');
-    const sourceOpening=campaign.items.find(item=>item.type==='Scen'&&item.parent===adventure.id&&item.id!==card.openingSceneId&&typed?.scener?.some(scene=>scene.title===item.name&&(/^(Ã¶ppningsscen|opening)\b/i.test(scene.title)||scene.key==='opening')));
-    if(oldOpening&&sourceOpening){
-      sourceOpening.scene??={opening:sourceOpening.note||'',links:[]};sourceOpening.scene.openingScene=true;
-      sourceOpening.scene.alternativeOpening??={read:openingData?.['lÃ¤s hÃ¶gt']||'',assignment:openingData?.uppdrag||'',placeId:openingData?.plats?.id||''};
-      const oldMaterialLinks=(oldOpening.scene?.links||[]).filter(id=>campaign.items.find(item=>item.id===id)?.type!=='Scen');
-      sourceOpening.scene.links=[...new Set([...(sourceOpening.scene.links||[]),...oldMaterialLinks])];
-      adventure.openingSceneId=sourceOpening.id;
-      if(openingData?.['lÃ¤s hÃ¶gt']&&adventure.note)adventure.note=adventure.note.split('\n\n').filter(part=>part!==openingData['lÃ¤s hÃ¶gt']).join('\n\n');
-      for(const state of Object.values(campaign.layouts||{}))for(const key of ['hidden','extra'])if(Array.isArray(state[key]))state[key]=state[key].filter(id=>id!==oldOpening.id);
-      campaign.items=campaign.items.filter(item=>item.id!==oldOpening.id);
-    }
-  }
-  campaign.items=campaign.items.filter(item=>item.type!=='Ã„ventyrsbakgrund');
-}
-function migrateGeneratedSceneFields(campaign){
-  let changed=false;
-  for(const adventure of campaign.items.filter(item=>item.type==='Ã„ventyr')){
-    const stored=adventure.background,typedBackground=adventure.generatedAdventure?.bakgrund;
-    const hasStoredBackground=Boolean(stored?.text)||Array.isArray(stored?.parts??stored?.delar);
-    const source=hasStoredBackground?stored:(typedBackground??stored);
-    if(!adventure.background?.text&&Array.isArray(source?.parts??source?.delar)){
-      const typed=adventure.generatedAdventure;
-      adventure.background={contract:'aventyrsbordet.adventure-background',version:'1.0.0',title:source.title??source.titel??adventure.name,realm:source.realm??typed?.rike?.namn??'',format:source.format??typed?.generator?.format??'custom',text:formattedBackgroundText(source,source.format??typed?.generator?.format)};
-      changed=true;
-    }
-    if(window.avbordAdventureText?.restorePrivateNotes(adventure))changed=true;
-  }
-  for(const item of campaign.items.filter(entry=>entry.type==='Scen'&&entry.scene?.generatedSupport)){
-    const scene=item.scene,support=scene.generatedSupport,adventure=campaign.items.find(entry=>entry.id===item.parent&&entry.type==='Ã„ventyr');
-    const source=adventure?.generatedAdventure?.scener?.find(entry=>entry.title===item.name);
-    let notes=String(scene.notes??'');
-    if(source&&notes===String(source.situation??''))notes='';
-    const add=(label,value)=>{value=String(value??'');if(value&&!notes.includes(value))notes=[notes,label+': '+value].filter(Boolean).join('\n\n')};
-    add('LedtrÃ¥d',source?.framgang??support.clue);
-    add('Att spela pÃ¥',source?.situation??support.challenge);
-    if(source)add('ScenstÃ¶d',remainingSceneContext(source.handling,source.situation,source.framgang,source.misslyckande));
-    scene.notes=notes;
-    if(source){
-      const oldPaths=[source.handling,source.framgang,source.situation].filter(Boolean).join('\n');
-      if(scene.paths===oldPaths)scene.paths=editableScenePaths(source.handling);
-      if(scene.stakes===adventure.generatedAdventure.misslyckande)scene.stakes=source.misslyckande||scene.stakes;
-    }
-    delete scene.generatedSupport;changed=true;
-  }
-  for(const item of campaign.items.filter(entry=>entry.type==='Scen'&&entry.scene&&!entry.scene.generatedSupport)){
-    const adventure=campaign.items.find(entry=>entry.id===item.parent&&entry.type==='Ã„ventyr');
-    const source=adventure?.generatedAdventure?.scener?.find(entry=>entry.title===item.name);
-    if(!source||!String(item.scene.notes??'').includes('ScenstÃ¶d: Misslyckande:'))continue;
-    const context=remainingSceneContext(source.handling,source.situation,source.framgang,source.misslyckande);
-    const blocks=String(item.scene.notes).split('\n\n'),index=blocks.findIndex(block=>block.startsWith('ScenstÃ¶d: Misslyckande:'));
-    if(index<0)continue;
-    blocks.splice(index,1,...(context?['ScenstÃ¶d: '+context]:[]));item.scene.notes=blocks.join('\n\n');changed=true;
-  }
-  return changed;
-}
-function editableScenePaths(handling){
-  const text=String(handling??'');
-  const choices=text.match(/(?:Rollpersonerna|De) kan\s+([\s\S]*?)(?=\.?\s*(?:DÃ¥ hÃ¤nder detta:|Om de lyckas:|FramgÃ¥ng:?|Om de misslyckas:|Misslyckande:?|Bakslag:?|$))/i);
-  return (choices?.[1]??text).trim().replace(/[.!?â€¦]+$/,'');
-}
-function remainingSceneContext(handling,situation,success,failure){
-  let text=String(handling??'');
-  for(const value of [situation,success,failure])if(String(value??'').trim())text=text.split(String(value)).join(' ');
-  text=text.replace(/(?:Rollpersonerna|De) kan\s+[\s\S]*?(?=\.?\s*(?:DÃ¥ hÃ¤nder detta:|Om de lyckas:|FramgÃ¥ng:?|Om de misslyckas:|Misslyckande:?|Bakslag:?|$))/i,' ');
-  return text.replace(/(?:Situationen krÃ¤ver ett val:|Vid .*? mÃ¶ter rollpersonerna fÃ¶ljande:)\s*/i,' ')
-    .replace(/(?:DÃ¥ hÃ¤nder detta:|Om de lyckas:|FramgÃ¥ng:?|Om de misslyckas:|Misslyckande:?|Bakslag:?)/gi,' ')
-    .replace(/\s*[.!?â€¦]+\s*/g,' ').replace(/\s+/g,' ').trim();
-}
-const hasLegacyBackgrounds=campaigns.some(campaign=>campaign.items?.some(item=>item.type==='Ã„ventyrsbakgrund'));
-campaigns.forEach(migrateBackgroundCards);
-const migratedGeneratedFields=campaigns.map(migrateGeneratedSceneFields).some(Boolean);
-if(hasLegacyBackgrounds||migratedGeneratedFields)try{localStorage.setItem(storageKey,JSON.stringify(campaigns))}catch{}
-let campaignDraft=campaigns[0],campaignResume=null;
-const characterOnlyLayoutKey=playerPortalMode?'avbord-player-desk-layout-v1':'avbord-character-desk-layout-v1';
-let playerDeskState={version:1,layout:{},notes:[]};
-try{if(playerPortalMode){const saved=JSON.parse(localStorage.getItem('avbord-player-desk-v1'));if(saved?.version===1)playerDeskState={...playerDeskState,...saved,layout:saved.layout??{},notes:Array.isArray(saved.notes)?saved.notes:[]};else{playerDeskState.layout=JSON.parse(localStorage.getItem(characterOnlyLayoutKey))?.root??{};}}}catch{}
-let characterDeskNotes=[];
-try{if(!playerPortalMode){const saved=JSON.parse(localStorage.getItem('avbord-character-desk-notes-v1'));if(Array.isArray(saved))characterDeskNotes=saved;}}catch{}
-playerDeskState.layout={hidden:[],extra:[],positions:{},folds:{},...playerDeskState.layout};
-function saveCampaign(){try{if(playerPortalMode){localStorage.setItem('avbord-player-desk-v1',JSON.stringify(playerDeskState));return}if(campaignDraft?.characterOnly){localStorage.setItem(characterOnlyLayoutKey,JSON.stringify(campaignDraft.layouts??{}));localStorage.setItem('avbord-character-desk-notes-v1',JSON.stringify(characterDeskNotes));return}localStorage.setItem(storageKey,JSON.stringify(campaigns))}catch{}}
-function ensureCharacterOnlyDesk(){
-  if((playerPortalMode&&campaignDraft?.id!=='player-portal-workspace')||(!playerPortalMode&&!campaignDraft?.characterOnly)||!campaignDraft){
-    if(!playerPortalMode&&!campaignDraft?.characterOnly)campaignResume=campaignDraft?{id:campaignDraft.id,desk:deskId||campaignDraft.lastDesk||'root'}:null;
-    const id=playerPortalMode?'player-portal-workspace':'character-only-workspace';let layouts={};
-    try{layouts=JSON.parse(localStorage.getItem(playerPortalMode?'avbord-player-desk-layout-v1':'avbord-character-desk-layout-v1'))||{}}catch{}
-    campaignDraft={id,name:playerPortalMode?'Spelarens skrivbord':'Rollpersonens skrivbord',description:'',items:[],layouts,lastDesk:'root',characterOnly:true};deskId='root';
-  }
-  return campaignDraft;
-}
-function button(label,action,style='secondary'){
-  const b=document.createElement('button');b.type='button';b.className=style;b.textContent=label;b.onclick=action;return b;
-}
-function campaignTiles(){
-  const list=el('campaign-list'),createTile=list.querySelector('.new-campaign-tile');
-  list.querySelectorAll('.campaign-tile,.campaign-empty').forEach(tile=>tile.remove());
-  if(!campaigns.length){const empty=document.createElement('p');empty.className='campaign-empty';empty.textContent='Inga kampanjer Ã¤nnu. Skapa en ny fÃ¶r att bÃ¶rja.';list.insertBefore(empty,createTile)}
-  for(const c of campaigns){
-    const tile=document.createElement('article');tile.className='campaign-tile created-campaign';
-    tile.innerHTML='<div class="tile-art river-art"><span></span></div><div class="tile-content"><h2></h2><p></p><div class="tile-footer"></div></div>';
-    tile.querySelector('.tile-art span').textContent=c.id==='existing'?'EXEMPELKAMPANJ':'EGEN KAMPANJ';
-    const title=tile.querySelector('h2');title.textContent=c.name;title.tabIndex=0;title.setAttribute('role','button');title.setAttribute('aria-label','Byt namn pÃ¥ kampanjen '+c.name);title.title='Byt namn';
-    const beginRename=()=>{
-      const input=document.createElement('input');input.className='campaign-name-edit';input.maxLength=80;input.value=c.name;input.setAttribute('aria-label','Kampanjnamn');title.replaceChildren(input);input.focus();input.select();let finished=false;
-      const finish=cancel=>{if(finished)return;finished=true;if(!cancel)c.name=input.value.trim()||resourceName('Kampanj',campaigns.filter(entry=>entry.id!==c.id));saveCampaign();campaignTiles();if(campaignDraft?.id===c.id){syncCampaignContext();el('campaign-heading').textContent=c.name}};
-      input.onblur=()=>finish(false);input.onkeydown=event=>{if(event.key==='Enter'||event.key==='Escape'){event.preventDefault();finish(event.key==='Escape')}};
-    };
-    title.onclick=beginRename;title.onkeydown=event=>{if(event.key==='Enter'||event.key===' '){event.preventDefault();beginRename()}};
-    tile.querySelector('p').textContent=c.description;
-    tile.querySelector('.tile-footer').append(button('Ã–ppna kampanj',()=>openCampaignDesk(c.id)));
-    list.insertBefore(tile,createTile);
-  }
-}
-function deleteCampaign(id){
-  const campaign=campaigns.find(c=>c.id===id);if(!campaign)return;
-  if(!confirm(`Radera kampanjen â€${campaign.name}â€ och allt innehÃ¥ll i den? Det gÃ¥r inte att Ã¥ngra.`))return;
-  campaigns=campaigns.filter(c=>c.id!==id);saveCampaign();
-  if(campaignDraft?.id===id){campaignDraft=campaigns[0]||null;editorOrigin=null;try{if(localStorage.getItem('avbord-last-desk-campaign')===id)localStorage.removeItem('avbord-last-desk-campaign')}catch{}}
-  campaignTiles();showPage('campaigns');
-}
-function appendCampaignDelete(panel){
-  const footer=document.createElement('div');footer.className='campaign-delete';
-  footer.append(button('Radera kampanj',()=>deleteCampaign(campaignDraft.id),'danger'));panel.append(footer);
-}
-function deleteItem(id){
-  const item=campaignDraft?.items.find(i=>i.id===id);if(!item||!['Akt','Ã„ventyr','Scen'].includes(item.type))return;
-  const removed=new Set([id]);let changed=true;
-  while(changed){changed=false;for(const entry of campaignDraft.items){if((entry.parent&&removed.has(entry.parent)||entry.type==='Ã„ventyrsbakgrund'&&(removed.has(entry.adventureId)||removed.has(entry.openingSceneId)))&&!removed.has(entry.id)){removed.add(entry.id);changed=true}}}
-  const count=removed.size,description=count>1?` och ${count-1} underliggande ${count===2?'del':'delar'}`:'';
-  if(!confirm(`Radera ${item.type.toLowerCase()}en â€${item.name}â€${description}? Det gÃ¥r inte att Ã¥ngra.`))return;
-  campaignDraft.items=campaignDraft.items.filter(entry=>!removed.has(entry.id));
-  for(const entry of campaignDraft.items){if(entry.scene?.links)entry.scene.links=entry.scene.links.filter(link=>!removed.has(link))}
-  for(const state of Object.values(campaignDraft.layouts||{}))for(const key of ['hidden','extra'])if(Array.isArray(state[key]))state[key]=state[key].filter(entry=>!removed.has(entry));
-  for(const state of Object.values(campaignDraft.layouts||{}))for(const key of ['positions','folds'])if(state[key])for(const entry of removed)delete state[key][entry];
-  if(removed.has(deskId)){deskId='root';try{localStorage.removeItem('avbord-last-desk-campaign')}catch{}}
-  if(editorOrigin&&removed.has(editorOrigin.desk))editorOrigin=null;
-  campaignDraft.selected=null;saveCampaign();renderEditor();
-}
-function selected(){return campaignDraft?.items.find(i=>i.id===campaignDraft.selected)}
-function selectItem(id){campaignDraft.selected=id;saveCampaign();renderEditor();if(currentPage==='campaign')rememberNav()}
-function openCampaign(id,itemId=null,origin=null){
-  editorOrigin=origin;
-  campaignDraft=campaigns.find(c=>c.id===id)||campaigns[0];if(!campaignDraft)return;
-  campaignDraft.selected=itemId;
-  el('campaign-heading').textContent=campaignDraft.name;el('campaign-description').textContent=campaignDraft.description;
-  renderEditor();showPage('campaign');
-}
-function openCampaignDesk(id){
-  editorOrigin=null;campaignDraft=campaigns.find(c=>c.id===id)||campaigns[0]||null;if(!campaignDraft)return;
-  campaignDraft.selected=null;visitDesk('root');
-}
-function parentFor(type){
-  let item=selected();
-  const target=type==='Scen'?'Ã„ventyr':type==='Ã„ventyr'?'Akt':null;
-  while(item && target){if(item.type===target)return item.id;item=campaignDraft.items.find(i=>i.id===item.parent)}
-  return null;
-}
-function addItem(type,name,note=''){
-  const parent=parentFor(type);
-  if(!name)name=resourceName(type,campaignDraft.items.filter(i=>i.parent===parent&&i.type===type));
-  const item={id:newId(),type,name,note,parent};
-  campaignDraft.items.push(item);selectItem(item.id);showPage('campaign');
-}
-const npcGroups = [
-  ['Identitet', [['generatedRole','BerÃ¤ttelseroll'],['ancestry','Art / folkslag'],['profession','Yrke eller funktion'],['tags','Egenskaper fÃ¶r rollfÃ¶rslag (kommaseparerade)']]],
-  ['Att lÃ¤sa upp', [['appearance','Utseende och klÃ¤dsel']]],
-  ['Vid spelbordet', [['voice','RÃ¶st'],['manner','ManÃ©r'],['line','Ã–ppningsreplik'],['goal','Vill just nu'],['pressure','Reaktion under press']]],
-  ['FÃ¶r spelledaren', [['secret','Hemlighet'],['notes','Egna anteckningar']]]
-];
-const traits=[['knows','Vet nÃ¥got'],['recruit','Kan rekryteras']];
-function hasTrait(person,key){return person.cardTraits?.[key]??(person.id==='demo-noro')}
-function planning(item){
-  const scene=sceneData(item),demo=campaignDraft.id==='existing'&&item.id==='port';
-  return {minutes:scene.minutes??(demo?12:''),paths:scene.paths??(demo?'FÃ¶lj Noro till fÃ¤rjan\nUndersÃ¶k stenporten\nLyssna frÃ¥n kajen':'')};
-}
-function badgeRow(entry){
-  const labels=[];
-  if(entry.character){labels.push('NivÃ¥ '+entry.level);if(window.abCharacterDeskCharacter)labels.push(window.abCharacterDeskCharacter.hp+'/'+window.abCharacterDeskCharacter.maxHp+' HP');}
-  if(entry.type==='Person')traits.forEach(([key,label])=>{if(hasTrait(entry,key))labels.push(label)});
-  if(entry.type==='Scen'){
-    const {minutes,paths}=planning(entry),count=paths.split('\n').filter(s=>s.trim()).length;
-    if(minutes)labels.push('Ca '+minutes+' min');
-    if(count)labels.push(count+(count===1?' mÃ¶jlig vÃ¤g':' mÃ¶jliga vÃ¤gar'));
-  }
-  if(entry.id==='demo-place')labels.push(...Array.from(document.querySelectorAll('#card-place .tag'),tag=>tag.textContent));
-  if(entry.id==='demo-note')labels.push('Privat fÃ¶r SL');
-  if(['Akt','Ã„ventyr'].includes(entry.type)){
-    const act=entry.type==='Akt',count=campaignDraft.items.filter(i=>i.parent===entry.id&&i.type===(act?'Ã„ventyr':'Scen')).length;
-    labels.push(count+' '+(act?'Ã¤ventyr':count===1?'scen':'scener'));
-  }
-  const row=document.createElement('div');row.className='tags';
-  for(const label of labels){const tag=document.createElement('span');tag.className='tag green';tag.textContent=label;row.append(tag)}
-  return row;
-}
-function portraitBox(person){
-  const box=document.createElement('div');box.className='person-image';
-  if(person.portrait){
-    const img=document.createElement('img');img.src=person.portrait;img.alt='PortrÃ¤tt av '+person.name;box.append(img);
-  }else if(person.character){box.classList.add('character-portrait-mark');box.textContent=person.name?.trim().slice(0,1)||'â—‡';}
-  else if(person.id==='demo-noro'){box.classList.add('portrait')}
-  else{box.textContent=person.name?.trim().slice(0,1)||'â—‡';box.title='PortrÃ¤tt saknas';box.disabled=true}
-  return box;
-}
-function viewPortrait(person){
-  showLightbox(person.name,'PortrÃ¤tt',true);
-  if(person.portrait){
-    const img=document.createElement('img');img.src=person.portrait;img.alt=person.name;
-    document.querySelector('#lightbox-art').append(img);
-  }
-}
-function npcCardOptions(host,person,onChange){
-  const box=document.createElement('details'),head=document.createElement('summary');head.textContent='PortrÃ¤tt och markeringar';box.open=true;box.append(head);
-  for(const [key,title] of traits){
-    const label=document.createElement('label'),check=document.createElement('input');label.className='trait-check';
-    check.type='checkbox';check.checked=hasTrait(person,key);
-    check.onchange=()=>{(person.cardTraits??={})[key]=check.checked;onChange()};
-    label.append(check,title);box.append(label);
-  }
-  const label=document.createElement('label'),file=document.createElement('input');label.textContent='PortrÃ¤tt';file.type='file';file.accept='image/*';
-  const status=document.createElement('small');
-  file.onchange=async()=>{
-    if(!file.files[0])return;
-    try{
-      const bitmap=await createImageBitmap(file.files[0]),scale=Math.min(1,420/Math.max(bitmap.width,bitmap.height));
-      const c=document.createElement('canvas');c.width=Math.max(1,Math.round(bitmap.width*scale));c.height=Math.max(1,Math.round(bitmap.height*scale));
-      c.getContext('2d').drawImage(bitmap,0,0,c.width,c.height);bitmap.close();
-      person.portrait=c.toDataURL('image/jpeg',.78);onChange();status.textContent='PortrÃ¤tt tillagt';
-    }catch{status.textContent='Bilden kunde inte lÃ¤sas.'}
-  };
-  label.append(file,status);box.append(label);host.append(box);
-}
-function detailText(host,label,value){
-  if(!value)return;
-  const h=document.createElement('h4'),p=document.createElement('p');h.textContent=label;renderFormulaText(p,String(value));p.style.whiteSpace='pre-line';host.append(h,p);
-}
-function cardDetail(host,entry){
-  host.append(badgeRow(entry));
-  if(entry.playerCard){
-    const record=entry.record??{},c=window.abCharacterDeskCharacter;
-    if(entry.type==='Attack'&&c){
-      const ability=Math.floor((Number(c[entry.attack.ability]??10)-10)/2),bonus=ability+(entry.attack.proficient?Number(c.proficiency??0):0)+Number(entry.attack.attackAdjustment??0),damageBonus=(entry.attack.addAbilityDamage?ability:0)+Number(entry.attack.damageAdjustment??0),damage=(entry.attack.twoHanded&&entry.attack.versatileDamage?entry.attack.versatileDamage:entry.attack.damageDice)+(damageBonus?(damageBonus>0?'+':'')+damageBonus:'');
-      detailText(host,'Attack bonus',`${bonus>=0?'+':''}${bonus}`);detailText(host,'Skada och rÃ¤ckvidd',`${damage} ${entry.attack.damageType||''} Â· ${entry.attack.normalRange?`${entry.attack.normalRange}/${entry.attack.longRange} fot`:entry.attack.reach?`${entry.attack.reach} fot rÃ¤ckvidd`:'nÃ¤rstrid'}`);
-      const hit=button(`SlÃ¥ trÃ¤ff ${bonus>=0?'+':''}${bonus}`,()=>{},'dice-link');hit.dataset.roll=`1d20${bonus>=0?'+':''}${bonus}`;hit.dataset.rollLabel=entry.name+' Â· trÃ¤ff';
-      const hurt=button(`SlÃ¥ skada ${damage}`,()=>{},'dice-link');hurt.dataset.roll=damage;hurt.dataset.rollLabel=entry.name+' Â· skada';host.append(hit,hurt);
-    }else if(entry.type==='Inventory'){detailText(host,'Poster',String(entry.entries?.length??0));detailText(host,'Grupper',[...new Set((entry.entries??[]).map(item=>item.category||'Utrustning'))].join(', '));}
-    else if(entry.type==='Spell'){detailText(host,'NivÃ¥',String(record.level??0));detailText(host,'RÃ¤ckvidd',record.range);detailText(host,'Skada',record.damage);detailText(host,'Detaljer',record.notes);}
-    else if(entry.type==='Feature'){detailText(host,'Effekt',record.detail);if(record.maximum)detailText(host,'AnvÃ¤ndningar',`${record.uses}/${record.maximum}`);}
-    else if(entry.type==='Resource')detailText(host,'Ã…terstÃ¤llning',record.recovery==='short'?'Kort vila':record.recovery==='long'?'LÃ¥ng vila':'Manuell');
-    else if(entry.type==='Purse')detailText(host,'Mynt',`${entry.coins.gp} gp Â· ${entry.coins.sp} sp Â· ${entry.coins.cp} cp`);
-    const actions=window.abCharacterDeskCardActions?.(entry);if(actions)host.insertAdjacentHTML('beforeend',actions);
-    return;
-  }
-  if(entry.character){
-    if(window.abCharacterDeskCharacter){const c=window.abCharacterDeskCharacter;detailText(host,'Rollperson',`${c.ancestry||'Art ej angiven'} Â· ${c.className||'Klass ej angiven'} Â· nivÃ¥ ${c.level}`);detailText(host,'Strid',`${c.hp}/${c.maxHp} HP Â· AC ${c.ac} Â· Hastighet ${c.speed} fot`);const details=window.abCharacterDeskDetails?.(c);if(details)host.insertAdjacentHTML('beforeend',details);if(c.portrait)host.append(button('Visa portrÃ¤tt stÃ¶rre',()=>viewPortrait({name:c.name,portrait:c.portrait}),'secondary'));}
-    host.append(button(window.abCharacterDeskCharacter?'Ã–ppna rollpersonens blad':'Skapa eller importera karaktÃ¤r',()=>window.abOpenCharacter?.('edit'),'primary'));return;
-  }
-  if(entry.type==='Ã„ventyrsbakgrund'){
-    detailText(host,'Bakgrund',entry.background?.text||backgroundParagraphs(entry).join('\n\n'));
-  }
-  if(entry.type==='Person'){
-    host.append(portraitBox(entry));
-    if(entry.portrait)host.append(button('Visa portrÃ¤tt stÃ¶rre',()=>viewPortrait(entry),'secondary'));
-    for(const [,fields] of npcGroups)for(const [key,label] of fields){
-      const value=key==='tags'?entry.tags?.join(', '):entry[key]??(key==='notes'?entry.note:'');
-      detailText(host,label,value);
-    }
-    if(entry.id==='demo-noro')detailText(host,'Flodkniv','Skada: 2d4+2');
-    const statBlock=window.AventyrsbordetNPCStatBlockView?.npcStatBlockMarkup(entry.rules,{open:true});
-    if(statBlock)host.insertAdjacentHTML('beforeend',statBlock);
-  }
-  if(entry.type==='Plats'){
-    const place=entry.placeData??{},businesses=place.businesses??place.placeContext?.businesses??[];
-    const staff=[...(place.staff??[]),...businesses.flatMap(business=>business.staff??[])];
-    if(staff.length){
-      const section=document.createElement('section'),heading=document.createElement('h4');heading.textContent='Personal och statblock';section.append(heading);
-      for(const person of staff){
-        const card=campaignDraft.items.find(item=>item.id===person.personCardId);
-        if(card)section.append(button(`${card.generatedRole||person.roleLabel||'Personal'} Â· ${card.name}`,()=>showDeskDetail(card),'secondary'));
-      }
-      if(section.children.length>1)host.append(section);
-    }
-  }
-  if(entry.type==='Scen'){
-    const scene=sceneData(entry);
-    detailText(host,'Vad stÃ¥r pÃ¥ spel?',scene.stakes);
-    detailText(host,'Alternativ Ã¶ppning',scene.alternativeOpening?.read);
-    detailText(host,'Alternativt uppdrag',scene.alternativeOpening?.assignment);
-    detailText(host,'MÃ¶jliga vÃ¤gar',planning(entry).paths);
-    detailText(host,'Spelledaranteckning',scene.notes);
-    for(const id of scene.links){
-      const linked=campaignDraft.items.find(i=>i.id===id);
-      if(linked)host.append(button(linked.type+' Â· '+linked.name,()=>showDeskDetail(linked)));
-    }
-    for(const [key,label,view] of sceneMedia)if(scene.media.includes(key))host.append(button(label,view));
-  }
-}
-function adventureBackgroundData(adventure){
-  return adventure?.background??adventure?.generatedAdventure?.bakgrund??null;
-}
-function backgroundCardFor(adventure){
-  const source=adventureBackgroundData(adventure),typed=adventure.generatedAdventure;
-  const raw=source?.text??formattedBackgroundText(source,source?.format??typed?.generator?.format);
-  const text=String(window.avbordAdventureText?.publicText(raw)??raw??'').trim();
-  if(!text)return null;
-  return {id:adventure.backgroundCardId||'background-'+adventure.id,type:'Ã„ventyrsbakgrund',name:'Bakgrund Â· '+adventure.name,parent:adventure.id,adventureId:adventure.id,openingSceneId:adventure.openingSceneId,contract:'aventyrsbordet.adventure-background',version:'1.0.0',background:{title:source?.title??source?.titel??adventure.name,realm:source?.realm??typed?.rike?.namn??'',format:source?.format??typed?.generator?.format??'custom',text}};
-}
-function renderAdventureBackground(panel,adventure){
-  const data=adventure.background??(adventure.background={contract:'aventyrsbordet.adventure-background',version:'1.0.0',title:adventure.name,realm:adventure.generatedAdventure?.rike?.namn??'',format:adventure.generatedAdventure?.generator?.format??'custom',text:formattedBackgroundText(adventure.generatedAdventure?.bakgrund,adventure.generatedAdventure?.generator?.format)});
-  if(window.avbordAdventureText?.restorePrivateNotes(adventure))saveCampaign();
-  if(!data.text)data.text=formattedBackgroundText(data, data.format);
-  data.text=window.avbordAdventureText?.publicText(data.text)??data.text;
-  const section=document.createElement('section');section.className='adventure-background-editor';
-  const heading=document.createElement('h3');heading.textContent='Bakgrund';section.append(heading);
-  const input=document.createElement('textarea');
-  input.setAttribute('aria-label','Bakgrund');input.rows=8;input.value=data.text??'';
-  input.oninput=()=>{data.text=input.value;saveCampaign()};section.append(input);
-  panel.append(section);
-}
-function npcFields(host,person,onChange){
-  npcCardOptions(host,person,onChange);
-  for(const [section,fields] of npcGroups){
-    const group=document.createElement('details'),heading=document.createElement('summary');
-    heading.textContent=section;group.open=section==='Identitet';group.append(heading);
-    for(const [key,label] of fields){
-      const wrap=document.createElement('label'),input=document.createElement(section==='Identitet'?'input':'textarea');
-      wrap.textContent=label;
-      input.value=key==='tags'?(person.tags||[]).join(', '):person[key]??(key==='notes'?person.note||'':'');
-      input.oninput=()=>{
-        person[key]=key==='tags'?input.value.split(',').map(t=>t.trim()).filter(Boolean):input.value;
-        onChange();
-      };
-      wrap.append(input);group.append(wrap);
-    }
-    host.append(group);
-  }
-  const markup=window.AventyrsbordetNPCStatBlockView?.npcStatBlockMarkup(person.rules,{editable:true,open:true});
-  if(markup){
-    const section=document.createElement('section');section.className='npc-stat-editor';section.innerHTML=markup;host.append(section);
-    section.querySelectorAll('[data-npc-stat-path]').forEach(input=>input.addEventListener('input',()=>{
-      const path=input.dataset.npcStatPath.split('.');let target=person.rules;
-      for(const key of path.slice(0,-1))target=target[key];
-      const key=path.at(-1),raw=input.value;
-      if(key==='rangeFeet'){const range=raw.split(/[\/,\s]+/).filter(Boolean).map(Number).filter(Number.isFinite);if(range.length)target[key]=range;else delete target[key];}
-      else if(input.type==='number')target[key]=Number(raw)||0;
-      else target[key]=raw;
-      onChange();
-    }));
-  }
-}
-function createPerson(after=()=>{}){
-  const person={id:newId(),type:'Person',parent:null,name:resourceName('Person',campaignDraft.items),tags:[],notes:'',archived:false,memories:[],reactions:[]};
-  campaignDraft.items.push(person);saveCampaign();after(person);return person;
-}
-function requestItem(type){
-  if(type==='Person'){createPerson(person=>{selectItem(person.id);showPage('campaign')});return}
-  addItem(type);
-}
-function reorder(item,target){
-  if(!target||target===item||target.parent!==item.parent||target.type!==item.type)return;
-  const items=campaignDraft.items,from=items.indexOf(item),to=items.indexOf(target);
-  items.splice(from,1);items.splice(to,0,item);saveCampaign();renderEditor();
-}
-function rowFor(item,indent=0){
-  const row=document.createElement('div');row.className='editor-row';row.dataset.item=item.id;
-  row.style.paddingInlineStart=Math.min(indent,3)*10+'px';
-  const pick=button(item.name,()=>selectItem(item.id),'tree-item');
-  pick.classList.toggle('selected',item===selected());pick.title=item.type;
-  row.append(pick);
-  if(['Ã„ventyr','Scen'].includes(item.type)){
-    const handle=button('â ¿',()=>{},'sort-grip');row.append(handle);
-    handle.setAttribute('aria-label','Flytta '+item.name+' med drag eller piltangenter');
-    handle.title='HÃ¥ll och dra fÃ¶r att flytta';
-    let dragging=false,origin=null;
-    handle.onpointerdown=e=>{
-      if(e.button!==0)return;
-      origin=[e.clientX,e.clientY];handle.setPointerCapture(e.pointerId);
-    };
-    function destination(e){
-      const hit=document.elementFromPoint(e.clientX,e.clientY)?.closest('[data-item]');
-      return campaignDraft.items.find(i=>i.id===hit?.dataset.item && i.type===item.type && i.parent===item.parent);
-    }
-    function clear(){origin=null;dragging=false;row.classList.remove('moving');document.querySelectorAll('.drop-here').forEach(r=>r.classList.remove('drop-here'))}
-    handle.onpointermove=e=>{
-      if(!origin || (!dragging && Math.hypot(e.clientX-origin[0],e.clientY-origin[1])<5))return;
-      dragging=true;row.classList.add('moving');
-      document.querySelectorAll('.drop-here').forEach(r=>r.classList.remove('drop-here'));
-      if(destination(e))document.elementFromPoint(e.clientX,e.clientY)?.closest('[data-item]')?.classList.add('drop-here');
-    };
-    handle.onpointerup=e=>{const target=dragging&&destination(e);clear();if(target)reorder(item,target)};
-    handle.onpointercancel=clear;
-    handle.onkeydown=e=>{
-      if(!['ArrowUp','ArrowDown'].includes(e.key))return;e.preventDefault();
-      const siblings=campaignDraft.items.filter(i=>i.type===item.type&&i.parent===item.parent);
-      reorder(item,siblings[siblings.indexOf(item)+(e.key==='ArrowUp'?-1:1)]);
-      el('created-structure').querySelector('[data-item="'+item.id+'"] .sort-grip')?.focus();
-    };
-  }
-  return row;
-}
-const sceneMedia = [
-  ['bild','StÃ¤mningsbild Â· StengÃ¥rden',()=>showLightbox('StengÃ¥rden')],
-  ['karta','Karta Â· FlodvÃ¤gen',()=>showOverlay('map-view')],
-  ['strid','Stridsledare',()=>showPage('battle')]
-];
-function sceneData(item){
-  if(item.scene){
-    const layout=campaignDraft.layouts?.[item.id];
-    const extras=layout?.extra?.filter(id=>sceneMedia.some(([key])=>id==='media-'+key))||[];
-    if(extras.length){
-      item.scene.media=[...new Set([...item.scene.media,...extras.map(id=>id.slice(6))])];
-      layout.extra=layout.extra.filter(id=>!extras.includes(id));saveCampaign();
-    }
-    return item.scene;
-  }
-  const demo=campaignDraft.id==='existing' && item.id==='port';
-  const scene=item.scene={opening:item.note||'',stakes:'',notes:'',links:[],media:[]};
-  if(demo){
-    if(!item.note || item.note.startsWith('StengÃ¥rden'))
-      scene.opening='En lÃ¥g ton stiger ur vattnet. Noro avbryter sig mitt i en mening och nynnar nÃ¤sta ton innan den hÃ¶rs.';
-    scene.stakes='FÃ¤rjan hÃ¥ller pÃ¥ att lÃ¤gga ut. Noro tÃ¤nker fÃ¶lja med.';
-    scene.notes='Noro lÃ¤rde sig melodin av den fÃ¶rra fÃ¤rjkarlen. FrÃ¥n kajen hÃ¶rs ett svar frÃ¥n andra stranden.';
-    for(const [id,type,name] of [['demo-place','Plats','StengÃ¥rden'],['demo-noro','Person','Noro den lÃ¥ngvÃ¤ga']]){
-      if(!campaignDraft.items.some(i=>i.id===id))campaignDraft.items.push({id,type,name,parent:null,note:''});
-      scene.links.push(id);
-    }
-    scene.media=['bild'];
-  }
-  saveCampaign();
-  return scene;
-}
-function renderScene(panel,item,parent){
-  const scene=sceneData(item);
-  const body=document.createElement('section');body.className='scene-sheet';panel.append(body);
-  function field(key,label,host){
-    const wrapper=document.createElement('label');wrapper.className='scene-field';wrapper.textContent=label;
-    const input=document.createElement('textarea');input.rows=key==='opening'?3:2;input.value=scene[key];
-    input.oninput=()=>{scene[key]=input.value;saveCampaign()};
-    wrapper.append(input);host.append(wrapper);
-  }
-  function fold(label,open=false){
-    const box=document.createElement('details'),summary=document.createElement('summary');
-    summary.textContent=label;box.open=open;box.append(summary);body.append(box);return box;
-  }
-    field('opening','Vad hÃ¤nder nÃ¤r scenen bÃ¶rjar?',body);
-    if(scene.alternativeOpening){const alternate=fold('Alternativ Ã¶ppning');for(const [key,label] of [['read','Alternativ upplÃ¤sning'],['assignment','Alternativt uppdrag']]){const wrapper=document.createElement('label'),input=document.createElement('textarea');wrapper.textContent=label;input.value=scene.alternativeOpening[key]??'';input.oninput=()=>{scene.alternativeOpening[key]=input.value;saveCampaign()};wrapper.append(input);alternate.append(wrapper)}}
-    const plan=planning(item),extras=fold('Speltid och mÃ¶jliga vÃ¤gar',!!(plan.minutes||plan.paths));
-    const timeLabel=document.createElement('label'),time=document.createElement('input');
-    timeLabel.textContent='Uppskattad speltid (minuter)';time.type='number';time.min=1;time.value=plan.minutes;
-    time.oninput=()=>{scene.minutes=time.valueAsNumber>0?Math.round(time.valueAsNumber):'';saveCampaign()};
-    timeLabel.append(time);extras.append(timeLabel);scene.paths=plan.paths;
-    field('paths','MÃ¶jliga vÃ¤gar Â· en per rad',extras);
-    field('stakes','Vad stÃ¥r pÃ¥ spel?',fold('Insatser',!!scene.stakes));
-    field('notes','Privat anteckning',fold('Spelledaranteckning'));
-  const links=document.createElement('div');links.className='scene-links';body.append(links);
-  function drawLinks(){
-    links.replaceChildren();
-    for(const id of scene.links){
-      const linked=campaignDraft.items.find(i=>i.id===id);
-      if(!linked)continue;
-      links.append(button(linked.type+' Â· '+linked.name,()=>selectItem(id)));
-      const unlink=button('Ã—',()=>{scene.links=scene.links.filter(x=>x!==id);saveCampaign();drawLinks();renderChoices()});
-      unlink.setAttribute('aria-label','Ta bort koppling till '+linked.name);links.append(unlink);
-    }
-  }
-  const choices=document.createElement('div');choices.className='scene-links';body.append(choices);
-  function renderChoices(){
-    choices.replaceChildren();
-    for(const type of ['Plats','Person']){
-      const picker=document.createElement('select'),caption=type==='Plats'?'Koppla plats':'LÃ¤gg till person';
-      picker.setAttribute('aria-label',caption);picker.add(new Option(caption,''));
-      for(const entry of campaignDraft.items.filter(i=>i.type===type&&!scene.links.includes(i.id)))picker.add(new Option(entry.name,entry.id));
-      picker.add(new Option('Skapa ny '+type.toLowerCase()+'â€¦','new'));
-      picker.onchange=()=>{
-        if(picker.value!=='new'){scene.links.push(picker.value);saveCampaign();drawLinks();renderChoices();return}
-        if(type==='Person'){
-          picker.selectedIndex=0;
-          createPerson(person=>{scene.links.push(person.id);saveCampaign();renderEditor()});
-          return;
-        }
-        const entry={id:newId(),type,name:resourceName(type,campaignDraft.items),note:'',parent:null};
-        campaignDraft.items.push(entry);scene.links.push(entry.id);saveCampaign();renderEditor();
-      };
-      choices.append(picker);
-    }
-  }
-  drawLinks();renderChoices();
-  const linkedMedia=document.createElement('div');
-  linkedMedia.className='scene-links';
-  body.append(linkedMedia);
-  function showLinkedMedia(){
-    linkedMedia.replaceChildren();
-    for(const [key,name,view] of sceneMedia){
-      if(scene.media.includes(key))linkedMedia.append(button(name,view));
-    }
-  }
-  showLinkedMedia();
-  const box=fold('VÃ¤lj bilder och kartor');
-    for(const [key,name] of sceneMedia){
-      const label=document.createElement('label'),check=document.createElement('input');
-      check.type='checkbox';check.checked=scene.media.includes(key);
-      check.onchange=()=>{
-        scene.media=scene.media.filter(x=>x!==key);
-        if(check.checked)scene.media.push(key);
-        saveCampaign();showLinkedMedia();
-      };
-      label.append(check,' '+name);box.append(label);
-  }
-  const actions=document.createElement('div');actions.className='scene-links';body.append(actions);
-  actions.append(button('Ã–ppna skrivbordet',()=>visitDesk(item.id)));
-  if(parent?.type==='Ã„ventyr')actions.append(button('ï¼‹ NÃ¤sta scen',()=>requestItem('Scen')));
-  actions.append(button('Radera scen',()=>deleteItem(item.id),'danger'));
-}
-function openDeskScene(){
-  const scene=deskItem();if(scene)editFromDesk(scene)
-}
-function renderEditor(){
-  syncCampaignContext();
-  const tree=el('created-structure'),panel=el('editor-panel'),item=selected();
-  tree.replaceChildren();panel.replaceChildren();
-  if(editorOrigin && editorOrigin.campaign===campaignDraft.id){
-    const origin=campaignDraft.items.find(i=>i.id===editorOrigin.desk);
-    panel.append(button('â† Tillbaka till skrivbordet Â· '+(origin?.name||campaignDraft.name),()=>visitDesk(editorOrigin.desk),'text-back'));
-  }
-  function branch(parent,depth){
-    for(const child of campaignDraft.items.filter(i=>i.parent===parent&&i.type!=='Ã„ventyrsbakgrund')){tree.append(rowFor(child,depth));branch(child.id,depth+1)}
-  }
-  if(item?.type==='Scen')sceneData(item);
-  branch(null,0);
-  if(!item){
-    panel.innerHTML=campaignDraft.items.some(i=>i.type!=='Ã„ventyrsbakgrund')?'<h2>KampanjÃ¶versikt</h2>':'<h2>Vad bÃ¶rjar kampanjen med?</h2>';
-    panel.append(button('Ã–ppna kampanjens skrivbord',()=>visitDesk('root'),'primary'));
-    panel.append(button(campaignDraft.items.some(i=>i.type==='Ã„ventyr')?'ï¼‹ LÃ¤gg till Ã¤ventyr':'ï¼‹ Skapa fÃ¶rsta Ã¤ventyret',()=>requestItem('Ã„ventyr')),button('LÃ¤gg till akt',()=>requestItem('Akt')));
-    appendCampaignDelete(panel);
-    return;
-  }
-  const parent=campaignDraft.items.find(i=>i.id===item.parent);
-  if(parent)panel.append(button('â† '+parent.name,()=>selectItem(parent.id),'text-back'));
-  const kind=document.createElement('div');kind.className='eyebrow';kind.textContent=item.type;panel.append(kind);
-  const title=document.createElement('h2');
-  const rename=button(item.name,()=>{
-    const input=document.createElement('input');input.className='name-edit';input.maxLength=100;input.value=item.name;input.setAttribute('aria-label','Namn');
-    title.replaceChildren(input);input.focus();input.select();
-    let done=false;
-    function finish(cancel){
-      if(done)return;done=true;
-      if(!cancel)item.name=input.value.trim()||resourceName(item.type,campaignDraft.items.filter(entry=>entry.id!==item.id));
-      saveCampaign();rename.textContent=item.name;title.replaceChildren(rename);
-      document.querySelectorAll('[data-item="'+item.id+'"] .tree-item').forEach(b=>b.textContent=item.name);
-    }
-    input.onblur=()=>finish(false);
-    input.onkeydown=e=>{if(!e.isComposing && ['Enter','Escape'].includes(e.key)){e.preventDefault();e.stopPropagation();finish(e.key==='Escape');rename.focus()}};
-  },'rename-title');
-  rename.title='Byt namn';title.append(rename);panel.append(title);
-  if(item.type==='Person'){
-    const profile=document.createElement('div');profile.className='npc-profile';
-    npcFields(profile,item,saveCampaign);panel.append(profile);appendCampaignDelete(panel);return;
-  }
-  if(item.type==='Scen'){renderScene(panel,item,parent);appendCampaignDelete(panel);return}
-  const actions=document.createElement('div');actions.className='editor-actions';panel.append(actions);
-  if(item.type==='Ã„ventyr')actions.append(button('ï¼‹ LÃ¤gg till scen',()=>requestItem('Scen'),'primary'));
-  if(item.type==='Akt')actions.append(button('ï¼‹ LÃ¤gg till Ã¤ventyr',()=>requestItem('Ã„ventyr'),'primary'));
-  if(['Akt','Ã„ventyr'].includes(item.type))actions.append(button('Radera '+item.type.toLowerCase(),()=>deleteItem(item.id),'danger'));
-
-  if(item.type==='Ã„ventyr')renderAdventureBackground(panel,item);
-  if(item.type!=='Ã„ventyr'||adventureBackgroundData(item)){
-    const noteWrap=document.createElement('label'),note=document.createElement('textarea');
-    noteWrap.textContent=item.type==='Ã„ventyr'?'Spelledaranteckningar':'Anteckning';note.placeholder='LÃ¤gg till en anteckningâ€¦';note.setAttribute('aria-label',noteWrap.textContent);note.value=item.note||'';
-    note.oninput=()=>{item.note=note.value;saveCampaign()};noteWrap.append(note);panel.append(noteWrap);
-  }
-  const children=campaignDraft.items.filter(i=>i.parent===item.id);
-  if(children.length){
-    const heading=document.createElement('h3');heading.textContent=item.type==='Ã„ventyr'?'Scener':'InnehÃ¥ll';panel.append(heading);
-    children.forEach(i=>panel.append(rowFor(i)));
-  }
-  if(['Akt','Ã„ventyr'].includes(item.type))panel.append(button('Ã–ppna skrivbordet',()=>visitDesk(item.id)));
-  appendCampaignDelete(panel);
-
-}
-campaignTiles();
-document.querySelectorAll('[data-new-structure]').forEach(button=>button.onclick=()=>requestItem(button.dataset.newStructure));
-el('structure-add').onchange=event=>{const type=event.target.value;event.target.value='';if(type)requestItem(type)};
-function resourceName(type,existing=[]){return window.AventyrsbordetResourceNames?.defaultResourceName(type,existing)??('Nytt '+String(type).toLocaleLowerCase('sv-SE'));}
-function createCampaign(){
-  campaignDraft={id:newId(),name:resourceName('Kampanj',campaigns),description:'',items:[]};
-  campaigns.push(campaignDraft);saveCampaign();campaignTiles();openCampaignDesk(campaignDraft.id);
-}
-document.querySelectorAll('[data-open-scene]').forEach(b=>b.onclick=()=>showOverlay('scene-view'));document.querySelector('#import-asset').onclick=()=>addOnDesk('Bild');document.querySelectorAll('[data-open-image]').forEach(b=>b.onclick=()=>showLightbox('StengÃ¥rden'));document.querySelectorAll('[data-open-map]').forEach(b=>b.onclick=()=>showOverlay('map-view'));document.querySelectorAll('[data-open-battle]').forEach(b=>b.onclick=()=>showPage('battle'));document.querySelector('#open-generators').onclick=()=>showToast('Generatorer Ã¶ppnas som valfria verktyg');
-
-const root=document.documentElement,themeKey='avbord-ui-theme',accentKey='avbord-ui-accent',appearanceKey='avbord-ui-appearances-v1';
-const customThemeNames={miriel:'MÃ­riel',minusia:'Minusia'},themeColorVars={canvas:['--canvas'],surface:['--paper','--card','--header'],accent:['--green','--green2'],text:['--ink']};
-let appearanceSettings={};try{appearanceSettings=JSON.parse(localStorage.getItem(appearanceKey)||'{}')||{}}catch{}
-const isCustomTheme=theme=>Object.hasOwn(customThemeNames,theme),isHexColor=value=>/^#[0-9a-f]{6}$/i.test(value||'');
-function saveAppearanceSettings(){try{localStorage.setItem(appearanceKey,JSON.stringify(appearanceSettings));return true}catch{return false}}
-function applyAccent(color){root.style.setProperty('--green',color);root.style.setProperty('--green2',color+'24')}
-function applyCustomAppearance(theme){
-  const settings=appearanceSettings[theme]||{},colors=settings.colors||{};
-  for(const name of Object.values(themeColorVars).flat())root.style.removeProperty(name);
-  for(const [key,properties]of Object.entries(themeColorVars)){const color=colors[key];if(!isHexColor(color))continue;for(const property of properties){root.style.setProperty(property,key==='accent'&&property==='--green2'?color+'24':color)}}
-  if(typeof settings.image==='string'&&settings.image.startsWith('data:image/'))root.style.setProperty('--canvas-background',`url("${settings.image}")`);else root.style.removeProperty('--canvas-background');
-}
-function syncAppearancePanel(theme){
-  const custom=isCustomTheme(theme),panel=document.querySelector('#theme-customizer'),legacy=document.querySelector('#legacy-custom-appearance');
-  panel.hidden=!custom;legacy.hidden=custom;
-  if(!custom)return;
-  const settings=appearanceSettings[theme]||{},colors=settings.colors||{},computed=getComputedStyle(root);
-  document.querySelector('#theme-customizer-name').textContent=customThemeNames[theme];
-  for(const input of document.querySelectorAll('[data-theme-color]')){const key=input.dataset.themeColor,variable=themeColorVars[key]?.[0],value=colors[key];input.value=isHexColor(value)?value:computed.getPropertyValue(variable).trim()}
-  document.querySelector('#theme-background-status').textContent=settings.image?'Egen bakgrundsbild anvÃ¤nds.':'FÃ¶rinstÃ¤lld bakgrundsbild anvÃ¤nds.';
-}
-function setTheme(theme,save=true){
-  root.dataset.theme=theme;
-  for(const name of Object.values(themeColorVars).flat())root.style.removeProperty(name);
-  root.style.removeProperty('--canvas-background');
-  if(isCustomTheme(theme))applyCustomAppearance(theme);
-  document.querySelectorAll('[data-theme-choice]').forEach(button=>button.setAttribute('aria-pressed',String(button.dataset.themeChoice===theme)));
-  const picker=document.querySelector('#custom-accent');if(picker)picker.value=getComputedStyle(root).getPropertyValue('--green').trim();
-  syncAppearancePanel(theme);
-  if(save){try{localStorage.setItem(themeKey,theme);localStorage.removeItem(accentKey)}catch{}}
-}
-const themeParameters=new URLSearchParams(location.search),requestedTheme=themeParameters.get('theme'),themeChoices=new Set([...document.querySelectorAll('[data-theme-choice]')].map(button=>button.dataset.themeChoice));themeChoices.add('default');
-const linkedTheme=themeChoices.has(requestedTheme)?requestedTheme:null;
-try{
-  if(linkedTheme)setTheme(linkedTheme,true);
-  else{setTheme(localStorage.getItem(themeKey)||'default',false);const savedAccent=localStorage.getItem(accentKey);if(savedAccent&&!isCustomTheme(root.dataset.theme)){document.querySelector('#custom-accent').value=savedAccent;applyAccent(savedAccent);document.querySelectorAll('[data-theme-choice]').forEach(button=>button.setAttribute('aria-pressed','false'))}}
-}catch{setTheme('high-fantasy',false)}
-if(linkedTheme){themeParameters.delete('theme');const query=themeParameters.toString();try{history.replaceState(history.state,'',location.pathname+(query?'?'+query:'')+location.hash)}catch{}}
-document.querySelector('#appearance-open').onclick=()=>showOverlay('appearance-view');
-document.querySelectorAll('[data-theme-choice]').forEach(button=>button.onclick=()=>setTheme(button.dataset.themeChoice));
-document.querySelector('#custom-accent').addEventListener('input',event=>{applyAccent(event.target.value);document.querySelectorAll('[data-theme-choice]').forEach(button=>button.setAttribute('aria-pressed','false'));try{localStorage.setItem(accentKey,event.target.value)}catch{}});
-document.querySelectorAll('[data-theme-color]').forEach(input=>input.addEventListener('input',event=>{
-  const theme=root.dataset.theme;if(!isCustomTheme(theme))return;
-  const settings=appearanceSettings[theme]??={colors:{}};settings.colors??={};settings.colors[event.target.dataset.themeColor]=event.target.value;
-  if(saveAppearanceSettings())applyCustomAppearance(theme);else document.querySelector('#theme-background-status').textContent='FÃ¤rgen kunde inte sparas pÃ¥ den hÃ¤r enheten.';
-}));
-document.querySelector('#theme-background-file').addEventListener('change',async event=>{
-  const file=event.target.files?.[0],theme=root.dataset.theme;if(!file||!isCustomTheme(theme))return;
-  const status=document.querySelector('#theme-background-status');
-  try{
-    const bitmap=await createImageBitmap(file),scale=Math.min(1,1800/Math.max(bitmap.width,bitmap.height));
-    const image=document.createElement('canvas');image.width=Math.max(1,Math.round(bitmap.width*scale));image.height=Math.max(1,Math.round(bitmap.height*scale));
-    image.getContext('2d').drawImage(bitmap,0,0,image.width,image.height);bitmap.close();
-    const settings=appearanceSettings[theme]??={colors:{}};settings.image=image.toDataURL('image/jpeg',.84);
-    if(!saveAppearanceSettings())throw new Error('localStorage full');
-    applyCustomAppearance(theme);status.textContent='Bakgrundsbilden har sparats.';
-  }catch{status.textContent='Bilden kunde inte lÃ¤sas eller sparas.'}
-});
-document.querySelector('#reset-theme-background').onclick=()=>{
-  const theme=root.dataset.theme;if(!isCustomTheme(theme))return;
-  if(appearanceSettings[theme])delete appearanceSettings[theme].image;
-  saveAppearanceSettings();applyCustomAppearance(theme);syncAppearancePanel(theme);document.querySelector('#theme-background-file').value='';
-};
-document.querySelector('#reset-theme').onclick=()=>{
-  try{localStorage.removeItem(themeKey);localStorage.removeItem(accentKey);localStorage.removeItem(appearanceKey)}catch{}
-  appearanceSettings={};document.querySelector('#custom-accent').value='#415c49';setTheme('default',false);
-};
-
-let deskId = 'port';
-const staticPins = [...board.querySelectorAll('.pin')];
-const original = {port:'scene','demo-place':'place','demo-noro':'npc','media-bild':'photo','media-karta':'map','media-strid':'battle','demo-note':'note'};
-const mediaCards = sceneMedia.map(([key,name,view],index)=>({id:'media-'+key,name,type:['Bild','Karta','Stridskarta'][index],view}));
-const combatMapDeskCards=()=>((campaignDraft?.combatMaps??[]).map(map=>({id:'combat-map-'+map.id,type:'Stridskarta',name:map.name,mapTemplate:map,summary:`${map.width} Ã— ${map.height} rutor Â· ${map.gridFeet} fot per ruta`,view:()=>{showPage('create');window.dispatchEvent(new CustomEvent('ab:edit-combat-map',{detail:{id:map.id}}))}})));
-const demoNote = {id:'demo-note',type:'Anteckning',name:'FrÃ¥ga om lyktorna',note:'Om de frÃ¥gar Noro: hÃ¥ll tillbaka namnet tills nÃ¥gon visar sig vilja hjÃ¤lpa.'};
-const pocket = document.createElement('dialog');
-pocket.className='material-pocket';
-document.body.append(pocket);
-const contextActions = document.createElement('div');
-contextActions.className='desk-nav';
-document.querySelector('.board-wrap').append(contextActions);
-const deskPanel=document.createElement('aside');
-deskPanel.className='inspect desk-detail';
-el('workspace').append(deskPanel);
-el('workspace').addEventListener('click',event=>{
-  if(!deskPanel.classList.contains('open')||deskPanel.contains(event.target)||event.target.closest('.desk-pin,.pin'))return;
-  deskPanel.classList.remove('open');
-});
-const deskItem=()=>campaignDraft?.items?.find(i=>i.id===deskId);
-function layout(){
-  if(playerPortalMode)return playerDeskState.layout;
-  const layouts=campaignDraft.layouts??={};
-  return layouts[deskId]??={hidden:[],extra:[],positions:{},folds:{}};
-}
-function catalog(){
-  const backgrounds=campaignDraft.items.filter(i=>i.type==='Ã„ventyr').map(backgroundCardFor).filter(Boolean);
-  const gmNotes=campaignDraft.items.filter(i=>i.type==='Scen'&&String(i.scene?.notes??'').trim()).map(scene=>({id:'gm-notes-'+scene.id,type:'Spelledaranteckning',name:'Spelledaranteckningar',note:scene.scene.notes,parent:scene.id,sceneId:scene.id}));
-  return [...campaignDraft.items,...backgrounds,...gmNotes,...mediaCards,...combatMapDeskCards(),...(campaignDraft.id==='existing'?[demoNote]:[])];
-}
-function material(){
-  if(playerPortalMode)return [...(window.abPlayerDeskCards?.()??[]),...playerDeskState.notes];
-  if(campaignDraft.characterOnly)return [...(window.abPlayerDeskCards?.()??[]),...characterDeskNotes];
-  const owner=deskItem(),all=catalog();
-  let ids=[];
-  if(owner?.type==='Scen'){
-    const data=sceneData(owner);
-    ids=[owner.id,...data.links,...data.media.map(key=>'media-'+key),...all.filter(i=>['Strid','SlumpmÃ¶te'].includes(i.type)&&i.parent===owner.id).map(i=>i.id)];
-    if(String(data.notes??'').trim())ids.push('gm-notes-'+owner.id);
-    if(owner.id==='port')ids.push('demo-note','media-karta','media-strid');
-  }else if(owner?.type==='Ã„ventyr')ids=[all.find(i=>i.type==='Ã„ventyrsbakgrund'&&i.adventureId===owner.id)?.id,...all.filter(i=>i.parent===owner.id&&['Scen','Strid','SlumpmÃ¶te'].includes(i.type)).map(i=>i.id)].filter(Boolean);
-  else{
-    const adventures=all.filter(i=>i.type==='Ã„ventyr'&&(!owner||i.parent===owner.id));
-    const nestedMapIds=new Set(Object.entries(campaignDraft.layouts??{}).filter(([id])=>id!=='root').flatMap(([,state])=>(state.extra??[])));
-    ids=[...adventures.map(adventure=>adventure.id),...all.filter(i=>i.type==='Strid'&&i.parent===owner?.id).map(i=>i.id),...all.filter(i=>i.type==='Stridskarta'&&i.mapTemplate&&!nestedMapIds.has(i.id)).map(i=>i.id)];
-  }
-  return [...new Set([...ids,...layout().extra])].map(id=>catalog().find(i=>i.id===id)).filter(Boolean);
-}
-function visitDesk(id){
-  if(!campaignDraft){showPage('campaigns');return}
-  const item=campaignDraft.items.find(i=>i.id===id);
-  deskId=item&&['Akt','Ã„ventyr','Scen'].includes(item.type)?id:'root';
-  try{localStorage.setItem('avbord-last-desk-campaign',campaignDraft.id)}catch{}
-  campaignDraft.lastDesk=deskId;saveCampaign();
-  showPage('desk');drawDesk(item?.type==='Scen'||campaignDraft.characterOnly);
-}
-function editFromDesk(entry){
-  if(entry.type==='Strid'){
-    deskPanel.classList.remove('open');showPage('battle');window.dispatchEvent(new CustomEvent('ab:open-combat-session',{detail:{id:entry.id}}));return;
-  }
-  if(entry.type==='Stridskarta'&&!entry.mapTemplate){
-    deskPanel.classList.remove('open');showPage('create');window.dispatchEvent(new CustomEvent('ab:new-combat-map',{detail:{replaceDeskItemId:entry.id}}));return;
-  }
-  openCampaign(campaignDraft.id,entry.id,{campaign:campaignDraft.id,desk:deskId});
-}
-function deskFromContext(){
-  if(!campaignDraft){showPage('campaigns');return}
-  if(currentPage==='campaign'){
-    const item=selected();
-    visitDesk(item && ['Akt','Ã„ventyr','Scen'].includes(item.type)?item.id:item?(editorOrigin?.desk||campaignDraft.lastDesk||'root'):'root');
-  }
-  else if(currentPage==='desk' && deskPanel.classList.contains('open')){
-    const picked=campaignDraft.items.find(i=>i.id===deskPanel.dataset.item);
-    visitDesk(picked&&['Akt','Ã„ventyr','Scen'].includes(picked.type)?picked.id:deskId);
-  }
-  else if(currentPage==='campaigns')visitDesk('root');
-  else visitDesk(campaignDraft.lastDesk||'root');
-}
-function stow(entry){
-  if(!layout().hidden.includes(entry.id))layout().hidden.push(entry.id);
-  saveCampaign();drawDesk();
-}
-function place(entry){
-  const state=layout(),owner=deskItem();
-  state.hidden=state.hidden.filter(id=>id!==entry.id);
-  const media=mediaCards.find(card=>card.id===entry.id);
-  if(owner?.type==='Scen' && media){
-    const keys=sceneData(owner).media, key=media.id.slice(6);
-    if(!keys.includes(key))keys.push(key);
-    state.extra=state.extra.filter(id=>id!==media.id);
-  }else if(!material().some(i=>i.id===entry.id)){
-    if(owner?.type==='Scen' && ['Person','Plats'].includes(entry.type))sceneData(owner).links.push(entry.id);
-    else state.extra.push(entry.id);
-  }
-  saveCampaign();pocket.close();drawDesk();
-}
-function addOnDesk(type,name){
-  if(type==='Stridskarta'){
-    if(combatMapDeskCards().length){openPocket(type);return;}
-    const placeholder=campaignDraft.items.find(item=>item.type==='Stridskarta'&&!item.mapTemplate&&!String(item.note??'').trim());
-    showPage('create');window.dispatchEvent(new CustomEvent('ab:new-combat-map',{detail:{replaceDeskItemId:placeholder?.id}}));return;
-  }
-  const owner=deskItem();
-  const parent=(type==='Scen'&&owner?.type==='Ã„ventyr'||type==='Ã„ventyr'&&owner?.type==='Akt')?owner.id:null;
-  const entry={id:newId(),type,name:name||resourceName(type,campaignDraft.items.filter(i=>i.type===type&&i.parent===parent)),note:'',parent};
-  campaignDraft.items.push(entry);place(entry);
-  showDeskDetail(entry);
-}
-function createDeskNote(){
-  const note={id:(playerPortalMode?'player-note-':campaignDraft?.characterOnly?'character-note-':'note-')+newId(),type:'Anteckning',name:resourceName('Anteckning',playerPortalMode?playerDeskState.notes:campaignDraft?.items||characterDeskNotes),note:'',playerNote:true};
-  if(playerPortalMode)playerDeskState.notes.push(note);
-  else if(campaignDraft?.characterOnly)characterDeskNotes.push(note);
-  else campaignDraft.items.push(note);
-  if(playerPortalMode||campaignDraft?.characterOnly){saveCampaign();drawDesk()}
-  else place(note);
-  requestAnimationFrame(()=>{
-    const pin=document.getElementById('desk-entry-'+note.id),title=pin?.querySelector('.desk-note-title'),body=pin?.querySelector('.desk-note-body');
-    if(!pin||!title||!body)return;
-    const view=canvas.getBoundingClientRect(),rect=pin.getBoundingClientRect();
-    if(rect.left<view.left||rect.top<view.top||rect.right>view.right||rect.bottom>view.bottom){
-      canvas.scrollBy({left:rect.left+rect.width/2-(view.left+canvas.clientLeft+canvas.clientWidth/2),top:rect.top+rect.height/2-(view.top+canvas.clientTop+canvas.clientHeight/2),behavior:'smooth'});
-    }
-    body.focus();const selection=getSelection(),range=document.createRange();range.selectNodeContents(body);range.collapse(false);selection?.removeAllRanges();selection?.addRange(range);
-  });
-}
-function deleteDeskNote(entry){
-  if(entry.type!=='Anteckning')return;
-  if(playerPortalMode)playerDeskState.notes=playerDeskState.notes.filter(note=>note.id!==entry.id);
-  else if(campaignDraft?.characterOnly)characterDeskNotes=characterDeskNotes.filter(note=>note.id!==entry.id);
-  else campaignDraft.items=campaignDraft.items.filter(note=>note.id!==entry.id);
-  const state=layout();state.hidden=state.hidden.filter(id=>id!==entry.id);state.extra=state.extra.filter(id=>id!==entry.id);delete state.positions[entry.id];delete state.folds[entry.id];
-  saveCampaign();drawDesk();
-}
-function openPocket(type){
-  pocket.replaceChildren();
-  const header=document.createElement('header'),h=document.createElement('h2');
-  h.textContent=type;header.append(h,button('StÃ¤ng',()=>pocket.close()));pocket.append(header);
-  const local=material(),available=catalog().filter(i=>i.type===type&&(type!=='Stridskarta'||i.mapTemplate)),usableLocal=local.filter(i=>i.type===type&&(type!=='Stridskarta'||i.mapTemplate));
-  function section(title,entries,restore){
-    if(!entries.length)return;
-    const label=document.createElement('h3');label.textContent=title;pocket.append(label);
-    entries.forEach(i=>pocket.append(button(i.name+(restore?'ã€€ï¼‹':'ã€€âˆ’'),()=>restore?place(i):(stow(i),openPocket(type)),'pocket-row')));
-  }
-  const visible=i=>!layout().hidden.includes(i.id);
-  section('Undanlagda',usableLocal.filter(i=>!visible(i)),true);
-  section('PÃ¥ skrivbordet',usableLocal.filter(visible),false);
-  section('HÃ¤mta material',available.filter(i=>!local.some(j=>j.id===i.id)),true);
-  if(type==='Stridskarta'){
-    pocket.append(button('ï¼‹ Skapa stridskarta',()=>{pocket.close();showPage('create');window.dispatchEvent(new CustomEvent('ab:new-combat-map'))},'primary'));
-  }else if(!mediaCards.some(i=>i.type===type)){
-    const create=button('ï¼‹ Skapa '+type.toLowerCase(),()=>{
-      pocket.close();
-      if(type==='Person'){createPerson(person=>{place(person);showDeskDetail(person)});return}
-      if(type==='Anteckning'){createDeskNote();return}
-      addOnDesk(type);
-    });pocket.append(create);
-  }
-  if(!pocket.open)pocket.showModal();
-}
-function openStowedCards(){
-  pocket.replaceChildren();
-  const header=document.createElement('header'),h=document.createElement('h2');h.textContent='Undanlagda kort';header.append(h,button('StÃ¤ng',()=>pocket.close()));pocket.append(header);
-  const stowed=material().filter(entry=>layout().hidden.includes(entry.id));
-  if(!stowed.length){const empty=document.createElement('p');empty.className='field-help';empty.textContent='Alla kort ligger redan pÃ¥ skrivbordet.';pocket.append(empty);}
-  else for(const entry of stowed)pocket.append(button('ï¼‹ '+entry.name,()=>place(entry),'pocket-row'));
-  if(!pocket.open)pocket.showModal();
-}
-function backgroundParagraphs(entry){
-  const text=String(entry.background?.text??'').trim();
-  if(text)return text.split(/\n\s*\n/).map(paragraph=>paragraph.trim()).filter(Boolean);
-  return formattedBackgroundText(entry.background,entry.background?.format).split(/\n\s*\n/).map(paragraph=>paragraph.trim()).filter(Boolean);
-}
-function deskSummary(entry){
-  if(entry.playerCard)return entry.summary||'';
-  if(entry.type==='Strid'){
-    const combat=entry.combatState??{},participants=combat.participants??[],phase=combat.phase==='active'?`Runda ${combat.round}`:combat.phase==='ended'?'Avslutad':'FÃ¶rbereds';
-    const situation=combat.encounterSituation?.situation;
-    return `${phase} Â· ${participants.length} deltagare${situation?` Â· ${situation}`:''}`;
-  }
-  if(entry.type==='SlumpmÃ¶te')return entry.encounter?.situation?.situation||'Sparat slumpmÃ¶te med deltagare och spelbara lÃ¶sningar.';
-  if(entry.type==='Stridskarta'&&entry.mapTemplate)return entry.summary||'';
-  if(entry.playerNote)return entry.note||'Skriv en egen anteckning.';
-  if(entry.character)return entry.appearance||'Skapa eller importera din karaktÃ¤r.';
-  if(entry.type==='Ã„ventyrsbakgrund')return backgroundParagraphs(entry)[0]||'';
-  if(entry.type==='Ã„ventyr'){
-    const source=adventureBackgroundData(entry),typed=entry.generatedAdventure;
-    const raw=source?.text||formattedBackgroundText(source,source?.format??typed?.generator?.format);
-    const background=String(window.avbordAdventureText?.publicText(raw)??raw??'').trim();
-    const opening=String(typed?.['Ã¶ppning']?.['lÃ¤s hÃ¶gt']??'').trim();
-    return (background||opening||String(entry.description??'').trim()).split(/\n\s*\n/)[0]||'';
-  }
-  if(entry.type!=='Person'){
-    if(entry.note || entry.scene?.opening)return entry.scene?.opening||entry.note;
-    if(entry.id==='demo-place')return document.querySelector('#card-place p').textContent;
-    return '';
-  }
-  const identity=[entry.generatedRole,entry.ancestry,entry.profession].filter(Boolean).join(' Â· ');
-  const description=[entry.appearance,entry.line,entry.voice,entry.manner,entry.goal,entry.pressure].find(Boolean);
-  const tags=entry.tags?.join(', ');
-  const text=[identity,description,tags].filter(Boolean).join(' â€” ');
-  if(text)return text;
-  if(entry.id==='demo-noro')return 'BudbÃ¤rare Â· Har sett lyktor rÃ¶ra sig uppstrÃ¶ms efter mÃ¶rkrets inbrott.';
-  if(entry.notes||entry.note||entry.secret)return 'Spelledaranteckningar finns pÃ¥ personkortet.';
-  return 'Personuppgifter saknas. Ã–ppna kortet fÃ¶r att fylla i dem.';
-}
-function playerPinActions(entry){
-  const c=window.abCharacterDeskCharacter,record=entry.record??{};
-  const attr=value=>String(value??'').replace(/[&<>"']/g,char=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[char]));
-  if(entry.character&&entry.type==='Person'&&c)return `<div class="desk-card-actions desk-rest-actions"><label>Hit Dice vid kort vila<input type="number" min="0" max="${Number(c.hitDiceRemaining??0)}" value="0" data-rest-dice aria-label="Hit Dice att spendera"></label><button type="button" data-rest="short">Kort vila</button><button type="button" data-rest="long">LÃ¥ng vila</button></div>`;
-  if(!entry.playerCard||entry.type==='Inventory')return null;
-  if(entry.type==='Attack'&&c){
-    const ability=Math.floor((Number(c[entry.attack.ability]??10)-10)/2),bonus=ability+(entry.attack.proficient?Number(c.proficiency??0):0)+Number(entry.attack.attackAdjustment??0),damageBonus=(entry.attack.addAbilityDamage?ability:0)+Number(entry.attack.damageAdjustment??0),damage=(entry.attack.twoHanded&&entry.attack.versatileDamage?entry.attack.versatileDamage:entry.attack.damageDice)+(damageBonus?(damageBonus>0?'+':'')+damageBonus:'');
-    return `<div class="desk-card-actions"><button type="button" class="dice-link" data-roll="1d20${bonus>=0?'+':''}${bonus}" data-roll-label="${attr(entry.name)} Â· trÃ¤ff">TrÃ¤ff ${bonus>=0?'+':''}${bonus}</button><button type="button" class="dice-link" data-roll="${attr(damage)}" data-roll-label="${attr(entry.name)} Â· skada">Skada ${attr(damage)}</button></div>`;
-  }
-  if(entry.type==='Feature'&&record.maximum)return `<div class="desk-card-actions"><span>${record.uses}/${record.maximum} anvÃ¤ndningar</span><button type="button" data-use-feature="${attr(record.id)}" ${record.uses<=0?'disabled':''}>AnvÃ¤nd</button></div>`;
-  if(entry.type==='Resource')return `<div class="desk-card-actions"><span>${record.current}/${record.maximum} kvar</span><button type="button" data-use-resource="${attr(record.id)}" ${record.current<=0?'disabled':''}>AnvÃ¤nd</button></div>`;
-  if(entry.type==='Spell'){
-    if(record.speciesSpell)return `<div class="desk-card-actions"><span>Artens besvÃ¤rjelse Â· nivÃ¥ ${Number(record.level)||0}${record.spellAbility?` Â· ${attr(record.spellAbility)} Â· attack ${record.spellAttack>=0?'+':''}${Number(record.spellAttack)||0} Â· Save DC ${Number(record.spellSaveDc)||0}`:''}</span></div>`;
-    const resource=(c?.resources??[]).find(item=>item.id===record.resourceId),free=Number(record.level)===0,pointCost=Math.max(0,Number(record.spellPointCost??1)),points=record.resourceId==='spell-points',usable=free||points?free||Number(c?.spellPointsCurrent??0)>=pointCost:!!resource&&resource.current>0;
-    return `<div class="desk-card-actions"><span>${free?'Cantrip':points?`Spell points ${c?.spellPointsCurrent??0}/${c?.spellPointsMax??0} Â· kostar ${pointCost}`:resource?`${resource.current}/${resource.maximum} resurs`:'Ingen resurs vald'}</span>${record.damage?`<button type="button" class="dice-link" data-roll="${attr(record.damage)}" data-roll-label="${attr(entry.name)} Â· skada">Skada ${attr(record.damage)}</button>`:''}<button type="button" data-use-spell="${attr(record.id)}" ${usable?'':'disabled'}>AnvÃ¤nd</button></div>`;
-  }
-  return null;
-}
-function inventoryPin(entry){
-  const entries=entry.entries??[],groups=[...new Set(entries.map(item=>item.category||'Utrustning'))];
-  const section=document.createElement('section');section.className='inventory-pin';
-  if(!groups.length){section.textContent='Inga fÃ¶remÃ¥l Ã¤nnu.';return section}
-  const owner=window.abCharacterDeskCharacter?.id||'player',key='avbord-inventory-group-v2-'+owner,legacyKey='avbord-inventory-group-v1-'+owner,consumableCategories=['Mat','Drycker'],hasConsumables=groups.some(category=>consumableCategories.includes(category)),consumableGroup='__food-drink__',availableGroups=new Set(groups.filter(category=>!consumableCategories.includes(category)));if(hasConsumables)availableGroups.add(consumableGroup);let selected=hasConsumables?consumableGroup:groups[0];
-  try{const saved=localStorage.getItem(key);if(availableGroups.has(saved))selected=saved;else{const legacy=localStorage.getItem(legacyKey);if(legacy&&consumableCategories.includes(legacy)&&hasConsumables)selected=consumableGroup;else if(legacy==='Utrustning'&&hasConsumables)selected=consumableGroup;else if(availableGroups.has(legacy))selected=legacy}}catch{}
-  const select=document.createElement('select');select.className='inventory-group-select';select.setAttribute('aria-label','VÃ¤lj inventariegrupp');
-  if(hasConsumables){const option=document.createElement('option');option.value=consumableGroup;option.textContent=`Mat & dryck Â· ${entries.filter(item=>consumableCategories.includes(item.category||'Utrustning')).length}`;option.selected=selected===consumableGroup;select.append(option)}
-  groups.filter(category=>!consumableCategories.includes(category)).forEach(category=>{const option=document.createElement('option');option.value=category;option.textContent=`${category} Â· ${entries.filter(item=>(item.category||'Utrustning')===category).length}`;option.selected=category===selected;select.append(option)});
-  const list=document.createElement('div');list.className='inventory-pin-list';
-  const paint=()=>{
-    selected=select.value;try{localStorage.setItem(key,selected)}catch{}
-    list.replaceChildren();
-    const categories=selected===consumableGroup?consumableCategories:[selected];
-    for(const item of entries.filter(value=>categories.includes(value.category||'Utrustning'))){
-      const edible=/mat|food|ration|provian|fÃ¶rnÃ¶denhet/i.test((item.category||'')+' '+item.name),drink=/dryck|drink/i.test(item.category||''),decrease=edible?'Ã„t en':drink?'Drick en':'Minska';
-      const row=document.createElement('div');row.className='inventory-pin-row';
-      const name=document.createElement('strong');name.textContent=item.name;
-      const controls=document.createElement('div');controls.className='inventory-stepper';controls.setAttribute('role','group');controls.setAttribute('aria-label','Antal '+item.name);
-      const dec=document.createElement('button');dec.type='button';dec.textContent='âˆ’';dec.dataset.inventoryDec=item.id;dec.disabled=item.quantity<=0;dec.setAttribute('aria-label',`${decrease} ${item.name}`);dec.title=drink?'Drick en':edible?'Ã„t en':'Minska med en';
-      const count=document.createElement('output');count.textContent=item.quantity;count.setAttribute('aria-label','Antal');
-      const inc=document.createElement('button');inc.type='button';inc.textContent='+';inc.dataset.inventoryInc=item.id;inc.setAttribute('aria-label','LÃ¤gg till en '+item.name);
-      controls.append(dec,count,inc);row.append(name,controls);list.append(row);
-    }
-  };
-  select.addEventListener('change',paint);paint();section.append(select,list);return section;
-}
-function pursePin(entry){
-  const keys=[['cp','Koppar'],['sp','Silver'],['ep','Elektrum'],['gp','Guld'],['pp','Platina']],owner=window.abCharacterDeskCharacter?.id||'player',selectionKey=`avbord-purse-currency-v1-${owner}`;
-  let selected='gp';try{const saved=localStorage.getItem(selectionKey);if(keys.some(([key])=>key===saved))selected=saved}catch{}
-  const list=document.createElement('div');list.className='purse-list';list.dataset.purseList='';list.dataset.purseOwner=owner;
-  for(const [key,label] of keys){
-    const row=document.createElement('div');row.className='purse-resource';
-    const choose=document.createElement('button');choose.type='button';choose.className='purse-denomination';choose.dataset.purseSelect=key;choose.setAttribute('aria-pressed',String(key===selected));choose.setAttribute('aria-label','VÃ¤lj '+label);
-    const title=document.createElement('strong');title.textContent=label;const count=document.createElement('span');count.textContent=entry.coins[key]+' st';choose.append(title,count);
-    const adjust=document.createElement('div');adjust.className='purse-adjuster';adjust.hidden=key!==selected;
-    const stepper=document.createElement('div');stepper.className='inventory-stepper';stepper.setAttribute('role','group');stepper.setAttribute('aria-label','Ã„ndra '+label);
-    const value=document.createElement('input');value.type='number';value.min='1';value.max='999999999';value.step='1';value.value='1';value.dataset.coinStep='';value.setAttribute('aria-label','Belopp att Ã¤ndra fÃ¶r '+label);value.title='Belopp per klick';
-    const inc=document.createElement('button');inc.type='button';inc.textContent='+';inc.dataset.coin=key;inc.dataset.coinDelta='1';inc.setAttribute('aria-label','Ã–ka '+label+' med valt belopp');
-    const dec=document.createElement('button');dec.type='button';dec.textContent='âˆ’';dec.dataset.coin=key;dec.dataset.coinDelta='-1';dec.disabled=entry.coins[key]<=0;dec.setAttribute('aria-label','Minska '+label+' med valt belopp');
-    stepper.append(value,inc,dec);adjust.append(stepper);row.append(choose,adjust);list.append(row);
-  }
-  return list;
-}
-function showDeskDetail(entry,{toggle=true}={}){
-  inspect.classList.remove('open');
-  if(toggle&&deskPanel.classList.contains('open')&&deskPanel.dataset.item===entry.id){deskPanel.classList.remove('open');return}
-  deskPanel.dataset.item=entry.id;deskPanel.replaceChildren();deskPanel.classList.add('open');
-  const header=document.createElement('div');header.className='inspect-head';
-  header.append(entry.type,button('Ã—',()=>deskPanel.classList.remove('open'),'close'));
-  const name=document.createElement('h2');name.textContent=entry.type==='Ã„ventyrsbakgrund'?entry.background?.title||entry.name:entry.name;
-  const copy=document.createElement('p');copy.textContent=deskSummary(entry);
-  const parent=campaignDraft.items.find(i=>i.id===entry.parent);
-  if(parent)header.firstChild.textContent=entry.type+' Â· '+parent.name;
-  deskPanel.append(header,name);if(entry.type!=='Ã„ventyrsbakgrund'&&!entry.playerNote)deskPanel.append(copy);
-  if(entry.type==='Spelledaranteckning'){
-    const scene=campaignDraft.items.find(i=>i.id===entry.sceneId);
-    if(scene){
-      const wrapper=document.createElement('label'),input=document.createElement('textarea');
-      wrapper.textContent='Privat anteckning';input.rows=8;input.value=scene.scene?.notes??'';input.setAttribute('aria-label','Spelledaranteckningar');
-      input.oninput=()=>{
-        (scene.scene??={}).notes=input.value;entry.note=input.value;copy.textContent=input.value;saveCampaign();
-        const summary=document.getElementById('desk-entry-'+entry.id)?.querySelector(':scope > p');if(summary)summary.textContent=input.value.slice(0,125);
-      };
-      input.onblur=()=>{if(!input.value.trim()){deskPanel.classList.remove('open');drawDesk()}};
-      wrapper.append(input);deskPanel.append(wrapper);
-    }
-  }else if(entry.playerNote){
-    const title=document.createElement('label');title.textContent='Rubrik';const nameInput=document.createElement('input');nameInput.value=entry.name;nameInput.maxLength=80;nameInput.setAttribute('aria-label','Anteckningens rubrik');nameInput.oninput=()=>{entry.name=nameInput.value;name.textContent=entry.name;const pick=document.querySelector(`#desk-entry-${CSS.escape(entry.id)} .desk-pick`);if(pick)pick.textContent=entry.name;saveCampaign()};title.append(nameInput);
-    const wrapper=document.createElement('label');wrapper.textContent='Anteckning';const input=document.createElement('textarea');input.rows=9;input.maxLength=5000;input.value=entry.note;input.setAttribute('aria-label','Egen anteckning');input.oninput=()=>{entry.note=input.value;saveCampaign()};wrapper.append(input);deskPanel.append(title,wrapper);
-  }else if(entry.type==='Strid'){
-    const combat=entry.combatState??{},section=document.createElement('section'),heading=document.createElement('h3');heading.textContent=combat.phase==='active'?`PÃ¥gÃ¥ende Â· runda ${combat.round}`:combat.phase==='ended'?'Avslutad strid':'StridsfÃ¶rberedelse';section.append(heading);
-    const situation=combat.encounterSituation;
-    if(situation){for(const [label,text] of [['Situation',situation.situation],['Beteende',situation.behavior],['Konflikt utlÃ¶ses nÃ¤r',situation.conflictTrigger]]){const block=document.createElement('p');block.textContent=`${label}: ${text??''}`;section.append(block)}}
-    const roster=document.createElement('ul');for(const person of combat.participants??[]){const item=document.createElement('li');item.textContent=`${person.name} Â· AC ${person.ac??'â€”'} Â· ${person.hp}/${person.maxHp} HP`;roster.append(item)}if(roster.childNodes.length)section.append(roster);deskPanel.append(section);
-    deskPanel.append(button(combat.phase==='active'?'Redigera strid':'Redigera',()=>editFromDesk(entry),'secondary'));
-    deskPanel.append(button(combat.phase==='active'?'FortsÃ¤tt strid':'Starta',()=>{deskPanel.classList.remove('open');showPage('battle');window.dispatchEvent(new CustomEvent('ab:start-combat-session',{detail:{id:entry.id}}))},'primary'));
-  }else if(entry.type==='SlumpmÃ¶te'&&entry.encounter){
-    const encounter=entry.encounter,section=document.createElement('section'),heading=document.createElement('h3');heading.textContent='MÃ¶tesunderlag';section.append(heading);
-    const difficultyLabel={low:'LÃ¥g',moderate:'MÃ¥ttlig',high:'HÃ¶g','below-low':'Under lÃ¥g'}[encounter.difficulty]??'MÃ¶te';
-    for(const [label,text] of [['MiljÃ¶ och svÃ¥righet',`${encounter.input?.environment??'â€”'} Â· ${difficultyLabel} Â· ${encounter.xp??0}/${encounter.budget??0} XP`],['Beteende',encounter.situation?.behavior],['Konflikt utlÃ¶ses nÃ¤r',encounter.situation?.conflictTrigger]]){const block=document.createElement('p');block.textContent=`${label}: ${text??''}`;section.append(block)}
-    const roster=document.createElement('ul');for(const person of encounter.participants??[]){const item=document.createElement('li');item.textContent=`${person.name} Â· AC ${person.profile?.ac??'â€”'} Â· ${person.hp}/${person.maxHp} HP`;roster.append(item)}section.append(roster);
-    const approaches=document.createElement('ul');for(const approach of encounter.situation?.approaches??[]){const item=document.createElement('li');item.textContent=approach;approaches.append(item)}section.append(approaches);deskPanel.append(section);
-    deskPanel.append(button('Redigera',()=>editFromDesk(entry),'secondary'));
-    deskPanel.append(button('Starta',()=>{deskPanel.classList.remove('open');showPage('battle');window.dispatchEvent(new CustomEvent('ab:start-combat-session',{detail:{id:entry.id}}))},'primary'));
-  }else cardDetail(deskPanel,entry);
-  if(entry.playerCard&&entry.type==='Inventory')deskPanel.append(button('Redigera inventarie',()=>{deskPanel.classList.remove('open');window.abOpenCharacter?.('edit','gear')},'secondary'));
-  if(entry.id!==deskId && ['Ã„ventyr','Scen','Akt'].includes(entry.type)){
-    deskPanel.append(button('Ã–ppna '+entry.type.toLowerCase(),()=>visitDesk(entry.id),'primary'));
-  }
-  if(campaignDraft.items.includes(entry)&&entry.type!=='Ã„ventyrsbakgrund'&&entry.type!=='Strid')deskPanel.append(button('Redigera '+entry.type.toLowerCase(),()=>editFromDesk(entry)));
-  if(entry.type!=='Ã„ventyrsbakgrund')deskPanel.append(button('LÃ¤gg undan',()=>stow(entry)));
-  if(entry.type==='Anteckning'&&(entry.playerNote||campaignDraft.items.includes(entry)))deskPanel.append(button('Radera anteckning',()=>deleteDeskNote(entry),'danger'));
-}
-function customPin(entry,index){
-  const p=document.createElement('div');p.className='desk-pin';p.dataset.entry=entry.id;p.dataset.kind=entry.type;p.dataset.slot=index;p.id='desk-entry-'+entry.id;
-  const editableNote=entry.type==='Anteckning'&&(entry.playerNote||campaignDraft.items.includes(entry));
-  if(entry.type==='Ã„ventyrsbakgrund')p.classList.add('adventure-background-card');
-  const group=campaignDraft.items.find(i=>i.id===entry.parent);
-  const label=document.createElement('small');label.textContent=entry.type==='Ã„ventyrsbakgrund'?['Bakgrund',entry.background?.realm].filter(Boolean).join(' Â· '):[entry.type,group?.name].filter(Boolean).join(' Â· ');
-    const pick=button(entry.type==='Ã„ventyrsbakgrund'?entry.background?.title||entry.name:entry.name,()=>entry.view?entry.view():showDeskDetail(entry),'desk-pick');
-  const summary=document.createElement('p');summary.textContent=(deskSummary(entry)).slice(0,125);
-  const fold=button(layout().folds[entry.id]?'â–¾':'â–´',()=>{layout().folds[entry.id]=!layout().folds[entry.id];saveCampaign();drawDesk()},'desk-fold');
-  fold.classList.add('fold-toggle');fold.title=layout().folds[entry.id]?'FÃ¤ll ut kortet':'FÃ¤ll ihop kortet';fold.setAttribute('aria-label',fold.title);fold.setAttribute('aria-expanded',String(!layout().folds[entry.id]));const put=button('Ã—',()=>stow(entry),'desk-fold desk-close');put.title='StÃ¤ng kortet pÃ¥ skrivbordet';put.setAttribute('aria-label','LÃ¤gg undan '+entry.name);if(entry.type==='Ã„ventyrsbakgrund'||entry.character&&playerPortalMode)put.hidden=true;
-  const head=document.createElement('div');head.className='desk-header';
-  if(['Akt','Ã„ventyr'].includes(entry.type))p.classList.add('desk-folder');if(entry.character)p.dataset.playerCharacter='true';
-  if(layout().folds[entry.id]){
-    p.classList.add('desk-compact');
-    label.textContent=entry.type;
-    const caption=document.createElement('div');caption.className='compact-caption';caption.append(label,pick);
-    head.append(caption,fold,put);p.append(head);
-  }else{
-    const symbol={Scen:'â—‰',Plats:'âŒ‚',Anteckning:'âœŽ',Spelledaranteckning:'âœŽ'}[entry.type];
-    if(symbol){
-      const icon=document.createElement('span');icon.className='desk-symbol';icon.textContent=symbol;
-      icon.setAttribute('aria-hidden','true');head.append(icon);
-    }
-    head.append(label,fold,put);p.append(head);
-    if(entry.type==='Stridskarta'&&entry.mapTemplate){const preview=button('',()=>entry.view?.(),'desk-combat-map-preview');preview.title='Ã–ppna karteditorn';preview.setAttribute('aria-label','Ã–ppna stridskartan '+entry.name);preview.style.setProperty('--map-cols',entry.mapTemplate.width);preview.style.setProperty('--map-rows',entry.mapTemplate.height);preview.style.setProperty('--map-cell-width',100/entry.mapTemplate.width+'%');preview.style.setProperty('--map-cell-height',100/entry.mapTemplate.height+'%');const view=window.avbordCombatMapView,background=view?.backgroundImageMarkup?.(entry.mapTemplate)??'',terrain=view?.terrainSvgMarkup?.(entry.mapTemplate)??'';preview.innerHTML=background+terrain+'<span class="combat-map-grid"></span>';p.append(preview)}
-    if(!editableNote)p.append(pick);
-    const artSelector={'media-bild':'#card-photo .photo','media-karta':'#card-map .map','media-strid':'#card-battle .battle'}[entry.id];
-    if(artSelector){
-      const art=document.querySelector(artSelector).cloneNode(true);
-      art.setAttribute('aria-hidden','true');
-      const caption=document.createElement('span');caption.className='media-caption';caption.textContent=entry.name;
-      pick.classList.add('media-pick');pick.replaceChildren(art,caption);
-    }
-  }
-  if(!layout().folds[entry.id]){
-    if(entry.type==='Person')p.insertBefore(portraitBox(entry),pick);
-    if(editableNote){
-      const title=document.createElement('h3');title.className='desk-note-title';title.contentEditable='true';title.setAttribute('role','textbox');title.setAttribute('aria-label','Anteckningens rubrik');title.dataset.placeholder='Rubrik';title.textContent=entry.name||'';title.oninput=()=>{entry.name=title.innerText;saveCampaign()};
-      const copy=document.createElement('div');copy.className='desk-note-body';copy.contentEditable='true';copy.setAttribute('role','textbox');copy.setAttribute('aria-multiline','true');copy.setAttribute('aria-label','Anteckningens text');copy.dataset.placeholder='Skriv anteckningenâ€¦';copy.textContent=entry.note||'';copy.oninput=()=>{entry.note=copy.innerText;saveCampaign()};copy.onkeydown=e=>{if(e.key!=='Enter'||e.shiftKey||e.isComposing)return;e.preventDefault();document.execCommand('insertLineBreak');copy.dispatchEvent(new Event('input',{bubbles:true}))};p.append(title,copy);
-    }else if(summary.textContent&&entry.type!=='Ã„ventyrsbakgrund')p.append(summary);
-    if(entry.type==='Scen'&&entry.scene?.stakes){
-      const stakes=document.createElement('p');stakes.className='desk-stakes';stakes.textContent=entry.scene.stakes;p.append(stakes);
-    }
-    p.append(badgeRow(entry));
-    const cardActions=playerPinActions(entry);if(cardActions)p.insertAdjacentHTML('beforeend',cardActions);
-    if(entry.playerCard&&entry.type==='Inventory')p.append(inventoryPin(entry));
-    if(entry.playerCard&&entry.type==='Purse')p.append(pursePin(entry));
-    if(entry.type==='Ã„ventyrsbakgrund'){
-      const heading=document.createElement('h3');heading.textContent='Bakgrund';
-      const paragraphs=backgroundParagraphs(entry),content=document.createElement('div');content.className='background-copy';
-      for(const text of paragraphs){const paragraph=document.createElement('p');paragraph.textContent=text;content.append(paragraph)}
-      p.append(pick,heading,content);
-    }
-  }
-  const pos=layout().positions[entry.id]||[30+(index%3)*255,140+Math.floor(index/3)*165];
-  Object.assign(p.style,{left:pos[0]+'px',top:pos[1]+'px'});
-  let drag=null,moved=false;
-  p.onpointerdown=e=>{
-    if(e.button!==0||pinchState||e.target.closest('button,input,textarea,select,[contenteditable="true"]'))return;
-    p.setPointerCapture(e.pointerId);p.style.zIndex=String(++deskStack);moved=false;drag=[e.clientX,e.clientY,p.offsetLeft,p.offsetTop];
-  };
-  p.onpointermove=e=>{
-    if(pinchState){drag=null;moved=true;return}
-    if(!drag||(!moved&&Math.hypot(e.clientX-drag[0],e.clientY-drag[1])<6))return;
-    moved=true;
-    p.style.left=(drag[2]+(e.clientX-drag[0])/zoom)+'px';p.style.top=(drag[3]+(e.clientY-drag[1])/zoom)+'px';updateConnections();
-  };
-  p.onpointerup=p.onpointercancel=()=>{if(moved&&drag){layout().positions[entry.id]=[p.offsetLeft,p.offsetTop];saveCampaign()}drag=null};
-  p.addEventListener('click',e=>{if(moved){moved=false;e.stopImmediatePropagation()}else if(!e.target.closest('button,input,textarea,select,[contenteditable="true"]'))pick.click()},true);
-  board.append(p);
-}
-let deskStack=25;
-function placeAdventureFlow(owner,cards){
-  const entries=cards.filter(entry=>(entry.type==='Scen'&&entry.parent===owner.id)||(entry.type==='Ã„ventyrsbakgrund'&&entry.adventureId===owner.id));
-  const positions=layout().positions;
-  if(!entries.length||entries.some(entry=>positions[entry.id]))return false;
-  const pinFor=entry=>entry&&document.getElementById('desk-entry-'+entry.id);
-  const opening=entries.find(entry=>entry.type==='Scen'&&entry.scene?.openingScene);
-  const ending=entries.find(entry=>entry.type==='Scen'&&entry.scene?.endingScene);
-  const background=entries.find(entry=>entry.type==='Ã„ventyrsbakgrund');
-  const standalone=entries.filter(entry=>entry.type==='Scen'&&entry!==opening&&entry!==ending);
-  const openingPin=pinFor(opening),endingPin=pinFor(ending),backgroundPin=pinFor(background);
-  if(!openingPin)return false;
-  const gap=34,center=Math.max(900,(canvas.clientWidth/zoom)*.52,40+(backgroundPin?.offsetWidth??0)+72+openingPin.offsetWidth/2);
-  const rowWidth=standalone.reduce((width,entry)=>width+(pinFor(entry)?.offsetWidth??0),0)+gap*Math.max(0,standalone.length-1);
-  const openingTop=90,backgroundTop=34,rowTop=Math.max(openingTop+openingPin.offsetHeight,backgroundPin?backgroundTop+backgroundPin.offsetHeight:0)+72;
-  if(background)positions[background.id]=[40,backgroundTop];
-  positions[opening.id]=[center-openingPin.offsetWidth/2,openingTop];
-  let left=center-rowWidth/2;
-  for(const entry of standalone){const pin=pinFor(entry);if(!pin)continue;positions[entry.id]=[left,rowTop];left+=pin.offsetWidth+gap}
-  if(ending){const endTop=standalone.length?rowTop+Math.max(...standalone.map(entry=>pinFor(entry)?.offsetHeight??0))+72:openingTop+openingPin.offsetHeight+72;positions[ending.id]=[center-(endingPin?.offsetWidth??0)/2,endTop]}
-  for(const entry of entries){const pin=pinFor(entry),position=positions[entry.id];if(pin&&position){pin.style.left=position[0]+'px';pin.style.top=position[1]+'px'}}
-  saveCampaign();return true;
-}
-function drawDesk(autoFrame=false){
-  const owner=deskItem();
-  const cards=material().filter(i=>!layout().hidden.includes(i.id));
-  inspect.classList.remove('open');deskPanel.classList.remove('open');
-  board.querySelectorAll('.desk-pin').forEach(p=>p.remove());
-  staticPins.forEach(pin=>{pin.hidden=true});
-  const svg=el('connections');
-  svg.replaceChildren();
-  const visibleCards=cards;
-  if(owner?.type==='Scen' && cards.some(card=>card.id===owner.id)){
-    const scene=sceneData(owner);
-    const linked=new Set([...scene.links,...scene.media.map(key=>'media-'+key),...(String(scene.notes??'').trim()?['gm-notes-'+owner.id]:[])]);
-    for(const card of cards.filter(card=>linked.has(card.id))){
-      const line=document.createElementNS('http://www.w3.org/2000/svg','line');
-      line.dataset.from=owner.id;line.dataset.to=card.id;svg.append(line);
-    }
-  }
-  if(owner?.type==='Ã„ventyr'){
-    const scenes=cards.filter(card=>card.type==='Scen'&&card.parent===owner.id);
-    const opening=scenes.find(card=>card.scene?.openingScene),ending=scenes.find(card=>card.scene?.endingScene);
-    const background=cards.find(card=>card.type==='Ã„ventyrsbakgrund'&&card.adventureId===owner.id);
-    const standalone=scenes.filter(scene=>scene!==opening&&scene!==ending);
-    const connect=(from,to)=>{if(!from||!to)return;const line=document.createElementNS('http://www.w3.org/2000/svg','line');line.dataset.from=from.id;line.dataset.to=to.id;svg.append(line)};
-    connect(background,opening);
-    if(opening)for(const scene of (standalone.length?standalone:ending?[ending]:[]))connect(opening,scene);
-    if(ending)for(const scene of (standalone.length?standalone:opening?[opening]:[]))connect(scene,ending);
-  }
-  let slot=0,previousGroup;
-  const groupOf=i=>i.type==='Ã„ventyr'?(i.parent||'root'):'material';
-  const grouped=deskId==='root'?Array.from(new Set(visibleCards.map(groupOf))).flatMap(group=>visibleCards.filter(i=>groupOf(i)===group)):visibleCards;
-  for(const entry of grouped){
-    const group=groupOf(entry);
-    if(deskId==='root'&&previousGroup!==undefined&&previousGroup!==group)slot=3*Math.ceil(slot/3);
-    if(deskId!=='root'&&entry.type==='Ã„ventyrsbakgrund'){
-      customPin(entry,0);slot=3;previousGroup=group;continue;
-    }
-    customPin(entry,slot++);previousGroup=group;
-  }
-  if(owner?.type==='Ã„ventyr')placeAdventureFlow(owner,cards);
-  const pins=[...board.querySelectorAll('.desk-pin')];
-  let rowTop=140,rowHeight=0,previousRow=-1,bottom=760;
-  for(const pin of pins){
-    const row=Math.floor(Number(pin.dataset.slot)/3);
-    if(row!==previousRow){
-      if(previousRow>=0)rowTop+=rowHeight+24;
-      previousRow=row;rowHeight=0;
-    }
-    if(!layout().positions[pin.dataset.entry])pin.style.top=rowTop+'px';
-    rowHeight=Math.max(rowHeight,pin.offsetHeight);
-    bottom=Math.max(bottom,pin.offsetTop+pin.offsetHeight+50);
-  }
-  board.style.minHeight=bottom+'px';
-  baseW=Math.max(850,board.clientWidth,canvas.clientWidth/zoom);
-  baseH=Math.max(760,canvas.clientHeight/zoom,bottom);
-  board.style.width=baseW+'px';board.style.height=baseH+'px';sizeBoardSurface();
-  document.querySelector('.board-title').textContent=playerPortalMode?'Spelarens skrivbord':(owner?.type||'Kampanj')+' Â· '+(owner?.name||campaignDraft.name);
-  const bar=document.querySelector('.addbar');bar.replaceChildren();const characterOnly=playerPortalMode||campaignDraft.characterOnly;bar.hidden=false;bar.style.display='';
-  if(playerPortalMode||campaignDraft.characterOnly){
-    bar.setAttribute('aria-label',playerPortalMode?'Spelarens skrivbord':'Rollpersonens skrivbord');
-    bar.append(button('ï¼‹ Anteckning',createDeskNote,'primary'));
-    bar.append(button('ï¼‹ LÃ¤gg fram kort',openStowedCards,'secondary'));
-  }else if(!characterOnly){
-    const primary=owner?.type==='Ã„ventyr'?'Scen':owner?.type==='Scen'?null:'Ã„ventyr';
-    if(primary)bar.append(button('ï¼‹ LÃ¤gg till '+primary.toLowerCase(),()=>addOnDesk(primary),''));
-    bar.append(button('ï¼‹ FÃ¶rbered strid',()=>{window.dispatchEvent(new CustomEvent('ab:new-combat-session'));showPage('battle')},'primary'));
-    for(const type of [...(primary?[]:['Scen']),'Person','Plats','Anteckning','Bild','Karta'])bar.append(button('ï¼‹ '+type,()=>type==='Anteckning'?createDeskNote():addOnDesk(type),''));
-  }
-  contextActions.replaceChildren();
-  if(owner){
-    const parent=campaignDraft.items.find(i=>i.id===owner.parent);
-    contextActions.append(button('â† '+(parent?.name||campaignDraft.name),()=>visitDesk(parent?.id||'root'),'mini'));
-  }
-  if(owner?.type==='Scen')contextActions.append(button('Ã–ppna scenkort',()=>editFromDesk(owner),'mini'));
-  if(!cards.length)contextActions.append('Inga kort framme');
-  requestAnimationFrame(()=>{updateConnections();if(autoFrame)focusCards(false,campaignDraft.characterOnly?'instant':'smooth')});
-}
-window.addEventListener('ab:combat-map-view-ready',()=>{if(campaignDraft)drawDesk()});
-window.addEventListener('ab:combat-map-templates-change',()=>{if(campaignDraft&&!campaignDraft.characterOnly)drawDesk()});
-board.addEventListener('pointerup',e=>{
-  const pin=e.target.closest('.pin');
-  if(!pin||pin.hidden||deskId!=='port'||!pin.style.left)return;
-  const id=Object.keys(original).find(key=>original[key]===pin.dataset.card);
-  if(id){layout().positions[id]=[pin.offsetLeft,pin.offsetTop];saveCampaign()}
-});
-board.addEventListener('click',e=>{
-  const pin=e.target.closest('.pin');
-  if(!pin||deskId!=='port')return;
-  if(!['npc','scene'].includes(pin.dataset.card))deskPanel.classList.remove('open');
-  if(e.target.closest('.collapse-control'))queueMicrotask(()=>{
-    const id=Object.keys(original).find(key=>original[key]===pin.dataset.card);
-    if(id){layout().folds[id]=pin.classList.contains('collapsed');saveCampaign()}
-  });
-},true);
-inspect.append(button('LÃ¤gg undan',()=>{
-  const entry=material().find(i=>original[i.id]===activeCard);
-  if(entry)stow(entry);
-}));
-
-try{campaignDraft=campaigns.find(c=>c.id===localStorage.getItem('avbord-last-desk-campaign'))||campaigns[0]||null}catch{campaignDraft=campaigns[0]||null}
-function rememberNav(replace=false){
-  if(restoringNav)return;
-  const route={page:currentPage,campaign:campaignDraft?.id??null,desk:deskId,
-    item:currentPage==='campaign'?campaignDraft?.selected??null:null,
-    origin:currentPage==='campaign'?editorOrigin:null};
-  try{
-    if(!replace && JSON.stringify(history.state?.avDesk)===JSON.stringify(route))return;
-    history[replace?'replaceState':'pushState']({avDesk:route},'');
-  }catch{}
-}
-function restoreNav(route){
-  const c=campaigns.find(c=>c.id===route?.campaign);
-  if(!c||!Object.hasOwn(pages,route.page))return false;
-  restoringNav=true;
-  try{
-    campaignDraft=c;deskId=route.desk||'root';
-    if(route.page==='desk')visitDesk(deskId);
-    else if(route.page==='campaign')openCampaign(c.id,route.item,route.origin);
-    else showPage(route.page);
-  }finally{restoringNav=false}
-  return true;
-}
-window.addEventListener('popstate',e=>restoreNav(e.state?.avDesk));
-window.abShowCharacterDesk=()=>{
-  if(playerPortalMode&&!window.abCharacterDeskCharacter){showPage('players');window.abShowPlayerWelcome?.();return;}
-  const openItem=deskPanel.classList.contains('open')?deskPanel.dataset.item:null;
-  ensureCharacterOnlyDesk();showPage('desk');drawDesk(true);
-  if(openItem){const entry=material().find(item=>item.id===openItem);if(entry)showDeskDetail(entry,{toggle:false});else deskPanel.classList.remove('open');}
-};
-let initialRoute;try{initialRoute=history.state?.avDesk}catch{}
-if(!restoreNav(initialRoute)){
-  if(campaignDraft)visitDesk(campaignDraft.lastDesk||(campaignDraft.id==='existing'?'port':'root'));
-  else if(playerPortalMode)showPage('players');
-  else{window.addEventListener('DOMContentLoaded',createCampaign,{once:true});}
-}
-restoringNav=false;rememberNav(true);
-syncCampaignContext();
-window.addEventListener('ab:character-change',()=>{if(!campaignDraft&&!playerPortalMode||playerPortalMode&&!window.abCharacterDeskCharacter)return;if(currentPage==='desk'){const openItem=deskPanel.classList.contains('open')?deskPanel.dataset.item:null;drawDesk(true);if(openItem){const entry=material().find(item=>item.id===openItem);if(entry)showDeskDetail(entry,{toggle:false});}}});
-window.avbordCombatHost={getCampaign:()=>playerPortalMode||campaignDraft?.characterOnly?null:campaignDraft,saveCampaign,showPage,returnToDesk:id=>visitDesk(id||'root'),openCampaigns:()=>showPage('campaigns'),openCharacters:()=>showPage('players'),getCharacters:()=>window.abCombatCharacters?.()??[],getCurrentSceneId:()=>deskItem()?.type==='Scen'?deskId:null,getCurrentDeskId:()=>deskItem()&&['Akt','Ã„ventyr','Scen'].includes(deskItem().type)?deskId:null,defaultResourceName:(type,existing)=>resourceName(type,existing),saveEncounter:encounter=>window.avbordEncounterHost?.save(encounter),openDice:loadDiceFormula,toast:showToast};
-window.avbordEncounterHost={toast:showToast,save(encounter){if(playerPortalMode||!campaignDraft||campaignDraft.characterOnly)throw Error('Ã–ppna en kampanj fÃ¶r att spara mÃ¶tet.');const parent=window.avbordCombatHost.getCurrentDeskId(),item={id:newId(),type:'SlumpmÃ¶te',parent,name:resourceName('SlumpmÃ¶te',campaignDraft.items.filter(entry=>entry.type==='SlumpmÃ¶te')),encounter:structuredClone(encounter)};campaignDraft.items.push(item);if(!parent){const layouts=campaignDraft.layouts??={};const rootDesk=layouts.root??(layouts.root={hidden:[],extra:[],positions:{},folds:{}});rootDesk.extra??=[];if(!rootDesk.extra.includes(item.id))rootDesk.extra.push(item.id);}saveCampaign();showToast('SlumpmÃ¶tet sparades pÃ¥ skrivbordet.')}};
-if(playerPortalMode){document.body.classList.add('player-mode');window.abShowCharacterDesk();}
+YªçŠx-®éÜj×¢ëiºÚ+Š§j[h‘éÜ¢éíã_4Ñ:-jZ.¶›­–)Þ³RòòGfVçGW&TFW6´uT’ã#ã(	B6æöæ–6ÂuT’Âg&öÒv÷&¶–ær×G&VR6÷W&6Rà ¦6öç7BÆ–W%÷'FÄÖöFSÖæWrU$Å6V&6…&×2†Æö6F–öâç6V&6‚’ævWB‚wf–Wrr“ÓÓÒwÆ–W"s°¦6öç7B–ç7V7CÖFö7VÖVçBçVW'•6VÆV7F÷"‚r6–ç7V7Br’ÇFö7CÖFö7VÖVçBçVW'•6VÆV7F÷"‚r7Fö7Br“¶ÆWB7F—fT6&CÒwÆ6Rs¶6öç7BFWF–Ç3×¶ç3¥²uW'6öârÂtæ÷&òFVâÌ:Væwl:FvrÂtå2+r'VF,:G&&RrÂtWGB¶ö×·B¶÷'Bf—6"&–ÆBÂ&öÆÂö6‚WGB"7VÆ&&ÆVGG,:VF"âG'–6²l;g"†VÆW'6öæ¶÷'FWBÂ&VÆF–öæW"ö6‚Vvææ÷FW&–æv"âuÒÇÆ6S¥²uÆG2rÂu7FVæ|:W&FVârÂuÆG2+rfG7L:FÆÆRrÂuÆG6¶÷'FWBf—6"Ö–Æ¬;bö6‚fBw'WVâ¶âWL:F6¶VÆÆW"|;g&Œ:G"â¶×æ¦¶'Fâö6‚66VæVâ:G"Ì:Fæ¶FR6öÒ6W&F¶÷'BâuÒÇ66VæS¥²u66VârÂu÷'F&æ6§VævW"rÂu66VârÂu66Væ¶÷'FWB6ÖÆ"7VÆÆVF&Vç27L;fC¢fB6öÒŒ:FæFW"ÂWÌ:G6æ–ærÂfÂö6‚Ü;f¦Æ–vl;fÆ¦FW"âuÒÆÖ¥²t¶'FrÂtfÆöGl:FvVârÂt¶'F+r¶×æ¬;gfW'6–·BrÂt¶'F¶÷'B¶âÆ6W&2'&VGf–BW'6öæW"ÂÆG6W"ö6‚66VæW"âÖ&¼;g&W"f—6"&&¶×æ¦Vç2ÆG6W"ö6‚¶÷Æ–æv"âuÒÇ†÷Fó¥²t&–ÆBrÂu7FVæ|:W&FVârÂt&–ÆB+r7L:FÖæ–ærrÂt&–ÆFW"¶âçl:FæF26öÒ†æF÷WG2VÆÆW"&—fF4Â×&VfW&Vç6W"â¼:FÆÆÂ&–ÆGFW‡Bö6‚7–æÆ–v†WBf–æç2’FWFÆ§æVÆVââuÒÆæ÷FS¥²tçFV6¶æ–ærrÂtg,:VvöÒÇ–·F÷&ærÂtçFV6¶æ–ær+r&—fBl;g"4ÂrÂtVvæÆ"l:W"f–ææ2Ì;g7B:R6·&—f&÷&FWBVÆÆW"l:G7F2f–BVâ66VâVÆÆW"W'6öââuÒÆ&GFÆS¥²u7G&–G6ÆVF&RrÂt¶¦VârÂu7G&–B+rGW&÷&Fæ–ærö6‚…rÂt†çFW&–æ—F–F—bÂGW'7FVrÂFVÇFv&æ2…ÂF–ÆÇ7L:VæBö6‚&V·F–öæW":R6ÖÖ6–Fâu×Ó°¦gVæ7F–öâ6†÷uFö7B†×6r—·Fö7BçFW‡D6öçFVçCÖ×6s·Fö7Bæ6Æ74Æ—7BæFB‚w6†÷rr“¶6ÆV%F–ÖV÷WB‡v–æF÷rçGB“·v–æF÷rçGC×6WEF–ÖV÷WB‚‚“ÓçFö7Bæ6Æ74Æ—7Bç&VÖ÷fR‚w6†÷rr’Ã#—Ð¦gVæ7F–öâ&VæFW$f÷&×VÆFW‡B†VÂÇFW‡B—¶VÂç&WÆ6T6†–ÆG&Vâ‚“¶6öç7BW‡#ÒõÆ%ÆB¦EÆB²ƒó¥Ç2¥²²ÕÕÇ2¢ƒó¥ÆB¦EÆB·ÅÆB²’’¢öv“¶ÆWBÆ7CÓÆÖF6ƒ·v†–ÆR‚†ÖF6ƒÖW‡"æW†V2‡FW‡B’’—¶VÂæVæB†Fö7VÖVçBæ7&VFUFW‡DæöFR‡FW‡Bç6Æ–6R†Æ7BÆÖF6‚æ–æFW‚’’“¶6öç7Bf÷&×VÆÖÖF6…³Òç&WÆ6R‚õÇ2²örÂrr“¶6öç7BÆ–æ³ÖFö7VÖVçBæ7&VFTVÆVÖVçB‚v'WGFöâr“¶Æ–æ²çG—SÒv'WGFöâs¶Æ–æ²æ6Æ74æÖSÒvF–6RÖÆ–æ²s¶Æ–æ²æFF6WBç&öÆÃÖf÷&×VÆ¶Æ–æ²æFF6WBç&öÆÄÆ&VÃÒufVç6¶Fs¶Æ–æ²çFW‡D6öçFVçCÖÖF6…³Ó¶Æ–æ²ç6WDGG&–'WFR‚v&–ÖÆ&VÂrÂu6Ì:Rr¶f÷&×VÆ“¶VÂæVæB†Æ–æ²“¶Æ7CÖW‡"æÆ7D–æFW‡ÖVÂæVæB†Fö7VÖVçBæ7&VFUFW‡DæöFR‡FW‡Bç6Æ–6R†Æ7B’’—Ð¦6öç7BF–6U6–FW3Õ³BÃbÃ‚ÃÃ"Ã#ÃÓ¶ÆWBF–6T6÷VçG3×·ÒÆF–6TÖöF–f–W#ÓÆF–6T–ç7Fæ6W3ÕµÒÆF–6U6WVVæ6SÓÆF–6TG&sÖçVÆÂÇ6¶—F–T6Æ–6³ÖfÇ6S°¦gVæ7F–öâ'6TF–6Tf÷&×VÆ‡&r—¶6öç7BW‡&W76–öã×&rç&WÆ6R‚õÇ2²örÂrr’çFôÆ÷vW$66R‚“¶–b‚W‡&W76–öçÇÂ‚õå²²ÕÓòƒó¥ÆB¦EÆB·ÅÆB²’ƒó¥²²ÕÒƒó¥ÆB¦EÆB·ÅÆB²’’¢BòçFW7B†W‡&W76–öâ’’—&WGW&âçVÆÃ¶6öç7BFW&×3ÖW‡&W76–öâæÖF6‚‚õ²²ÕÓòƒó¥ÆB¦EÆB·ÅÆB²’ör“¶–b‚FW&×7ÇÇFW&×2æ¦ö–â‚rr’ÓÖW‡&W76–öâ—&WGW&âçVÆÃ¶6öç7B6÷VçG3×·Ó¶ÆWBÖöF–f–W#Ó¶f÷"†6öç7BFW&ÒöbFW&×2—¶6öç7BF–S×FW&ÒæÖF6‚‚õâ…²²ÕÓò’…ÆB¢–B…ÆB²’Bò“¶–b†F–R—¶–b†F–U³ÓÓÓÒrÒr—&WGW&âçVÆÃ¶6öç7B6÷VçCÔçVÖ&W"†F–U³%×ÇÃ’Æf6SÔçVÖ&W"†F–U³5Ò“¶–b†f6SÃ'ÇÆf6SãÇÆ6÷VçCãS—&WGW&âçVÆÃ¶6÷VçG5¶f6UÓÒ†6÷VçG5¶f6U×ÇÃ’¶6÷VçGÖVÇ6RÖöF–f–W"³ÔçVÖ&W"‡FW&Ò—×&WGW&ç¶6÷VçG2ÆÖöF–f–W'×Ð¦6öç7BG&’ÒFö7VÖVçBçVW'•6VÆV7F÷"‚r6F–6R×7FvRr“°¦6öç7Bf÷&×VÆ–çWBÒFö7VÖVçBçVW'•6VÆV7F÷"‚r6F–6RÖf÷&×VÆr“°¦6öç7B&öçW4–çWBÒFö7VÖVçBçVW'•6VÆV7F÷"‚r6F–6RÖÖöF–f–W"r“°¦6öç7BG&•7FGW2ÒFö7VÖVçBçVW'•6VÆV7F÷"‚r6F–6R×7FGW2r“°¦6öç7BvÇ—‡2Ò³C¥³SÃƒÒÃc¥³SÃS%ÒÃƒ¥³C‚ÃSÒÃ¥³SÃCUÒÃ#¥³SÃSÒÃ#¥³SÃS…ÒÃ¥³SÃS×Ó°¦gVæ7F–öâw&†–2†f6RÇfÇVRÇÆWGFSÖfÇ6R—°¢6öç7B¶W“ÖvÇ—‡5¶f6UÓöf6S£°¢6öç7B·‚Ç•ÓÖvÇ—‡5¶¶W•Ó°¢6öç7B7fsÖFö7VÖVçBæ7&VFTVÆVÖVçDå2‚v‡GG¢ò÷wwrçs2æ÷&ró#÷7frrÂw7frr“°¢7fræFF6WBæF–SÖ¶W“°¢7frç6WDGG&–'WFR‚wf–Wt&÷‚rÂsr“°¢7frç6WDGG&–'WFR‚v&–Ö†–FFVârÂwG'VRr“°¢7fræ–ææW$…DÔÃÒsÇW6R‡&VcÒ"6f6WG2Òr¶¶W’²r"v–GFƒÒ#"†V–v‡CÒ#"óãÇFW‡BƒÒ"r·‚²r"“Ò"r·’²r"FW‡BÖæ6†÷#Ò&Ö–FFÆR"FöÖ–æçBÖ&6VÆ–æSÒ&6VçG&Â"f–ÆÃÒ'f"‚ÒÖF–RÖçVÖ&W"’"föçB×6—¦SÒ"r²…7G&–ær‡fÇVR’æÆVæwFƒã#óƒ£#B’²r"föçB×vV–v‡CÒ#s#âr´çVÖ&W"‡fÇVR’²sÂ÷FW‡Câs°¢–b‡ÆWGFRbbvÇ—‡5¶f6UÒ’7fræ–ææW$…DÔÃÒsÇW6R‡&VcÒ"7ÆWGFRÒr¶f6R²r"v–GFƒÒ#"†V–v‡CÒ#"óâs°¢&WGW&â7fs°§Ð¦gVæ7F–öâ&öÆÄF–R†F–R—°¢6öç7B&öÆÃÒ‚“Óã´ÖF‚æfÆö÷"„ÖF‚ç&æFöÒ‚’¦F–Rç6–FW2“°¢F–Rææ÷&ÖÃ×&öÆÂ‚“²F–Ræ÷F†W#×&öÆÂ‚“°§Ð¦gVæ7F–öâ&÷w2‚—·&WGW&âÖF‚æÖ‚ƒ2ÄÖF‚æ6V–Â†F–6T–ç7Fæ6W2æÆVæwF‚óB’—Ð¦gVæ7F–öâWFFU&W7VÇG2‚—°¢6öç7BF&vWCÖFö7VÖVçBçVW'•6VÆV7F÷"‚r6F–6R×F÷FÇ2r“°¢–b‚F–6T–ç7Fæ6W2æÆVæwF‚—·F&vWBç&WÆ6T6†–ÆG&Vâ‚“·&WGW&çÐ¢6öç7BF÷FÃÖ¶W“ÓæF–6T–ç7Fæ6W2ç&VGV6R‚‡7VÒÆB“Óç7VÒ¶E¶¶W•ÒÆF–6TÖöF–f–W"“°¢6öç7B×F÷FÂ‚væ÷&ÖÂr’Â#×F÷FÂ‚v÷F†W"r“°¢F&vWBæ–ææW$…DÔÃÒsÆ÷WGWB&–ÖÆ&VÃÒ$æ÷&ÖÇB6Ær#âr¶²sÂö÷WGWCãÇ6ÖÆÃäGc¢r´ÖF‚æÖ‚†Æ"’²sÂ÷6ÖÆÃãÇ6ÖÆÃäF—3¢r´ÖF‚æÖ–â†Æ"’²sÂ÷6ÖÆÃâs°§Ð¦gVæ7F–öâ–çEFö¶Vç2‚—°¢G&’ç&WÆ6T6†–ÆG&Vâ‚“°¢G&’ç7G–ÆRæ†V–v‡CÔÖF‚æÖ‚ƒ#Ç&÷w2‚’£s"’²w‚s°¢F–6T–ç7Fæ6W2æf÷$V6‚‚†F–RÆ’“Óç°¢6öç7BFö¶VãÖFö7VÖVçBæ7&VFTVÆVÖVçB‚v'WGFöâr“°¢Fö¶Vâæ6Æ74æÖSÒvF–R×Fö¶Vâs·Fö¶VâçG—SÒv'WGFöâs·Fö¶VâæFF6WBç6–FW3ÖF–Rç6–FW3°¢Fö¶Vâç7G–ÆRæÆVgCÒ†F–Rçƒóõ³#"ÃSrÃ3‚ÃsuÕ¶’SEÒ’²rRs°¢Fö¶Vâç7G–ÆRçF÷Ò†F–Rç“óò‚„ÖF‚æfÆö÷"†’óB’²ãSR²†’S"’¢ã#B’÷&÷w2‚’£’’²rRs°¢Fö¶VâçF—FÆSÒu6Ì:RöÒBr¶F–Rç6–FW3°¢gVæ7F–öâG&r‚—°¢Fö¶Vâç&WÆ6T6†–ÆG&Vâ†w&†–2†F–Rç6–FW2ÆF–Rææ÷&ÖÂ’“°¢Fö¶Vâç6WDGG&–'WFR‚v&–ÖÆ&VÂrÂu6Ì:RöÒBr¶F–Rç6–FW2²rÂf—6"r¶F–Rææ÷&ÖÂ“°¢Ð¢G&r‚“°¢ÆWBG&sÖçVÆÂÂÖ÷fVCÖfÇ6S°¢Fö¶Vâæöçö–çFW&F÷vãÖSÓç°¢–b‚Ræ—5&–Ö'—ÇÆRæ'WGFöâÓÓ—&WGW&ã°¢Ö÷fVCÖfÇ6S¶G&s×·ƒ¦Ræ6Æ–VçE‚Ç“¦Ræ6Æ–VçE’ÆÆVgC§Fö¶Vâæöfg6WDÆVgBÇF÷§Fö¶Vâæöfg6WEF÷Ó°¢Fö¶Vâç6WEö–çFW$6GW&R†Rçö–çFW$–B“°¢Ó°¢Fö¶Vâæöçö–çFW&Ö÷fSÖSÓç°¢–b‚G&wÇÂRæ—5&–Ö'’—&WGW&ã°¢6öç7BGƒÖRæ6Æ–VçE‚ÖG&rç‚ÆG“ÖRæ6Æ–VçE’ÖG&rç“°¢–b‚Ö÷fVBbdÖF‚æ‡—÷B†G‚ÆG’“ÃR—&WGW&ã°¢Ö÷fVC×G'VS°¢6öç7B6Æ×Ò†âÆÆ–Ö—BÆ†Æb“Óã¤ÖF‚æÖ–â†Æ–Ö—BÖ†ÆbÄÖF‚æÖ‚††ÆbÆâ’’öÆ–Ö—C°¢F–RçƒÖ6Æ×†G&ræÆVgB¶G‚ÇG&’æ6Æ–VçEv–GF‚ÇFö¶Vâæöfg6WEv–GF‚ó"“°¢F–Rç“Ö6Æ×†G&rçF÷¶G’ÇG&’æ6Æ–VçD†V–v‡BÇFö¶Vâæöfg6WD†V–v‡Bó"“°¢Fö¶Vâç7G–ÆRæÆVgCÖF–Rç‚²rRs·Fö¶Vâç7G–ÆRçF÷ÖF–Rç’²rRs°¢Ó°¢Fö¶Vâæöçö–çFW'WÒ‚“Óç¶–b†G&rbbÖ÷fVB’&VÖVÖ&W$F–6U6WGW‚“¶G&sÖçVÆÇÓ°¢Fö¶Vâæöçö–çFW&6æ6VÃÒ‚“Óç¶–b†G&rbbÖ÷fVB’&VÖVÖ&W$F–6U6WGW‚“¶G&sÖçVÆÃ¶Ö÷fVC×G'VWÓ°¢Fö¶Vâæöæ6Æ–6³ÖSÓç°¢–b†Ö÷fVBbfRæFWF–Â—¶Ö÷fVCÖfÇ6S·&WGW&çÐ¢&öÆÄF–R†F–R“¶G&r‚“·WFFU&W7VÇG2‚“·G&•7FGW2çFW‡D6öçFVçCÒvBr¶F–Rç6–FW2²rö×6ÆvVâs°¢Ó°¢G&’æVæB‡Fö¶Vâ“°¢Ò“°§Ð¦gVæ7F–öâ&Vg&W6…G&’‚—°¢&VÖVÖ&W$F–6U6WGW‚“°¢6öç7B6÷VçG3×·Ó°¢F–6T–ç7Fæ6W2æf÷$V6‚†CÓæ6÷VçG5¶Bç6–FW5ÓÒ†6÷VçG5¶Bç6–FW5×ÇÃ’³“°¢f÷&×VÆ–çWBçfÇVSÔö&¦V7BæVçG&–W2†6÷VçG2’æÖ‚…·2ÆåÒ“Óâ†ãÓÓÓòrs¦â’²vBr·2’æ¦ö–â‚r²r“°¢&öçW4–çWBçfÇVSÖf÷&ÖD&öçW2†F–6TÖöF–f–W"“°¢6öç7Bw&–CÖFö7VÖVçBçVW'•6VÆV7F÷"‚r6F–6RÖw&–Br“¶w&–Bç&WÆ6T6†–ÆG&Vâ‚“°¢f÷"†6öç7Bf6RöbæWr6WB…²ââæF–6U6–FW2Âââäö&¦V7Bæ¶W—2†6÷VçG2’æÖ„çVÖ&W"•Ò’—°¢6öç7B6VÆÃÖFö7VÖVçBæ7&VFTVÆVÖVçB‚vF—br“¶6VÆÂæ6Æ74æÖSÒvF–RÖ6öçG&öÂs°¢6öç7BFCÖFö7VÖVçBæ7&VFTVÆVÖVçB‚v'WGFöâr“¶FBæ6Æ74æÖSÒvF–RÖf6Rs¶FBç6WDGG&–'WFR‚v&–ÖÆ&VÂrÂtÌ:FvrF–ÆÂBr¶f6R“°¢FBæVæB†w&†–2†f6RÆf6RÇG'VR’“¶FBæöæ6Æ–6³Ò‚“Óç°¢–b†F–6T–ç7Fæ6W2æÆVæwFƒãÓS—&WGW&ã°¢6öç7BC×·6–FW3¦f6WÓ·&öÆÄF–R†B“¶F–6T–ç7Fæ6W2çW6‚†B“·&Vg&W6…G&’‚“°¢Ó°¢6öç7B&VÖ÷fSÖFö7VÖVçBæ7&VFTVÆVÖVçB‚v'WGFöâr“·&VÖ÷fRæ6Æ74æÖSÒvF–RÖ6†ævRs·&VÖ÷fRçFW‡D6öçFVçCÒ|9rs·&VÖ÷fRæF—6&ÆVCÒ6÷VçG5¶f6UÓ°¢&VÖ÷fRç6WDGG&–'WFR‚v&–ÖÆ&VÂrÂuF&÷'BVâBr¶f6R“°¢&VÖ÷fRæöæ6Æ–6³Ò‚“Óç¶F–6T–ç7Fæ6W2ç7Æ–6R†F–6T–ç7Fæ6W2æÖ†CÓæBç6–FW2’æÆ7D–æFW„öb†f6R’Ã“·&Vg&W6…G&’‚—Ó°¢6VÆÂæVæB†FBÇ&VÖ÷fR“¶w&–BæVæB†6VÆÂ“°¢Ð¢–çEFö¶Vç2‚“·WFFU&W7VÇG2‚“·G&•7FGW2çFW‡D6öçFVçCÖF–6T–ç7Fæ6W2æÆVæwFƒòuG'–6²l;g"GB6Ì:RöÒ+rG&l;g"GBfÇ—GFs¢ul:FÆ¢VâL:G&æ–ær÷fâs°§Ð¦gVæ7F–öâ&WÆ6UööÂ‡'6VB—°¢F–6T–ç7Fæ6W3ÕµÓ°¢f÷"†6öç7B·6–FW2ÆåÒöbö&¦V7BæVçG&–W2‡'6VBæ6÷VçG2’—°¢f÷"†ÆWB“Ó¶“Æã¶’²²—¶6öç7BC×·6–FW3¤çVÖ&W"‡6–FW2—Ó·&öÆÄF–R†B“¶F–6T–ç7Fæ6W2çW6‚†B—Ð¢Ð¢&Vg&W6…G&’‚“°§Ð¦gVæ7F–öâfÆ–EööÂ‡'6VB—°¢6öç7Bã×'6VBbdö&¦V7BçfÇVW2‡'6VBæ6÷VçG2’ç&VGV6R‚†Æ"“Óæ¶"Ã“°¢&WGW&âããbfãÃÓSbdçVÖ&W"æ—56fT–çFVvW"‡'6VBæÖöF–f–W"“°§Ð¦gVæ7F–öâÆöDF–6Tf÷&×VÆ†f÷&×VÆ—°¢6öç7B'6VC×'6TF–6Tf÷&×VÆ†f÷&×VÆ“°¢–b‚fÆ–EööÂ‡'6VB’—·6†÷uFö7B‚töv–ÇF–rL:G&æ–æw6f÷&ÖVÂr“·&WGW&çÐ¢F–6TÖöF–f–W#×'6VBæÖöF–f–W#²&WÆ6UööÂ‡'6VB“·6†÷t÷fW&Æ’‚vF–6R×f–Wrr“°§Ð¦6öç7BF–6U6WGW¶W’ÒvfVçG—'6&÷&FWBæF–6R×6WGWçcs°¦ÆWB6W76–öäF–6U6WGW°¦gVæ7F–öâ&VÖVÖ&W$F–6U6WGW‚—°¢6W76–öäF–6U6WGWÒ°¢ÖöF–f–W#¢F–6TÖöF–f–W"À¢F–6S¢F–6T–ç7Fæ6W2æÖ‚‡·6–FW2Ç‚Ç—Ò’Óâ‡·6–FW2Ç‚Ç—Ò’¢Ó°¢G'’²Æö6Å7F÷&vRç6WD—FVÒ†F–6U6WGW¶W’Â¥4ôâç7G&–æv–g’‡6W76–öäF–6U6WGW’’Ò6F6‚·Ð§Ð¦gVæ7F–öâ÷VäÆ7DF–6U6WGW‚—°¢ÆWB6WGWÒ6W76–öäF–6U6WGW°¢–b‚6WGW’°¢G'’²6WGWÒ¥4ôâç'6R†Æö6Å7F÷&vRævWD—FVÒ†F–6U6WGW¶W’’’Ò6F6‚·Ð¢Ð¢6öç7B÷6—F–öäô²ÒâÓââÓÓÒVæFVf–æVBÇÂ„çVÖ&W"æ—4f–æ—FR†â’bbâãÒbbâÃÒ“°¢–b‚6WGWÇÂçVÖ&W"æ—56fT–çFVvW"‡6WGWæÖöF–f–W"’ÇÂ'&’æ—4'&’‡6WGWæF–6R¢ÇÂ6WGWæF–6RæÆVæwF‚âSÇÂ6WGWæF–6RæWfW'’†BÓâBbbçVÖ&W"æ—4–çFVvW"†Bç6–FW2¢bbBç6–FW2ãÒ"bbBç6–FW2ÃÒbb÷6—F–öäô²†Bç‚’bb÷6—F–öäô²†Bç’’’’°¢ÆöDF–6Tf÷&×VÆ‚vC#r“°¢&WGW&ã°¢Ð¢F–6TÖöF–f–W"Ò6WGWæÖöF–f–W#°¢F–6T–ç7Fæ6W2Ò6WGWæF–6RæÖ†BÓâ‡²ââæGÒ’“°¢F–6T–ç7Fæ6W2æf÷$V6‚‡&öÆÄF–R“°¢&Vg&W6…G&’‚“°¢6†÷t÷fW&Æ’‚vF–6R×f–Wrr“°§Ð¦Fö7VÖVçBçVW'•6VÆV7F÷"‚r6÷VâÖF–6Rr’æöæ6Æ–6²Ò÷VäÆ7DF–6U6WGW°¦Fö7VÖVçBçVW'•6VÆV7F÷$ÆÂ‚u¶FFÖ÷VâÖF–6UÒr’æf÷$V6‚†"Óâ"æöæ6Æ–6²Ò÷VäÆ7DF–6U6WGW“°¦Fö7VÖVçBæFDWfVçDÆ—7FVæW"‚v6Æ–6²rÆSÓç¶6öç7BÆ–æ³ÖRçF&vWBæ6Æ÷6W7B‚ræF–6RÖÆ–æ²r“¶–b†Æ–æ²–ÆöDF–6Tf÷&×VÆ†Æ–æ²æFF6WBç&öÆÂ—Ò“°¦f÷&×VÆ–çWBæöæ6†ævSÒ‚“Óç°¢6öç7B'6VC×'6TF–6Tf÷&×VÆ†f÷&×VÆ–çWBçfÇVR“°¢–b‚fÆ–EööÂ‡'6VB’—·&Vg&W6…G&’‚“·G&•7FGW2çFW‡D6öçFVçCÒtöv–ÇF–rf÷&ÖVÂâFWBF–F–v&R6ÆvWBf—62âs·&WGW&çÐ¢–b‚õ²²ÕÕÆB²Bö’çFW7B†f÷&×VÆ–çWBçfÇVRç&WÆ6R‚õÇ2örÂrr’’–F–6TÖöF–f–W#×'6VBæÖöF–f–W#°¢&WÆ6UööÂ‡'6VB“°§Ó°¦gVæ7F–öâf÷&ÖD&öçW2‡fÇVR—°¢&WGW&âfÇVRâòr²r²fÇVR¢7G&–ær‡fÇVR’ç&WÆ6R‚rÒrÂ~(‰"r“°§Ð¦gVæ7F–öâ6WD&öçW2‡fÇVR—°¢–b‚çVÖ&W"æ—56fT–çFVvW"‡fÇVR’’&WGW&ã°¢F–6TÖöF–f–W"ÒfÇVS°¢&VÖVÖ&W$F–6U6WGW‚“°¢WFFU&W7VÇG2‚“°§Ð¦&öçW4–çWBæöæ–çWBÒ‚’Óâ°¢6öç7B&rÒ&öçW4–çWBçfÇVRçG&–Ò‚’ç&WÆ6R‚~(‰"rÂrÒr“°¢–b‚õå²²ÕÓõÆB²BòçFW7B‡&r’’6WD&öçW2„çVÖ&W"‡&r’“°§Ó°¦&öçW4–çWBæöæ&ÇW"Ò‚’Óâ°¢–b‚&öçW4–çWBçfÇVRçG&–Ò‚’’6WD&öçW2ƒ“°¢&öçW4–çWBçfÇVRÒf÷&ÖD&öçW2†F–6TÖöF–f–W"“°§Ó°¦f÷"†6öç7B¶–BÂFVÇFÒöbµ²vÖöBÖÖ–çW2rÂÓÒÂ²vÖöB×ÇW2rÂÕÒ’°¢Fö7VÖVçBævWDVÆVÖVçD'”–B†–B’æöæ6Æ–6²Ò‚’Óâ°¢6WD&öçW2†F–6TÖöF–f–W"²FVÇF“°¢&öçW4–çWBçfÇVRÒf÷&ÖD&öçW2†F–6TÖöF–f–W"“°¢Ó°§Ð¦Fö7VÖVçBçVW'•6VÆV7F÷"‚r7&öÆÂÖF–6Rr’æöæ6Æ–6³Ò‚“Óç¶F–6T–ç7Fæ6W2æf÷$V6‚‡&öÆÄF–R“·&Vg&W6…G&’‚—Ó°¦Fö7VÖVçBçVW'•6VÆV7F÷"‚r66ÆV"ÖF–6Rr’æöæ6Æ–6³Ò‚“Óç¶F–6T–ç7Fæ6W3ÕµÓ¶F–6TÖöF–f–W#Ó·&Vg&W6…G&’‚—Ó°¦gVæ7F–öâ6†÷t÷fW&Æ’†–B—¶Fö7VÖVçBçVW'•6VÆV7F÷"‚r2r¶–B’æ6Æ74Æ—7BæFB‚w6†÷rr—ÖgVæ7F–öâ6Æ÷6T÷fW&Æ’†–B—¶Fö7VÖVçBçVW'•6VÆV7F÷"‚r2r¶–B’æ6Æ74Æ—7Bç&VÖ÷fR‚w6†÷rr—Ð¦gVæ7F–öâ6†÷tÆ–v‡F&÷‚‡F—FÆRÆÖWFÒu7L:FÖæ–æw6&–ÆBrÇ÷'G&—CÖfÇ6R—¶Fö7VÖVçBçVW'•6VÆV7F÷"‚r6Æ–v‡F&÷‚Ö'Br’ç&WÆ6T6†–ÆG&Vâ‚“¶Fö7VÖVçBçVW'•6VÆV7F÷"‚r6Æ–v‡F&÷‚×F—FÆRr’çFW‡D6öçFVçC×F—FÆS¶Fö7VÖVçBçVW'•6VÆV7F÷"‚r6Æ–v‡F&÷‚ÖÖWFr’çFW‡D6öçFVçCÖÖWF¶Fö7VÖVçBçVW'•6VÆV7F÷"‚r6Æ–v‡F&÷‚Ö'Br’æ6Æ74Æ—7BçFövvÆR‚w÷'G&—BÖ'BrÇ÷'G&—B“¶Fö7VÖVçBçVW'•6VÆV7F÷"‚r6Æ–v‡F&÷‚Ö'Br’ç6WDGG&–'WFR‚v&–ÖÆ&VÂrÆÖWF²r+rr·F—FÆR“¶Fö7VÖVçBçVW'•6VÆV7F÷"‚r6Æ–v‡F&÷‚Ö6F–öâr’çFW‡D6öçFVçC×÷'G&—Còu÷'G,:GGGf—6æ–ærâ7L:Færl;g"GB:WFW&|:RF–ÆÂW'6öæ¶÷'FWBâs¢u7L;g'&R&–ÆGg’â¼:FÆÇFW‡Bö6‚7–æÆ–v†WBf–æç2’&–ÆF¶÷'FWG2FWFÆ¦W"âs·6†÷t÷fW&Æ’‚vÆ–v‡F&÷‚r—Ð¦gVæ7F–öâ&—6T6&B‡—¶Fö7VÖVçBçVW'•6VÆV7F÷$ÆÂ‚rç–âç&—6VBr’æf÷$V6‚‡ƒÓç‚æ6Æ74Æ—7Bç&VÖ÷fR‚w&—6VBr’“·æ6Æ74Æ—7BæFB‚w&—6VBr—ÖgVæ7F–öâ÷Vä6&B†–B—¶–b†–CÓÓÒvç2wÇÆ–CÓÓÒw66VæRr—¶6öç7B—FVÓÖÖFW&–Â‚’æf–æB†“Óæ÷&–v–æÅ¶’æ–EÓÓÓÖ–B“¶–b†—FVÒ—·6†÷tFW6´FWF–Â†—FVÒ“·&WGW&ç×Ö–b†–CÓÓÒw†÷Fòr—·6†÷tÆ–v‡F&÷‚‚u7FVæ|:W&FVâr“·&WGW&çÖ–b†–CÓÓÒvÖr—·6†÷t÷fW&Æ’‚vÖ×f–Wrr“·&WGW&çÖ–b†–CÓÓÒv&GFÆRr—·6†÷uvR‚v&GFÆRr“·&WGW&çÖ–b†–ç7V7Bæ6Æ74Æ—7Bæ6öçF–ç2‚v÷Vâr’bf7F—fT6&CÓÓÖ–B—¶–ç7V7Bæ6Æ74Æ—7Bç&VÖ÷fR‚v÷Vâr“·&WGW&çÖ7F—fT6&CÖ–C¶6öç7BCÖFWF–Ç5¶–EÓ¶Fö7VÖVçBçVW'•6VÆV7F÷"‚r6’×G—Rr’çFW‡D6öçFVçCÖE³ÒçFõWW$66R‚“¶Fö7VÖVçBçVW'•6VÆV7F÷"‚r6’×F—FÆRr’çFW‡D6öçFVçCÖE³Ó¶Fö7VÖVçBçVW'•6VÆV7F÷"‚r6’ÖÖWFr’çFW‡D6öçFVçCÖE³%Ó·&VæFW$f÷&×VÆFW‡B†Fö7VÖVçBçVW'•6VÆV7F÷"‚r6’Ö6÷’r’ÆE³5Ò“¶Fö7VÖVçBçVW'•6VÆV7F÷"‚r6’×vVöâr’æ†–FFVãÖ–BÓÒvç2s¶–b†–CÓÓÒvç2r—&VæFW$f÷&×VÆFW‡B†Fö7VÖVçBçVW'•6VÆV7F÷"‚r6’×vVöâÖ6÷’r’Âu6¶F¢&CB³"r“¶–ç7V7Bæ6Æ74Æ—7BæFB‚v÷Vâr—Ð¦6öç7B6çf3ÖFö7VÖVçBçVW'•6VÆV7F÷"‚r66çf2r’Æ&ö&CÖFö7VÖVçBçVW'•6VÆV7F÷"‚r6&ö&Br’Æ&ö&E66ÆSÖFö7VÖVçBçVW'•6VÆV7F÷"‚r6&ö&E66ÆRr“¶ÆWB¦ööÓÓÆ&6UsÓÆ&6TƒÓÆG&u7FFSÖçVÆÂÇ6¶—–ä6Æ–6³ÖfÇ6S¶6öç7BF÷V6…ö–çG3ÖæWrÖ‚“¶ÆWB–æ6…7FFSÖçVÆÂÇå7FFSÖçVÆÃ¶6öç7B&ö&DwWGFW#Ó°¦gVæ7F–öâ6—¦T&ö&E7W&f6R‡&W6W'fUf–Ws×G'VR—¶6öç7BCÖ&ö&DwWGFW"§¦ööÒÆöÆDÆVgC×'6TfÆöB†&ö&E66ÆRç7G–ÆRçFF–ætÆVgB—ÇÃÆöÆEF÷×'6TfÆöB†&ö&E66ÆRç7G–ÆRçFF–æuF÷—ÇÃ¶&ö&E66ÆRç7G–ÆRæ&÷…6—¦–æsÒv6öçFVçBÖ&÷‚s¶&ö&E66ÆRç7G–ÆRæÖ…v–GFƒÒvæöæRs¶&ö&E66ÆRç7G–ÆRæÖ–åv–GFƒÒss¶&ö&E66ÆRç7G–ÆRçFF–æs×B²w‚s¶&ö&E66ÆRç7G–ÆRçv–GFƒÒ†&6Ur§¦ööÒ’²w‚s¶&ö&E66ÆRç7G–ÆRæ†V–v‡CÒ†&6T‚§¦ööÒ’²w‚s¶–b‡&W6W'fUf–Wr—¶6çf2ç67&öÆÄÆVgCÔÖF‚æÖ‚ƒÆ6çf2ç67&öÆÄÆVgB·BÖöÆDÆVgB“¶6çf2ç67&öÆÅF÷ÔÖF‚æÖ‚ƒÆ6çf2ç67&öÆÅF÷·BÖöÆEF÷—×Ð¦ÆWBÆ7DFW6·F÷¦ööÔæ6†÷#ÖçVÆÃ°¦gVæ7F–öâÇ•¦ööÒ†æW‡BÆæ6†÷#ÖçVÆÂ—°¢–b‚&6Ur—¶&6UsÔÖF‚æÖ‚ƒƒSÆ&ö&Bæ6Æ–VçEv–GF‚Æ6çf2æ6Æ–VçEv–GF‚÷¦ööÒ“¶&6TƒÔÖF‚æÖ‚ƒscÆ6çf2æ6Æ–VçD†V–v‡B÷¦ööÒ—Ð¢6öç7B&Wf–÷W5¦ööÓ×¦ööÒÆæW‡E¦ööÓÔÖF‚æÖ‚‚ã#RÄÖF‚æÖ–âƒãbÄÖF‚ç&÷VæB†æW‡B£’ó’“°¢–b†æW‡E¦ööÓÓÓ×&Wf–÷W5¦ööÒ—&WGW&ã°¢6öç7BƒÔÖF‚æÖ‚ƒÄÖF‚æÖ–â†6çf2æ6Æ–VçEv–GF‚Ææ6†÷#òçƒóö6çf2æ6Æ–VçEv–GF‚ó"’’Ç“ÔÖF‚æÖ‚ƒÄÖF‚æÖ–â†6çf2æ6Æ–VçD†V–v‡BÆæ6†÷#òç“óö6çf2æ6Æ–VçD†V–v‡Bó"’’ÆöÆECÖ&ö&DwWGFW"§&Wf–÷W5¦ööÓ°¢6öç7B&ö&EƒÒ†6çf2ç67&öÆÄÆVgB·‚ÖöÆEB’÷&Wf–÷W5¦ööÒÆ&ö&E“Ò†6çf2ç67&öÆÅF÷·’ÖöÆEB’÷&Wf–÷W5¦ööÓ°¢¦ööÓÖæW‡E¦ööÓ¶&ö&Bç7G–ÆRçv–GFƒÖ&6Ur²w‚s¶&ö&Bç7G–ÆRæ†V–v‡CÖ&6T‚²w‚s¶&ö&Bç7G–ÆRæÖ–åv–GFƒÒss¶&ö&Bç7G–ÆRçG&ç6f÷&Ô÷&–v–ãÒwF÷ÆVgBs¶&ö&Bç7G–ÆRçG&ç6f÷&ÓÖ66ÆR‚G·¦öö×Ò–·6—¦T&ö&E7W&f6R†fÇ6R“°¢6öç7BæWuCÖ&ö&DwWGFW"§¦ööÓ¶6çf2ç67&öÆÄÆVgCÖæWuB¶&ö&E‚§¦ööÒ×ƒ¶6çf2ç67&öÆÅF÷ÖæWuB¶&ö&E’§¦ööÒ×“°¢Fö7VÖVçBçVW'•6VÆV7F÷"‚r7¦ööÒÖÆWfVÂr’çFW‡D6öçFVçCÔÖF‚ç&÷VæB‡¦ööÒ£’²rRs·WFFT6öææV7F–öç2‚“°§Ð¦6çf2æFDWfVçDÆ—7FVæW"‚wö–çFW&Ö÷fRrÆSÓç¶–b†Rçö–çFW%G—RÓÒvÖ÷W6Rr—&WGW&ã¶6öç7B#Ö6çf2ævWD&÷VæF–æt6Æ–VçE&V7B‚“¶Æ7DFW6·F÷¦ööÔæ6†÷#×·ƒ¦Ræ6Æ–VçE‚×"æÆVgBÖ6çf2æ6Æ–VçDÆVgBÇ“¦Ræ6Æ–VçE’×"çF÷Ö6çf2æ6Æ–VçEF÷×Ò“°¦gVæ7F–öâfö7W46&G2†ææ÷Væ6S×G'VRÆ&V†f–÷#Òw6Öö÷F‚r—°¢6öç7B–ç3Õ²ââæ&ö&BçVW'•6VÆV7F÷$ÆÂ‚ræFW6²×–âr•Òæf–ÇFW"‡–ãÓâ–âæ†–FFVâbfvWD6ö×WFVE7G–ÆR‡–â’æF—7Æ’ÓÒvæöæRr“°¢–b‚–ç2æÆVæwF‚—¶6çf2ç67&öÆÅFò‡·F÷£ÆÆVgC£Æ&V†f–÷#¢w6Öö÷F‚wÒ“¶–b†ææ÷Væ6R—6†÷uFö7B‚t–æv¶÷'BGBfö·W6W&:Rr“·&WGW&çÐ¢6öç7B&÷VæG3×–ç2ç&VGV6R‚†&÷‚Ç–â“Óâ‡¶ÆVgC¤ÖF‚æÖ–â†&÷‚æÆVgBÇ–âæöfg6WDÆVgB’ÇF÷¤ÖF‚æÖ–â†&÷‚çF÷Ç–âæöfg6WEF÷’Ç&–v‡C¤ÖF‚æÖ‚†&÷‚ç&–v‡BÇ–âæöfg6WDÆVgB·–âæöfg6WEv–GF‚’Æ&÷GFöÓ¤ÖF‚æÖ‚†&÷‚æ&÷GFöÒÇ–âæöfg6WEF÷·–âæöfg6WD†V–v‡B—Ò’Ç¶ÆVgC¤–æf–æ—G’ÇF÷¤–æf–æ—G’Ç&–v‡C¢Ô–æf–æ—G’Æ&÷GFöÓ¢Ô–æf–æ—G—Ò“°¢6öç7BÖ&v–ãÓC‚Çv–GFƒÔÖF‚æÖ‚ƒÆ&÷VæG2ç&–v‡BÖ&÷VæG2æÆVgB’Æ†V–v‡CÔÖF‚æÖ‚ƒÆ&÷VæG2æ&÷GFöÒÖ&÷VæG2çF÷“°¢6öç7Bf—CÔÖF‚æÖ–â‚†6çf2æ6Æ–VçEv–GF‚ÖÖ&v–â£"’÷v–GF‚Â†6çf2æ6Æ–VçD†V–v‡BÖÖ&v–â£"’ö†V–v‡B“°¢Ç•¦ööÒ„ÖF‚æÖ–âƒãbÄÖF‚æÖ‚‚ã#RÆf—B’’“°¢6öç7BCÖ&ö&DwWGFW"§¦ööÓ°¢6çf2ç67&öÆÅFò‡¶ÆVgC§B²†&÷VæG2æÆVgB·v–GF‚ó"’§¦ööÒÖ6çf2æ6Æ–VçEv–GF‚ó"ÇF÷§B²†&÷VæG2çF÷¶†V–v‡Bó"’§¦ööÒÖ6çf2æ6Æ–VçD†V–v‡Bó"Æ&V†f–÷'Ò“°¢–b†ææ÷Væ6R—6†÷uFö7B‚tÆÆ¶÷'Bf—62r“°§Ð¦gVæ7F–öâF—7Fæ6R†Æ"—·&WGW&âÖF‚æ‡—÷B†ç‚Ö"ç‚Æç’Ö"ç’—Ð¦gVæ7F–öâWFFT6öææV7F–öç2‚—¶–b‚&6Ur—¶&6UsÔÖF‚æÖ‚ƒƒSÆ&ö&Bæ6Æ–VçEv–GF‚“¶&6TƒÔÖF‚æÖ‚ƒscÆ&ö&Bæ6Æ–VçD†V–v‡BÆ6çf2æ6Æ–VçD†V–v‡B—Ö6öç7B7fsÖFö7VÖVçBçVW'•6VÆV7F÷"‚r66öææV7F–öç2r“·7frç6WDGG&–'WFR‚wf–Wt&÷‚rÆG¶&ö&Bæ6Æ–VçEv–GF‡ÇÆ&6UwÒG¶&ö&Bæ6Æ–VçD†V–v‡GÇÆ&6T‡Ö“¶6öç7B'#Ö&ö&BævWD&÷VæF–æt6Æ–VçE&V7B‚“¶f÷"†6öç7BÆ–æRöb7frçVW'•6VÆV7F÷$ÆÂ‚vÆ–æRr’—¶6öç7Bg&öÓÖFö7VÖVçBævWDVÆVÖVçD'”–B‚vFW6²ÖVçG'’Òr¶Æ–æRæFF6WBæg&öÒ’ÇFóÖFö7VÖVçBævWDVÆVÖVçD'”–B‚vFW6²ÖVçG'’Òr¶Æ–æRæFF6WBçFò“¶–b‚g&ö×ÇÂFò–6öçF–çVS¶6öç7BÖg&öÒævWD&÷VæF–æt6Æ–VçE&V7B‚’Æ#×FòævWD&÷VæF–æt6Æ–VçE&V7B‚“¶6öç7BƒÒ†æÆVgB¶çv–GF‚ó"Ö'"æÆVgB’÷¦ööÒÆ“Ò†çF÷¶æ†V–v‡Bó"Ö'"çF÷’÷¦ööÒÆ'ƒÒ†"æÆVgB¶"çv–GF‚ó"Ö'"æÆVgB’÷¦ööÒÆ'“Ò†"çF÷¶"æ†V–v‡Bó"Ö'"çF÷’÷¦ööÒÆGƒÖ'‚Ö‚ÆG“Ö'’Ö“¶6öç7BVFvSÒ†7‚Æ7’ÇrÆ‚ÆG‚ÆG’“Óç¶–b‚G‚bbG’—&WGW&â¶7‚Æ7•Ó¶6öç7BCÓôÖF‚æÖ‚„ÖF‚æ'2†G‚’ò‡ró'ÇÃ’ÄÖF‚æ'2†G’’ò†‚ó'ÇÃ’“·&WGW&â¶7‚¶G‚§BÆ7’¶G’§E×Ó¶6öç7BÖVFvR†‚Æ’Æçv–GF‚÷¦ööÒÆæ†V–v‡B÷¦ööÒÆG‚ÆG’’Ç#ÖVFvR†'‚Æ'’Æ"çv–GF‚÷¦ööÒÆ"æ†V–v‡B÷¦ööÒÂÖG‚ÂÖG’“¶Æ–æRç6WDGG&–'WFR‚wƒrÇ³Ò“¶Æ–æRç6WDGG&–'WFR‚w“rÇ³Ò“¶Æ–æRç6WDGG&–'WFR‚wƒ"rÇ%³Ò“¶Æ–æRç6WDGG&–'WFR‚w“"rÇ%³Ò—×Ð ¦Fö7VÖVçBçVW'•6VÆV7F÷$ÆÂ‚rç–âr’æf÷$V6‚‡Óç·æFDWfVçDÆ—7FVæW"‚wö–çFW&F÷vârÆSÓç¶–b†RçF&vWBæ6Æ÷6W7B‚ræ6öÆÆ6RÖ6öçG&öÂr—ÇÆRæ'WGFöããbfRçö–çFW%G—SÓÓÒvÖ÷W6Rr—&WGW&ã¶6öç7B#×ævWD&÷VæF–æt6Æ–VçE&V7B‚“¶G&u7FFS×·Æ–C¦Rçö–çFW$–BÇ7F'Eƒ¦Ræ6Æ–VçE‚Ç7F'E“¦Ræ6Æ–VçE’Æöfeƒ¦Ræ6Æ–VçE‚×"æÆVgBÆöfe“¦Ræ6Æ–VçE’×"çF÷ÆÖ÷fVC¦fÇ6WÓ·G'—·ç6WEö–çFW$6GW&R†Rçö–çFW$–B—Ö6F6‡·×Ò“·æFDWfVçDÆ—7FVæW"‚wö–çFW&Ö÷fRrÆSÓç¶–b‚G&u7FFWÇÆG&u7FFRæ–BÓÖRçö–çFW$–B—&WGW&ã¶6öç7BGƒÖRæ6Æ–VçE‚ÖG&u7FFRç7F'E‚ÆG“ÖRæ6Æ–VçE’ÖG&u7FFRç7F'E“¶–b‚G&u7FFRæÖ÷fVBbdÖF‚æ‡—÷B†G‚ÆG’“Ãb—&WGW&ã¶–b‚G&u7FFRæÖ÷fVB—¶G&u7FFRæÖ÷fVC×G'VS¶G&u7FFRçæ6Æ74Æ—7BæFB‚vG&vv–ærr—Ö6öç7B#Ö&ö&BævWD&÷VæF–æt6Æ–VçE&V7B‚“¶6öç7BÆVgCÒ†Ræ6Æ–VçE‚×"æÆVgB’÷¦ööÒÖG&u7FFRæöfe‚÷¦ööÓ¶6öç7BF÷Ò†Ræ6Æ–VçE’×"çF÷’÷¦ööÒÖG&u7FFRæöfe’÷¦ööÓ¶G&u7FFRçç7G–ÆRæÆVgCÖÆVgB²w‚s¶G&u7FFRçç7G–ÆRçF÷×F÷²w‚s¶G&u7FFRçç7G–ÆRçG&ç6f÷&ÓÒvæöæRs·WFFT6öææV7F–öç2‚—Ò“·æFDWfVçDÆ—7FVæW"‚wö–çFW'WrÆSÓç¶–b‚G&u7FFWÇÆG&u7FFRæ–BÓÖRçö–çFW$–B—&WGW&ã¶–b†G&u7FFRæÖ÷fVB—·6¶—–ä6Æ–6³×G'VS¶G&u7FFRçæ6Æ74Æ—7Bç&VÖ÷fR‚vG&vv–ærr“·&—6T6&B†G&u7FFRç“·6WEF–ÖV÷WB‚‚“Óç6¶—–ä6Æ–6³ÖfÇ6RÃ—ÖG&u7FFSÖçVÆÇÒ“·æFDWfVçDÆ—7FVæW"‚wö–çFW&6æ6VÂrÂ‚“Óç¶–b†G&u7FFR—¶G&u7FFRçæ6Æ74Æ—7Bç&VÖ÷fR‚vG&vv–ærr“¶G&u7FFSÖçVÆÇ×Ò“·æFDWfVçDÆ—7FVæW"‚v6Æ–6²rÆSÓç¶–b‡6¶—–ä6Æ–6²—¶Rç&WfVçDFVfVÇB‚“¶Rç7F÷&÷vF–öâ‚“·&WGW&ç×&—6T6&B‡“¶÷Vä6&B‡æFF6WBæ6&B—Ò“¶6öç7B3×çVW'•6VÆV7F÷"‚ræ6öÆÆ6RÖ6öçG&öÂr“¶2æFDWfVçDÆ—7FVæW"‚v6Æ–6²rÆSÓç¶Rç&WfVçDFVfVÇB‚“¶Rç7F÷&÷vF–öâ‚“·æ6Æ74Æ—7BçFövvÆR‚v6öÆÆ6VBr“¶6öç7B—46öÆÆ6VC×æ6Æ74Æ—7Bæ6öçF–ç2‚v6öÆÆ6VBr“¶2ç6WDGG&–'WFR‚v&–×&W76VBrÅ7G&–ær†—46öÆÆ6VB’“¶2ç6WDGG&–'WFR‚v&–ÖÆ&VÂrÂ†—46öÆÆ6VCòtl:FÆÂWBs¢tl:FÆÂ–†÷r’¶FWF–Ç5·æFF6WBæ6&EÕ³ÒçFôÆ÷vW$66R‚’“¶2çFW‡D6öçFVçCÖ—46öÆÆ6VCò~)kâs¢~)kBs·&—6T6&B‡“·WFFT6öææV7F–öç2‚—Ò“¶2æFDWfVçDÆ—7FVæW"‚v¶W–F÷vârÆSÓç¶–b†Ræ¶W“ÓÓÒtVçFW"wÇÆRæ¶W“ÓÓÒrr—¶Rç&WfVçDFVfVÇB‚“¶2æ6Æ–6²‚—×Ò—Ò“°¦gVæ7F–öâ&W6WEF÷V6„vW7GW&R‚—·F÷V6…ö–çG2æ6ÆV"‚“·–æ6…7FFSÖçVÆÃ·å7FFSÖçVÆÇÐ¦6çf2æFDWfVçDÆ—7FVæW"‚wö–çFW&F÷vârÆSÓç¶–b†Rçö–çFW%G—RÓÒwF÷V6‚r—&WGW&ã¶–b†Ræ—5&–Ö'’bgF÷V6…ö–çG2ç6—¦R—&W6WEF÷V6„vW7GW&R‚“·F÷V6…ö–çG2ç6WB†Rçö–çFW$–BÇ·ƒ¦Ræ6Æ–VçE‚Ç“¦Ræ6Æ–VçE—Ò“¶–b‡F÷V6…ö–çG2ç6—¦SÓÓÓ"—¶G&u7FFSÖçVÆÃ·å7FFSÖçVÆÃ¶6öç7BG3Õ²ââçF÷V6…ö–çG2çfÇVW2‚•Ó·–æ6…7FFS×¶F—7Fæ6S¦F—7Fæ6R‡G5³ÒÇG5³Ò’Ç¦öö×Ó¶Rç&WfVçDFVfVÇB‚—ÖVÇ6R–b‡F÷V6…ö–çG2ç6—¦SÓÓÓbbRçF&vWBæ6Æ÷6W7B‚rç–âÂæFW6²×–âr’—·å7FFS×¶–C¦Rçö–çFW$–BÇƒ¦Ræ6Æ–VçE‚Ç“¦Ræ6Æ–VçE’ÆÆVgC¦6çf2ç67&öÆÄÆVgBÇF÷¦6çf2ç67&öÆÅF÷××ÒÇG'VR“°¦6çf2æFDWfVçDÆ—7FVæW"‚wö–çFW&Ö÷fRrÆSÓç¶–b‚F÷V6…ö–çG2æ†2†Rçö–çFW$–B’—&WGW&ã·F÷V6…ö–çG2ç6WB†Rçö–çFW$–BÇ·ƒ¦Ræ6Æ–VçE‚Ç“¦Ræ6Æ–VçE—Ò“¶–b‡–æ6…7FFRbgF÷V6…ö–çG2ç6—¦SãÓ"—¶6öç7BG3Õ²ââçF÷V6…ö–çG2çfÇVW2‚•Ó¶Ç•¦ööÒ‡–æ6…7FFRç¦ööÒ¦F—7Fæ6R‡G5³ÒÇG5³Ò’÷–æ6…7FFRæF—7Fæ6R“¶Rç&WfVçDFVfVÇB‚—ÖVÇ6R–b‡å7FFRbgå7FFRæ–CÓÓÖRçö–çFW$–B—¶6çf2ç67&öÆÄÆVgC×å7FFRæÆVgBÒ†Ræ6Æ–VçE‚×å7FFRç‚“¶6çf2ç67&öÆÅF÷×å7FFRçF÷Ò†Ræ6Æ–VçE’×å7FFRç’—×ÒÇG'VR“°¦gVæ7F–öâVæEF÷V6‚†R—·F÷V6…ö–çG2æFVÆWFR†Rçö–çFW$–B“¶–b‡F÷V6…ö–çG2ç6—¦SÃ"—–æ6…7FFSÖçVÆÃ¶–b‡å7FFRbgå7FFRæ–CÓÓÖRçö–çFW$–B—å7FFSÖçVÆÇÐ§v–æF÷ræFDWfVçDÆ—7FVæW"‚wö–çFW'WrÆVæEF÷V6‚ÇG'VR“·v–æF÷ræFDWfVçDÆ—7FVæW"‚wö–çFW&6æ6VÂrÆVæEF÷V6‚ÇG'VR“·v–æF÷ræFDWfVçDÆ—7FVæW"‚vÆ÷7Gö–çFW&6GW&RrÆVæEF÷V6‚ÇG'VR“·v–æF÷ræFDWfVçDÆ—7FVæW"‚v&ÇW"rÇ&W6WEF÷V6„vW7GW&R“¶Fö7VÖVçBæFDWfVçDÆ—7FVæW"‚wf—6–&–Æ—G–6†ævRrÂ‚“Óç¶–b†Fö7VÖVçBæ†–FFVâ—&W6WEF÷V6„vW7GW&R‚—Ò“°¦Fö7VÖVçBçVW'•6VÆV7F÷$ÆÂ‚u¶FF×¦ööÕÒr’æf÷$V6‚†#Óæ"æöæ6Æ–6³Ò‚“ÓæÇ•¦ööÒ‡¦ööÒ²†"æFF6WBç¦ööÓÓÓÒv–âsòã¢Òã’ÆÆ7DFW6·F÷¦ööÔæ6†÷"’“¶6çf2æFDWfVçDÆ—7FVæW"‚wv†VVÂrÆSÓç¶–b†Ræ7G&Ä¶W’—¶Rç&WfVçDFVfVÇB‚“¶6öç7B#Ö6çf2ævWD&÷VæF–æt6Æ–VçE&V7B‚“¶Ç•¦ööÒ‡¦ööÒ²†RæFVÇF“Ãòã¢Òã’Ç·ƒ¦Ræ6Æ–VçE‚×"æÆVgBÖ6çf2æ6Æ–VçDÆVgBÇ“¦Ræ6Æ–VçE’×"çF÷Ö6çf2æ6Æ–VçEF÷Ò—×ÒÇ·76—fS¦fÇ6WÒ“¶Fö7VÖVçBæFDWfVçDÆ—7FVæW"‚v¶W–F÷vârÆSÓç¶–b†Ræ7G&Ä¶W’bb†Ræ¶W“ÓÓÒr²wÇÆRæ¶W“ÓÓÒsÒr’—¶Rç&WfVçDFVfVÇB‚“¶Ç•¦ööÒ‡¦ööÒ²ãÆÆ7DFW6·F÷¦ööÔæ6†÷"—ÖVÇ6R–b†Ræ7G&Ä¶W’bfRæ¶W“ÓÓÒrÒr—¶Rç&WfVçDFVfVÇB‚“¶Ç•¦ööÒ‡¦ööÒÒãÆÆ7DFW6·F÷¦ööÔæ6†÷"—×Ò“°¦Fö7VÖVçBçVW'•6VÆV7F÷"‚r66Æ÷6Rr’æöæ6Æ–6³Ò‚“Óæ–ç7V7Bæ6Æ74Æ—7Bç&VÖ÷fR‚v÷Vâr“¶Fö7VÖVçBçVW'•6VÆV7F÷"‚r6Æ–v‡F&÷‚Ö–æfòr’æöæ6Æ–6³Ò‚“Óç¶6Æ÷6T÷fW&Æ’‚vÆ–v‡F&÷‚r“¶7F—fT6&CÒw†÷Fòs¶6öç7BCÖFWF–Ç2ç†÷Fó¶Fö7VÖVçBçVW'•6VÆV7F÷"‚r6’×G—Rr’çFW‡D6öçFVçCÖE³ÒçFõWW$66R‚“¶Fö7VÖVçBçVW'•6VÆV7F÷"‚r6’×F—FÆRr’çFW‡D6öçFVçCÖE³Ó¶Fö7VÖVçBçVW'•6VÆV7F÷"‚r6’ÖÖWFr’çFW‡D6öçFVçCÖE³%Ó¶Fö7VÖVçBçVW'•6VÆV7F÷"‚r6’Ö6÷’r’çFW‡D6öçFVçCÖE³5Ó¶–ç7V7Bæ6Æ74Æ—7BæFB‚v÷Vâr—Ó¶Fö7VÖVçBçVW'•6VÆV7F÷"‚r66&BÖç2ç÷'G&—Br’æFDWfVçDÆ—7FVæW"‚v6Æ–6²rÆSÓç¶Rç&WfVçDFVfVÇB‚“¶Rç7F÷&÷vF–öâ‚“·f–Wu÷'G&—B†6×–väG&gCòæ—FV×3òæf–æB†“Óæ’æ–CÓÓÒvFVÖòÖæ÷&òr—ÇÇ¶æÖS¢tæ÷&òFVâÌ:Væwl:FvrÆ–C¢vFVÖòÖæ÷&òwÒ—Ò“°¦ÆWB7W'&VçEvRÒvFW6²s°¦ÆWBVF—F÷$÷&–v–ãÖçVÆÂÂ&W7F÷&–ætæc×G'VS°¦gVæ7F–öâ7–æ46×–vä6öçFW‡B‚—°¢6öç7B&#ÖFö7VÖVçBçVW'•6VÆV7F÷"‚ræ6öçFW‡Br“°¢6öç7Bæ6†÷#Ö&"çVW'•6VÆV7F÷"‚ræ6öçFW‡B×&–v‡Br“°¢&"çVW'•6VÆV7F÷$ÆÂ‚ræ7'VÖ"Âç6Æ6‚r’æf÷$V6‚†æöFSÓææöFRç&VÖ÷fR‚’“°¢6öç7B3Ö6×–väG&gC°¢Fö7VÖVçBçVW'•6VÆV7F÷"‚ræ6×–vâ7G&öærr’çFW‡D6öçFVçCÖ3òææÖWÇÂt–ævVâ¶×æ¢fÆBs°¢–b‚2—&WGW&ã°¢6öç7BFƒÕ·¶–C¢w&ö÷BrÆæÖS¦2ææÖWÕÓ°¢–b†7W'&VçEvSÓÓÒv6×–vâwÇÆ7W'&VçEvSÓÓÒvFW6²r—°¢6öç7B'G3ÕµÓ°¢f÷"†ÆWB“Ö7W'&VçEvSÓÓÒvFW6²söFW6´—FVÒ‚“§6VÆV7FVB‚“¶“¶“Ö2æ—FV×2æf–æB‡&VçCÓç&VçBæ–CÓÓÖ’ç&VçB’—'G2çVç6†–gB†’“°¢F‚çW6‚‚ââç'G2“°¢Ð¢F‚æf÷$V6‚‚‡'BÆ–æFW‚“Óç°¢–b†–æFW‚—¶6öç7B6Æ6ƒÖFö7VÖVçBæ7&VFTVÆVÖVçB‚w7âr“·6Æ6‚æ6Æ74æÖSÒw6Æ6‚s·6Æ6‚çFW‡D6öçFVçCÒròs¶&"æ–ç6W'D&Vf÷&R‡6Æ6‚Ææ6†÷"—Ð¢6öç7B7'VÖ#Ö'WGFöâ‡'BææÖRÂ‚“Óç°¢–b†7W'&VçEvSÓÓÒvFW6²r—f—6—DFW6²‡'Bæ–B“°¢VÇ6R÷Vä6×–vâ†2æ–BÇ'Bæ–CÓÓÒw&ö÷BsöçVÆÃ§'Bæ–B“°¢ÒÂv7'VÖ"r²†–æFWƒÓÓ×F‚æÆVæwF‚Óòr7W'&VçBs¢rr’“°¢–b†–æFWƒÓÓ×F‚æÆVæwF‚Ó–7'VÖ"ç6WDGG&–'WFR‚v&–Ö7W'&VçBrÂvÆö6F–öâr“°¢&"æ–ç6W'D&Vf÷&R†7'VÖ"Ææ6†÷"“°¢Ò“°§Ð¦Fö7VÖVçBçVW'•6VÆV7F÷$ÆÂ‚u¶FFÖFEÒr’æf÷$V6‚†#Óæ"æöæ6Æ–6³Ò‚“Óç¶6öç7BG—SÖ"æFF6WBæFC¶–b‡G—SÓÓÒtçFV6¶æ–ærr–7&VFTFW6´æ÷FR‚“¶VÇ6RFDöäFW6²‡G—R—Ò“¶Fö7VÖVçBçVW'•6VÆV7F÷"‚r6fö7W2r’æöæ6Æ–6³Öfö7W46&G3¶Fö7VÖVçBçVW'•6VÆV7F÷"‚r76†&Rr’æöæ6Æ–6³Ò‚“Óç6†÷uFö7B‚tfÆW"6·&—f&÷&G7fÂr“¶Fö7VÖVçBçVW'•6VÆV7F÷"‚r6÷VâÖ6&Br’æöæ6Æ–6³Ò‚“Óç¶–ç7V7Bæ6Æ74Æ—7Bç&VÖ÷fR‚v÷Vâr“¶–b†7F—fT6&CÓÓÒw66VæRr—¶÷VäFW6µ66VæR‚—ÖVÇ6W¶6öç7BCÖFWF–Ç5¶7F—fT6&EÓ¶Fö7VÖVçBçVW'•6VÆV7F÷"‚r6gVÆÂ×F—FÆRr’çFW‡D6öçFVçCÖE³Ó¶Fö7VÖVçBçVW'•6VÆV7F÷"‚r6gVÆÂÖÖWFr’çFW‡D6öçFVçCÖE³%Ó·&VæFW$f÷&×VÆFW‡B†Fö7VÖVçBçVW'•6VÆV7F÷"‚r6gVÆÂÖ6÷’r’Æ7F—fT6&CÓÓÒvç2söE³5Ò²ræ÷&ò,:G"VâfÆöF¶æ—b6öÒ|;g"&CB³"6¶Fâs¦E³5Ò“·6†÷t÷fW&Æ’‚vgVÆÂÖ6&Br—×Ó°¦Fö7VÖVçBçVW'•6VÆV7F÷$ÆÂ‚u¶FFÖ6Æ÷6UÒr’æf÷$V6‚†#Óæ"æöæ6Æ–6³Ò‚“Óæ6Æ÷6T÷fW&Æ’†"æFF6WBæ6Æ÷6R’“¶Fö7VÖVçBçVW'•6VÆV7F÷$ÆÂ‚ræ÷fW&Æ’r’æf÷$V6‚†óÓæòæFDWfVçDÆ—7FVæW"‚v6Æ–6²rÆSÓç¶–b†RçF&vWCÓÓÖò–6Æ÷6T÷fW&Æ’†òæ–B—Ò’“¶Fö7VÖVçBæFDWfVçDÆ—7FVæW"‚v¶W–F÷vârÆSÓç¶–b†Ræ¶W“ÓÓÒtW66Rr—¶Fö7VÖVçBçVW'•6VÆV7F÷$ÆÂ‚ræ÷fW&Æ’ç6†÷rr’æf÷$V6‚†óÓæ6Æ÷6T÷fW&Æ’†òæ–B’“¶–ç7V7Bæ6Æ74Æ—7Bç&VÖ÷fR‚v÷Vâr—×Ò“¶Fö7VÖVçBçVW'•6VÆV7F÷$ÆÂ‚u¶FFÖÖ×Æ6UÒr’æf÷$V6‚†#Óæ"æöæ6Æ–6³Ò‚“Óç¶6Æ÷6T÷fW&Æ’‚vÖ×f–Wrr“¶÷Vä6&B‚wÆ6Rr—Ò“¶Fö7VÖVçBçVW'•6VÆV7F÷"‚r766VæRÖ7F–öâr’æöæ6Æ–6³Ò‚“Óç¶6Æ÷6T÷fW&Æ’‚w66VæR×f–Wrr“¶–b†6×–väG&gB—f—6—DFW6²‚w÷'Br“¶VÇ6R6†÷uvR‚v6×–vç2r—Ó°¦æWr&W6—¦Tö'6W'fW"‚‚“Óç¶–b‡¦ööÓÓÓÓ—¶&6UsÓ¶&6TƒÓ×WFFT6öææV7F–öç2‚—Ò’æö'6W'fR†6çf2“·&WVW7Dæ–ÖF–öäg&ÖR‡WFFT6öææV7F–öç2“°¦6öç7BvW3×¶FW6³¦Fö7VÖVçBçVW'•6VÆV7F÷"‚r7v÷&·76Rr’ÇÆ–W'3¦Fö7VÖVçBçVW'•6VÆV7F÷"‚r66†&7FW'2×vRr’Æ6×–vç3¦Fö7VÖVçBçVW'•6VÆV7F÷"‚r66×–vç2×vRr’Æ6×–vã¦Fö7VÖVçBçVW'•6VÆV7F÷"‚r66×–vâÖFWF–Â×vRr’Æ7&VFS¦Fö7VÖVçBçVW'•6VÆV7F÷"‚r67&VFR×vRr’ÆÆ–'&'“¦Fö7VÖVçBçVW'•6VÆV7F÷"‚r6Æ–'&'’×vRr’Æ&GFÆS¦Fö7VÖVçBçVW'•6VÆV7F÷"‚r66öÖ&B×vRr—Ó¶gVæ7F–öâ6†÷uvR†æÖR—¶–b†æÖRÓÒvFW6²rbbÆ–W%÷'FÄÖöFRbf6×–väG&gCòæ6†&7FW$öæÇ’—¶6öç7B&W7VÖSÖ6×–vå&W7VÖS¶6×–väG&gCÖ6×–vç2æf–æB†3Óæ2æ–CÓÓ×&W7VÖSòæ–B—ÇÆ6×–vç5³×ÇÆçVÆÃ¶FW6´–C×&W7VÖSòæFW6·ÇÆ6×–väG&gCòæÆ7DFW6·ÇÂw&ö÷Bs¶6×–vå&W7VÖSÖçVÆÃ·Ö7W'&VçEvSÖæÖS·7–æ46×–vä6öçFW‡B‚“´ö&¦V7BæVçG&–W2‡vW2’æf÷$V6‚‚…¶¶W’ÆVÅÒ“Óç¶–b†¶W“ÓÓÒvFW6²r—¶VÂç7G–ÆRæF—7Æ“ÖæÖSÓÓÒvFW6²sòvfÆW‚s¢væöæRwÖVÇ6RVÂæ6Æ74Æ—7BçFövvÆR‚v7F—fRrÆ¶W“ÓÓÖæÖR—Ò“¶Fö7VÖVçBçVW'•6VÆV7F÷$ÆÂ‚u¶FF×vRÖæeÒr’æf÷$V6‚†#Óæ"æ6Æ74Æ—7BçFövvÆR‚v7F—fRrÆ"æFF6WBçvTæcÓÓÖæÖWÇÆæÖSÓÓÒv6×–vârbf"æFF6WBçvTæcÓÓÒv6×–vç2r’“¶–b†æÖSÓÓÒvFW6²r—&WVW7Dæ–ÖF–öäg&ÖR‡WFFT6öææV7F–öç2“·&VÖVÖ&W$æb‚“·v–æF÷ræF—7F6„WfVçB†æWr7W7FöÔWfVçB‚v#¦6×–vâÖ6†ævRr’—Ð¦Fö7VÖVçBçVW'•6VÆV7F÷$ÆÂ‚u¶FF×vRÖæeÒr’æf÷$V6‚†#Óæ"æFDWfVçDÆ—7FVæW"‚v6Æ–6²rÂ‚“Óç¶–b†"æFF6WBçvTæcÓÓÒv&GFÆRr—¶–b‡Æ–W%÷'FÄÖöFR—·6†÷uFö7B‚u7G&–G6ÆVFæ–ævVâ:G"F–ÆÆ|:FævÆ–r’7VÆÆVF'g–âr“·&WGW&ç×6†÷uvR‚v&GFÆRr“·v–æF÷ræF—7F6„WfVçB†æWr7W7FöÔWfVçB‚v#¦6öÖ&BÖ†öÖRr’“·&WGW&çÖ–b†"æFF6WBçvTæcÓÓÒvFW6²r–FW6´g&öÔ6öçFW‡B‚“¶VÇ6R6†÷uvR†"æFF6WBçvTæb—Ò’“¶Fö7VÖVçBçVW'•6VÆV7F÷$ÆÂ‚u¶FFÖæWrÖ6×–våÒr’æf÷$V6‚†#Óæ"æöæ6Æ–6³Ö7&VFT6×–vâ“°¦6öç7BVÂÒ–BÓâFö7VÖVçBævWDVÆVÖVçD'”–B†–B“°¦6öç7BæWt–BÒ‚’Óâv—FVÒÒr´FFRææ÷r‚’çFõ7G&–ærƒ3b’²rÒr´ÖF‚ç&æFöÒ‚’çFõ7G&–ærƒ3b’ç6Æ–6Rƒ"“°¦ÆWB6×–vç3ÕµÓ°¦6öç7B7F÷&vT¶W“Òvf&÷&B×V’Ö6×–vç2×c"s°§G'’°¢6öç7B6fVCÔ¥4ôâç'6R†Æö6Å7F÷&vRævWD—FVÒ‡7F÷&vT¶W’’“°¢–b„'&’æ—4'&’‡6fVB’’6×–vç3×6fVC°¢VÇ6R°¢6öç7BöÆCÔ¥4ôâç'6R†Æö6Å7F÷&vRævWD—FVÒ‚vf&÷&B×V’ÖFVÖòÖ6×–vâr’“°¢–b†öÆCòææÖR’6×–vç2çW6‚‡²ââæöÆBÆ–C¦æWt–B‚’Æ—FV×3¢†öÆBæ—FV×7ÇÅµÒ’æÖ†—FVÓÓâ‡²ââæ—FVÒÆ–C¦æWt–B‚’Ç&VçC¦çVÆÇÒ’—Ò“°¢Ð§Ò6F6‚·Ð¦gVæ7F–öâf÷&ÖGFVD&6¶w&÷VæEFW‡B†FFÆf÷&ÖB—°¢6öç7B'G3ÖFFòç'G3óöFFòæFVÆ#óõµÓ°¢6öç7Bw&÷W3Öf÷&ÖCÓÓÒw&÷FV7F÷"sõµ³ÒÅ³ÒÅ³"Ã5ÒÅ³EÕÓ§'G2æÖ‚…òÆ–æFW‚“Óå¶–æFW…Ò“°¢&WGW&âw&÷W2æÖ†w&÷WÓæw&÷WæÖ†–æFWƒÓçG—Vöb'G5¶–æFW…ÓÓÓÒw7G&–ærs÷'G5¶–æFW…Ó§'G5¶–æFW…ÓòçFW‡B’æf–ÇFW"„&ööÆVâ’æ¦ö–â‚rr’’æf–ÇFW"„&ööÆVâ’æ¦ö–â‚uÆåÆâr“°§Ð¦gVæ7F–öâÖ–w&FT&6¶w&÷VæD6&G2†6×–vâ—°¢–b‚'&’æ—4'&’†6×–vâæ—FV×2’–6×–vâæ—FV×3ÕµÓ°¢6öç7BÆVv7“Ö6×–vâæ—FV×2æf–ÇFW"†—FVÓÓæ—FVÒçG—SÓÓÒ|8GfVçG—'6&¶w'VæBr“°¢f÷"†6öç7B6&BöbÆVv7’—°¢6öç7BGfVçGW&SÖ6×–vâæ—FV×2æf–æB†—FVÓÓæ—FVÒæ–CÓÓÖ6&BæGfVçGW&T–Bbf—FVÒçG—SÓÓÒ|8GfVçG—"r“°¢–b‚GfVçGW&R–6öçF–çVS°¢GfVçGW&Ræ&6¶w&÷VæD6&D–CóóÖ6&Bæ–C°¢GfVçGW&Ræ÷Væ–æu66VæT–CóóÖ6&Bæ÷Væ–æu66VæT–C°¢–b‚GfVçGW&Ræ&6¶w&÷VæBbbGfVçGW&RævVæW&FVDGfVçGW&Sòæ&¶w'VæB–GfVçGW&Ræ&6¶w&÷VæCÖ6&Bæ&6¶w&÷VæC°¢6×–vâæÆ–÷WG3óó×·Ó°¢6öç7BöÆE&ö÷CÖ6×–vâæÆ–÷WG2ç&ö÷BÇF&vWCÖ6×–vâæÆ–÷WG5¶GfVçGW&Ræ–EÓóóÒ‚¶†–FFVã¥µÒÆW‡G&¥µÒÇ÷6—F–öç3§·ÒÆföÆG3§·×Ò“°¢–b†öÆE&ö÷Còç÷6—F–öç3òå¶6&Bæ–EÒbbF&vWBç÷6—F–öç3òå¶6&Bæ–EÒ’‡F&vWBç÷6—F–öç3óó×·Ò•¶6&Bæ–EÓÖöÆE&ö÷Bç÷6—F–öç5¶6&Bæ–EÓ°¢–b†öÆE&ö÷Còæ†–FFVãòæ–æ6ÇVFW2†6&Bæ–B’bbF&vWBæ†–FFVãòæ–æ6ÇVFW2†6&Bæ–B’’‡F&vWBæ†–FFVãóóÕµÒ’çW6‚†6&Bæ–B“°¢6öç7BG—VCÖGfVçGW&RævVæW&FVDGfVçGW&RÆ÷Væ–ætFF×G—VCòå²|;gæ–æruÒÆöÆD÷Væ–æsÖ6×–vâæ—FV×2æf–æB†—FVÓÓæ—FVÒæ–CÓÓÖ6&Bæ÷Væ–æu66VæT–Bbf—FVÒçG—SÓÓÒu66Vâr“°¢6öç7B6÷W&6T÷Væ–æsÖ6×–vâæ—FV×2æf–æB†—FVÓÓæ—FVÒçG—SÓÓÒu66Vârbf—FVÒç&VçCÓÓÖGfVçGW&Ræ–Bbf—FVÒæ–BÓÖ6&Bæ÷Væ–æu66VæT–BbgG—VCòç66VæW#òç6öÖR‡66VæSÓç66VæRçF—FÆSÓÓÖ—FVÒææÖRbb‚õâŒ;gæ–æw766VçÆ÷Væ–ær•Æ"ö’çFW7B‡66VæRçF—FÆR—ÇÇ66VæRæ¶W“ÓÓÒv÷Væ–ærr’’“°¢–b†öÆD÷Væ–ærbg6÷W&6T÷Væ–ær—°¢6÷W&6T÷Væ–ærç66VæSóó×¶÷Væ–æs§6÷W&6T÷Væ–ærææ÷FWÇÂrrÆÆ–æ·3¥µ×Ó·6÷W&6T÷Væ–ærç66VæRæ÷Væ–æu66VæS×G'VS°¢6÷W&6T÷Væ–ærç66VæRæÇFW&æF—fT÷Væ–æsóó×·&VC¦÷Væ–ætFFòå²vÌ:G2Œ;fwBu×ÇÂrrÆ76–væÖVçC¦÷Væ–ætFFòçWG&wÇÂrrÇÆ6T–C¦÷Væ–ætFFòçÆG3òæ–GÇÂrwÓ°¢6öç7BöÆDÖFW&–ÄÆ–æ·3Ò†öÆD÷Væ–ærç66VæSòæÆ–æ·7ÇÅµÒ’æf–ÇFW"†–CÓæ6×–vâæ—FV×2æf–æB†—FVÓÓæ—FVÒæ–CÓÓÖ–B“òçG—RÓÒu66Vâr“°¢6÷W&6T÷Væ–ærç66VæRæÆ–æ·3Õ²ââææWr6WB…²âââ‡6÷W&6T÷Væ–ærç66VæRæÆ–æ·7ÇÅµÒ’ÂââæöÆDÖFW&–ÄÆ–æ·5Ò•Ó°¢GfVçGW&Ræ÷Væ–æu66VæT–C×6÷W&6T÷Væ–æræ–C°¢–b†÷Væ–ætFFòå²vÌ:G2Œ;fwBuÒbfGfVçGW&Rææ÷FR–GfVçGW&Rææ÷FSÖGfVçGW&Rææ÷FRç7Æ—B‚uÆåÆâr’æf–ÇFW"‡'CÓç'BÓÖ÷Væ–ætFF²vÌ:G2Œ;fwBuÒ’æ¦ö–â‚uÆåÆâr“°¢f÷"†6öç7B7FFRöbö&¦V7BçfÇVW2†6×–vâæÆ–÷WG7ÇÇ·Ò’–f÷"†6öç7B¶W’öb²v†–FFVârÂvW‡G&uÒ––b„'&’æ—4'&’‡7FFU¶¶W•Ò’—7FFU¶¶W•Ó×7FFU¶¶W•Òæf–ÇFW"†–CÓæ–BÓÖöÆD÷Væ–æræ–B“°¢6×–vâæ—FV×3Ö6×–vâæ—FV×2æf–ÇFW"†—FVÓÓæ—FVÒæ–BÓÖöÆD÷Væ–æræ–B“°¢Ð¢Ð¢6×–vâæ—FV×3Ö6×–vâæ—FV×2æf–ÇFW"†—FVÓÓæ—FVÒçG—RÓÒ|8GfVçG—'6&¶w'VæBr“°§Ð¦gVæ7F–öâÖ–w&FTvVæW&FVE66VæTf–VÆG2†6×–vâ—°¢ÆWB6†ævVCÖfÇ6S°¢f÷"†6öç7BGfVçGW&Röb6×–vâæ—FV×2æf–ÇFW"†—FVÓÓæ—FVÒçG—SÓÓÒ|8GfVçG—"r’—°¢6öç7B7F÷&VCÖGfVçGW&Ræ&6¶w&÷VæBÇG—VD&6¶w&÷VæCÖGfVçGW&RævVæW&FVDGfVçGW&Sòæ&¶w'VæC°¢6öç7B†57F÷&VD&6¶w&÷VæCÔ&ööÆVâ‡7F÷&VCòçFW‡B—ÇÄ'&’æ—4'&’‡7F÷&VCòç'G3ó÷7F÷&VCòæFVÆ"“°¢6öç7B6÷W&6SÖ†57F÷&VD&6¶w&÷VæC÷7F÷&VC¢‡G—VD&6¶w&÷VæCó÷7F÷&VB“°¢–b‚GfVçGW&Ræ&6¶w&÷VæCòçFW‡Bbd'&’æ—4'&’‡6÷W&6Sòç'G3ó÷6÷W&6SòæFVÆ"’—°¢6öç7BG—VCÖGfVçGW&RævVæW&FVDGfVçGW&S°¢GfVçGW&Ræ&6¶w&÷VæC×¶6öçG&7C¢vfVçG—'6&÷&FWBæGfVçGW&RÖ&6¶w&÷VæBrÇfW'6–öã¢sããrÇF—FÆS§6÷W&6RçF—FÆSó÷6÷W&6RçF—FVÃóöGfVçGW&RææÖRÇ&VÆÓ§6÷W&6Rç&VÆÓó÷G—VCòç&–¶SòææÖãóòrrÆf÷&ÖC§6÷W&6Ræf÷&ÖCó÷G—VCòævVæW&F÷#òæf÷&ÖCóòv7W7FöÒrÇFW‡C¦f÷&ÖGFVD&6¶w&÷VæEFW‡B‡6÷W&6RÇ6÷W&6Ræf÷&ÖCó÷G—VCòævVæW&F÷#òæf÷&ÖB—Ó°¢6†ævVC×G'VS°¢Ð¢–b‡v–æF÷ræf&÷&DGfVçGW&UFW‡Còç&W7F÷&U&—fFTæ÷FW2†GfVçGW&R’–6†ævVC×G'VS°¢Ð¢f÷"†6öç7B—FVÒöb6×–vâæ—FV×2æf–ÇFW"†VçG'“ÓæVçG'’çG—SÓÓÒu66VârbfVçG'’ç66VæSòævVæW&FVE7W÷'B’—°¢6öç7B66VæSÖ—FVÒç66VæRÇ7W÷'C×66VæRævVæW&FVE7W÷'BÆGfVçGW&SÖ6×–vâæ—FV×2æf–æB†VçG'“ÓæVçG'’æ–CÓÓÖ—FVÒç&VçBbfVçG'’çG—SÓÓÒ|8GfVçG—"r“°¢6öç7B6÷W&6SÖGfVçGW&SòævVæW&FVDGfVçGW&Sòç66VæW#òæf–æB†VçG'“ÓæVçG'’çF—FÆSÓÓÖ—FVÒææÖR“°¢ÆWBæ÷FW3Õ7G&–ær‡66VæRææ÷FW3óòrr“°¢–b‡6÷W&6Rbfæ÷FW3ÓÓÕ7G&–ær‡6÷W&6Rç6—GVF–öãóòrr’–æ÷FW3Òrs°¢6öç7BFCÒ†Æ&VÂÇfÇVR“Óç·fÇVSÕ7G&–ær‡fÇVSóòrr“¶–b‡fÇVRbbæ÷FW2æ–æ6ÇVFW2‡fÇVR’–æ÷FW3Õ¶æ÷FW2ÆÆ&VÂ²s¢r·fÇVUÒæf–ÇFW"„&ööÆVâ’æ¦ö–â‚uÆåÆâr—Ó°¢FB‚tÆVGG,:VBrÇ6÷W&6Sòæg&Övæsó÷7W÷'Bæ6ÇVR“°¢FB‚tGB7VÆ:RrÇ6÷W&6Sòç6—GVF–öãó÷7W÷'Bæ6†ÆÆVævR“°¢–b‡6÷W&6R–FB‚u66Vç7L;fBrÇ&VÖ–æ–æu66VæT6öçFW‡B‡6÷W&6Ræ†æFÆ–ærÇ6÷W&6Rç6—GVF–öâÇ6÷W&6Ræg&ÖværÇ6÷W&6RæÖ—76Ç–6¶æFR’“°¢66VæRææ÷FW3Öæ÷FW3°¢–b‡6÷W&6R—°¢6öç7BöÆEF‡3Õ·6÷W&6Ræ†æFÆ–ærÇ6÷W&6Ræg&ÖværÇ6÷W&6Rç6—GVF–öåÒæf–ÇFW"„&ööÆVâ’æ¦ö–â‚uÆâr“°¢–b‡66VæRçF‡3ÓÓÖöÆEF‡2—66VæRçF‡3ÖVF—F&ÆU66VæUF‡2‡6÷W&6Ræ†æFÆ–ær“°¢–b‡66VæRç7F¶W3ÓÓÖGfVçGW&RævVæW&FVDGfVçGW&RæÖ—76Ç–6¶æFR—66VæRç7F¶W3×6÷W&6RæÖ—76Ç–6¶æFWÇÇ66VæRç7F¶W3°¢Ð¢FVÆWFR66VæRævVæW&FVE7W÷'C¶6†ævVC×G'VS°¢Ð¢f÷"†6öç7B—FVÒöb6×–vâæ—FV×2æf–ÇFW"†VçG'“ÓæVçG'’çG—SÓÓÒu66VârbfVçG'’ç66VæRbbVçG'’ç66VæRævVæW&FVE7W÷'B’—°¢6öç7BGfVçGW&SÖ6×–vâæ—FV×2æf–æB†VçG'“ÓæVçG'’æ–CÓÓÖ—FVÒç&VçBbfVçG'’çG—SÓÓÒ|8GfVçG—"r“°¢6öç7B6÷W&6SÖGfVçGW&SòævVæW&FVDGfVçGW&Sòç66VæW#òæf–æB†VçG'“ÓæVçG'’çF—FÆSÓÓÖ—FVÒææÖR“°¢–b‚6÷W&6WÇÂ7G&–ær†—FVÒç66VæRææ÷FW3óòrr’æ–æ6ÇVFW2‚u66Vç7L;fC¢Ö—76Ç–6¶æFS¢r’–6öçF–çVS°¢6öç7B6öçFW‡C×&VÖ–æ–æu66VæT6öçFW‡B‡6÷W&6Ræ†æFÆ–ærÇ6÷W&6Rç6—GVF–öâÇ6÷W&6Ræg&ÖværÇ6÷W&6RæÖ—76Ç–6¶æFR“°¢6öç7B&Æö6·3Õ7G&–ær†—FVÒç66VæRææ÷FW2’ç7Æ—B‚uÆåÆâr’Æ–æFWƒÖ&Æö6·2æf–æD–æFW‚†&Æö6³Óæ&Æö6²ç7F'G5v—F‚‚u66Vç7L;fC¢Ö—76Ç–6¶æFS¢r’“°¢–b†–æFWƒÃ–6öçF–çVS°¢&Æö6·2ç7Æ–6R†–æFW‚ÃÂâââ†6öçFW‡Cõ²u66Vç7L;fC¢r¶6öçFW‡EÓ¥µÒ’“¶—FVÒç66VæRææ÷FW3Ö&Æö6·2æ¦ö–â‚uÆåÆâr“¶6†ævVC×G'VS°¢Ð¢&WGW&â6†ævVC°§Ð¦gVæ7F–öâVF—F&ÆU66VæUF‡2††æFÆ–ær—°¢6öç7BFW‡CÕ7G&–ær††æFÆ–æsóòrr“°¢6öç7B6†ö–6W3×FW‡BæÖF6‚‚òƒó¥&öÆÇW'6öæW&æÄFR’¶åÇ2²…µÇ5Å5Ò£ò’ƒóÕÂãõÇ2¢ƒó¤L:RŒ:FæFW"FWGF§ÄöÒFRÇ–6¶3§Äg&Ö|:Væs£÷ÄöÒFRÖ—76Ç–6¶3§ÄÖ—76Ç–6¶æFS£÷Ä&·6Æs£÷ÂB’’ö’“°¢&WGW&â†6†ö–6W3òå³Óó÷FW‡B’çG&–Ò‚’ç&WÆ6R‚õ²âþ(
+eÒ²BòÂrr“°§Ð¦gVæ7F–öâ&VÖ–æ–æu66VæT6öçFW‡B††æFÆ–ærÇ6—GVF–öâÇ7V66W72Æf–ÇW&R—°¢ÆWBFW‡CÕ7G&–ær††æFÆ–æsóòrr“°¢f÷"†6öç7BfÇVRöb·6—GVF–öâÇ7V66W72Æf–ÇW&UÒ––b…7G&–ær‡fÇVSóòrr’çG&–Ò‚’—FW‡C×FW‡Bç7Æ—B…7G&–ær‡fÇVR’’æ¦ö–â‚rr“°¢FW‡C×FW‡Bç&WÆ6R‚òƒó¥&öÆÇW'6öæW&æÄFR’¶åÇ2µµÇ5Å5Ò£òƒóÕÂãõÇ2¢ƒó¤L:RŒ:FæFW"FWGF§ÄöÒFRÇ–6¶3§Äg&Ö|:Væs£÷ÄöÒFRÖ—76Ç–6¶3§ÄÖ—76Ç–6¶æFS£÷Ä&·6Æs£÷ÂB’’ö’Ârr“°¢&WGW&âFW‡Bç&WÆ6R‚òƒó¥6—GVF–öæVâ·,:GfW"WGBfÃ§Åf–Bâ£òÜ;gFW"&öÆÇW'6öæW&æl;fÆ¦æFS¢•Ç2¢ö’Ârr¢ç&WÆ6R‚òƒó¤L:RŒ:FæFW"FWGF§ÄöÒFRÇ–6¶3§Äg&Ö|:Væs£÷ÄöÒFRÖ—76Ç–6¶3§ÄÖ—76Ç–6¶æFS£÷Ä&·6Æs£ò’öv’Ârr¢ç&WÆ6R‚õÇ2¥²âþ(
+eÒµÇ2¢örÂrr’ç&WÆ6R‚õÇ2²örÂrr’çG&–Ò‚“°§Ð¦6öç7B†4ÆVv7”&6¶w&÷VæG3Ö6×–vç2ç6öÖR†6×–vãÓæ6×–vâæ—FV×3òç6öÖR†—FVÓÓæ—FVÒçG—SÓÓÒ|8GfVçG—'6&¶w'VæBr’“°¦6×–vç2æf÷$V6‚†Ö–w&FT&6¶w&÷VæD6&G2“°¦6öç7BÖ–w&FVDvVæW&FVDf–VÆG3Ö6×–vç2æÖ†Ö–w&FTvVæW&FVE66VæTf–VÆG2’ç6öÖR„&ööÆVâ“°¦–b††4ÆVv7”&6¶w&÷VæG7ÇÆÖ–w&FVDvVæW&FVDf–VÆG2—G'—¶Æö6Å7F÷&vRç6WD—FVÒ‡7F÷&vT¶W’Ä¥4ôâç7G&–æv–g’†6×–vç2’—Ö6F6‡·Ð¦ÆWB6×–väG&gCÖ6×–vç5³ÒÆ6×–vå&W7VÖSÖçVÆÃ°¦6öç7B6†&7FW$öæÇ”Æ–÷WD¶W“×Æ–W%÷'FÄÖöFSòvf&÷&B×Æ–W"ÖFW6²ÖÆ–÷WB×cs¢vf&÷&BÖ6†&7FW"ÖFW6²ÖÆ–÷WB×cs°¦ÆWBÆ–W$FW6µ7FFS×·fW'6–öã£ÆÆ–÷WC§·ÒÆæ÷FW3¥µ×Ó°§G'—¶–b‡Æ–W%÷'FÄÖöFR—¶6öç7B6fVCÔ¥4ôâç'6R†Æö6Å7F÷&vRævWD—FVÒ‚vf&÷&B×Æ–W"ÖFW6²×cr’“¶–b‡6fVCòçfW'6–öãÓÓÓ—Æ–W$FW6µ7FFS×²ââçÆ–W$FW6µ7FFRÂââç6fVBÆÆ–÷WC§6fVBæÆ–÷WCó÷·ÒÆæ÷FW3¤'&’æ—4'&’‡6fVBææ÷FW2“÷6fVBææ÷FW3¥µ×Ó¶VÇ6W·Æ–W$FW6µ7FFRæÆ–÷WCÔ¥4ôâç'6R†Æö6Å7F÷&vRævWD—FVÒ†6†&7FW$öæÇ”Æ–÷WD¶W’’“òç&ö÷Có÷·Ó·××Ö6F6‡·Ð¦ÆWB6†&7FW$FW6´æ÷FW3ÕµÓ°§G'—¶–b‚Æ–W%÷'FÄÖöFR—¶6öç7B6fVCÔ¥4ôâç'6R†Æö6Å7F÷&vRævWD—FVÒ‚vf&÷&BÖ6†&7FW"ÖFW6²Öæ÷FW2×cr’“¶–b„'&’æ—4'&’‡6fVB’–6†&7FW$FW6´æ÷FW3×6fVC·×Ö6F6‡·Ð§Æ–W$FW6µ7FFRæÆ–÷WC×¶†–FFVã¥µÒÆW‡G&¥µÒÇ÷6—F–öç3§·ÒÆföÆG3§·ÒÂââçÆ–W$FW6µ7FFRæÆ–÷WGÓ°¦gVæ7F–öâ6fT6×–vâ‚—·G'—¶–b‡Æ–W%÷'FÄÖöFR—¶Æö6Å7F÷&vRç6WD—FVÒ‚vf&÷&B×Æ–W"ÖFW6²×crÄ¥4ôâç7G&–æv–g’‡Æ–W$FW6µ7FFR’“·&WGW&çÖ–b†6×–väG&gCòæ6†&7FW$öæÇ’—¶Æö6Å7F÷&vRç6WD—FVÒ†6†&7FW$öæÇ”Æ–÷WD¶W’Ä¥4ôâç7G&–æv–g’†6×–väG&gBæÆ–÷WG3ó÷·Ò’“¶Æö6Å7F÷&vRç6WD—FVÒ‚vf&÷&BÖ6†&7FW"ÖFW6²Öæ÷FW2×crÄ¥4ôâç7G&–æv–g’†6†&7FW$FW6´æ÷FW2’“·&WGW&çÖÆö6Å7F÷&vRç6WD—FVÒ‡7F÷&vT¶W’Ä¥4ôâç7G&–æv–g’†6×–vç2’—Ö6F6‡·×Ð¦gVæ7F–öâVç7W&T6†&7FW$öæÇ”FW6²‚—°¢–b‚‡Æ–W%÷'FÄÖöFRbf6×–väG&gCòæ–BÓÒwÆ–W"×÷'FÂ×v÷&·76Rr—ÇÂ‚Æ–W%÷'FÄÖöFRbb6×–väG&gCòæ6†&7FW$öæÇ’—ÇÂ6×–väG&gB—°¢–b‚Æ–W%÷'FÄÖöFRbb6×–väG&gCòæ6†&7FW$öæÇ’–6×–vå&W7VÖSÖ6×–väG&gC÷¶–C¦6×–väG&gBæ–BÆFW6³¦FW6´–GÇÆ6×–väG&gBæÆ7DFW6·ÇÂw&ö÷BwÓ¦çVÆÃ°¢6öç7B–C×Æ–W%÷'FÄÖöFSòwÆ–W"×÷'FÂ×v÷&·76Rs¢v6†&7FW"ÖöæÇ’×v÷&·76Rs¶ÆWBÆ–÷WG3×·Ó°¢G'—¶Æ–÷WG3Ô¥4ôâç'6R†Æö6Å7F÷&vRævWD—FVÒ‡Æ–W%÷'FÄÖöFSòvf&÷&B×Æ–W"ÖFW6²ÖÆ–÷WB×cs¢vf&÷&BÖ6†&7FW"ÖFW6²ÖÆ–÷WB×cr’—ÇÇ·×Ö6F6‡·Ð¢6×–väG&gC×¶–BÆæÖS§Æ–W%÷'FÄÖöFSòu7VÆ&Vç26·&—f&÷&Bs¢u&öÆÇW'6öæVç26·&—f&÷&BrÆFW67&—F–öã¢rrÆ—FV×3¥µÒÆÆ–÷WG2ÆÆ7DFW6³¢w&ö÷BrÆ6†&7FW$öæÇ“§G'VWÓ¶FW6´–CÒw&ö÷Bs°¢Ð¢&WGW&â6×–väG&gC°§Ð¦gVæ7F–öâ'WGFöâ†Æ&VÂÆ7F–öâÇ7G–ÆSÒw6V6öæF'’r—°¢6öç7B#ÖFö7VÖVçBæ7&VFTVÆVÖVçB‚v'WGFöâr“¶"çG—SÒv'WGFöâs¶"æ6Æ74æÖS×7G–ÆS¶"çFW‡D6öçFVçCÖÆ&VÃ¶"æöæ6Æ–6³Ö7F–öã·&WGW&â#°§Ð¦gVæ7F–öâ6×–våF–ÆW2‚—°¢6öç7BÆ—7CÖVÂ‚v6×–vâÖÆ—7Br’Æ7&VFUF–ÆSÖÆ—7BçVW'•6VÆV7F÷"‚rææWrÖ6×–vâ×F–ÆRr“°¢Æ—7BçVW'•6VÆV7F÷$ÆÂ‚ræ6×–vâ×F–ÆRÂæ6×–vâÖV×G’r’æf÷$V6‚‡F–ÆSÓçF–ÆRç&VÖ÷fR‚’“°¢–b‚6×–vç2æÆVæwF‚—¶6öç7BV×G“ÖFö7VÖVçBæ7&VFTVÆVÖVçB‚wr“¶V×G’æ6Æ74æÖSÒv6×–vâÖV×G’s¶V×G’çFW‡D6öçFVçCÒt–æv¶×æ¦W":FæçRâ6¶Vâç’l;g"GB,;g&¦âs¶Æ—7Bæ–ç6W'D&Vf÷&R†V×G’Æ7&VFUF–ÆR—Ð¢f÷"†6öç7B2öb6×–vç2—°¢6öç7BF–ÆSÖFö7VÖVçBæ7&VFTVÆVÖVçB‚v'F–6ÆRr“·F–ÆRæ6Æ74æÖSÒv6×–vâ×F–ÆR7&VFVBÖ6×–vâs°¢F–ÆRæ–ææW$…DÔÃÒsÆF—b6Æ73Ò'F–ÆRÖ'B&—fW"Ö'B#ãÇ7ããÂ÷7ããÂöF—cãÆF—b6Æ73Ò'F–ÆRÖ6öçFVçB#ãÆƒ#ãÂöƒ#ãÇãÂ÷ãÆF—b6Æ73Ò'F–ÆRÖfö÷FW"#ãÂöF—cãÂöF—câs°¢F–ÆRçVW'•6VÆV7F÷"‚rçF–ÆRÖ'B7âr’çFW‡D6öçFVçCÖ2æ–CÓÓÒvW†—7F–ærsòtU„TÕTÄ´Õä¢s¢tTtTâ´Õä¢s°¢6öç7BF—FÆS×F–ÆRçVW'•6VÆV7F÷"‚vƒ"r“·F—FÆRçFW‡D6öçFVçCÖ2ææÖS·F—FÆRçF$–æFWƒÓ·F—FÆRç6WDGG&–'WFR‚w&öÆRrÂv'WGFöâr“·F—FÆRç6WDGG&–'WFR‚v&–ÖÆ&VÂrÂt'—BæÖâ:R¶×æ¦Vâr¶2ææÖR“·F—FÆRçF—FÆSÒt'—BæÖâs°¢6öç7B&Vv–å&VæÖSÒ‚“Óç°¢6öç7B–çWCÖFö7VÖVçBæ7&VFTVÆVÖVçB‚v–çWBr“¶–çWBæ6Æ74æÖSÒv6×–vâÖæÖRÖVF—Bs¶–çWBæÖ„ÆVæwFƒÓƒ¶–çWBçfÇVSÖ2ææÖS¶–çWBç6WDGG&–'WFR‚v&–ÖÆ&VÂrÂt¶×æ¦æÖâr“·F—FÆRç&WÆ6T6†–ÆG&Vâ†–çWB“¶–çWBæfö7W2‚“¶–çWBç6VÆV7B‚“¶ÆWBf–æ—6†VCÖfÇ6S°¢6öç7Bf–æ—6ƒÖ6æ6VÃÓç¶–b†f–æ—6†VB—&WGW&ã¶f–æ—6†VC×G'VS¶–b‚6æ6VÂ–2ææÖSÖ–çWBçfÇVRçG&–Ò‚—ÇÇ&W6÷W&6TæÖR‚t¶×æ¢rÆ6×–vç2æf–ÇFW"†VçG'“ÓæVçG'’æ–BÓÖ2æ–B’“·6fT6×–vâ‚“¶6×–våF–ÆW2‚“¶–b†6×–väG&gCòæ–CÓÓÖ2æ–B—·7–æ46×–vä6öçFW‡B‚“¶VÂ‚v6×–vâÖ†VF–ærr’çFW‡D6öçFVçCÖ2ææÖW×Ó°¢–çWBæöæ&ÇW#Ò‚“Óæf–æ—6‚†fÇ6R“¶–çWBæöæ¶W–F÷vãÖWfVçCÓç¶–b†WfVçBæ¶W“ÓÓÒtVçFW"wÇÆWfVçBæ¶W“ÓÓÒtW66Rr—¶WfVçBç&WfVçDFVfVÇB‚“¶f–æ—6‚†WfVçBæ¶W“ÓÓÒtW66Rr—×Ó°¢Ó°¢F—FÆRæöæ6Æ–6³Ö&Vv–å&VæÖS·F—FÆRæöæ¶W–F÷vãÖWfVçCÓç¶–b†WfVçBæ¶W“ÓÓÒtVçFW"wÇÆWfVçBæ¶W“ÓÓÒrr—¶WfVçBç&WfVçDFVfVÇB‚“¶&Vv–å&VæÖR‚—×Ó°¢F–ÆRçVW'•6VÆV7F÷"‚wr’çFW‡D6öçFVçCÖ2æFW67&—F–öã°¢F–ÆRçVW'•6VÆV7F÷"‚rçF–ÆRÖfö÷FW"r’æVæB†'WGFöâ‚|9gæ¶×æ¢rÂ‚“Óæ÷Vä6×–väFW6²†2æ–B’’“°¢Æ—7Bæ–ç6W'D&Vf÷&R‡F–ÆRÆ7&VFUF–ÆR“°¢Ð§Ð¦gVæ7F–öâFVÆWFT6×–vâ†–B—°¢6öç7B6×–vãÖ6×–vç2æf–æB†3Óæ2æ–CÓÓÖ–B“¶–b‚6×–vâ—&WGW&ã°¢–b‚6öæf—&Ò†&FW&¶×æ¦Vâ(	ÒG¶6×–vâææÖWÞ(	Òö6‚ÆÇB–ææVŒ:VÆÂ’FVãòFWB|:W"–çFRGB:Væw&æ’—&WGW&ã°¢6×–vç3Ö6×–vç2æf–ÇFW"†3Óæ2æ–BÓÖ–B“·6fT6×–vâ‚“°¢–b†6×–väG&gCòæ–CÓÓÖ–B—¶6×–väG&gCÖ6×–vç5³×ÇÆçVÆÃ¶VF—F÷$÷&–v–ãÖçVÆÃ·G'—¶–b†Æö6Å7F÷&vRævWD—FVÒ‚vf&÷&BÖÆ7BÖFW6²Ö6×–vâr“ÓÓÖ–B–Æö6Å7F÷&vRç&VÖ÷fT—FVÒ‚vf&÷&BÖÆ7BÖFW6²Ö6×–vâr—Ö6F6‡·×Ð¢6×–våF–ÆW2‚“·6†÷uvR‚v6×–vç2r“°§Ð¦gVæ7F–öâVæD6×–väFVÆWFR‡æVÂ—°¢6öç7Bfö÷FW#ÖFö7VÖVçBæ7&VFTVÆVÖVçB‚vF—br“¶fö÷FW"æ6Æ74æÖSÒv6×–vâÖFVÆWFRs°¢fö÷FW"æVæB†'WGFöâ‚u&FW&¶×æ¢rÂ‚“ÓæFVÆWFT6×–vâ†6×–väG&gBæ–B’ÂvFævW"r’“·æVÂæVæB†fö÷FW"“°§Ð¦gVæ7F–öâFVÆWFT—FVÒ†–B—°¢6öç7B—FVÓÖ6×–väG&gCòæ—FV×2æf–æB†“Óæ’æ–CÓÓÖ–B“¶–b‚—FV×ÇÂ²t·BrÂ|8GfVçG—"rÂu66VâuÒæ–æ6ÇVFW2†—FVÒçG—R’—&WGW&ã°¢6öç7B&VÖ÷fVCÖæWr6WB…¶–EÒ“¶ÆWB6†ævVC×G'VS°¢v†–ÆR†6†ævVB—¶6†ævVCÖfÇ6S¶f÷"†6öç7BVçG'’öb6×–väG&gBæ—FV×2—¶–b‚†VçG'’ç&VçBbg&VÖ÷fVBæ†2†VçG'’ç&VçB—ÇÆVçG'’çG—SÓÓÒ|8GfVçG—'6&¶w'VæBrbb‡&VÖ÷fVBæ†2†VçG'’æGfVçGW&T–B—ÇÇ&VÖ÷fVBæ†2†VçG'’æ÷Væ–æu66VæT–B’’’bb&VÖ÷fVBæ†2†VçG'’æ–B’—·&VÖ÷fVBæFB†VçG'’æ–B“¶6†ævVC×G'VW××Ð¢6öç7B6÷VçC×&VÖ÷fVBç6—¦RÆFW67&—F–öãÖ6÷VçCãöö6‚G¶6÷VçBÓÒVæFW&Æ–vvæFRG¶6÷VçCÓÓÓ#òvFVÂs¢vFVÆ"wÖ¢rs°¢–b‚6öæf—&Ò†&FW&G¶—FVÒçG—RçFôÆ÷vW$66R‚—ÖVâ(	ÒG¶—FVÒææÖWÞ(	ÒG¶FW67&—F–öçÓòFWB|:W"–çFRGB:Væw&æ’—&WGW&ã°¢6×–väG&gBæ—FV×3Ö6×–väG&gBæ—FV×2æf–ÇFW"†VçG'“Óâ&VÖ÷fVBæ†2†VçG'’æ–B’“°¢f÷"†6öç7BVçG'’öb6×–väG&gBæ—FV×2—¶–b†VçG'’ç66VæSòæÆ–æ·2–VçG'’ç66VæRæÆ–æ·3ÖVçG'’ç66VæRæÆ–æ·2æf–ÇFW"†Æ–æ³Óâ&VÖ÷fVBæ†2†Æ–æ²’—Ð¢f÷"†6öç7B7FFRöbö&¦V7BçfÇVW2†6×–väG&gBæÆ–÷WG7ÇÇ·Ò’–f÷"†6öç7B¶W’öb²v†–FFVârÂvW‡G&uÒ––b„'&’æ—4'&’‡7FFU¶¶W•Ò’—7FFU¶¶W•Ó×7FFU¶¶W•Òæf–ÇFW"†VçG'“Óâ&VÖ÷fVBæ†2†VçG'’’“°¢f÷"†6öç7B7FFRöbö&¦V7BçfÇVW2†6×–väG&gBæÆ–÷WG7ÇÇ·Ò’–f÷"†6öç7B¶W’öb²w÷6—F–öç2rÂvföÆG2uÒ––b‡7FFU¶¶W•Ò–f÷"†6öç7BVçG'’öb&VÖ÷fVB–FVÆWFR7FFU¶¶W•Õ¶VçG'•Ó°¢–b‡&VÖ÷fVBæ†2†6×–väG&gBæ7F—fT6öÖ&EÆä–B’–6×–väG&gBæ7F—fT6öÖ&EÆä–CÖçVÆÃ°¢–b‡&VÖ÷fVBæ†2†6×–väG&gBæ7F—fT6öÖ&E6W76–öä–B’–6×–väG&gBæ7F—fT6öÖ&E6W76–öä–CÖçVÆÃ°¢–b‡&VÖ÷fVBæ†2†FW6´–B’—¶FW6´–CÒw&ö÷Bs·G'—¶Æö6Å7F÷&vRç&VÖ÷fT—FVÒ‚vf&÷&BÖÆ7BÖFW6²Ö6×–vâr—Ö6F6‡·×Ð¢–b†VF—F÷$÷&–v–âbg&VÖ÷fVBæ†2†VF—F÷$÷&–v–âæFW6²’–VF—F÷$÷&–v–ãÖçVÆÃ°¢6×–väG&gBç6VÆV7FVCÖçVÆÃ·6fT6×–vâ‚“·&VæFW$VF—F÷"‚“°§Ð¦gVæ7F–öâ6VÆV7FVB‚—·&WGW&â6×–väG&gCòæ—FV×2æf–æB†“Óæ’æ–CÓÓÖ6×–väG&gBç6VÆV7FVB—Ð¦gVæ7F–öâ6VÆV7D—FVÒ†–B—¶6×–väG&gBç6VÆV7FVCÖ–C·6fT6×–vâ‚“·&VæFW$VF—F÷"‚“¶–b†7W'&VçEvSÓÓÒv6×–vâr—&VÖVÖ&W$æb‚—Ð¦gVæ7F–öâ÷Vä6×–vâ†–BÆ—FVÔ–CÖçVÆÂÆ÷&–v–ãÖçVÆÂ—°¢VF—F÷$÷&–v–ãÖ÷&–v–ã°¢6×–väG&gCÖ6×–vç2æf–æB†3Óæ2æ–CÓÓÖ–B—ÇÆ6×–vç5³Ó¶–b‚6×–väG&gB—&WGW&ã°¢6×–väG&gBç6VÆV7FVCÖ—FVÔ–C°¢VÂ‚v6×–vâÖ†VF–ærr’çFW‡D6öçFVçCÖ6×–väG&gBææÖS¶VÂ‚v6×–vâÖFW67&—F–öâr’çFW‡D6öçFVçCÖ6×–väG&gBæFW67&—F–öã°¢&VæFW$VF—F÷"‚“·6†÷uvR‚v6×–vâr“°§Ð¦gVæ7F–öâ÷Vä6×–väFW6²†–B—°¢VF—F÷$÷&–v–ãÖçVÆÃ¶6×–väG&gCÖ6×–vç2æf–æB†3Óæ2æ–CÓÓÖ–B—ÇÆ6×–vç5³×ÇÆçVÆÃ¶–b‚6×–väG&gB—&WGW&ã°¢6×–väG&gBç6VÆV7FVCÖçVÆÃ·f—6—DFW6²‚w&ö÷Br“°§Ð¦gVæ7F–öâ&VçDf÷"‡G—R—°¢ÆWB—FVÓ×6VÆV7FVB‚“°¢6öç7BF&vWC×G—SÓÓÒu66Vâsò|8GfVçG—"s§G—SÓÓÒ|8GfVçG—"sòt·Bs¦çVÆÃ°¢v†–ÆR†—FVÒbbF&vWB—¶–b†—FVÒçG—SÓÓ×F&vWB—&WGW&â—FVÒæ–C¶—FVÓÖ6×–väG&gBæ—FV×2æf–æB†“Óæ’æ–CÓÓÖ—FVÒç&VçB—Ð¢&WGW&âçVÆÃ°§Ð¦gVæ7F–öâFD—FVÒ‡G—RÆæÖRÆæ÷FSÒrr—°¢6öç7B&VçC×&VçDf÷"‡G—R“°¢–b‚æÖR–æÖS×&W6÷W&6TæÖR‡G—RÆ6×–väG&gBæ—FV×2æf–ÇFW"†“Óæ’ç&VçCÓÓ×&VçBbf’çG—SÓÓ×G—R’“°¢6öç7B—FVÓ×¶–C¦æWt–B‚’ÇG—RÆæÖRÆæ÷FRÇ&VçGÓ°¢6×–väG&gBæ—FV×2çW6‚†—FVÒ“·6VÆV7D—FVÒ†—FVÒæ–B“·6†÷uvR‚v6×–vâr“°§Ð¦6öç7Bç4w&÷W2Ò°¢²t–FVçF—FWBrÂµ²vvVæW&FVE&öÆRrÂt&W,:GGFVÇ6W&öÆÂuÒÅ²væ6W7G'’rÂt'BòföÆ·6ÆruÒÅ²w&öfW76–öârÂu—&¶RVÆÆW"gVæ·F–öâuÒÅ²wFw2rÂtVvVç6¶W"l;g"&öÆÆl;g'6Ær†¶öÖÖ6W&W&FR’uÕÕÒÀ¢²tGBÌ:G6WrÂµ²vV&æ6RrÂuWG6VVæFRö6‚¶Ì:FG6VÂuÕÕÒÀ¢²uf–B7VÆ&÷&FWBrÂµ²wfö–6RrÂu,;g7BuÒÅ²vÖææW"rÂtÖì:—"uÒÅ²vÆ–æRrÂ|9gæ–æw7&WÆ–²uÒÅ²vvöÂrÂuf–ÆÂ§W7BçRuÒÅ²w&W77W&RrÂu&V·F–öâVæFW"&W72uÕÕÒÀ¢²tl;g"7VÆÆVF&VârÂµ²w6V7&WBrÂt†VÖÆ–v†WBuÒÅ²væ÷FW2rÂtVvæçFV6¶æ–æv"uÕÕÐ¥Ó°¦6öç7BG&—G3Õµ²v¶æ÷w2rÂufWBì:Vv÷BuÒÅ²w&V7'V—BrÂt¶â&V·'—FW&2uÕÓ°¦gVæ7F–öâ†5G&—B‡W'6öâÆ¶W’—·&WGW&âW'6öâæ6&EG&—G3òå¶¶W•Óóò‡W'6öâæ–CÓÓÒvFVÖòÖæ÷&òr—Ð¦gVæ7F–öâÆææ–ær†—FVÒ—°¢6öç7B66VæS×66VæTFF†—FVÒ’ÆFVÖóÖ6×–väG&gBæ–CÓÓÒvW†—7F–ærrbf—FVÒæ–CÓÓÒw÷'Bs°¢&WGW&â¶Ö–çWFW3§66VæRæÖ–çWFW3óò†FVÖóó#¢rr’ÇF‡3§66VæRçF‡3óò†FVÖóòtl;fÆ¢æ÷&òF–ÆÂl:G&¦åÆåVæFW'<;f²7FVç÷'FVåÆäÇ—76æg,:Vâ¶¦Vâs¢rr—Ó°§Ð¦gVæ7F–öâ&FvU&÷r†VçG'’—°¢6öç7BÆ&VÇ3ÕµÓ°¢–b†VçG'’æ6†&7FW"—¶Æ&VÇ2çW6‚‚tæ—l:Rr¶VçG'’æÆWfVÂ“¶–b‡v–æF÷ræ$6†&7FW$FW6´6†&7FW"–Æ&VÇ2çW6‚‡v–æF÷ræ$6†&7FW$FW6´6†&7FW"æ‡²ròr·v–æF÷ræ$6†&7FW$FW6´6†&7FW"æÖ„‡²r…r“·Ð¢–b†VçG'’çG—SÓÓÒuW'6öâr—G&—G2æf÷$V6‚‚…¶¶W’ÆÆ&VÅÒ“Óç¶–b††5G&—B†VçG'’Æ¶W’’–Æ&VÇ2çW6‚†Æ&VÂ—Ò“°¢–b†VçG'’çG—SÓÓÒu66Vâr—°¢6öç7B¶Ö–çWFW2ÇF‡7Ó×Æææ–ær†VçG'’’Æ6÷VçC×F‡2ç7Æ—B‚uÆâr’æf–ÇFW"‡3Óç2çG&–Ò‚’’æÆVæwFƒ°¢–b†Ö–çWFW2–Æ&VÇ2çW6‚‚t6r¶Ö–çWFW2²rÖ–âr“°¢–b†6÷VçB–Æ&VÇ2çW6‚†6÷VçB²†6÷VçCÓÓÓòrÜ;f¦Æ–rl:Frs¢rÜ;f¦Æ–vl:Fv"r’“°¢Ð¢–b†VçG'’æ–CÓÓÒvFVÖò×Æ6Rr–Æ&VÇ2çW6‚‚ââä'&’æg&öÒ†Fö7VÖVçBçVW'•6VÆV7F÷$ÆÂ‚r66&B×Æ6RçFrr’ÇFsÓçFrçFW‡D6öçFVçB’“°¢–b†VçG'’æ–CÓÓÒvFVÖòÖæ÷FRr–Æ&VÇ2çW6‚‚u&—fBl;g"4Âr“°¢–b…²t·BrÂ|8GfVçG—"uÒæ–æ6ÇVFW2†VçG'’çG—R’—°¢6öç7B7CÖVçG'’çG—SÓÓÒt·BrÆ6÷VçCÖ6×–väG&gBæ—FV×2æf–ÇFW"†“Óæ’ç&VçCÓÓÖVçG'’æ–Bbf’çG—SÓÓÒ†7Cò|8GfVçG—"s¢u66Vâr’’æÆVæwFƒ°¢Æ&VÇ2çW6‚†6÷VçB²rr²†7Cò|:GfVçG—"s¦6÷VçCÓÓÓòw66Vâs¢w66VæW"r’“°¢Ð¢6öç7B&÷sÖFö7VÖVçBæ7&VFTVÆVÖVçB‚vF—br“·&÷ræ6Æ74æÖSÒwFw2s°¢f÷"†6öç7BÆ&VÂöbÆ&VÇ2—¶6öç7BFsÖFö7VÖVçBæ7&VFTVÆVÖVçB‚w7âr“·Fræ6Æ74æÖSÒwFrw&VVâs·FrçFW‡D6öçFVçCÖÆ&VÃ·&÷ræVæB‡Fr—Ð¢&WGW&â&÷s°§Ð¦gVæ7F–öâ÷'G&—D&÷‚‡W'6öâ—°¢6öç7B&÷ƒÖFö7VÖVçBæ7&VFTVÆVÖVçB‚vF—br“¶&÷‚æ6Æ74æÖSÒwW'6öâÖ–ÖvRs°¢–b‡W'6öâç÷'G&—B—°¢6öç7B–ÖsÖFö7VÖVçBæ7&VFTVÆVÖVçB‚v–Örr“¶–Örç7&3×W'6öâç÷'G&—C¶–ÖræÇCÒu÷'G,:GGBbr·W'6öâææÖS¶&÷‚æVæB†–Ör“°¢ÖVÇ6R–b‡W'6öâæ6†&7FW"—¶&÷‚æ6Æ74Æ—7BæFB‚v6†&7FW"×÷'G&—BÖÖ&²r“¶&÷‚çFW‡D6öçFVçC×W'6öâææÖSòçG&–Ò‚’ç6Æ–6RƒÃ—ÇÂ~)xrs·Ð¢VÇ6R–b‡W'6öâæ–CÓÓÒvFVÖòÖæ÷&òr—¶&÷‚æ6Æ74Æ—7BæFB‚w÷'G&—Br—Ð¢VÇ6W¶&÷‚çFW‡D6öçFVçC×W'6öâææÖSòçG&–Ò‚’ç6Æ–6RƒÃ—ÇÂ~)xrs¶&÷‚çF—FÆSÒu÷'G,:GGB6¶æ2s¶&÷‚æF—6&ÆVC×G'VWÐ¢&WGW&â&÷ƒ°§Ð¦gVæ7F–öâf–Wu÷'G&—B‡W'6öâ—°¢6†÷tÆ–v‡F&÷‚‡W'6öâææÖRÂu÷'G,:GGBrÇG'VR“°¢–b‡W'6öâç÷'G&—B—°¢6öç7B–ÖsÖFö7VÖVçBæ7&VFTVÆVÖVçB‚v–Örr“¶–Örç7&3×W'6öâç÷'G&—C¶–ÖræÇC×W'6öâææÖS°¢Fö7VÖVçBçVW'•6VÆV7F÷"‚r6Æ–v‡F&÷‚Ö'Br’æVæB†–Ör“°¢Ð§Ð¦gVæ7F–öâç46&D÷F–öç2††÷7BÇW'6öâÆöä6†ævR—°¢6öç7B&÷ƒÖFö7VÖVçBæ7&VFTVÆVÖVçB‚vFWF–Ç2r’Æ†VCÖFö7VÖVçBæ7&VFTVÆVÖVçB‚w7VÖÖ'’r“¶†VBçFW‡D6öçFVçCÒu÷'G,:GGBö6‚Ö&¶W&–æv"s¶&÷‚æ÷Vã×G'VS¶&÷‚æVæB††VB“°¢f÷"†6öç7B¶¶W’ÇF—FÆUÒöbG&—G2—°¢6öç7BÆ&VÃÖFö7VÖVçBæ7&VFTVÆVÖVçB‚vÆ&VÂr’Æ6†V6³ÖFö7VÖVçBæ7&VFTVÆVÖVçB‚v–çWBr“¶Æ&VÂæ6Æ74æÖSÒwG&—BÖ6†V6²s°¢6†V6²çG—SÒv6†V6¶&÷‚s¶6†V6²æ6†V6¶VCÖ†5G&—B‡W'6öâÆ¶W’“°¢6†V6²æöæ6†ævSÒ‚“Óç²‡W'6öâæ6&EG&—G3óó×·Ò•¶¶W•ÓÖ6†V6²æ6†V6¶VC¶öä6†ævR‚—Ó°¢Æ&VÂæVæB†6†V6²ÇF—FÆR“¶&÷‚æVæB†Æ&VÂ“°¢Ð¢6öç7BÆ&VÃÖFö7VÖVçBæ7&VFTVÆVÖVçB‚vÆ&VÂr’Æf–ÆSÖFö7VÖVçBæ7&VFTVÆVÖVçB‚v–çWBr“¶Æ&VÂçFW‡D6öçFVçCÒu÷'G,:GGBs¶f–ÆRçG—SÒvf–ÆRs¶f–ÆRæ66WCÒv–ÖvRò¢s°¢6öç7B7FGW3ÖFö7VÖVçBæ7&VFTVÆVÖVçB‚w6ÖÆÂr“°¢f–ÆRæöæ6†ævSÖ7–æ2‚“Óç°¢–b‚f–ÆRæf–ÆW5³Ò—&WGW&ã°¢G'—°¢6öç7B&—FÖÖv—B7&VFT–ÖvT&—FÖ†f–ÆRæf–ÆW5³Ò’Ç66ÆSÔÖF‚æÖ–âƒÃC#ôÖF‚æÖ‚†&—FÖçv–GF‚Æ&—FÖæ†V–v‡B’“°¢6öç7B3ÖFö7VÖVçBæ7&VFTVÆVÖVçB‚v6çf2r“¶2çv–GFƒÔÖF‚æÖ‚ƒÄÖF‚ç&÷VæB†&—FÖçv–GF‚§66ÆR’“¶2æ†V–v‡CÔÖF‚æÖ‚ƒÄÖF‚ç&÷VæB†&—FÖæ†V–v‡B§66ÆR’“°¢2ævWD6öçFW‡B‚s&Br’æG&t–ÖvR†&—FÖÃÃÆ2çv–GF‚Æ2æ†V–v‡B“¶&—FÖæ6Æ÷6R‚“°¢W'6öâç÷'G&—CÖ2çFôFFU$Â‚v–ÖvRö§VrrÂãs‚“¶öä6†ævR‚“·7FGW2çFW‡D6öçFVçCÒu÷'G,:GGBF–ÆÆwBs°¢Ö6F6‡·7FGW2çFW‡D6öçFVçCÒt&–ÆFVâ·VæFR–çFRÌ:G62âwÐ¢Ó°¢Æ&VÂæVæB†f–ÆRÇ7FGW2“¶&÷‚æVæB†Æ&VÂ“¶†÷7BæVæB†&÷‚“°§Ð¦gVæ7F–öâFWF–ÅFW‡B††÷7BÆÆ&VÂÇfÇVR—°¢–b‚fÇVR—&WGW&ã°¢6öç7BƒÖFö7VÖVçBæ7&VFTVÆVÖVçB‚vƒBr’ÇÖFö7VÖVçBæ7&VFTVÆVÖVçB‚wr“¶‚çFW‡D6öçFVçCÖÆ&VÃ·&VæFW$f÷&×VÆFW‡B‡Å7G&–ær‡fÇVR’“·ç7G–ÆRçv†—FU76SÒw&RÖÆ–æRs¶†÷7BæVæB†‚Ç“°§Ð¦gVæ7F–öâ6&DFWF–Â††÷7BÆVçG'’—°¢†÷7BæVæB†&FvU&÷r†VçG'’’“°¢–b†VçG'’çÆ–W$6&B—°¢6öç7B&V6÷&CÖVçG'’ç&V6÷&Có÷·ÒÆ3×v–æF÷ræ$6†&7FW$FW6´6†&7FW#°¢–b†VçG'’çG—SÓÓÒtGF6²rbf2—°¢6öç7B&–Æ—G“ÔÖF‚æfÆö÷"‚„çVÖ&W"†5¶VçG'’æGF6²æ&–Æ—G•Óóó’Ó’ó"’Æ&öçW3Ö&–Æ—G’²†VçG'’æGF6²ç&öf–6–VçCôçVÖ&W"†2ç&öf–6–Væ7“óó“£’´çVÖ&W"†VçG'’æGF6²æGF6´F§W7FÖVçCóó’ÆFÖvT&öçW3Ò†VçG'’æGF6²æFD&–Æ—G”FÖvSö&–Æ—G“£’´çVÖ&W"†VçG'’æGF6²æFÖvTF§W7FÖVçCóó’ÆFÖvSÒ†VçG'’æGF6²çGvô†æFVBbfVçG'’æGF6²çfW'6F–ÆTFÖvSöVçG'’æGF6²çfW'6F–ÆTFÖvS¦VçG'’æGF6²æFÖvTF–6R’²†FÖvT&öçW3ò†FÖvT&öçW3ãòr²s¢rr’¶FÖvT&öçW3¢rr“°¢FWF–ÅFW‡B††÷7BÂtGF6²&öçW2rÆG¶&öçW3ãÓòr²s¢rwÒG¶&öçW7Ö“¶FWF–ÅFW‡B††÷7BÂu6¶Fö6‚,:F6·f–FBrÆG¶FÖvWÒG¶VçG'’æGF6²æFÖvUG—WÇÂrwÒ+rG¶VçG'’æGF6²ææ÷&ÖÅ&ævSöG¶VçG'’æGF6²ææ÷&ÖÅ&ævWÒòG¶VçG'’æGF6²æÆöæu&ævWÒf÷F¦VçG'’æGF6²ç&V6ƒöG¶VçG'’æGF6²ç&V6‡Òf÷B,:F6·f–FF¢vì:G'7G&–BwÖ“°¢6öç7B†—CÖ'WGFöâ†6Ì:RG,:FfbG¶&öçW3ãÓòr²s¢rwÒG¶&öçW7ÖÂ‚“Óç·ÒÂvF–6RÖÆ–æ²r“¶†—BæFF6WBç&öÆÃÖC#G¶&öçW3ãÓòr²s¢rwÒG¶&öçW7Ö¶†—BæFF6WBç&öÆÄÆ&VÃÖVçG'’ææÖR²r+rG,:Ffbs°¢6öç7B‡W'CÖ'WGFöâ†6Ì:R6¶FG¶FÖvWÖÂ‚“Óç·ÒÂvF–6RÖÆ–æ²r“¶‡W'BæFF6WBç&öÆÃÖFÖvS¶‡W'BæFF6WBç&öÆÄÆ&VÃÖVçG'’ææÖR²r+r6¶Fs¶†÷7BæVæB††—BÆ‡W'B“°¢ÖVÇ6R–b†VçG'’çG—SÓÓÒt–çfVçF÷'’r—¶FWF–ÅFW‡B††÷7BÂu÷7FW"rÅ7G&–ær†VçG'’æVçG&–W3òæÆVæwFƒóó’“¶FWF–ÅFW‡B††÷7BÂtw'WW"rÅ²ââææWr6WB‚†VçG'’æVçG&–W3óõµÒ’æÖ†—FVÓÓæ—FVÒæ6FVv÷'—ÇÂuWG'W7Fæ–ærr’•Òæ¦ö–â‚rÂr’“·Ð¢VÇ6R–b†VçG'’çG—SÓÓÒu7VÆÂr—¶FWF–ÅFW‡B††÷7BÂtæ—l:RrÅ7G&–ær‡&V6÷&BæÆWfVÃóó’“¶FWF–ÅFW‡B††÷7BÂu,:F6·f–FBrÇ&V6÷&Bç&ævR“¶FWF–ÅFW‡B††÷7BÂu6¶FrÇ&V6÷&BæFÖvR“¶FWF–ÅFW‡B††÷7BÂtFWFÆ¦W"rÇ&V6÷&Bææ÷FW2“·Ð¢VÇ6R–b†VçG'’çG—SÓÓÒtfVGW&Rr—¶FWF–ÅFW‡B††÷7BÂtVffV·BrÇ&V6÷&BæFWF–Â“¶–b‡&V6÷&BæÖ†–×VÒ–FWF–ÅFW‡B††÷7BÂtçl:FæFæ–æv"rÆG·&V6÷&BçW6W7ÒòG·&V6÷&BæÖ†–×V×Ö“·Ð¢VÇ6R–b†VçG'’çG—SÓÓÒu&W6÷W&6Rr–FWF–ÅFW‡B††÷7BÂ|8WFW'7L:FÆÆæ–ærrÇ&V6÷&Bç&V6÷fW'“ÓÓÒw6†÷'Bsòt¶÷'Bf–Æs§&V6÷&Bç&V6÷fW'“ÓÓÒvÆöærsòtÌ:Værf–Æs¢tÖçVVÆÂr“°¢VÇ6R–b†VçG'’çG—SÓÓÒuW'6Rr–FWF–ÅFW‡B††÷7BÂt×–çBrÆG¶VçG'’æ6ö–ç2æwÒw+rG¶VçG'’æ6ö–ç2ç7Ò7+rG¶VçG'’æ6ö–ç2æ7Ò7“°¢6öç7B7F–öç3×v–æF÷ræ$6†&7FW$FW6´6&D7F–öç3òâ†VçG'’“¶–b†7F–öç2–†÷7Bæ–ç6W'DF¦6VçD…DÔÂ‚v&Vf÷&VVæBrÆ7F–öç2“°¢&WGW&ã°¢Ð¢–b†VçG'’æ6†&7FW"—°¢–b‡v–æF÷ræ$6†&7FW$FW6´6†&7FW"—¶6öç7B3×v–æF÷ræ$6†&7FW$FW6´6†&7FW#¶FWF–ÅFW‡B††÷7BÂu&öÆÇW'6öârÆG¶2ææ6W7G'—ÇÂt'BV¢æv—fVâwÒ+rG¶2æ6Æ74æÖWÇÂt¶Æ72V¢æv—fVâwÒ+ræ—l:RG¶2æÆWfVÇÖ“¶FWF–ÅFW‡B††÷7BÂu7G&–BrÆG¶2æ‡ÒòG¶2æÖ„‡Ò…+r2G¶2æ7Ò+r†7F–v†WBG¶2ç7VVGÒf÷F“¶6öç7BFWF–Ç3×v–æF÷ræ$6†&7FW$FW6´FWF–Ç3òâ†2“¶–b†FWF–Ç2–†÷7Bæ–ç6W'DF¦6VçD…DÔÂ‚v&Vf÷&VVæBrÆFWF–Ç2“¶–b†2ç÷'G&—B–†÷7BæVæB†'WGFöâ‚uf—6÷'G,:GGB7L;g'&RrÂ‚“Óçf–Wu÷'G&—B‡¶æÖS¦2ææÖRÇ÷'G&—C¦2ç÷'G&—GÒ’Âw6V6öæF'’r’“·Ð¢†÷7BæVæB†'WGFöâ‡v–æF÷ræ$6†&7FW$FW6´6†&7FW#ò|9gæ&öÆÇW'6öæVç2&ÆBs¢u6¶VÆÆW"–×÷'FW&¶&·L:G"rÂ‚“Óçv–æF÷ræ$÷Vä6†&7FW#òâ‚vVF—Br’Âw&–Ö'’r’“·&WGW&ã°¢Ð¢–b†VçG'’çG—SÓÓÒ|8GfVçG—'6&¶w'VæBr—°¢FWF–ÅFW‡B††÷7BÂt&¶w'VæBrÆVçG'’æ&6¶w&÷VæCòçFW‡GÇÆ&6¶w&÷VæE&w&‡2†VçG'’’æ¦ö–â‚uÆåÆâr’“°¢Ð¢–b†VçG'’çG—SÓÓÒuW'6öâr—°¢†÷7BæVæB‡÷'G&—D&÷‚†VçG'’’“°¢–b†VçG'’ç÷'G&—B–†÷7BæVæB†'WGFöâ‚uf—6÷'G,:GGB7L;g'&RrÂ‚“Óçf–Wu÷'G&—B†VçG'’’Âw6V6öæF'’r’“°¢f÷"†6öç7B²Æf–VÆG5Òöbç4w&÷W2–f÷"†6öç7B¶¶W’ÆÆ&VÅÒöbf–VÆG2—°¢6öç7BfÇVSÖ¶W“ÓÓÒwFw2söVçG'’çFw3òæ¦ö–â‚rÂr“¦VçG'•¶¶W•Óóò†¶W“ÓÓÒvæ÷FW2söVçG'’ææ÷FS¢rr“°¢FWF–ÅFW‡B††÷7BÆÆ&VÂÇfÇVR“°¢Ð¢–b†VçG'’æ–CÓÓÒvFVÖòÖæ÷&òr–FWF–ÅFW‡B††÷7BÂtfÆöF¶æ—brÂu6¶F¢&CB³"r“°¢6öç7B7FD&Æö6³×v–æF÷räfVçG—'6&÷&FWDå57FD&Æö6µf–Wsòæç57FD&Æö6´Ö&·W†VçG'’ç'VÆW2Ç¶÷Vã§G'VWÒ“°¢–b‡7FD&Æö6²–†÷7Bæ–ç6W'DF¦6VçD…DÔÂ‚v&Vf÷&VVæBrÇ7FD&Æö6²“°¢Ð¢–b†VçG'’çG—SÓÓÒuÆG2r—°¢6öç7BÆ6SÖVçG'’çÆ6TFFó÷·ÒÆ'W6–æW76W3×Æ6Ræ'W6–æW76W3ó÷Æ6RçÆ6T6öçFW‡Còæ'W6–æW76W3óõµÓ°¢6öç7B7FfcÕ²âââ‡Æ6Rç7FfcóõµÒ’Âââæ'W6–æW76W2æfÆDÖ†'W6–æW73Óæ'W6–æW72ç7FfcóõµÒ•Ó°¢–b‡7FfbæÆVæwF‚—°¢6öç7B6V7F–öãÖFö7VÖVçBæ7&VFTVÆVÖVçB‚w6V7F–öâr’Æ†VF–æsÖFö7VÖVçBæ7&VFTVÆVÖVçB‚vƒBr“¶†VF–ærçFW‡D6öçFVçCÒuW'6öæÂö6‚7FF&Æö6²s·6V7F–öâæVæB††VF–ær“°¢f÷"†6öç7BW'6öâöb7Ffb—°¢6öç7B6&CÖ6×–väG&gBæ—FV×2æf–æB†—FVÓÓæ—FVÒæ–CÓÓ×W'6öâçW'6öä6&D–B“°¢–b†6&B—6V7F–öâæVæB†'WGFöâ†G¶6&BævVæW&FVE&öÆWÇÇW'6öâç&öÆTÆ&VÇÇÂuW'6öæÂwÒ+rG¶6&BææÖWÖÂ‚“Óç6†÷tFW6´FWF–Â†6&B’Âw6V6öæF'’r’“°¢Ð¢–b‡6V7F–öâæ6†–ÆG&VâæÆVæwFƒã–†÷7BæVæB‡6V7F–öâ“°¢Ð¢Ð¢–b†VçG'’çG—SÓÓÒu66Vâr—°¢6öç7B66VæS×66VæTFF†VçG'’“°¢FWF–ÅFW‡B††÷7BÂufB7L:W":R7VÃòrÇ66VæRç7F¶W2“°¢FWF–ÅFW‡B††÷7BÂtÇFW&æF—b;gæ–ærrÇ66VæRæÇFW&æF—fT÷Væ–æsòç&VB“°¢FWF–ÅFW‡B††÷7BÂtÇFW&æF—gBWG&rrÇ66VæRæÇFW&æF—fT÷Væ–æsòæ76–væÖVçB“°¢FWF–ÅFW‡B††÷7BÂtÜ;f¦Æ–vl:Fv"rÇÆææ–ær†VçG'’’çF‡2“°¢FWF–ÅFW‡B††÷7BÂu7VÆÆVF&çFV6¶æ–ærrÇ66VæRææ÷FW2“°¢f÷"†6öç7B–Böb66VæRæÆ–æ·2—°¢6öç7BÆ–æ¶VCÖ6×–väG&gBæ—FV×2æf–æB†“Óæ’æ–CÓÓÖ–B“°¢–b†Æ–æ¶VB–†÷7BæVæB†'WGFöâ†Æ–æ¶VBçG—R²r+rr¶Æ–æ¶VBææÖRÂ‚“Óç6†÷tFW6´FWF–Â†Æ–æ¶VB’’“°¢Ð¢f÷"†6öç7B¶¶W’ÆÆ&VÂÇf–WuÒöb66VæTÖVF–––b‡66VæRæÖVF–æ–æ6ÇVFW2†¶W’’–†÷7BæVæB†'WGFöâ†Æ&VÂÇf–Wr’“°¢Ð§Ð¦gVæ7F–öâGfVçGW&T&6¶w&÷VæDFF†GfVçGW&R—°¢&WGW&âGfVçGW&Sòæ&6¶w&÷VæCóöGfVçGW&SòævVæW&FVDGfVçGW&Sòæ&¶w'VæCóöçVÆÃ°§Ð¦gVæ7F–öâ&6¶w&÷VæD6&Df÷"†GfVçGW&R—°¢6öç7B6÷W&6SÖGfVçGW&T&6¶w&÷VæDFF†GfVçGW&R’ÇG—VCÖGfVçGW&RævVæW&FVDGfVçGW&S°¢6öç7B&s×6÷W&6SòçFW‡Cóöf÷&ÖGFVD&6¶w&÷VæEFW‡B‡6÷W&6RÇ6÷W&6Sòæf÷&ÖCó÷G—VCòævVæW&F÷#òæf÷&ÖB“°¢6öç7BFW‡CÕ7G&–ær‡v–æF÷ræf&÷&DGfVçGW&UFW‡CòçV&Æ–5FW‡B‡&r“ó÷&sóòrr’çG&–Ò‚“°¢–b‚FW‡B—&WGW&âçVÆÃ°¢&WGW&â¶–C¦GfVçGW&Ræ&6¶w&÷VæD6&D–GÇÂv&6¶w&÷VæBÒr¶GfVçGW&Ræ–BÇG—S¢|8GfVçG—'6&¶w'VæBrÆæÖS¢t&¶w'VæB+rr¶GfVçGW&RææÖRÇ&VçC¦GfVçGW&Ræ–BÆGfVçGW&T–C¦GfVçGW&Ræ–BÆ÷Væ–æu66VæT–C¦GfVçGW&Ræ÷Væ–æu66VæT–BÆ6öçG&7C¢vfVçG—'6&÷&FWBæGfVçGW&RÖ&6¶w&÷VæBrÇfW'6–öã¢sããrÆ&6¶w&÷VæC§·F—FÆS§6÷W&6SòçF—FÆSó÷6÷W&6SòçF—FVÃóöGfVçGW&RææÖRÇ&VÆÓ§6÷W&6Sòç&VÆÓó÷G—VCòç&–¶SòææÖãóòrrÆf÷&ÖC§6÷W&6Sòæf÷&ÖCó÷G—VCòævVæW&F÷#òæf÷&ÖCóòv7W7FöÒrÇFW‡G×Ó°§Ð¦gVæ7F–öâ&VæFW$GfVçGW&T&6¶w&÷VæB‡æVÂÆGfVçGW&R—°¢6öç7BFFÖGfVçGW&Ræ&6¶w&÷VæCóò†GfVçGW&Ræ&6¶w&÷VæC×¶6öçG&7C¢vfVçG—'6&÷&FWBæGfVçGW&RÖ&6¶w&÷VæBrÇfW'6–öã¢sããrÇF—FÆS¦GfVçGW&RææÖRÇ&VÆÓ¦GfVçGW&RævVæW&FVDGfVçGW&Sòç&–¶SòææÖãóòrrÆf÷&ÖC¦GfVçGW&RævVæW&FVDGfVçGW&SòævVæW&F÷#òæf÷&ÖCóòv7W7FöÒrÇFW‡C¦f÷&ÖGFVD&6¶w&÷VæEFW‡B†GfVçGW&RævVæW&FVDGfVçGW&Sòæ&¶w'VæBÆGfVçGW&RævVæW&FVDGfVçGW&SòævVæW&F÷#òæf÷&ÖB—Ò“°¢–b‡v–æF÷ræf&÷&DGfVçGW&UFW‡Còç&W7F÷&U&—fFTæ÷FW2†GfVçGW&R’—6fT6×–vâ‚“°¢–b‚FFçFW‡B–FFçFW‡CÖf÷&ÖGFVD&6¶w&÷VæEFW‡B†FFÂFFæf÷&ÖB“°¢FFçFW‡C×v–æF÷ræf&÷&DGfVçGW&UFW‡CòçV&Æ–5FW‡B†FFçFW‡B“óöFFçFW‡C°¢6öç7B6V7F–öãÖFö7VÖVçBæ7&VFTVÆVÖVçB‚w6V7F–öâr“·6V7F–öâæ6Æ74æÖSÒvGfVçGW&RÖ&6¶w&÷VæBÖVF—F÷"s°¢6öç7B†VF–æsÖFö7VÖVçBæ7&VFTVÆVÖVçB‚vƒ2r“¶†VF–ærçFW‡D6öçFVçCÒt&¶w'VæBs·6V7F–öâæVæB††VF–ær“°¢6öç7B–çWCÖFö7VÖVçBæ7&VFTVÆVÖVçB‚wFW‡F&Vr“°¢–çWBç6WDGG&–'WFR‚v&–ÖÆ&VÂrÂt&¶w'VæBr“¶–çWBç&÷w3Óƒ¶–çWBçfÇVSÖFFçFW‡Cóòrs°¢–çWBæöæ–çWCÒ‚“Óç¶FFçFW‡CÖ–çWBçfÇVS·6fT6×–vâ‚—Ó·6V7F–öâæVæB†–çWB“°¢æVÂæVæB‡6V7F–öâ“°§Ð¦gVæ7F–öâç4f–VÆG2††÷7BÇW'6öâÆöä6†ævR—°¢ç46&D÷F–öç2††÷7BÇW'6öâÆöä6†ævR“°¢f÷"†6öç7B·6V7F–öâÆf–VÆG5Òöbç4w&÷W2—°¢6öç7Bw&÷WÖFö7VÖVçBæ7&VFTVÆVÖVçB‚vFWF–Ç2r’Æ†VF–æsÖFö7VÖVçBæ7&VFTVÆVÖVçB‚w7VÖÖ'’r“°¢†VF–ærçFW‡D6öçFVçC×6V7F–öã¶w&÷Wæ÷Vã×6V7F–öãÓÓÒt–FVçF—FWBs¶w&÷WæVæB††VF–ær“°¢f÷"†6öç7B¶¶W’ÆÆ&VÅÒöbf–VÆG2—°¢6öç7Bw&ÖFö7VÖVçBæ7&VFTVÆVÖVçB‚vÆ&VÂr’Æ–çWCÖFö7VÖVçBæ7&VFTVÆVÖVçB‡6V7F–öãÓÓÒt–FVçF—FWBsòv–çWBs¢wFW‡F&Vr“°¢w&çFW‡D6öçFVçCÖÆ&VÃ°¢–çWBçfÇVSÖ¶W“ÓÓÒwFw2sò‡W'6öâçFw7ÇÅµÒ’æ¦ö–â‚rÂr“§W'6öå¶¶W•Óóò†¶W“ÓÓÒvæ÷FW2s÷W'6öâææ÷FWÇÂrs¢rr“°¢–çWBæöæ–çWCÒ‚“Óç°¢W'6öå¶¶W•ÓÖ¶W“ÓÓÒwFw2sö–çWBçfÇVRç7Æ—B‚rÂr’æÖ‡CÓçBçG&–Ò‚’’æf–ÇFW"„&ööÆVâ“¦–çWBçfÇVS°¢öä6†ævR‚“°¢Ó°¢w&æVæB†–çWB“¶w&÷WæVæB‡w&“°¢Ð¢†÷7BæVæB†w&÷W“°¢Ð¢6öç7BÖ&·W×v–æF÷räfVçG—'6&÷&FWDå57FD&Æö6µf–Wsòæç57FD&Æö6´Ö&·W‡W'6öâç'VÆW2Ç¶VF—F&ÆS§G'VRÆ÷Vã§G'VWÒ“°¢–b†Ö&·W—°¢6öç7B6V7F–öãÖFö7VÖVçBæ7&VFTVÆVÖVçB‚w6V7F–öâr“·6V7F–öâæ6Æ74æÖSÒvç2×7FBÖVF—F÷"s·6V7F–öâæ–ææW$…DÔÃÖÖ&·W¶†÷7BæVæB‡6V7F–öâ“°¢6V7F–öâçVW'•6VÆV7F÷$ÆÂ‚u¶FFÖç2×7FB×F…Òr’æf÷$V6‚†–çWCÓæ–çWBæFDWfVçDÆ—7FVæW"‚v–çWBrÂ‚“Óç°¢6öç7BFƒÖ–çWBæFF6WBæç57FEF‚ç7Æ—B‚râr“¶ÆWBF&vWC×W'6öâç'VÆW3°¢f÷"†6öç7B¶W’öbF‚ç6Æ–6RƒÂÓ’—F&vWC×F&vWE¶¶W•Ó°¢6öç7B¶W“×F‚æB‚Ó’Ç&sÖ–çWBçfÇVS°¢–b†¶W“ÓÓÒw&ævTfVWBr—¶6öç7B&ævS×&rç7Æ—B‚õµÂòÅÇ5Ò²ò’æf–ÇFW"„&ööÆVâ’æÖ„çVÖ&W"’æf–ÇFW"„çVÖ&W"æ—4f–æ—FR“¶–b‡&ævRæÆVæwF‚—F&vWE¶¶W•Ó×&ævS¶VÇ6RFVÆWFRF&vWE¶¶W•Ó·Ð¢VÇ6R–b†–çWBçG—SÓÓÒvçVÖ&W"r—F&vWE¶¶W•ÓÔçVÖ&W"‡&r—ÇÃ°¢VÇ6RF&vWE¶¶W•Ó×&s°¢öä6†ævR‚“°¢Ò’“°¢Ð§Ð¦gVæ7F–öâ7&VFUW'6öâ†gFW#Ò‚“Óç·Ò—°¢6öç7BW'6öã×¶–C¦æWt–B‚’ÇG—S¢uW'6öârÇ&VçC¦çVÆÂÆæÖS§&W6÷W&6TæÖR‚uW'6öârÆ6×–väG&gBæ—FV×2’ÇFw3¥µÒÆæ÷FW3¢rrÆ&6†—fVC¦fÇ6RÆÖVÖ÷&–W3¥µÒÇ&V7F–öç3¥µ×Ó°¢6×–väG&gBæ—FV×2çW6‚‡W'6öâ“·6fT6×–vâ‚“¶gFW"‡W'6öâ“·&WGW&âW'6öã°§Ð¦gVæ7F–öâ&WVW7D—FVÒ‡G—R—°¢–b‡G—SÓÓÒuW'6öâr—¶7&VFUW'6öâ‡W'6öãÓç·6VÆV7D—FVÒ‡W'6öâæ–B“·6†÷uvR‚v6×–vâr—Ò“·&WGW&çÐ¢FD—FVÒ‡G—R“°§Ð¦gVæ7F–öâ&V÷&FW"†—FVÒÇF&vWB—°¢–b‚F&vWGÇÇF&vWCÓÓÖ—FV×ÇÇF&vWBç&VçBÓÖ—FVÒç&VçGÇÇF&vWBçG—RÓÖ—FVÒçG—R—&WGW&ã°¢6öç7B—FV×3Ö6×–väG&gBæ—FV×2Æg&öÓÖ—FV×2æ–æFW„öb†—FVÒ’ÇFóÖ—FV×2æ–æFW„öb‡F&vWB“°¢—FV×2ç7Æ–6R†g&öÒÃ“¶—FV×2ç7Æ–6R‡FòÃÆ—FVÒ“·6fT6×–vâ‚“·&VæFW$VF—F÷"‚“°§Ð¦gVæ7F–öâ&÷tf÷"†—FVÒÆ–æFVçCÓ—°¢6öç7B&÷sÖFö7VÖVçBæ7&VFTVÆVÖVçB‚vF—br“·&÷ræ6Æ74æÖSÒvVF—F÷"×&÷rs·&÷ræFF6WBæ—FVÓÖ—FVÒæ–C°¢&÷rç7G–ÆRçFF–æt–æÆ–æU7F'CÔÖF‚æÖ–â†–æFVçBÃ2’£²w‚s°¢6öç7B–6³Ö'WGFöâ†—FVÒææÖRÂ‚“Óç6VÆV7D—FVÒ†—FVÒæ–B’ÂwG&VRÖ—FVÒr“°¢–6²æ6Æ74Æ—7BçFövvÆR‚w6VÆV7FVBrÆ—FVÓÓÓ×6VÆV7FVB‚’“·–6²çF—FÆSÖ—FVÒçG—S°¢&÷ræVæB‡–6²“°¢–b…²|8GfVçG—"rÂu66VâuÒæ–æ6ÇVFW2†—FVÒçG—R’—°¢6öç7B†æFÆSÖ'WGFöâ‚~*òrÂ‚“Óç·ÒÂw6÷'BÖw&—r“·&÷ræVæB††æFÆR“°¢†æFÆRç6WDGG&–'WFR‚v&–ÖÆ&VÂrÂtfÇ—GFr¶—FVÒææÖR²rÖVBG&rVÆÆW"–ÇFævVçFW"r“°¢†æFÆRçF—FÆSÒtŒ:VÆÂö6‚G&l;g"GBfÇ—GFs°¢ÆWBG&vv–æsÖfÇ6RÆ÷&–v–ãÖçVÆÃ°¢†æFÆRæöçö–çFW&F÷vãÖSÓç°¢–b†Ræ'WGFöâÓÓ—&WGW&ã°¢÷&–v–ãÕ¶Ræ6Æ–VçE‚ÆRæ6Æ–VçE•Ó¶†æFÆRç6WEö–çFW$6GW&R†Rçö–çFW$–B“°¢Ó°¢gVæ7F–öâFW7F–æF–öâ†R—°¢6öç7B†—CÖFö7VÖVçBæVÆVÖVçDg&öÕö–çB†Ræ6Æ–VçE‚ÆRæ6Æ–VçE’“òæ6Æ÷6W7B‚u¶FFÖ—FVÕÒr“°¢&WGW&â6×–väG&gBæ—FV×2æf–æB†“Óæ’æ–CÓÓÖ†—CòæFF6WBæ—FVÒbb’çG—SÓÓÖ—FVÒçG—Rbb’ç&VçCÓÓÖ—FVÒç&VçB“°¢Ð¢gVæ7F–öâ6ÆV"‚—¶÷&–v–ãÖçVÆÃ¶G&vv–æsÖfÇ6S·&÷ræ6Æ74Æ—7Bç&VÖ÷fR‚vÖ÷f–ærr“¶Fö7VÖVçBçVW'•6VÆV7F÷$ÆÂ‚ræG&÷Ö†W&Rr’æf÷$V6‚‡#Óç"æ6Æ74Æ—7Bç&VÖ÷fR‚vG&÷Ö†W&Rr’—Ð¢†æFÆRæöçö–çFW&Ö÷fSÖSÓç°¢–b‚÷&–v–âÇÂ‚G&vv–ærbbÖF‚æ‡—÷B†Ræ6Æ–VçE‚Ö÷&–v–å³ÒÆRæ6Æ–VçE’Ö÷&–v–å³Ò“ÃR’—&WGW&ã°¢G&vv–æs×G'VS·&÷ræ6Æ74Æ—7BæFB‚vÖ÷f–ærr“°¢Fö7VÖVçBçVW'•6VÆV7F÷$ÆÂ‚ræG&÷Ö†W&Rr’æf÷$V6‚‡#Óç"æ6Æ74Æ—7Bç&VÖ÷fR‚vG&÷Ö†W&Rr’“°¢–b†FW7F–æF–öâ†R’–Fö7VÖVçBæVÆVÖVçDg&öÕö–çB†Ræ6Æ–VçE‚ÆRæ6Æ–VçE’“òæ6Æ÷6W7B‚u¶FFÖ—FVÕÒr“òæ6Æ74Æ—7BæFB‚vG&÷Ö†W&Rr“°¢Ó°¢†æFÆRæöçö–çFW'WÖSÓç¶6öç7BF&vWCÖG&vv–ærbfFW7F–æF–öâ†R“¶6ÆV"‚“¶–b‡F&vWB—&V÷&FW"†—FVÒÇF&vWB—Ó°¢†æFÆRæöçö–çFW&6æ6VÃÖ6ÆV#°¢†æFÆRæöæ¶W–F÷vãÖSÓç°¢–b‚²t'&÷uWrÂt'&÷tF÷vâuÒæ–æ6ÇVFW2†Ræ¶W’’—&WGW&ã¶Rç&WfVçDFVfVÇB‚“°¢6öç7B6–&Æ–æw3Ö6×–väG&gBæ—FV×2æf–ÇFW"†“Óæ’çG—SÓÓÖ—FVÒçG—Rbf’ç&VçCÓÓÖ—FVÒç&VçB“°¢&V÷&FW"†—FVÒÇ6–&Æ–æw5·6–&Æ–æw2æ–æFW„öb†—FVÒ’²†Ræ¶W“ÓÓÒt'&÷uWsòÓ£•Ò“°¢VÂ‚v7&VFVB×7G'V7GW&Rr’çVW'•6VÆV7F÷"‚u¶FFÖ—FVÓÒ"r¶—FVÒæ–B²r%Òç6÷'BÖw&—r“òæfö7W2‚“°¢Ó°¢Ð¢&WGW&â&÷s°§Ð¦6öç7B66VæTÖVF–Ò°¢²v&–ÆBrÂu7L:FÖæ–æw6&–ÆB+r7FVæ|:W&FVârÂ‚“Óç6†÷tÆ–v‡F&÷‚‚u7FVæ|:W&FVâr•ÒÀ¢²v¶'FrÂt¶'F+rfÆöGl:FvVârÂ‚“Óç6†÷t÷fW&Æ’‚vÖ×f–Wrr•ÒÀ¢²w7G&–BrÂu7G&–G6ÆVF&RrÂ‚“Óç6†÷uvR‚v&GFÆRr•Ð¥Ó°¦gVæ7F–öâ66VæTFF†—FVÒ—°¢–b†—FVÒç66VæR—°¢6öç7BÆ–÷WCÖ6×–väG&gBæÆ–÷WG3òå¶—FVÒæ–EÓ°¢6öç7BW‡G&3ÖÆ–÷WCòæW‡G&òæf–ÇFW"†–CÓç66VæTÖVF–ç6öÖR‚…¶¶W•Ò“Óæ–CÓÓÒvÖVF–Òr¶¶W’’—ÇÅµÓ°¢–b†W‡G&2æÆVæwF‚—°¢—FVÒç66VæRæÖVF–Õ²ââææWr6WB…²ââæ—FVÒç66VæRæÖVF–ÂââæW‡G&2æÖ†–CÓæ–Bç6Æ–6Rƒb’•Ò•Ó°¢Æ–÷WBæW‡G&ÖÆ–÷WBæW‡G&æf–ÇFW"†–CÓâW‡G&2æ–æ6ÇVFW2†–B’“·6fT6×–vâ‚“°¢Ð¢&WGW&â—FVÒç66VæS°¢Ð¢6öç7BFVÖóÖ6×–väG&gBæ–CÓÓÒvW†—7F–ærrbb—FVÒæ–CÓÓÒw÷'Bs°¢6öç7B66VæSÖ—FVÒç66VæS×¶÷Væ–æs¦—FVÒææ÷FWÇÂrrÇ7F¶W3¢rrÆæ÷FW3¢rrÆÆ–æ·3¥µÒÆÖVF–¥µ×Ó°¢–b†FVÖò—°¢–b‚—FVÒææ÷FRÇÂ—FVÒææ÷FRç7F'G5v—F‚‚u7FVæ|:W&FVâr’¢66VæRæ÷Væ–æsÒtVâÌ:VrFöâ7F–vW"W"fGFæWBâæ÷&òf''—FW"6–rÖ—GB’VâÖVæ–ærö6‚ç–ææ"ì:G7FFöâ–ææâFVâŒ;g'2âs°¢66VæRç7F¶W3Òtl:G&¦âŒ:VÆÆW":RGBÌ:FvvWBâæ÷&òL:Fæ¶W"l;fÆ¦ÖVBâs°¢66VæRææ÷FW3Òtæ÷&òÌ:G&FR6–rÖVÆöF–âbFVâl;g'&l:G&¦¶&ÆVââg,:Vâ¶¦VâŒ;g'2WGB7f"g,:VâæG&7G&æFVââs°¢f÷"†6öç7B¶–BÇG—RÆæÖUÒöbµ²vFVÖò×Æ6RrÂuÆG2rÂu7FVæ|:W&FVâuÒÅ²vFVÖòÖæ÷&òrÂuW'6öârÂtæ÷&òFVâÌ:Væwl:FvuÕÒ—°¢–b‚6×–väG&gBæ—FV×2ç6öÖR†“Óæ’æ–CÓÓÖ–B’–6×–väG&gBæ—FV×2çW6‚‡¶–BÇG—RÆæÖRÇ&VçC¦çVÆÂÆæ÷FS¢rwÒ“°¢66VæRæÆ–æ·2çW6‚†–B“°¢Ð¢66VæRæÖVF–Õ²v&–ÆBuÓ°¢Ð¢6fT6×–vâ‚“°¢&WGW&â66VæS°§Ð¦gVæ7F–öâ&VæFW%66VæR‡æVÂÆ—FVÒÇ&VçB—°¢6öç7B66VæS×66VæTFF†—FVÒ“°¢6öç7B&öG“ÖFö7VÖVçBæ7&VFTVÆVÖVçB‚w6V7F–öâr“¶&öG’æ6Æ74æÖSÒw66VæR×6†VWBs·æVÂæVæB†&öG’“°¢gVæ7F–öâf–VÆB†¶W’ÆÆ&VÂÆ†÷7B—°¢6öç7Bw&W#ÖFö7VÖVçBæ7&VFTVÆVÖVçB‚vÆ&VÂr“·w&W"æ6Æ74æÖSÒw66VæRÖf–VÆBs·w&W"çFW‡D6öçFVçCÖÆ&VÃ°¢6öç7B–çWCÖFö7VÖVçBæ7&VFTVÆVÖVçB‚wFW‡F&Vr“¶–çWBç&÷w3Ö¶W“ÓÓÒv÷Væ–ærsó3£#¶–çWBçfÇVS×66VæU¶¶W•Ó°¢–çWBæöæ–çWCÒ‚“Óç·66VæU¶¶W•ÓÖ–çWBçfÇVS·6fT6×–vâ‚—Ó°¢w&W"æVæB†–çWB“¶†÷7BæVæB‡w&W"“°¢Ð¢gVæ7F–öâföÆB†Æ&VÂÆ÷VãÖfÇ6R—°¢6öç7B&÷ƒÖFö7VÖVçBæ7&VFTVÆVÖVçB‚vFWF–Ç2r’Ç7VÖÖ'“ÖFö7VÖVçBæ7&VFTVÆVÖVçB‚w7VÖÖ'’r“°¢7VÖÖ'’çFW‡D6öçFVçCÖÆ&VÃ¶&÷‚æ÷VãÖ÷Vã¶&÷‚æVæB‡7VÖÖ'’“¶&öG’æVæB|ÓKh‘éì¶»§q«^uåÈœ¤¤±‰ÕÑÑ½¸ 3‘œÑ¥±°…­Ðœ° ¤ôùÉ•ÅÕ•ÍÑ%Ñ•´ ­Ðœ¤¤¤ì(€€€…ÁÁ•¹‘…µÁ…¥¹•±•Ñ”¡Á…¹•°¤ì(€€€É•ÑÕÉ¸ì(€ô(€½¹ÍÐÁ…É•¹Ðõ…µÁ…¥¹É…™Ð¹¥Ñ•µÌ¹™¥¹¡¤ôù¤¹¥ôôõ¥Ñ•´¹Á…É•¹Ð¤ì(€¥˜¡Á…É•¹Ð¥Á…¹•°¹…ÁÁ•¹¡‰ÕÑÑ½¸ ŸŠ@€œ­Á…É•¹Ð¹¹…µ”° ¤ôùÍ•±•Ñ%Ñ•´¡Á…É•¹Ð¹¥¤°Ñ•áÐµ‰…¬œ¤¤ì(€½¹ÍÐ­¥¹õ‘½Õµ•¹Ð¹É•…Ñ•±•µ•¹Ð ‘¥Øœ¤í­¥¹¹±…ÍÍ9…µ”ô•å•‰É½Üœí­¥¹¹Ñ•áÑ½¹Ñ•¹Ðõ¥Ñ•´¹ÑåÁ”íÁ…¹•°¹…ÁÁ•¹¡­¥¹¤ì(€½¹ÍÐÑ¥Ñ±”õ‘½Õµ•¹Ð¹É•…Ñ•±•µ•¹Ð  Èœ¤ì(€½¹ÍÐÉ•¹…µ”õ‰ÕÑÑ½¸¡¥Ñ•´¹¹…µ”° ¤ôùì(€€€½¹ÍÐ¥¹ÁÕÐõ‘½Õµ•¹Ð¹É•…Ñ•±•µ•¹Ð ¥¹ÁÕÐœ¤í¥¹ÁÕÐ¹±…ÍÍ9…µ”ô¹…µ”µ•‘¥Ðœí¥¹ÁÕÐ¹µ…á1•¹Ñ ôÄÀÀí¥¹ÁÕÐ¹Ù…±Õ”õ¥Ñ•´¹¹…µ”í¥¹ÁÕÐ¹Í•ÑÑÑÉ¥‰ÕÑ” …É¥„µ±…‰•°œ°9…µ¸œ¤ì(€€€Ñ¥Ñ±”¹É•Á±…•¡¥±‘É•¸¡¥¹ÁÕÐ¤í¥¹ÁÕÐ¹™½ÕÌ ¤í¥¹ÁÕÐ¹Í•±•Ð ¤ì(€€€±•Ð‘½¹”õ™…±Í”ì(€€€™Õ¹Ñ¥½¸™¥¹¥Í ¡…¹•°¥ì(€€€€€¥˜¡‘½¹”¥É•ÑÕÉ¸í‘½¹”õÑÉÕ”ì(€€€€€¥˜ ……¹•°¥¥Ñ•´¹¹…µ”õ¥¹ÁÕÐ¹Ù…±Õ”¹ÑÉ¥´ ¥ññÉ•Í½ÕÉ•9…µ”¡¥Ñ•´¹ÑåÁ”±…µÁ…¥¹É…™Ð¹¥Ñ•µÌ¹™¥±Ñ•È¡•¹ÑÉäôù•¹ÑÉä¹¥„ôõ¥Ñ•´¹¥¤¤ì(€€€€€Í…Ù•…µÁ…¥¸ ¤íÉ•¹…µ”¹Ñ•áÑ½¹Ñ•¹Ðõ¥Ñ•´¹¹…µ”íÑ¥Ñ±”¹É•Á±…•¡¥±‘É•¸¡É•¹…µ”¤ì(€€€€€‘½Õµ•¹Ð¹ÅÕ•ÉåM•±•Ñ½É±° m‘…Ñ„µ¥Ñ•´ôˆœ­¥Ñ•´¹¥¬œ‰t€¹ÑÉ•”µ¥Ñ•´œ¤¹™½É… ¡ˆôùˆ¹Ñ•áÑ½¹Ñ•¹Ðõ¥Ñ•´¹¹…µ”¤ì(€€€ô(€€€¥¹ÁÕÐ¹½¹‰±ÕÈô ¤ôù™¥¹¥Í ¡™…±Í”¤ì(€€€¥¹ÁÕÐ¹½¹­•å‘½Ý¸õ”ôùí¥˜ …”¹¥Í½µÁ½Í¥¹œ€˜˜l¹Ñ•Èœ°Í…Á”t¹¥¹±Õ‘•Ì¡”¹­•ä¤¥í”¹ÁÉ•Ù•¹Ñ•™…Õ±Ð ¤í”¹ÍÑ½ÁAÉ½Á……Ñ¥½¸ ¤í™¥¹¥Í ¡”¹­•äôôôÍ…Á”œ¤íÉ•¹…µ”¹™½ÕÌ ¥õôì(€ô°É•¹…µ”µÑ¥Ñ±”œ¤ì(€É•¹…µ”¹Ñ¥Ñ±”ô	åÐ¹…µ¸œíÑ¥Ñ±”¹…ÁÁ•¹¡É•¹…µ”¤íÁ…¹•°¹…ÁÁ•¹¡Ñ¥Ñ±”¤ì(€¥˜¡¥Ñ•´¹ÑåÁ”ôôôA•ÉÍ½¸œ¥ì(€€€½¹ÍÐÁÉ½™¥±”õ‘½Õµ•¹Ð¹É•…Ñ•±•µ•¹Ð ‘¥Øœ¤íÁÉ½™¥±”¹±…ÍÍ9…µ”ô¹ÁŒµÁÉ½™¥±”œì(€€€¹Á¥•±‘Ì¡ÁÉ½™¥±”±¥Ñ•´±Í…Ù•…µÁ…¥¸¤íÁ…¹•°¹…ÁÁ•¹¡ÁÉ½™¥±”¤í…ÁÁ•¹‘…µÁ…¥¹•±•Ñ”¡Á…¹•°¤íÉ•ÑÕÉ¸ì(€ô(€¥˜¡¥Ñ•´¹ÑåÁ”ôôôM•¸œ¥íÉ•¹‘•ÉM•¹”¡Á…¹•°±¥Ñ•´±Á…É•¹Ð¤í…ÁÁ•¹‘…µÁ…¥¹•±•Ñ”¡Á…¹•°¤íÉ•ÑÕÉ¹ô(€½¹ÍÐ…Ñ¥½¹Ìõ‘½Õµ•¹Ð¹É•…Ñ•±•µ•¹Ð ‘¥Øœ¤í…Ñ¥½¹Ì¹±…ÍÍ9…µ”ô•‘¥Ñ½Èµ…Ñ¥½¹ÌœíÁ…¹•°¹…ÁÁ•¹¡…Ñ¥½¹Ì¤ì(€¥˜¡¥Ñ•´¹ÑåÁ”ôôôŸÙ•¹ÑåÈœ¥…Ñ¥½¹Ì¹…ÁÁ•¹¡‰ÕÑÑ½¸ Ÿ¾ò,3‘œÑ¥±°Í•¸œ° ¤ôùÉ•ÅÕ•ÍÑ%Ñ•´ M•¸œ¤°ÁÉ¥µ…Éäœ¤¤ì(€¥˜¡¥Ñ•´¹ÑåÁ”ôôô­Ðœ¥…Ñ¥½¹Ì¹…ÁÁ•¹¡‰ÕÑÑ½¸ Ÿ¾ò,3‘œÑ¥±°ƒ‘Ù•¹ÑåÈœ° ¤ôùÉ•ÅÕ•ÍÑ%Ñ•´ ŸÙ•¹ÑåÈœ¤°ÁÉ¥µ…Éäœ¤¤ì(€¥˜¡l­Ðœ°ŸÙ•¹ÑåÈt¹¥¹±Õ‘•Ì¡¥Ñ•´¹ÑåÁ”¤¥…Ñ¥½¹Ì¹…ÁÁ•¹¡‰ÕÑÑ½¸ I…‘•É„€œ­¥Ñ•´¹ÑåÁ”¹Ñ½1½Ý•É…Í” ¤° ¤ôù‘•±•Ñ•%Ñ•´¡¥Ñ•´¹¥¤°‘…¹•Èœ¤¤ì((€¥˜¡¥Ñ•´¹ÑåÁ”ôôôŸÙ•¹ÑåÈœ¥É•¹‘•É‘Ù•¹ÑÕÉ•	…­É½Õ¹¡Á…¹•°±¥Ñ•´¤ì(€¥˜¡¥Ñ•´¹ÑåÁ”„ôôŸÙ•¹ÑåÈññ…‘Ù•¹ÑÕÉ•	…­É½Õ¹‘…Ñ„¡¥Ñ•´¤¥ì(€€€½¹ÍÐ¹½Ñ•]É…Àõ‘½Õµ•¹Ð¹É•…Ñ•±•µ•¹Ð ±…‰•°œ¤±¹½Ñ”õ‘½Õµ•¹Ð¹É•…Ñ•±•µ•¹Ð Ñ•áÑ…É•„œ¤ì(€€€¹½Ñ•]É…À¹Ñ•áÑ½¹Ñ•¹Ðõ¥Ñ•´¹ÑåÁ”ôôôŸÙ•¹ÑåÈœüMÁ•±±•‘…É…¹Ñ•­¹¥¹…Èœè¹Ñ•­¹¥¹œœí¹½Ñ”¹Á±…•¡½±‘•Èô3‘œÑ¥±°•¸…¹Ñ•­¹¥¹ŸŠ˜œí¹½Ñ”¹Í•ÑÑÑÉ¥‰ÕÑ” …É¥„µ±…‰•°œ±¹½Ñ•]É…À¹Ñ•áÑ½¹Ñ•¹Ð¤í¹½Ñ”¹Ù…±Õ”õ¥Ñ•´¹¹½Ñ•ñðœœì(€€€¹½Ñ”¹½¹¥¹ÁÕÐô ¤ôùí¥Ñ•´¹¹½Ñ”õ¹½Ñ”¹Ù…±Õ”íÍ…Ù•…µÁ…¥¸ ¥ôí¹½Ñ•]É…À¹…ÁÁ•¹¡¹½Ñ”¤íÁ…¹•°¹…ÁÁ•¹¡¹½Ñ•]É…À¤ì(€ô(€½¹ÍÐ¡¥±‘É•¸õ…µÁ…¥¹É…™Ð¹¥Ñ•µÌ¹™¥±Ñ•È¡¤ôù¤¹Á…É•¹Ðôôõ¥Ñ•´¹¥¤ì(€¥˜¡¡¥±‘É•¸¹±•¹Ñ ¥ì(€€€½¹ÍÐ¡•…‘¥¹œõ‘½Õµ•¹Ð¹É•…Ñ•±•µ•¹Ð  Ìœ¤í¡•…‘¥¹œ¹Ñ•áÑ½¹Ñ•¹Ðõ¥Ñ•´¹ÑåÁ”ôôôŸÙ•¹ÑåÈœüM•¹•Èœè%¹¹•£•±°œíÁ…¹•°¹…ÁÁ•¹¡¡•…‘¥¹œ¤ì(€€€¡¥±‘É•¸¹™½É… ¡¤ôùÁ…¹•°¹…ÁÁ•¹¡É½Ý½È¡¤¤¤¤ì(€ô(€¥˜¡l­Ðœ°ŸÙ•¹ÑåÈt¹¥¹±Õ‘•Ì¡¥Ñ•´¹ÑåÁ”¤¥Á…¹•°¹…ÁÁ•¹¡‰ÕÑÑ½¸ ŸYÁÁ¹„Í­É¥Ù‰½É‘•Ðœ° ¤ôùÙ¥Í¥Ñ•Í¬¡¥Ñ•´¹¥¤¤¤ì(€…ÁÁ•¹‘…µÁ…¥¹•±•Ñ”¡Á…¹•°¤ì()ô)…µÁ…¥¹Q¥±•Ì ¤ì)‘½Õµ•¹Ð¹ÅÕ•ÉåM•±•Ñ½É±° m‘…Ñ„µ¹•ÜµÍÑÉÕÑÕÉ•tœ¤¹™½É… ¡‰ÕÑÑ½¸ôù‰ÕÑÑ½¸¹½¹±¥¬ô ¤ôùÉ•ÅÕ•ÍÑ%Ñ•´¡‰ÕÑÑ½¸¹‘…Ñ…Í•Ð¹¹•ÝMÑÉÕÑÕÉ”¤¤ì)•° ÍÑÉÕÑÕÉ”µ…‘œ¤¹½¹¡…¹”õ•Ù•¹Ðôùí½¹ÍÐÑåÁ”õ•Ù•¹Ð¹Ñ…É•Ð¹Ù…±Õ”í•Ù•¹Ð¹Ñ…É•Ð¹Ù…±Õ”ôœœí¥˜¡ÑåÁ”¥É•ÅÕ•ÍÑ%Ñ•´¡ÑåÁ”¥ôì)™Õ¹Ñ¥½¸É•Í½ÕÉ•9…µ”¡ÑåÁ”±•á¥ÍÑ¥¹œõmt¥íÉ•ÑÕÉ¸Ý¥¹‘½Ü¹Ù•¹ÑåÉÍ‰½É‘•ÑI•Í½ÕÉ•9…µ•Ìü¹‘•™…Õ±ÑI•Í½ÕÉ•9…µ”¡ÑåÁ”±•á¥ÍÑ¥¹œ¤üü 9åÑÐ€œ­MÑÉ¥¹œ¡ÑåÁ”¤¹Ñ½1½…±•1½Ý•É…Í” ÍØµMœ¤¤íô)™Õ¹Ñ¥½¸É•…Ñ•…µÁ…¥¸ ¥ì(€…µÁ…¥¹É…™Ðõí¥é¹•Ý% ¤±¹…µ”éÉ•Í½ÕÉ•9…µ” -…µÁ…¹¨œ±…µÁ…¥¹Ì¤±‘•ÍÉ¥ÁÑ¥½¸èœœ±¥Ñ•µÌémuôì(€…µÁ…¥¹Ì¹ÁÕÍ ¡…µÁ…¥¹É…™Ð¤íÍ…Ù•…µÁ…¥¸ ¤í…µÁ…¥¹Q¥±•Ì ¤í½Á•¹…µÁ…¥¹•Í¬¡…µÁ…¥¹É…™Ð¹¥¤ì)ô)‘½Õµ•¹Ð¹ÅÕ•ÉåM•±•Ñ½É±° m‘…Ñ„µ½Á•¸µÍ•¹•tœ¤¹™½É… ¡ˆôùˆ¹½¹±¥¬ô ¤ôùÍ¡½Ý=Ù•É±…ä Í•¹”µÙ¥•Üœ¤¤í‘½Õµ•¹Ð¹ÅÕ•ÉåM•±•Ñ½È œ¥µÁ½ÉÐµ…ÍÍ•Ðœ¤¹½¹±¥¬ô ¤ôù…‘‘=¹•Í¬ 	¥±œ¤í‘½Õµ•¹Ð¹ÅÕ•ÉåM•±•Ñ½É±° m‘…Ñ„µ½Á•¸µ¥µ…•tœ¤¹™½É… ¡ˆôùˆ¹½¹±¥¬ô ¤ôùÍ¡½Ý1¥¡Ñ‰½à MÑ•¹Ÿ•É‘•¸œ¤¤í‘½Õµ•¹Ð¹ÅÕ•ÉåM•±•Ñ½É±° m‘…Ñ„µ½Á•¸µµ…Átœ¤¹™½É… ¡ˆôùˆ¹½¹±¥¬ô ¤ôùÍ¡½Ý=Ù•É±…ä µ…ÀµÙ¥•Üœ¤¤í‘½Õµ•¹Ð¹ÅÕ•ÉåM•±•Ñ½É±° m‘…Ñ„µ½Á•¸µ‰…ÑÑ±•tœ¤¹™½É… ¡ˆôùˆ¹½¹±¥¬ô ¤ôùÍ¡½ÝA…” ‰…ÑÑ±”œ¤¤í‘½Õµ•¹Ð¹ÅÕ•ÉåM•±•Ñ½È œ½Á•¸µ•¹•É…Ñ½ÉÌœ¤¹½¹±¥¬ô ¤ôùÍ¡½ÝQ½…ÍÐ •¹•É…Ñ½É•ÈƒÙÁÁ¹…ÌÍ½´Ù…±™É¥„Ù•É­Ñåœœ¤ì()½¹ÍÐÉ½½Ðõ‘½Õµ•¹Ð¹‘½Õµ•¹Ñ±•µ•¹Ð±Ñ¡•µ•-•äô…Ù‰½ÉµÕ¤µÑ¡•µ”œ±…•¹Ñ-•äô…Ù‰½ÉµÕ¤µ…•¹Ðœ±…ÁÁ•…É…¹•-•äô…Ù‰½ÉµÕ¤µ…ÁÁ•…É…¹•ÌµØÄœì)½¹ÍÐÕÍÑ½µQ¡•µ•9…µ•Ìõíµ¥É¥•°è7µÉ¥•°œ±µ¥¹ÕÍ¥„è5¥¹ÕÍ¥„ô±Ñ¡•µ•½±½ÉY…ÉÌõí…¹Ù…Ìélœ´µ…¹Ù…Ìt±ÍÕÉ™…”élœ´µÁ…Á•Èœ°œ´µ…Éœ°œ´µ¡•…‘•Èt±…•¹Ðélœ´µÉ••¸œ°œ´µÉ••¸Èt±Ñ•áÐélœ´µ¥¹¬uôì)±•Ð…ÁÁ•…É…¹•M•ÑÑ¥¹ÌõíôíÑÉåí…ÁÁ•…É…¹•M•ÑÑ¥¹Ìõ)M=8¹Á…ÉÍ”¡±½…±MÑ½É…”¹•Ñ%Ñ•´¡…ÁÁ•…É…¹•-•ä¥ñðíôœ¥ññíõõ…Ñ¡íô)½¹ÍÐ¥ÍÕÍÑ½µQ¡•µ”õÑ¡•µ”ôù=‰©•Ð¹¡…Í=Ý¸¡ÕÍÑ½µQ¡•µ•9…µ•Ì±Ñ¡•µ”¤±¥Í!•á½±½ÈõÙ…±Õ”ôø½xlÀ´å„µ™uìÙô½¤¹Ñ•ÍÐ¡Ù…±Õ•ñðœœ¤ì)™Õ¹Ñ¥½¸Í…Ù•ÁÁ•…É…¹•M•ÑÑ¥¹Ì ¥íÑÉåí±½…±MÑ½É…”¹Í•Ñ%Ñ•´¡…ÁÁ•…É…¹•-•ä±)M=8¹ÍÑÉ¥¹¥™ä¡…ÁÁ•…É…¹•M•ÑÑ¥¹Ì¤¤íÉ•ÑÕÉ¸ÑÉÕ•õ…Ñ¡íÉ•ÑÕÉ¸™…±Í•õô)™Õ¹Ñ¥½¸…ÁÁ±å•¹Ð¡½±½È¥íÉ½½Ð¹ÍÑå±”¹Í•ÑAÉ½Á•ÉÑä œ´µÉ••¸œ±½±½È¤íÉ½½Ð¹ÍÑå±”¹Í•ÑAÉ½Á•ÉÑä œ´µÉ••¸Èœ±½±½È¬œÈÐœ¥ô)™Õ¹Ñ¥½¸…ÁÁ±åÕÍÑ½µÁÁ•…É…¹”¡Ñ¡•µ”¥ì(€½¹ÍÐÍ•ÑÑ¥¹Ìõ…ÁÁ•…É…¹•M•ÑÑ¥¹ÍmÑ¡•µ•uññíô±½±½ÉÌõÍ•ÑÑ¥¹Ì¹½±½ÉÍññíôì(€™½È¡½¹ÍÐ¹…µ”½˜=‰©•Ð¹Ù…±Õ•Ì¡Ñ¡•µ•½±½ÉY…ÉÌ¤¹™±…Ð ¤¥É½½Ð¹ÍÑå±”¹É•µ½Ù•AÉ½Á•ÉÑä¡¹…µ”¤ì(€™½È¡½¹ÍÐm­•ä±ÁÉ½Á•ÉÑ¥•Íu½˜=‰©•Ð¹•¹ÑÉ¥•Ì¡Ñ¡•µ•½±½ÉY…ÉÌ¤¥í½¹ÍÐ½±½Èõ½±½ÉÍm­•åtí¥˜ …¥Í!•á½±½È¡½±½È¤¥½¹Ñ¥¹Õ”í™½È¡½¹ÍÐÁÉ½Á•ÉÑä½˜ÁÉ½Á•ÉÑ¥•Ì¥íÉ½½Ð¹ÍÑå±”¹Í•ÑAÉ½Á•ÉÑä¡ÁÉ½Á•ÉÑä±­•äôôô…•¹Ðœ˜™ÁÉ½Á•ÉÑäôôôœ´µÉ••¸Èœý½±½È¬œÈÐœé½±½È¥õô(€¥˜¡ÑåÁ•½˜Í•ÑÑ¥¹Ì¹¥µ…”ôôôÍÑÉ¥¹œœ˜™Í•ÑÑ¥¹Ì¹¥µ…”¹ÍÑ…ÉÑÍ]¥Ñ  ‘…Ñ„é¥µ…”¼œ¤¥É½½Ð¹ÍÑå±”¹Í•ÑAÉ½Á•ÉÑä œ´µ…¹Ù…Ìµ‰…­É½Õ¹œ±ÕÉ° ˆ‘íÍ•ÑÑ¥¹Ì¹¥µ…•ôˆ¥€¤í•±Í”É½½Ð¹ÍÑå±”¹É•µ½Ù•AÉ½Á•ÉÑä œ´µ…¹Ù…Ìµ‰…­É½Õ¹œ¤ì)ô)™Õ¹Ñ¥½¸Íå¹ÁÁ•…É…¹•A…¹•°¡Ñ¡•µ”¥ì(€½¹ÍÐÕÍÑ½´õ¥ÍÕÍÑ½µQ¡•µ”¡Ñ¡•µ”¤±Á…¹•°õ‘½Õµ•¹Ð¹ÅÕ•ÉåM•±•Ñ½È œÑ¡•µ”µÕÍÑ½µ¥é•Èœ¤±±•…äõ‘½Õµ•¹Ð¹ÅÕ•ÉåM•±•Ñ½È œ±•…äµÕÍÑ½´µ…ÁÁ•…É…¹”œ¤ì(€Á…¹•°¹¡¥‘‘•¸ô…ÕÍÑ½´í±•…ä¹¡¥‘‘•¸õÕÍÑ½´ì(€¥˜ …ÕÍÑ½´¥É•ÑÕÉ¸ì(€½¹ÍÐÍ•ÑÑ¥¹Ìõ…ÁÁ•…É…¹•M•ÑÑ¥¹ÍmÑ¡•µ•uññíô±½±½ÉÌõÍ•ÑÑ¥¹Ì¹½±½ÉÍññíô±½µÁÕÑ•õ•Ñ½µÁÕÑ•‘MÑå±”¡É½½Ð¤ì(€‘½Õµ•¹Ð¹ÅÕ•ÉåM•±•Ñ½È œÑ¡•µ”µÕÍÑ½µ¥é•Èµ¹…µ”œ¤¹Ñ•áÑ½¹Ñ•¹ÐõÕÍÑ½µQ¡•µ•9…µ•ÍmÑ¡•µ•tì(€™½È¡½¹ÍÐ¥¹ÁÕÐ½˜‘½Õµ•¹Ð¹ÅÕ•ÉåM•±•Ñ½É±° m‘…Ñ„µÑ¡•µ”µ½±½Étœ¤¥í½¹ÍÐ­•äõ¥¹ÁÕÐ¹‘…Ñ…Í•Ð¹Ñ¡•µ•½±½È±Ù…É¥…‰±”õÑ¡•µ•½±½ÉY…ÉÍm­•åtü¹lÁt±Ù…±Õ”õ½±½ÉÍm­•åtí¥¹ÁÕÐ¹Ù…±Õ”õ¥Í!•á½±½È¡Ù…±Õ”¤ýÙ…±Õ”é½µÁÕÑ•¹•ÑAÉ½Á•ÉÑåY…±Õ”¡Ù…É¥…‰±”¤¹ÑÉ¥´ ¥ô(€‘½Õµ•¹Ð¹ÅÕ•ÉåM•±•Ñ½È œÑ¡•µ”µ‰…­É½Õ¹µÍÑ…ÑÕÌœ¤¹Ñ•áÑ½¹Ñ•¹ÐõÍ•ÑÑ¥¹Ì¹¥µ…”ü•¸‰…­ÉÕ¹‘Í‰¥±…¹Û‘¹‘Ì¸œèÙÉ¥¹ÍÓ‘±±‰…­ÉÕ¹‘Í‰¥±…¹Û‘¹‘Ì¸œì)ô)™Õ¹Ñ¥½¸Í•ÑQ¡•µ”¡Ñ¡•µ”±Í…Ù”õÑÉÕ”¥ì(€É½½Ð¹‘…Ñ…Í•Ð¹Ñ¡•µ”õÑ¡•µ”ì(€™½È¡½¹ÍÐ¹…µ”½˜=‰©•Ð¹Ù…±Õ•Ì¡Ñ¡•µ•½±½ÉY…ÉÌ¤¹™±…Ð ¤¥É½½Ð¹ÍÑå±”¹É•µ½Ù•AÉ½Á•ÉÑä¡¹…µ”¤ì(€É½½Ð¹ÍÑå±”¹É•µ½Ù•AÉ½Á•ÉÑä œ´µ…¹Ù…Ìµ‰…­É½Õ¹œ¤ì(€¥˜¡¥ÍÕÍÑ½µQ¡•µ”¡Ñ¡•µ”¤¥…ÁÁ±åÕÍÑ½µÁÁ•…É…¹”¡Ñ¡•µ”¤ì(€‘½Õµ•¹Ð¹ÅÕ•ÉåM•±•Ñ½É±° m‘…Ñ„µÑ¡•µ”µ¡½¥•tœ¤¹™½É… ¡‰ÕÑÑ½¸ôù‰ÕÑÑ½¸¹Í•ÑÑÑÉ¥‰ÕÑ” …É¥„µÁÉ•ÍÍ•œ±MÑÉ¥¹œ¡‰ÕÑÑ½¸¹‘…Ñ…Í•Ð¹Ñ¡•µ•¡½¥”ôôõÑ¡•µ”¤¤¤ì(€½¹ÍÐÁ¥­•Èõ‘½Õµ•¹Ð¹ÅÕ•ÉåM•±•Ñ½È œÕÍÑ½´µ…•¹Ðœ¤í¥˜¡Á¥­•È¥Á¥­•È¹Ù…±Õ”õ•Ñ½µÁÕÑ•‘MÑå±”¡É½½Ð¤¹•ÑAÉ½Á•ÉÑåY…±Õ” œ´µÉ••¸œ¤¹ÑÉ¥´ ¤ì(€Íå¹ÁÁ•…É…¹•A…¹•°¡Ñ¡•µ”¤ì(€¥˜¡Í…Ù”¥íÑÉåí±½…±MÑ½É…”¹Í•Ñ%Ñ•´¡Ñ¡•µ•-•ä±Ñ¡•µ”¤í±½…±MÑ½É…”¹É•µ½Ù•%Ñ•´¡…•¹Ñ-•ä¥õ…Ñ¡íõô)ô)½¹ÍÐÑ¡•µ•A…É…µ•Ñ•ÉÌõ¹•ÜUI1M•…É¡A…É…µÌ¡±½…Ñ¥½¸¹Í•…É ¤±É•ÅÕ•ÍÑ•‘Q¡•µ”õÑ¡•µ•A…É…µ•Ñ•ÉÌ¹•Ð Ñ¡•µ”œ¤±Ñ¡•µ•¡½¥•Ìõ¹•ÜM•Ð¡l¸¸¹‘½Õµ•¹Ð¹ÅÕ•ÉåM•±•Ñ½É±° m‘…Ñ„µÑ¡•µ”µ¡½¥•tœ¥t¹µ…À¡‰ÕÑÑ½¸ôù‰ÕÑÑ½¸¹‘…Ñ…Í•Ð¹Ñ¡•µ•¡½¥”¤¤íÑ¡•µ•¡½¥•Ì¹…‘ ‘•™…Õ±Ðœ¤ì)½¹ÍÐ±¥¹­•‘Q¡•µ”õÑ¡•µ•¡½¥•Ì¹¡…Ì¡É•ÅÕ•ÍÑ•‘Q¡•µ”¤ýÉ•ÅÕ•ÍÑ•‘Q¡•µ”é¹Õ±°ì)ÑÉåì(€¥˜¡±¥¹­•‘Q¡•µ”¥Í•ÑQ¡•µ”¡±¥¹­•‘Q¡•µ”±ÑÉÕ”¤ì(€•±Í•íÍ•ÑQ¡•µ”¡±½…±MÑ½É…”¹•Ñ%Ñ•´¡Ñ¡•µ•-•ä¥ñð‘•™…Õ±Ðœ±™…±Í”¤í½¹ÍÐÍ…Ù•‘•¹Ðõ±½…±MÑ½É…”¹•Ñ%Ñ•´¡…•¹Ñ-•ä¤í¥˜¡Í…Ù•‘•¹Ð˜˜…¥ÍÕÍÑ½µQ¡•µ”¡É½½Ð¹‘…Ñ…Í•Ð¹Ñ¡•µ”¤¥í‘½Õµ•¹Ð¹ÅÕ•ÉåM•±•Ñ½È œÕÍÑ½´µ…•¹Ðœ¤¹Ù…±Õ”õÍ…Ù•‘•¹Ðí…ÁÁ±å•¹Ð¡Í…Ù•‘•¹Ð¤í‘½Õµ•¹Ð¹ÅÕ•ÉåM•±•Ñ½É±° m‘…Ñ„µÑ¡•µ”µ¡½¥•tœ¤¹™½É… ¡‰ÕÑÑ½¸ôù‰ÕÑÑ½¸¹Í•ÑÑÑÉ¥‰ÕÑ” …É¥„µÁÉ•ÍÍ•œ°™…±Í”œ¤¥õô)õ…Ñ¡íÍ•ÑQ¡•µ” ¡¥ µ™…¹Ñ…Íäœ±™…±Í”¥ô)¥˜¡±¥¹­•‘Q¡•µ”¥íÑ¡•µ•A…É…µ•Ñ•ÉÌ¹‘•±•Ñ” Ñ¡•µ”œ¤í½¹ÍÐÅÕ•ÉäõÑ¡•µ•A…É…µ•Ñ•ÉÌ¹Ñ½MÑÉ¥¹œ ¤íÑÉåí¡¥ÍÑ½Éä¹É•Á±…•MÑ…Ñ”¡¡¥ÍÑ½Éä¹ÍÑ…Ñ”°œœ±±½…Ñ¥½¸¹Á…Ñ¡¹…µ”¬¡ÅÕ•Éäüœüœ­ÅÕ•Éäèœœ¤­±½…Ñ¥½¸¹¡…Í ¥õ…Ñ¡íõô)‘½Õµ•¹Ð¹ÅÕ•ÉåM•±•Ñ½È œ…ÁÁ•…É…¹”µ½Á•¸œ¤¹½¹±¥¬ô ¤ôùÍ¡½Ý=Ù•É±…ä …ÁÁ•…É…¹”µÙ¥•Üœ¤ì)‘½Õµ•¹Ð¹ÅÕ•ÉåM•±•Ñ½É±° m‘…Ñ„µÑ¡•µ”µ¡½¥•tœ¤¹™½É… ¡‰ÕÑÑ½¸ôù‰ÕÑÑ½¸¹½¹±¥¬ô ¤ôùÍ•ÑQ¡•µ”¡‰ÕÑÑ½¸¹‘…Ñ…Í•Ð¹Ñ¡•µ•¡½¥”¤¤ì)‘½Õµ•¹Ð¹ÅÕ•ÉåM•±•Ñ½È œÕÍÑ½´µ…•¹Ðœ¤¹…‘‘Ù•¹Ñ1¥ÍÑ•¹•È ¥¹ÁÕÐœ±•Ù•¹Ðôùí…ÁÁ±å•¹Ð¡•Ù•¹Ð¹Ñ…É•Ð¹Ù…±Õ”¤í‘½Õµ•¹Ð¹ÅÕ•ÉåM•±•Ñ½É±° m‘…Ñ„µÑ¡•µ”µ¡½¥•tœ¤¹™½É… ¡‰ÕÑÑ½¸ôù‰ÕÑÑ½¸¹Í•ÑÑÑÉ¥‰ÕÑ” …É¥„µÁÉ•ÍÍ•œ°™…±Í”œ¤¤íÑÉåí±½…±MÑ½É…”¹Í•Ñ%Ñ•´¡…•¹Ñ-•ä±•Ù•¹Ð¹Ñ…É•Ð¹Ù…±Õ”¥õ…Ñ¡íõô¤ì)‘½Õµ•¹Ð¹ÅÕ•ÉåM•±•Ñ½É±° m‘…Ñ„µÑ¡•µ”µ½±½Étœ¤¹™½É… ¡¥¹ÁÕÐôù¥¹ÁÕÐ¹…‘‘Ù•¹Ñ1¥ÍÑ•¹•È ¥¹ÁÕÐœ±•Ù•¹Ðôùì(€½¹ÍÐÑ¡•µ”õÉ½½Ð¹‘…Ñ…Í•Ð¹Ñ¡•µ”í¥˜ …¥ÍÕÍÑ½µQ¡•µ”¡Ñ¡•µ”¤¥É•ÑÕÉ¸ì(€½¹ÍÐÍ•ÑÑ¥¹Ìõ…ÁÁ•…É…¹•M•ÑÑ¥¹ÍmÑ¡•µ•tüüõí½±½ÉÌéíõôíÍ•ÑÑ¥¹Ì¹½±½ÉÌüüõíôíÍ•ÑÑ¥¹Ì¹½±½ÉÍm•Ù•¹Ð¹Ñ…É•Ð¹‘…Ñ…Í•Ð¹Ñ¡•µ•½±½Étõ•Ù•¹Ð¹Ñ…É•Ð¹Ù…±Õ”ì(€¥˜¡Í…Ù•ÁÁ•…É…¹•M•ÑÑ¥¹Ì ¤¥…ÁÁ±åÕÍÑ½µÁÁ•…É…¹”¡Ñ¡•µ”¤í•±Í”‘½Õµ•¹Ð¹ÅÕ•ÉåM•±•Ñ½È œÑ¡•µ”µ‰…­É½Õ¹µÍÑ…ÑÕÌœ¤¹Ñ•áÑ½¹Ñ•¹Ðô‘É•¸­Õ¹‘”¥¹Ñ”ÍÁ…É…ÌÃ”‘•¸£‘È•¹¡•Ñ•¸¸œì)ô¤¤ì)‘½Õµ•¹Ð¹ÅÕ•ÉåM•±•Ñ½È œÑ¡•µ”µ‰…­É½Õ¹µ™¥±”œ¤¹…‘‘Ù•¹Ñ1¥ÍÑ•¹•È ¡…¹”œ±…Íå¹Œ•Ù•¹Ðôùì(€½¹ÍÐ™¥±”õ•Ù•¹Ð¹Ñ…É•Ð¹™¥±•Ìü¹lÁt±Ñ¡•µ”õÉ½½Ð¹‘…Ñ…Í•Ð¹Ñ¡•µ”í¥˜ …™¥±•ñð…¥ÍÕÍÑ½µQ¡•µ”¡Ñ¡•µ”¤¥É•ÑÕÉ¸ì(€½¹ÍÐÍÑ…ÑÕÌõ‘½Õµ•¹Ð¹ÅÕ•ÉåM•±•Ñ½È œÑ¡•µ”µ‰…­É½Õ¹µÍÑ…ÑÕÌœ¤ì(€ÑÉåì(€€€½¹ÍÐ‰¥Ñµ…Àõ…Ý…¥ÐÉ•…Ñ•%µ…•	¥Ñµ…À¡™¥±”¤±Í…±”õ5…Ñ ¹µ¥¸ Ä°ÄàÀÀ½5…Ñ ¹µ…à¡‰¥Ñµ…À¹Ý¥‘Ñ ±‰¥Ñµ…À¹¡•¥¡Ð¤¤ì(€€€½¹ÍÐ¥µ…”õ‘½Õµ•¹Ð¹É•…Ñ•±•µ•¹Ð …¹Ù…Ìœ¤í¥µ…”¹Ý¥‘Ñ õ5…Ñ ¹µ…à Ä±5…Ñ ¹É½Õ¹¡‰¥Ñµ…À¹Ý¥‘Ñ ©Í…±”¤¤í¥µ…”¹¡•¥¡Ðõ5…Ñ ¹µ…à Ä±5…Ñ ¹É½Õ¹¡‰¥Ñµ…À¹¡•¥¡Ð©Í…±”¤¤ì(€€€¥µ…”¹•Ñ½¹Ñ•áÐ œÉœ¤¹‘É…Ý%µ…”¡‰¥Ñµ…À°À°À±¥µ…”¹Ý¥‘Ñ ±¥µ…”¹¡•¥¡Ð¤í‰¥Ñµ…À¹±½Í” ¤ì(€€€½¹ÍÐÍ•ÑÑ¥¹Ìõ…ÁÁ•…É…¹•M•ÑÑ¥¹ÍmÑ¡•µ•tüüõí½±½ÉÌéíõôíÍ•ÑÑ¥¹Ì¹¥µ…”õ¥µ…”¹Ñ½…Ñ…UI0 ¥µ…”½©Á•œœ°¸àÐ¤ì(€€€¥˜ …Í…Ù•ÁÁ•…É…¹•M•ÑÑ¥¹Ì ¤¥Ñ¡É½Ü¹•ÜÉÉ½È ±½…±MÑ½É…”™Õ±°œ¤ì(€€€…ÁÁ±åÕÍÑ½µÁÁ•…É…¹”¡Ñ¡•µ”¤íÍÑ…ÑÕÌ¹Ñ•áÑ½¹Ñ•¹Ðô	…­ÉÕ¹‘Í‰¥±‘•¸¡…ÈÍÁ…É…ÑÌ¸œì(€õ…Ñ¡íÍÑ…ÑÕÌ¹Ñ•áÑ½¹Ñ•¹Ðô	¥±‘•¸­Õ¹‘”¥¹Ñ”³‘Í…Ì•±±•ÈÍÁ…É…Ì¸ô)ô¤ì)‘½Õµ•¹Ð¹ÅÕ•ÉåM•±•Ñ½È œÉ•Í•ÐµÑ¡•µ”µ‰…­É½Õ¹œ¤¹½¹±¥¬ô ¤ôùì(€½¹ÍÐÑ¡•µ”õÉ½½Ð¹‘…Ñ…Í•Ð¹Ñ¡•µ”í¥˜ …¥ÍÕÍÑ½µQ¡•µ”¡Ñ¡•µ”¤¥É•ÑÕÉ¸ì(€¥˜¡…ÁÁ•…É…¹•M•ÑÑ¥¹ÍmÑ¡•µ•t¥‘•±•Ñ”…ÁÁ•…É…¹•M•ÑÑ¥¹ÍmÑ¡•µ•t¹¥µ…”ì(€Í…Ù•ÁÁ•…É…¹•M•ÑÑ¥¹Ì ¤í…ÁÁ±åÕÍÑ½µÁÁ•…É…¹”¡Ñ¡•µ”¤íÍå¹ÁÁ•…É…¹•A…¹•°¡Ñ¡•µ”¤í‘½Õµ•¹Ð¹ÅÕ•ÉåM•±•Ñ½È œÑ¡•µ”µ‰…­É½Õ¹µ™¥±”œ¤¹Ù…±Õ”ôœœì)ôì)‘½Õµ•¹Ð¹ÅÕ•ÉåM•±•Ñ½È œÉ•Í•ÐµÑ¡•µ”œ¤¹½¹±¥¬ô ¤ôùì(€ÑÉåí±½…±MÑ½É…”¹É•µ½Ù•%Ñ•´¡Ñ¡•µ•-•ä¤í±½…±MÑ½É…”¹É•µ½Ù•%Ñ•´¡…•¹Ñ-•ä¤í±½…±MÑ½É…”¹É•µ½Ù•%Ñ•´¡…ÁÁ•…É…¹•-•ä¥õ…Ñ¡íô(€…ÁÁ•…É…¹•M•ÑÑ¥¹Ìõíôí‘½Õµ•¹Ð¹ÅÕ•ÉåM•±•Ñ½È œÕÍÑ½´µ…•¹Ðœ¤¹Ù…±Õ”ôœŒÐÄÕŒÐäœíÍ•ÑQ¡•µ” ‘•™…Õ±Ðœ±™…±Í”¤ì)ôì()±•Ð‘•Í­%€ô€Á½ÉÐœì)½¹ÍÐÍÑ…Ñ¥A¥¹Ì€ôl¸¸¹‰½…É¹ÅÕ•ÉåM•±•Ñ½É±° œ¹Á¥¸œ¥tì)½¹ÍÐ½É¥¥¹…°€ôíÁ½ÉÐèÍ•¹”œ°‘•µ¼µÁ±…”œèÁ±…”œ°‘•µ¼µ¹½É¼œè¹ÁŒœ°µ•‘¥„µ‰¥±œèÁ¡½Ñ¼œ°µ•‘¥„µ­…ÉÑ„œèµ…Àœ°µ•‘¥„µÍÑÉ¥œè‰…ÑÑ±”œ°‘•µ¼µ¹½Ñ”œè¹½Ñ”ôì)½¹ÍÐµ•‘¥……É‘Ì€ôÍ•¹•5•‘¥„¹µ…À ¡m­•ä±¹…µ”±Ù¥•Ýt±¥¹‘•à¤ôø¡í¥èµ•‘¥„´œ­­•ä±¹…µ”±ÑåÁ”él	¥±œ°-…ÉÑ„œ°MÑÉ¥‘Í­…ÉÑ„um¥¹‘•át±Ù¥•Ýô¤¤ì)½¹ÍÐ½µ‰…Ñ5…Á•Í­…É‘Ìô ¤ôø ¡…µÁ…¥¹É…™Ðü¹½µ‰…Ñ5…ÁÌüýmt¤¹µ…À¡µ…Àôø¡í¥è½µ‰…Ðµµ…À´œ­µ…À¹¥±ÑåÁ”èMÑÉ¥‘Í­…ÉÑ„œ±¹…µ”éµ…À¹¹…µ”±µ…ÁQ•µÁ±…Ñ”éµ…À±ÍÕµµ…Éäé€‘íµ…À¹Ý¥‘Ñ¡ôƒ\€‘íµ…À¹¡•¥¡ÑôÉÕÑ½Èƒ
+Ü€‘íµ…À¹É¥‘••Ñô™½ÐÁ•ÈÉÕÑ…€±Ù¥•Üè ¤ôùíÍ¡½ÝA…” É•…Ñ”œ¤íÝ¥¹‘½Ü¹‘¥ÍÁ…Ñ¡Ù•¹Ð¡¹•ÜÕÍÑ½µÙ•¹Ð …ˆé•‘¥Ðµ½µ‰…Ðµµ…Àœ±í‘•Ñ…¥°éí¥éµ…À¹¥‘õô¤¥õô¤¤¤ì)½¹ÍÐ‘•µ½9½Ñ”€ôí¥è‘•µ¼µ¹½Ñ”œ±ÑåÁ”è¹Ñ•­¹¥¹œœ±¹…µ”èË•„½´±å­Ñ½É¹„œ±¹½Ñ”è=´‘”™Ë•…È9½É¼è£•±°Ñ¥±±‰…­„¹…µ¹•ÐÑ¥±±Ì»•½¸Ù¥Í…ÈÍ¥œÙ¥±©„¡«‘±Á„¸ôì)½¹ÍÐÁ½­•Ð€ô‘½Õµ•¹Ð¹É•…Ñ•±•µ•¹Ð ‘¥…±½œœ¤ì)Á½­•Ð¹±…ÍÍ9…µ”ôµ…Ñ•É¥…°µÁ½­•Ðœì)‘½Õµ•¹Ð¹‰½‘ä¹…ÁÁ•¹¡Á½­•Ð¤ì)½¹ÍÐ½¹Ñ•áÑÑ¥½¹Ì€ô‘½Õµ•¹Ð¹É•…Ñ•±•µ•¹Ð ‘¥Øœ¤ì)½¹Ñ•áÑÑ¥½¹Ì¹±…ÍÍ9…µ”ô‘•Í¬µ¹…Øœì)‘½Õµ•¹Ð¹ÅÕ•ÉåM•±•Ñ½È œ¹‰½…ÉµÝÉ…Àœ¤¹…ÁÁ•¹¡½¹Ñ•áÑÑ¥½¹Ì¤ì)½¹ÍÐ‘•Í­A…¹•°õ‘½Õµ•¹Ð¹É•…Ñ•±•µ•¹Ð …Í¥‘”œ¤ì)‘•Í­A…¹•°¹±…ÍÍ9…µ”ô¥¹ÍÁ•Ð‘•Í¬µ‘•Ñ…¥°œì)•° Ý½É­ÍÁ…”œ¤¹…ÁÁ•¹¡‘•Í­A…¹•°¤ì)•° Ý½É­ÍÁ…”œ¤¹…‘‘Ù•¹Ñ1¥ÍÑ•¹•È ±¥¬œ±•Ù•¹Ðôùì(€¥˜ …‘•Í­A…¹•°¹±…ÍÍ1¥ÍÐ¹½¹Ñ…¥¹Ì ½Á•¸œ¥ññ‘•Í­A…¹•°¹½¹Ñ…¥¹Ì¡•Ù•¹Ð¹Ñ…É•Ð¥ññ•Ù•¹Ð¹Ñ…É•Ð¹±½Í•ÍÐ œ¹‘•Í¬µÁ¥¸°¹Á¥¸œ¤¥É•ÑÕÉ¸ì(€‘•Í­A…¹•°¹±…ÍÍ1¥ÍÐ¹É•µ½Ù” ½Á•¸œ¤ì)ô¤ì)½¹ÍÐ‘•Í­%Ñ•´ô ¤ôù…µÁ…¥¹É…™Ðü¹¥Ñ•µÌü¹™¥¹¡¤ôù¤¹¥ôôõ‘•Í­%¤ì)™Õ¹Ñ¥½¸±…å½ÕÐ ¥ì(€¥˜¡Á±…å•ÉA½ÉÑ…±5½‘”¥É•ÑÕÉ¸Á±…å•É•Í­MÑ…Ñ”¹±…å½ÕÐì(€½¹ÍÐ±…å½ÕÑÌõ…µÁ…¥¹É…™Ð¹±…å½ÕÑÌüüõíôì(€É•ÑÕÉ¸±…å½ÕÑÍm‘•Í­%‘tüüõí¡¥‘‘•¸émt±•áÑÉ„émt±Á½Í¥Ñ¥½¹Ìéíô±™½±‘Ìéíõôì)ô)™Õ¹Ñ¥½¸…Ñ…±½œ ¥ì(€½¹ÍÐ‰…­É½Õ¹‘Ìõ…µÁ…¥¹É…™Ð¹¥Ñ•µÌ¹™¥±Ñ•È¡¤ôù¤¹ÑåÁ”ôôôŸÙ•¹ÑåÈœ¤¹µ…À¡‰…­É½Õ¹‘…É‘½È¤¹™¥±Ñ•È¡	½½±•…¸¤ì(€½¹ÍÐµ9½Ñ•Ìõ…µÁ…¥¹É…™Ð¹¥Ñ•µÌ¹™¥±Ñ•È¡¤ôù¤¹ÑåÁ”ôôôM•¸œ˜™MÑÉ¥¹œ¡¤¹Í•¹”ü¹¹½Ñ•Ìüüœœ¤¹ÑÉ¥´ ¤¤¹µ…À¡Í•¹”ôø¡í¥è´µ¹½Ñ•Ì´œ­Í•¹”¹¥±ÑåÁ”èMÁ•±±•‘…É…¹Ñ•­¹¥¹œœ±¹…µ”èMÁ•±±•‘…É…¹Ñ•­¹¥¹…Èœ±¹½Ñ”éÍ•¹”¹Í•¹”¹¹½Ñ•Ì±Á…É•¹ÐéÍ•¹”¹¥±Í•¹•%éÍ•¹”¹¥‘ô¤¤ì(€É•ÑÕÉ¸l¸¸¹…µÁ…¥¹É…™Ð¹¥Ñ•µÌ°¸¸¹‰…­É½Õ¹‘Ì°¸¸¹µ9½Ñ•Ì°¸¸¹µ•‘¥……É‘Ì°¸¸¹½µ‰…Ñ5…Á•Í­…É‘Ì ¤°¸¸¸¡…µÁ…¥¹É…™Ð¹¥ôôô•á¥ÍÑ¥¹œœým‘•µ½9½Ñ•témt¥tì)ô)™Õ¹Ñ¥½¸µ…Ñ•É¥…° ¥ì(€¥˜¡Á±…å•ÉA½ÉÑ…±5½‘”¥É•ÑÕÉ¸l¸¸¸¡Ý¥¹‘½Ü¹…‰A±…å•É•Í­…É‘Ìü¸ ¤üýmt¤°¸¸¹Á±…å•É•Í­MÑ…Ñ”¹¹½Ñ•Ítì(€¥˜¡…µÁ…¥¹É…™Ð¹¡…É…Ñ•É=¹±ä¥É•ÑÕÉ¸l¸¸¸¡Ý¥¹‘½Ü¹…‰A±…å•É•Í­…É‘Ìü¸ ¤üýmt¤°¸¸¹¡…É…Ñ•É•Í­9½Ñ•Ítì(€½¹ÍÐ½Ý¹•Èõ‘•Í­%Ñ•´ ¤±…±°õ…Ñ…±½œ ¤ì(€±•Ð¥‘Ìõmtì(€¥˜¡½Ý¹•Èü¹ÑåÁ”ôôôM•¸œ¥ì(€€€½¹ÍÐ‘…Ñ„õÍ•¹•…Ñ„¡½Ý¹•È¤ì(€€€¥‘Ìõm½Ý¹•È¹¥°¸¸¹‘…Ñ„¹±¥¹­Ì°¸¸¹‘…Ñ„¹µ•‘¥„¹µ…À¡­•äôøµ•‘¥„´œ­­•ä¤°¸¸¹…±°¹™¥±Ñ•È¡¤ôùlMÑÉ¥œ°MÑÉ¥‘ÍÕÁÁ³‘œœ°M±ÕµÁ·ÙÑ”t¹¥¹±Õ‘•Ì¡¤¹ÑåÁ”¤˜™¤¹Á…É•¹Ðôôõ½Ý¹•È¹¥¤¹µ…À¡¤ôù¤¹¥¥tì(€€€¥˜¡MÑÉ¥¹œ¡‘…Ñ„¹¹½Ñ•Ìüüœœ¤¹ÑÉ¥´ ¤¥¥‘Ì¹ÁÕÍ  ´µ¹½Ñ•Ì´œ­½Ý¹•È¹¥¤ì(€€€¥˜¡½Ý¹•È¹¥ôôôÁ½ÉÐœ¥¥‘Ì¹ÁÕÍ  ‘•µ¼µ¹½Ñ”œ°µ•‘¥„µ­…ÉÑ„œ°µ•‘¥„µÍÑÉ¥œ¤ì(€õ•±Í”¥˜¡½Ý¹•Èü¹ÑåÁ”ôôôŸÙ•¹ÑåÈœ¥¥‘Ìõm…±°¹™¥¹¡¤ôù¤¹ÑåÁ”ôôôŸÙ•¹ÑåÉÍ‰…­ÉÕ¹œ˜™¤¹…‘Ù•¹ÑÕÉ•%ôôõ½Ý¹•È¹¥¤ü¹¥°¸¸¹…±°¹™¥±Ñ•È¡¤ôù¤¹Á…É•¹Ðôôõ½Ý¹•È¹¥˜™lM•¸œ°MÑÉ¥œ°MÑÉ¥‘ÍÕÁÁ³‘œœ°M±ÕµÁ·ÙÑ”t¹¥¹±Õ‘•Ì¡¤¹ÑåÁ”¤¤¹µ…À¡¤ôù¤¹¥¥t¹™¥±Ñ•È¡	½½±•…¸¤ì(€•±Í•ì(€€€½¹ÍÐ…‘Ù•¹ÑÕÉ•Ìõ…±°¹™¥±Ñ•È¡¤ôù¤¹ÑåÁ”ôôôŸÙ•¹ÑåÈœ˜˜ …½Ý¹•Éññ¤¹Á…É•¹Ðôôõ½Ý¹•È¹¥¤¤ì(€€€½¹ÍÐ¹•ÍÑ•‘5…Á%‘Ìõ¹•ÜM•Ð¡=‰©•Ð¹•¹ÑÉ¥•Ì¡…µÁ…¥¹É…™Ð¹±…å½ÕÑÌüýíô¤¹™¥±Ñ•È ¡m¥‘t¤ôù¥„ôôÉ½½Ðœ¤¹™±…Ñ5…À ¡l±ÍÑ…Ñ•t¤ôø¡ÍÑ…Ñ”¹•áÑÉ„üýmt¤¤¤ì(€€€¥‘Ìõl¸¸¹…‘Ù•¹ÑÕÉ•Ì¹µ…À¡…‘Ù•¹ÑÕÉ”ôù…‘Ù•¹ÑÕÉ”¹¥¤°¸¸¹…±°¹™¥±Ñ•È¡¤ôùlMÑÉ¥œ°MÑÉ¥‘ÍÕÁÁ³‘œt¹¥¹±Õ‘•Ì¡¤¹ÑåÁ”¤˜™¤¹Á…É•¹Ðôôõ½Ý¹•Èü¹¥¤¹µ…À¡¤ôù¤¹¥¤°¸¸¹…±°¹™¥±Ñ•È¡¤ôù¤¹ÑåÁ”ôôôMÑÉ¥‘Í­…ÉÑ„œ˜™¤¹µ…ÁQ•µÁ±…Ñ”˜˜…¹•ÍÑ•‘5…Á%‘Ì¹¡…Ì¡¤¹¥¤¤¹µ…À¡¤ôù¤¹¥¥tì(€ô(€É•ÑÕÉ¸l¸¸¹¹•ÜM•Ð¡l¸¸¹¥‘Ì°¸¸¹±…å½ÕÐ ¤¹•áÑÉ…t¥t¹µ…À¡¥ôù…Ñ…±½œ ¤¹™¥¹¡¤ôù¤¹¥ôôõ¥¤¤¹™¥±Ñ•È¡	½½±•…¸¤ì)ô)™Õ¹Ñ¥½¸Ù¥Í¥Ñ•Í¬¡¥¥ì(€¥˜ ……µÁ…¥¹É…™Ð¥íÍ¡½ÝA…” …µÁ…¥¹Ìœ¤íÉ•ÑÕÉ¹ô(€½¹ÍÐ¥Ñ•´õ…µÁ…¥¹É…™Ð¹¥Ñ•µÌ¹™¥¹¡¤ôù¤¹¥ôôõ¥¤ì(€‘•Í­%õ¥Ñ•´˜™l­Ðœ°ŸÙ•¹ÑåÈœ°M•¸t¹¥¹±Õ‘•Ì¡¥Ñ•´¹ÑåÁ”¤ý¥èÉ½½Ðœì(€ÑÉåí±½…±MÑ½É…”¹Í•Ñ%Ñ•´ …Ù‰½Éµ±…ÍÐµ‘•Í¬µ…µÁ…¥¸œ±…µÁ…¥¹É…™Ð¹¥¥õ…Ñ¡íô(€…µÁ…¥¹É…™Ð¹±…ÍÑ•Í¬õ‘•Í­%íÍ…Ù•…µÁ…¥¸ ¤ì(€Í¡½ÝA…” ‘•Í¬œ¤í‘É…Ý•Í¬¡¥Ñ•´ü¹ÑåÁ”ôôôM•¸ññ…µÁ…¥¹É…™Ð¹¡…É…Ñ•É=¹±ä¤ì)ô)™Õ¹Ñ¥½¸•‘¥ÑÉ½µ•Í¬¡•¹ÑÉä¥ì(€¥˜¡•¹ÑÉä¹ÑåÁ”ôôôMÑÉ¥œ¥ì(€€€‘•Í­A…¹•°¹±…ÍÍ1¥ÍÐ¹É•µ½Ù” ½Á•¸œ¤íÍ¡½ÝA…” ‰…ÑÑ±”œ¤íÝ¥¹‘½Ü¹‘¥ÍÁ…Ñ¡Ù•¹Ð¡¹•ÜÕÍÑ½µÙ•¹Ð …ˆé½Á•¸µ½µ‰…ÐµÍ•ÍÍ¥½¸œ±í‘•Ñ…¥°éí¥é•¹ÑÉä¹¥‘õô¤¤íÉ•ÑÕÉ¸ì(€ô(€¥˜¡•¹ÑÉä¹ÑåÁ”ôôôMÑÉ¥‘Í­…ÉÑ„œ˜˜…•¹ÑÉä¹µ…ÁQ•µÁ±…Ñ”¥ì(€€€‘•Í­A…¹•°¹±…ÍÍ1¥ÍÐ¹É•µ½Ù” ½Á•¸œ¤íÍ¡½ÝA…” É•…Ñ”œ¤íÝ¥¹‘½Ü¹‘¥ÍÁ…Ñ¡Ù•¹Ð¡¹•ÜÕÍÑ½µÙ•¹Ð …ˆé¹•Üµ½µ‰…Ðµµ…Àœ±í‘•Ñ…¥°éíÉ•Á±…••Í­%Ñ•µ%é•¹ÑÉä¹¥‘õô¤¤íÉ•ÑÕÉ¸ì(€ô(€½Á•¹…µÁ…¥¸¡…µÁ…¥¹É…™Ð¹¥±•¹ÑÉä¹¥±í…µÁ…¥¸é…µÁ…¥¹É…™Ð¹¥±‘•Í¬é‘•Í­%‘ô¤ì)ô)™Õ¹Ñ¥½¸‘•Í­É½µ½¹Ñ•áÐ ¥ì(€¥˜ ……µÁ…¥¹É…™Ð¥íÍ¡½ÝA…” …µÁ…¥¹Ìœ¤íÉ•ÑÕÉ¹ô(€¥˜¡ÕÉÉ•¹ÑA…”ôôô…µÁ…¥¸œ¥ì(€€€½¹ÍÐ¥Ñ•´õÍ•±•Ñ• ¤ì(€€€Ù¥Í¥Ñ•Í¬¡¥Ñ•´€˜˜l­Ðœ°ŸÙ•¹ÑåÈœ°M•¸t¹¥¹±Õ‘•Ì¡¥Ñ•´¹ÑåÁ”¤ý¥Ñ•´¹¥é¥Ñ•´ü¡•‘¥Ñ½É=É¥¥¸ü¹‘•Í­ññ…µÁ…¥¹É…™Ð¹±…ÍÑ•Í­ñðÉ½½Ðœ¤èÉ½½Ðœ¤ì(€ô(€•±Í”¥˜¡ÕÉÉ•¹ÑA…”ôôô‘•Í¬œ€˜˜‘•Í­A…¹•°¹±…ÍÍ1¥ÍÐ¹½¹Ñ…¥¹Ì ½Á•¸œ¤¥ì(€€€½¹ÍÐÁ¥­•õ…µÁ…¥¹É…™Ð¹¥Ñ•µÌ¹™¥¹¡¤ôù¤¹¥ôôõ‘•Í­A…¹•°¹‘…Ñ…Í•Ð¹¥Ñ•´¤ì(€€€Ù¥Í¥Ñ•Í¬¡Á¥­•˜™l­Ðœ°ŸÙ•¹ÑåÈœ°M•¸t¹¥¹±Õ‘•Ì¡Á¥­•¹ÑåÁ”¤ýÁ¥­•¹¥é‘•Í­%¤ì(€ô(€•±Í”¥˜¡ÕÉÉ•¹ÑA…”ôôô…µÁ…¥¹Ìœ¥Ù¥Í¥Ñ•Í¬ É½½Ðœ¤ì(€•±Í”Ù¥Í¥Ñ•Í¬¡…µÁ…¥¹É…™Ð¹±…ÍÑ•Í­ñðÉ½½Ðœ¤ì)ô)™Õ¹Ñ¥½¸ÍÑ½Ü¡•¹ÑÉä¥ì(€¥˜ …±…å½ÕÐ ¤¹¡¥‘‘•¸¹¥¹±Õ‘•Ì¡•¹ÑÉä¹¥¤¥±…å½ÕÐ ¤¹¡¥‘‘•¸¹ÁÕÍ ¡•¹ÑÉä¹¥¤ì(€Í…Ù•…µÁ…¥¸ ¤í‘É…Ý•Í¬ ¤ì)ô)™Õ¹Ñ¥½¸Á±…”¡•¹ÑÉä¥ì(€½¹ÍÐÍÑ…Ñ”õ±…å½ÕÐ ¤±½Ý¹•Èõ‘•Í­%Ñ•´ ¤ì(€ÍÑ…Ñ”¹¡¥‘‘•¸õÍÑ…Ñ”¹¡¥‘‘•¸¹™¥±Ñ•È¡¥ôù¥„ôõ•¹ÑÉä¹¥¤ì(€½¹ÍÐµ•‘¥„õµ•‘¥……É‘Ì¹™¥¹¡…Éôù…É¹¥ôôõ•¹ÑÉä¹¥¤ì(€¥˜¡½Ý¹•Èü¹ÑåÁ”ôôôM•¸œ€˜˜µ•‘¥„¥ì(€€€½¹ÍÐ­•åÌõÍ•¹•…Ñ„¡½Ý¹•È¤¹µ•‘¥„°­•äõµ•‘¥„¹¥¹Í±¥” Ø¤ì(€€€¥˜ …­•åÌ¹¥¹±Õ‘•Ì¡­•ä¤¥­•åÌ¹ÁÕÍ ¡­•ä¤ì(€€€ÍÑ…Ñ”¹•áÑÉ„õÍÑ…Ñ”¹•áÑÉ„¹™¥±Ñ•È¡¥ôù¥„ôõµ•‘¥„¹¥¤ì(€õ•±Í”¥˜ …µ…Ñ•É¥…° ¤¹Í½µ”¡¤ôù¤¹¥ôôõ•¹ÑÉä¹¥¤¥ì(€€€¥˜¡½Ý¹•Èü¹ÑåÁ”ôôôM•¸œ€˜˜lA•ÉÍ½¸œ°A±…ÑÌt¹¥¹±Õ‘•Ì¡•¹ÑÉä¹ÑåÁ”¤¥Í•¹•…Ñ„¡½Ý¹•È¤¹±¥¹­Ì¹ÁÕÍ ¡•¹ÑÉä¹¥¤ì(€€€•±Í”ÍÑ…Ñ”¹•áÑÉ„¹ÁÕÍ ¡•¹ÑÉä¹¥¤ì(€ô(€Í…Ù•…µÁ…¥¸ ¤íÁ½­•Ð¹±½Í” ¤í‘É…Ý•Í¬ ¤ì)ô)™Õ¹Ñ¥½¸…‘‘=¹•Í¬¡ÑåÁ”±¹…µ”¥ì(€¥˜¡ÑåÁ”ôôôMÑÉ¥‘Í­…ÉÑ„œ¥ì(€€€¥˜¡½µ‰…Ñ5…Á•Í­…É‘Ì ¤¹±•¹Ñ ¥í½Á•¹A½­•Ð¡ÑåÁ”¤íÉ•ÑÕÉ¸íô(€€€½¹ÍÐÁ±…•¡½±‘•Èõ…µÁ…¥¹É…™Ð¹¥Ñ•µÌ¹™¥¹¡¥Ñ•´ôù¥Ñ•´¹ÑåÁ”ôôôMÑÉ¥‘Í­…ÉÑ„œ˜˜…¥Ñ•´¹µ…ÁQ•µÁ±…Ñ”˜˜…MÑÉ¥¹œ¡¥Ñ•´¹¹½Ñ”üüœœ¤¹ÑÉ¥´ ¤¤ì(€€€Í¡½ÝA…” É•…Ñ”œ¤íÝ¥¹‘½Ü¹‘¥ÍÁ…Ñ¡Ù•¹Ð¡¹•ÜÕÍÑ½µÙ•¹Ð …ˆé¹•Üµ½µ‰…Ðµµ…Àœ±í‘•Ñ…¥°éíÉ•Á±…••Í­%Ñ•µ%éÁ±…•¡½±‘•Èü¹¥‘õô¤¤íÉ•ÑÕÉ¸ì(€ô(€½¹ÍÐ½Ý¹•Èõ‘•Í­%Ñ•´ ¤ì(€½¹ÍÐÁ…É•¹Ðô¡ÑåÁ”ôôôM•¸œ˜™½Ý¹•Èü¹ÑåÁ”ôôôŸÙ•¹ÑåÈññÑåÁ”ôôôŸÙ•¹ÑåÈœ˜™½Ý¹•Èü¹ÑåÁ”ôôô­Ðœ¤ý½Ý¹•È¹¥é¹Õ±°ì(€½¹ÍÐ•¹ÑÉäõí¥é¹•Ý% ¤±ÑåÁ”±¹…µ”é¹…µ•ññÉ•Í½ÕÉ•9…µ”¡ÑåÁ”±…µÁ…¥¹É…™Ð¹¥Ñ•µÌ¹™¥±Ñ•È¡¤ôù¤¹ÑåÁ”ôôõÑåÁ”˜™¤¹Á…É•¹ÐôôõÁ…É•¹Ð¤¤±¹½Ñ”èœœ±Á…É•¹Ñôì(€…µÁ…¥¹É…™Ð¹¥Ñ•µÌ¹ÁÕÍ ¡•¹ÑÉä¤íÁ±…”¡•¹ÑÉä¤ì(€Í¡½Ý•Í­•Ñ…¥°¡•¹ÑÉä¤ì)ô)™Õ¹Ñ¥½¸É•…Ñ••Í­9½Ñ” ¥ì(€½¹ÍÐ¹½Ñ”õí¥è¡Á±…å•ÉA½ÉÑ…±5½‘”üÁ±…å•Èµ¹½Ñ”´œé…µÁ…¥¹É…™Ðü¹¡…É…Ñ•É=¹±äü¡…É…Ñ•Èµ¹½Ñ”´œè¹½Ñ”´œ¤­¹•Ý% ¤±ÑåÁ”è¹Ñ•­¹¥¹œœ±¹…µ”éÉ•Í½ÕÉ•9…µ” ¹Ñ•­¹¥¹œœ±Á±…å•ÉA½ÉÑ…±5½‘”ýÁ±…å•É•Í­MÑ…Ñ”¹¹½Ñ•Ìé…µÁ…¥¹É…™Ðü¹¥Ñ•µÍññ¡…É…Ñ•É•Í­9½Ñ•Ì¤±¹½Ñ”èœœ±Á±…å•É9½Ñ”éÑÉÕ•ôì(€¥˜¡Á±…å•ÉA½ÉÑ…±5½‘”¥Á±…å•É•Í­MÑ…Ñ”¹¹½Ñ•Ì¹ÁÕÍ ¡¹½Ñ”¤ì(€•±Í”¥˜¡…µÁ…¥¹É…™Ðü¹¡…É…Ñ•É=¹±ä¥¡…É…Ñ•É•Í­9½Ñ•Ì¹ÁÕÍ ¡¹½Ñ”¤ì(€•±Í”…µÁ…¥¹É…™Ð¹¥Ñ•µÌ¹ÁÕÍ ¡¹½Ñ”¤ì(€¥˜¡Á±…å•ÉA½ÉÑ…±5½‘•ññ…µÁ…¥¹É…™Ðü¹¡…É…Ñ•É=¹±ä¥íÍ…Ù•…µÁ…¥¸ ¤í‘É…Ý•Í¬ ¥ô(€•±Í”Á±…”¡¹½Ñ”¤ì(€É•ÅÕ•ÍÑ¹¥µ…Ñ¥½¹É…µ”  ¤ôùì(€€€½¹ÍÐÁ¥¸õ‘½Õµ•¹Ð¹•Ñ±•µ•¹Ñ	å% ‘•Í¬µ•¹ÑÉä´œ­¹½Ñ”¹¥¤±Ñ¥Ñ±”õÁ¥¸ü¹ÅÕ•ÉåM•±•Ñ½È œ¹‘•Í¬µ¹½Ñ”µÑ¥Ñ±”œ¤±‰½‘äõÁ¥¸ü¹ÅÕ•ÉåM•±•Ñ½È œ¹‘•Í¬µ¹½Ñ”µ‰½‘äœ¤ì(€€€¥˜ …Á¥¹ñð…Ñ¥Ñ±•ñð…‰½‘ä¥É•ÑÕÉ¸ì(€€€½¹ÍÐÙ¥•Üõ…¹Ù…Ì¹•Ñ	½Õ¹‘¥¹±¥•¹ÑI•Ð ¤±É•ÐõÁ¥¸¹•Ñ	½Õ¹‘¥¹±¥•¹ÑI•Ð ¤ì(€€€¥˜¡É•Ð¹±•™ÐñÙ¥•Ü¹±•™ÑññÉ•Ð¹Ñ½ÀñÙ¥•Ü¹Ñ½ÁññÉ•Ð¹É¥¡ÐùÙ¥•Ü¹É¥¡ÑññÉ•Ð¹‰½ÑÑ½´ùÙ¥•Ü¹‰½ÑÑ½´¥ì(€€€€€…¹Ù…Ì¹ÍÉ½±±	ä¡í±•™ÐéÉ•Ð¹±•™Ð­É•Ð¹Ý¥‘Ñ ¼È´¡Ù¥•Ü¹±•™Ð­…¹Ù…Ì¹±¥•¹Ñ1•™Ð­…¹Ù…Ì¹±¥•¹Ñ]¥‘Ñ ¼È¤±Ñ½ÀéÉ•Ð¹Ñ½À­É•Ð¹¡•¥¡Ð¼È´¡Ù¥•Ü¹Ñ½À­…¹Ù…Ì¹±¥•¹ÑQ½À­…¹Ù…Ì¹±¥•¹Ñ!•¥¡Ð¼È¤±‰•¡…Ù¥½ÈèÍµ½½Ñ ô¤ì(€€€ô(€€€‰½‘ä¹™½ÕÌ ¤í½¹ÍÐÍ•±•Ñ¥½¸õ•ÑM•±•Ñ¥½¸ ¤±É…¹”õ‘½Õµ•¹Ð¹É•…Ñ•I…¹” ¤íÉ…¹”¹Í•±•Ñ9½‘•½¹Ñ•¹ÑÌ¡‰½‘ä¤íÉ…¹”¹½±±…ÁÍ”¡™…±Í”¤íÍ•±•Ñ¥½¸ü¹É•µ½Ù•±±I…¹•Ì ¤íÍ•±•Ñ¥½¸ü¹…‘‘I…¹”¡É…¹”¤ì(€ô¤ì)ô)™Õ¹Ñ¥½¸‘•±•Ñ••Í­9½Ñ”¡•¹ÑÉä¥ì(€¥˜¡•¹ÑÉä¹ÑåÁ”„ôô¹Ñ•­¹¥¹œœ¥É•ÑÕÉ¸ì(€¥˜¡Á±…å•ÉA½ÉÑ…±5½‘”¥Á±…å•É•Í­MÑ…Ñ”¹¹½Ñ•ÌõÁ±…å•É•Í­MÑ…Ñ”¹¹½Ñ•Ì¹™¥±Ñ•È¡¹½Ñ”ôù¹½Ñ”¹¥„ôõ•¹ÑÉä¹¥¤ì(€•±Í”¥˜¡…µÁ…¥¹É…™Ðü¹¡…É…Ñ•É=¹±ä¥¡…É…Ñ•É•Í­9½Ñ•Ìõ¡…É…Ñ•É•Í­9½Ñ•Ì¹™¥±Ñ•È¡¹½Ñ”ôù¹½Ñ”¹¥„ôõ•¹ÑÉä¹¥¤ì(€•±Í”…µÁ…¥¹É…™Ð¹¥Ñ•µÌõ…µÁ…¥¹É…™Ð¹¥Ñ•µÌ¹™¥±Ñ•È¡¹½Ñ”ôù¹½Ñ”¹¥„ôõ•¹ÑÉä¹¥¤ì(€½¹ÍÐÍÑ…Ñ”õ±…å½ÕÐ ¤íÍÑ…Ñ”¹¡¥‘‘•¸õÍÑ…Ñ”¹¡¥‘‘•¸¹™¥±Ñ•È¡¥ôù¥„ôõ•¹ÑÉä¹¥¤íÍÑ…Ñ”¹•áÑÉ„õÍÑ…Ñ”¹•áÑÉ„¹™¥±Ñ•È¡¥ôù¥„ôõ•¹ÑÉä¹¥¤í‘•±•Ñ”ÍÑ…Ñ”¹Á½Í¥Ñ¥½¹Ím•¹ÑÉä¹¥‘tí‘•±•Ñ”ÍÑ…Ñ”¹™½±‘Ím•¹ÑÉä¹¥‘tì(€Í…Ù•…µÁ…¥¸ ¤í‘É…Ý•Í¬ ¤ì)ô)™Õ¹Ñ¥½¸‘•±•Ñ••Í­½µ‰…Ð¡•¹ÑÉä¥ì(€¥˜ …lMÑÉ¥œ°MÑÉ¥‘ÍÕÁÁ³‘œt¹¥¹±Õ‘•Ì¡•¹ÑÉä¹ÑåÁ”¤¥É•ÑÕÉ¸ì(€½¹ÍÐ¥ÍA±…¸õ•¹ÑÉä¹ÑåÁ”ôôôMÑÉ¥‘ÍÕÁÁ³‘œœ±ÍÑ…ÉÑ•õ…µÁ…¥¹É…™Ð¹¥Ñ•µÌ¹™¥±Ñ•È¡¥Ñ•´ôù¥Ñ•´¹ÑåÁ”ôôôMÑÉ¥œ˜™¥Ñ•´¹Á±…¹%ôôõ•¹ÑÉä¹¥¤¹±•¹Ñ ì(€½¹ÍÐ¹½Ñ”õ¥ÍA±…¸˜™ÍÑ…ÉÑ•ü¡ÍÑ…ÉÑ•ôôôÄüœ•¸ÍÑ…ÉÑ…‘”ÍÁ•±½µŸ•¹•¸³‘µ¹…Ì­Ù…ÈÃ”Í•¹•¸¸œé€”€‘íÍÑ…ÉÑ•‘ôÍÑ…ÉÑ…‘”ÍÁ•±½µŸ•¹…É¹„³‘µ¹…Ì­Ù…ÈÃ”Í•¹•¸¹€¤èœœì(€½¹ÍÐ±…‰•°õ¥ÍA±…¸üÍÑÉ¥‘ÍÕÁÁ³‘•ÐœèÍÑÉ¥‘ÍÑ¥±±›‘±±•Ðœì(€¥˜ …½¹™¥É´¡I…‘•É„€‘í±…‰•±ôƒŠt‘í•¹ÑÉä¹¹…µ•÷Štü‘í¹½Ñ•ô•ÐŸ•È¥¹Ñ”…ÑÐƒ•¹É„¹€¤¥É•ÑÕÉ¸ì(€…µÁ…¥¹É…™Ð¹¥Ñ•µÌõ…µÁ…¥¹É…™Ð¹¥Ñ•µÌ¹™¥±Ñ•È¡¥Ñ•´ôù¥Ñ•´¹¥„ôõ•¹ÑÉä¹¥¤ì(€™½È¡½¹ÍÐÍÑ…Ñ”½˜=‰©•Ð¹Ù…±Õ•Ì¡…µÁ…¥¹É…™Ð¹±…å½ÕÑÌüýíô¤¥ì(€€€ÍÑ…Ñ”¹¡¥‘‘•¸ô¡ÍÑ…Ñ”¹¡¥‘‘•¸üýmt¤¹™¥±Ñ•È¡¥ôù¥„ôõ•¹ÑÉä¹¥¤íÍÑ…Ñ”¹•áÑÉ„ô¡ÍÑ…Ñ”¹•áÑÉ„üýmt¤¹™¥±Ñ•È¡¥ôù¥„ôõ•¹ÑÉä¹¥¤ì(€€€¥˜¡ÍÑ…Ñ”¹Á½Í¥Ñ¥½¹Ì¥‘•±•Ñ”ÍÑ…Ñ”¹Á½Í¥Ñ¥½¹Ím•¹ÑÉä¹¥‘tí¥˜¡ÍÑ…Ñ”¹™½±‘Ì¥‘•±•Ñ”ÍÑ…Ñ”¹™½±‘Ím•¹ÑÉä¹¥‘tì(€ô(€¥˜¡…µÁ…¥¹É…™Ð¹…Ñ¥Ù•½µ‰…ÑA±…¹%ôôõ•¹ÑÉä¹¥¥…µÁ…¥¹É…™Ð¹…Ñ¥Ù•½µ‰…ÑA±…¹%õ¹Õ±°ì(€¥˜¡…µÁ…¥¹É…™Ð¹…Ñ¥Ù•½µ‰…ÑM•ÍÍ¥½¹%ôôõ•¹ÑÉä¹¥¥…µÁ…¥¹É…™Ð¹…Ñ¥Ù•½µ‰…ÑM•ÍÍ¥½¹%õ¹Õ±°ì(€Í…Ù•…µÁ…¥¸ ¤í‘•Í­A…¹•°¹±…ÍÍ1¥ÍÐ¹É•µ½Ù” ½Á•¸œ¤í‘É…Ý•Í¬ ¤ì)ô)™Õ¹Ñ¥½¸½Á•¹A½­•Ð¡ÑåÁ”¥ì(€Á½­•Ð¹É•Á±…•¡¥±‘É•¸ ¤ì(€½¹ÍÐ¡•…‘•Èõ‘½Õµ•¹Ð¹É•…Ñ•±•µ•¹Ð ¡•…‘•Èœ¤± õ‘½Õµ•¹Ð¹É•…Ñ•±•µ•¹Ð  Èœ¤ì(€ ¹Ñ•áÑ½¹Ñ•¹ÐõÑåÁ”í¡•…‘•È¹…ÁÁ•¹¡ ±‰ÕÑÑ½¸ MÓ‘¹œœ° ¤ôùÁ½­•Ð¹±½Í” ¤¤¤íÁ½­•Ð¹…ÁÁ•¹¡¡•…‘•È¤ì(€½¹ÍÐ±½…°õµ…Ñ•É¥…° ¤±…Ù…¥±…‰±”õ…Ñ…±½œ ¤¹™¥±Ñ•È¡¤ôù¤¹ÑåÁ”ôôõÑåÁ”˜˜¡ÑåÁ”„ôôMÑÉ¥‘Í­…ÉÑ„ññ¤¹µ…ÁQ•µÁ±…Ñ”¤¤±ÕÍ…‰±•1½…°õ±½…°¹™¥±Ñ•È¡¤ôù¤¹ÑåÁ”ôôõÑåÁ”˜˜¡ÑåÁ”„ôôMÑÉ¥‘Í­…ÉÑ„ññ¤¹µ…ÁQ•µÁ±…Ñ”¤¤ì(€™Õ¹Ñ¥½¸Í•Ñ¥½¸¡Ñ¥Ñ±”±•¹ÑÉ¥•Ì±É•ÍÑ½É”¥ì(€€€¥˜ …•¹ÑÉ¥•Ì¹±•¹Ñ ¥É•ÑÕÉ¸ì(€€€½¹ÍÐ±…‰•°õ‘½Õµ•¹Ð¹É•…Ñ•±•µ•¹Ð  Ìœ¤í±…‰•°¹Ñ•áÑ½¹Ñ•¹ÐõÑ¥Ñ±”íÁ½­•Ð¹…ÁÁ•¹¡±…‰•°¤ì(€€€•¹ÑÉ¥•Ì¹™½É… ¡¤ôùÁ½­•Ð¹…ÁÁ•¹¡‰ÕÑÑ½¸¡¤¹¹…µ”¬¡É•ÍÑ½É”üŸŽ¾ò,œèŸŽŠ"Hœ¤° ¤ôùÉ•ÍÑ½É”ýÁ±…”¡¤¤è¡ÍÑ½Ü¡¤¤±½Á•¹A½­•Ð¡ÑåÁ”¤¤°Á½­•ÐµÉ½Üœ¤¤¤ì(€ô(€½¹ÍÐÙ¥Í¥‰±”õ¤ôø…±…å½ÕÐ ¤¹¡¥‘‘•¸¹¥¹±Õ‘•Ì¡¤¹¥¤ì(€Í•Ñ¥½¸ U¹‘…¹±…‘„œ±ÕÍ…‰±•1½…°¹™¥±Ñ•È¡¤ôø…Ù¥Í¥‰±”¡¤¤¤±ÑÉÕ”¤ì(€Í•Ñ¥½¸ C”Í­É¥Ù‰½É‘•Ðœ±ÕÍ…‰±•1½…°¹™¥±Ñ•È¡Ù¥Í¥‰±”¤±™…±Í”¤ì(€Í•Ñ¥½¸ #‘µÑ„µ…Ñ•É¥…°œ±…Ù…¥±…‰±”¹™¥±Ñ•È¡¤ôø…±½…°¹Í½µ”¡¨ôù¨¹¥ôôõ¤¹¥¤¤±ÑÉÕ”¤ì(€¥˜¡ÑåÁ”ôôôMÑÉ¥‘Í­…ÉÑ„œ¥ì(€€€Á½­•Ð¹…ÁÁ•¹¡‰ÕÑÑ½¸ Ÿ¾ò,M­…Á„ÍÑÉ¥‘Í­…ÉÑ„œ° ¤ôùíÁ½­•Ð¹±½Í” ¤íÍ¡½ÝA…” É•…Ñ”œ¤íÝ¥¹‘½Ü¹‘¥ÍÁ…Ñ¡Ù•¹Ð¡¹•ÜÕÍÑ½µÙ•¹Ð …ˆé¹•Üµ½µ‰…Ðµµ…Àœ¤¥ô°ÁÉ¥µ…Éäœ¤¤ì(€õ•±Í”¥˜ …µ•‘¥……É‘Ì¹Í½µ”¡¤ôù¤¹ÑåÁ”ôôõÑåÁ”¤¥ì(€€€½¹ÍÐÉ•…Ñ”õ‰ÕÑÑ½¸ Ÿ¾ò,M­…Á„€œ­ÑåÁ”¹Ñ½1½Ý•É…Í” ¤° ¤ôùì(€€€€€Á½­•Ð¹±½Í” ¤ì(€€€€€¥˜¡ÑåÁ”ôôôA•ÉÍ½¸œ¥íÉ•…Ñ•A•ÉÍ½¸¡Á•ÉÍ½¸ôùíÁ±…”¡Á•ÉÍ½¸¤íÍ¡½Ý•Í­•Ñ…¥°¡Á•ÉÍ½¸¥ô¤íÉ•ÑÕÉ¹ô(€€€€€¥˜¡ÑåÁ”ôôô¹Ñ•­¹¥¹œœ¥íÉ•…Ñ••Í­9½Ñ” ¤íÉ•ÑÕÉ¹ô(€€€€€…‘‘=¹•Í¬¡ÑåÁ”¤ì(€€€ô¤íÁ½­•Ð¹…ÁÁ•¹¡É•…Ñ”¤ì(€ô(€¥˜ …Á½­•Ð¹½Á•¸¥Á½­•Ð¹Í¡½Ý5½‘…° ¤ì)ô)™Õ¹Ñ¥½¸½Á•¹MÑ½Ý•‘…É‘Ì ¥ì(€Á½­•Ð¹É•Á±…•¡¥±‘É•¸ ¤ì(€½¹ÍÐ¡•…‘•Èõ‘½Õµ•¹Ð¹É•…Ñ•±•µ•¹Ð ¡•…‘•Èœ¤± õ‘½Õµ•¹Ð¹É•…Ñ•±•µ•¹Ð  Èœ¤í ¹Ñ•áÑ½¹Ñ•¹ÐôU¹‘…¹±…‘„­½ÉÐœí¡•…‘•È¹…ÁÁ•¹¡ ±‰ÕÑÑ½¸ MÓ‘¹œœ° ¤ôùÁ½­•Ð¹±½Í” ¤¤¤íÁ½­•Ð¹…ÁÁ•¹¡¡•…‘•È¤ì(€½¹ÍÐÍÑ½Ý•õµ…Ñ•É¥…° ¤¹™¥±Ñ•È¡•¹ÑÉäôù±…å½ÕÐ ¤¹¡¥‘‘•¸¹¥¹±Õ‘•Ì¡•¹ÑÉä¹¥¤¤ì(€¥˜ …ÍÑ½Ý•¹±•¹Ñ ¥í½¹ÍÐ•µÁÑäõ‘½Õµ•¹Ð¹É•…Ñ•±•µ•¹Ð Àœ¤í•µÁÑä¹±…ÍÍ9…µ”ô™¥•±µ¡•±Àœí•µÁÑä¹Ñ•áÑ½¹Ñ•¹Ðô±±„­½ÉÐ±¥•ÈÉ•‘…¸Ã”Í­É¥Ù‰½É‘•Ð¸œíÁ½­•Ð¹…ÁÁ•¹¡•µÁÑä¤íô(€•±Í”™½È¡½¹ÍÐ•¹ÑÉä½˜ÍÑ½Ý•¥Á½­•Ð¹…ÁÁ•¹¡‰ÕÑÑ½¸ Ÿ¾ò,€œ­•¹ÑÉä¹¹…µ”° ¤ôùÁ±…”¡•¹ÑÉä¤°Á½­•ÐµÉ½Üœ¤¤ì(€¥˜ …Á½­•Ð¹½Á•¸¥Á½­•Ð¹Í¡½Ý5½‘…° ¤ì)ô)™Õ¹Ñ¥½¸‰…­É½Õ¹‘A…É…É…Á¡Ì¡•¹ÑÉä¥ì(€½¹ÍÐÑ•áÐõMÑÉ¥¹œ¡•¹ÑÉä¹‰…­É½Õ¹ü¹Ñ•áÐüüœœ¤¹ÑÉ¥´ ¤ì(€¥˜¡Ñ•áÐ¥É•ÑÕÉ¸Ñ•áÐ¹ÍÁ±¥Ð ½q¹qÌ©q¸¼¤¹µ…À¡Á…É…É…Á ôùÁ…É…É…Á ¹ÑÉ¥´ ¤¤¹™¥±Ñ•È¡	½½±•…¸¤ì(€É•ÑÕÉ¸™½Éµ…ÑÑ•‘	…­É½Õ¹‘Q•áÐ¡•¹ÑÉä¹‰…­É½Õ¹±•¹ÑÉä¹‰…­É½Õ¹ü¹™½Éµ…Ð¤¹ÍÁ±¥Ð ½q¹qÌ©q¸¼¤¹µ…À¡Á…É…É…Á ôùÁ…É…É…Á ¹ÑÉ¥´ ¤¤¹™¥±Ñ•È¡	½½±•…¸¤ì)ô)™Õ¹Ñ¥½¸‘•Í­MÕµµ…Éä¡•¹ÑÉä¥ì(€¥˜¡•¹ÑÉä¹Á±…å•É…É¥É•ÑÕÉ¸•¹ÑÉä¹ÍÕµµ…Éåñðœœì(€¥˜¡•¹ÑÉä¹ÑåÁ”ôôôMÑÉ¥‘ÍÕÁÁ³‘œœ¥É•ÑÕÉ¸ÙÉ‰•É•ÑÐÕÁÁ³‘œƒ
+Ü€‘ì¡•¹ÑÉä¹½µ‰…ÑMÑ…Ñ”ü¹Á…ÉÑ¥¥Á…¹ÑÌüýmt¤¹±•¹Ñ¡ô‘•±Ñ……É•€ì(€¥˜¡•¹ÑÉä¹ÑåÁ”ôôôMÑÉ¥œ¥ì(€€€½¹ÍÐ½µ‰…Ðõ•¹ÑÉä¹½µ‰…ÑMÑ…Ñ”üýíô±Á…ÉÑ¥¥Á…¹ÑÌõ½µ‰…Ð¹Á…ÉÑ¥¥Á…¹ÑÌüýmt±Á¡…Í”õ½µ‰…Ð¹Á¡…Í”ôôô…Ñ¥Ù”œýC•Ÿ•Èƒ
+ÜÉÕ¹‘„€‘í½µ‰…Ð¹É½Õ¹‘õ€é½µ‰…Ð¹Á¡…Í”ôôô•¹‘•œüÙÍ±ÕÑ…œèÙÉ‰•É•‘Ìœì(€€€½¹ÍÐÍ¥ÑÕ…Ñ¥½¸õ½µ‰…Ð¹•¹½Õ¹Ñ•ÉM¥ÑÕ…Ñ¥½¸ü¹Í¥ÑÕ…Ñ¥½¸ì(€€€É•ÑÕÉ¸€‘íÁ¡…Í•ôƒ
+Ü€‘íÁ…ÉÑ¥¥Á…¹ÑÌ¹±•¹Ñ¡ô‘•±Ñ……É”‘íÍ¥ÑÕ…Ñ¥½¸ý€ƒ
+Ü€‘íÍ¥ÑÕ…Ñ¥½¹õ€èœõ€ì(€ô(€¥˜¡•¹ÑÉä¹ÑåÁ”ôôôM±ÕµÁ·ÙÑ”œ¥É•ÑÕÉ¸•¹ÑÉä¹•¹½Õ¹Ñ•Èü¹Í¥ÑÕ…Ñ¥½¸ü¹Í¥ÑÕ…Ñ¥½¹ñðMÁ…É…ÐÍ±ÕµÁ·ÙÑ”µ•‘•±Ñ……É”½ ÍÁ•±‰…É„³ÙÍ¹¥¹…È¸œì(€¥˜¡•¹ÑÉä¹ÑåÁ”ôôôMÑÉ¥‘Í­…ÉÑ„œ˜™•¹ÑÉä¹µ…ÁQ•µÁ±…Ñ”¥É•ÑÕÉ¸•¹ÑÉä¹ÍÕµµ…Éåñðœœì(€¥˜¡•¹ÑÉä¹Á±…å•É9½Ñ”¥É•ÑÕÉ¸•¹ÑÉä¹¹½Ñ•ñðM­É¥Ø•¸••¸…¹Ñ•­¹¥¹œ¸œì(€¥˜¡•¹ÑÉä¹¡…É…Ñ•È¥É•ÑÕÉ¸•¹ÑÉä¹…ÁÁ•…É…¹•ñðM­…Á„•±±•È¥µÁ½ÉÑ•É„‘¥¸­…É…­Ó‘È¸œì(€¥˜¡•¹ÑÉä¹ÑåÁ”ôôôŸÙ•¹ÑåÉÍ‰…­ÉÕ¹œ¥É•ÑÕÉ¸‰…­É½Õ¹‘A…É…É…Á¡Ì¡•¹ÑÉä¥lÁuñðœœì(€¥˜¡•¹ÑÉä¹ÑåÁ”ôôôŸÙ•¹ÑåÈœ¥ì(€€€½¹ÍÐÍ½ÕÉ”õ…‘Ù•¹ÑÕÉ•	…­É½Õ¹‘…Ñ„¡•¹ÑÉä¤±ÑåÁ•õ•¹ÑÉä¹•¹•É…Ñ•‘‘Ù•¹ÑÕÉ”ì(€€€½¹ÍÐÉ…ÜõÍ½ÕÉ”ü¹Ñ•áÑññ™½Éµ…ÑÑ•‘	…­É½Õ¹‘Q•áÐ¡Í½ÕÉ”±Í½ÕÉ”ü¹™½Éµ…ÐüýÑåÁ•ü¹•¹•É…Ñ½Èü¹™½Éµ…Ð¤ì(€€€½¹ÍÐ‰…­É½Õ¹õMÑÉ¥¹œ¡Ý¥¹‘½Ü¹…Ù‰½É‘‘Ù•¹ÑÕÉ•Q•áÐü¹ÁÕ‰±¥Q•áÐ¡É…Ü¤üýÉ…Üüüœœ¤¹ÑÉ¥´ ¤ì(€€€½¹ÍÐ½Á•¹¥¹œõMÑÉ¥¹œ¡ÑåÁ•ü¹lŸÙÁÁ¹¥¹œtü¹l³‘Ì£ÙÐtüüœœ¤¹ÑÉ¥´ ¤ì(€€€É•ÑÕÉ¸€¡‰…­É½Õ¹‘ññ½Á•¹¥¹ññMÑÉ¥¹œ¡•¹ÑÉä¹‘•ÍÉ¥ÁÑ¥½¸üüœœ¤¹ÑÉ¥´ ¤¤¹ÍÁ±¥Ð ½q¹qÌ©q¸¼¥lÁuñðœœì(€ô(€¥˜¡•¹ÑÉä¹ÑåÁ”„ôôA•ÉÍ½¸œ¥ì(€€€¥˜¡•¹ÑÉä¹¹½Ñ”ñð•¹ÑÉä¹Í•¹”ü¹½Á•¹¥¹œ¥É•ÑÕÉ¸•¹ÑÉä¹Í•¹”ü¹½Á•¹¥¹ññ•¹ÑÉä¹¹½Ñ”ì(€€€¥˜¡•¹ÑÉä¹¥ôôô‘•µ¼µÁ±…”œ¥É•ÑÕÉ¸‘½Õµ•¹Ð¹ÅÕ•ÉåM•±•Ñ½È œ…ÉµÁ±…”Àœ¤¹Ñ•áÑ½¹Ñ•¹Ðì(€€€É•ÑÕÉ¸€œœì(€ô(€½¹ÍÐ¥‘•¹Ñ¥Ñäõm•¹ÑÉä¹•¹•É…Ñ•‘I½±”±•¹ÑÉä¹…¹•ÍÑÉä±•¹ÑÉä¹ÁÉ½™•ÍÍ¥½¹t¹™¥±Ñ•È¡	½½±•…¸¤¹©½¥¸ œƒ
+Ü€œ¤ì(€½¹ÍÐ‘•ÍÉ¥ÁÑ¥½¸õm•¹ÑÉä¹…ÁÁ•…É…¹”±•¹ÑÉä¹±¥¹”±•¹ÑÉä¹Ù½¥”±•¹ÑÉä¹µ…¹¹•È±•¹ÑÉä¹½…°±•¹ÑÉä¹ÁÉ•ÍÍÕÉ•t¹™¥¹¡	½½±•…¸¤ì(€½¹ÍÐÑ…Ìõ•¹ÑÉä¹Ñ…Ìü¹©½¥¸ œ°€œ¤ì(€½¹ÍÐÑ•áÐõm¥‘•¹Ñ¥Ñä±‘•ÍÉ¥ÁÑ¥½¸±Ñ…Ít¹™¥±Ñ•È¡	½½±•…¸¤¹©½¥¸ œƒŠP€œ¤ì(€¥˜¡Ñ•áÐ¥É•ÑÕÉ¸Ñ•áÐì(€¥˜¡•¹ÑÉä¹¥ôôô‘•µ¼µ¹½É¼œ¥É•ÑÕÉ¸€	Õ‘‹‘É…É”ƒ
+Ü!…ÈÍ•ÑÐ±å­Ñ½ÈËÙÉ„Í¥œÕÁÁÍÑËÙµÌ•™Ñ•È·ÙÉ­É•ÑÌ¥¹‰É½ÑÐ¸œì(€¥˜¡•¹ÑÉä¹¹½Ñ•Íññ•¹ÑÉä¹¹½Ñ•ññ•¹ÑÉä¹Í•É•Ð¥É•ÑÕÉ¸€MÁ•±±•‘…É…¹Ñ•­¹¥¹…È™¥¹¹ÌÃ”Á•ÉÍ½¹­½ÉÑ•Ð¸œì(€É•ÑÕÉ¸€A•ÉÍ½¹ÕÁÁ¥™Ñ•ÈÍ…­¹…Ì¸ƒYÁÁ¹„­½ÉÑ•Ð›ÙÈ…ÑÐ™å±±„¤‘•´¸œì)ô)™Õ¹Ñ¥½¸Á±…å•ÉA¥¹Ñ¥½¹Ì¡•¹ÑÉä¥ì(€½¹ÍÐŒõÝ¥¹‘½Ü¹…‰¡…É…Ñ•É•Í­¡…É…Ñ•È±É•½Éõ•¹ÑÉä¹É•½Éüýíôì(€½¹ÍÐ…ÑÑÈõÙ…±Õ”ôùMÑÉ¥¹œ¡Ù…±Õ”üüœœ¤¹É•Á±…” ½l˜ðøˆt½œ±¡…Èôø¡ìœ˜œèœ™…µÀìœ°œðœèœ™±Ðìœ°œøœèœ™Ðìœ°œˆœèœ™ÅÕ½Ðìœ°ˆœˆèœ˜ŒÌäìõm¡…Ét¤¤ì(€¥˜¡•¹ÑÉä¹¡…É…Ñ•È˜™•¹ÑÉä¹ÑåÁ”ôôôA•ÉÍ½¸œ˜™Œ¥É•ÑÕÉ¸€ñ‘¥Ø±…ÍÌô‰‘•Í¬µ…Éµ…Ñ¥½¹Ì‘•Í¬µÉ•ÍÐµ…Ñ¥½¹Ìˆøñ±…‰•°ù!¥Ð¥”Ù¥­½ÉÐÙ¥±„ñ¥¹ÁÕÐÑåÁ”ô‰¹Õµ‰•Èˆµ¥¸ôˆÀˆµ…àôˆ‘í9Õµ‰•È¡Œ¹¡¥Ñ¥•I•µ…¥¹¥¹œüüÀ¥ôˆÙ…±Õ”ôˆÀˆ‘…Ñ„µÉ•ÍÐµ‘¥”…É¥„µ±…‰•°ô‰!¥Ð¥”…ÑÐÍÁ•¹‘•É„ˆøð½±…‰•°øñ‰ÕÑÑ½¸ÑåÁ”ô‰‰ÕÑÑ½¸ˆ‘…Ñ„µÉ•ÍÐô‰Í¡½ÉÐˆù-½ÉÐÙ¥±„ð½‰ÕÑÑ½¸øñ‰ÕÑÑ½¸ÑåÁ”ô‰‰ÕÑÑ½¸ˆ‘…Ñ„µÉ•ÍÐô‰±½¹œˆù3•¹œÙ¥±„ð½‰ÕÑÑ½¸øð½‘¥Øù€ì(€¥˜ …•¹ÑÉä¹Á±…å•É…É‘ññ•¹ÑÉä¹ÑåÁ”ôôô%¹Ù•¹Ñ½Éäœ¥É•ÑÕÉ¸¹Õ±°ì(€¥˜¡•¹ÑÉä¹ÑåÁ”ôôôÑÑ…¬œ˜™Œ¥ì(€€€½¹ÍÐ…‰¥±¥Ñäõ5…Ñ ¹™±½½È ¡9Õµ‰•È¡m•¹ÑÉä¹…ÑÑ…¬¹…‰¥±¥ÑåtüüÄÀ¤´ÄÀ¤¼È¤±‰½¹ÕÌõ…‰¥±¥Ñä¬¡•¹ÑÉä¹…ÑÑ…¬¹ÁÉ½™¥¥•¹Ðý9Õµ‰•È¡Œ¹ÁÉ½™¥¥•¹äüüÀ¤èÀ¤­9Õµ‰•È¡•¹ÑÉä¹…ÑÑ…¬¹…ÑÑ…­‘©ÕÍÑµ•¹ÐüüÀ¤±‘…µ…•	½¹ÕÌô¡•¹ÑÉä¹…ÑÑ…¬¹…‘‘‰¥±¥Ñå…µ…”ý…‰¥±¥ÑäèÀ¤­9Õµ‰•È¡•¹ÑÉä¹…ÑÑ…¬¹‘…µ…•‘©ÕÍÑµ•¹ÐüüÀ¤±‘…µ…”ô¡•¹ÑÉä¹…ÑÑ…¬¹ÑÝ½!…¹‘•˜™•¹ÑÉä¹…ÑÑ…¬¹Ù•ÉÍ…Ñ¥±•…µ…”ý•¹ÑÉä¹…ÑÑ…¬¹Ù•ÉÍ…Ñ¥±•…µ…”é•¹ÑÉä¹…ÑÑ…¬¹‘…µ…•¥”¤¬¡‘…µ…•	½¹ÕÌü¡‘…µ…•	½¹ÕÌøÀüœ¬œèœœ¤­‘…µ…•	½¹ÕÌèœœ¤ì(€€€É•ÑÕÉ¸€ñ‘¥Ø±…ÍÌô‰‘•Í¬µ…Éµ…Ñ¥½¹Ìˆøñ‰ÕÑÑ½¸ÑåÁ”ô‰‰ÕÑÑ½¸ˆ±…ÍÌô‰‘¥”µ±¥¹¬ˆ‘…Ñ„µÉ½±°ôˆÅÈÀ‘í‰½¹ÕÌøôÀüœ¬œèœô‘í‰½¹ÕÍôˆ‘…Ñ„µÉ½±°µ±…‰•°ôˆ‘í…ÑÑÈ¡•¹ÑÉä¹¹…µ”¥ôƒ
+ÜÑË‘™˜ˆùQË‘™˜€‘í‰½¹ÕÌøôÀüœ¬œèœô‘í‰½¹ÕÍôð½‰ÕÑÑ½¸øñ‰ÕÑÑ½¸ÑåÁ”ô‰‰ÕÑÑ½¸ˆ±…ÍÌô‰‘¥”µ±¥¹¬ˆ‘…Ñ„µÉ½±°ôˆ‘í…ÑÑÈ¡‘…µ…”¥ôˆ‘…Ñ„µÉ½±°µ±…‰•°ôˆ‘í…ÑÑÈ¡•¹ÑÉä¹¹…µ”¥ôƒ
+ÜÍ­…‘„ˆùM­…‘„€‘í…ÑÑÈ¡‘…µ…”¥ôð½‰ÕÑÑ½¸øð½‘¥Øù€ì(€ô(€¥˜¡•¹ÑÉä¹ÑåÁ”ôôô•…ÑÕÉ”œ˜™É•½É¹µ…á¥µÕ´¥É•ÑÕÉ¸€ñ‘¥Ø±…ÍÌô‰‘•Í¬µ…Éµ…Ñ¥½¹ÌˆøñÍÁ…¸ø‘íÉ•½É¹ÕÍ•Íô¼‘íÉ•½É¹µ…á¥µÕµô…¹Û‘¹‘¹¥¹…Èð½ÍÁ…¸øñ‰ÕÑÑ½¸ÑåÁ”ô‰‰ÕÑÑ½¸ˆ‘…Ñ„µÕÍ”µ™•…ÑÕÉ”ôˆ‘í…ÑÑÈ¡É•½É¹¥¥ôˆ€‘íÉ•½É¹ÕÍ•ÌðôÀü‘¥Í…‰±•œèœôù¹Û‘¹ð½‰ÕÑÑ½¸øð½‘¥Øù€ì(€¥˜¡•¹ÑÉä¹ÑåÁ”ôôôI•Í½ÕÉ”œ¥É•ÑÕÉ¸€ñ‘¥Ø±…ÍÌô‰‘•Í¬µ…Éµ…Ñ¥½¹ÌˆøñÍÁ…¸ø‘íÉ•½É¹ÕÉÉ•¹Ñô¼‘íÉ•½É¹µ…á¥µÕµô­Ù…Èð½ÍÁ…¸øñ‰ÕÑÑ½¸ÑåÁ”ô‰‰ÕÑÑ½¸ˆ‘…Ñ„µÕÍ”µÉ•Í½ÕÉ”ôˆ‘í…ÑÑÈ¡É•½É¹¥¥ôˆ€‘íÉ•½É¹ÕÉÉ•¹ÐðôÀü‘¥Í…‰±•œèœôù¹Û‘¹ð½‰ÕÑÑ½¸øð½‘¥Øù€ì(€¥˜¡•¹ÑÉä¹ÑåÁ”ôôôMÁ•±°œ¥ì(€€€¥˜¡É•½É¹ÍÁ•¥•ÍMÁ•±°¥É•ÑÕÉ¸€ñ‘¥Ø±…ÍÌô‰‘•Í¬µ…Éµ…Ñ¥½¹ÌˆøñÍÁ…¸ùÉÑ•¹Ì‰•ÍÛ‘É©•±Í”ƒ
+Ü¹¥Û”€‘í9Õµ‰•È¡É•½É¹±•Ù•°¥ñðÁô‘íÉ•½É¹ÍÁ•±±‰¥±¥Ñäý€ƒ
+Ü€‘í…ÑÑÈ¡É•½É¹ÍÁ•±±‰¥±¥Ñä¥ôƒ
+Ü…ÑÑ…¬€‘íÉ•½É¹ÍÁ•±±ÑÑ…¬øôÀüœ¬œèœô‘í9Õµ‰•È¡É•½É¹ÍÁ•±±ÑÑ…¬¥ñðÁôƒ
+ÜM…Ù”€‘í9Õµ‰•È¡É•½É¹ÍÁ•±±M…Ù•Œ¥ñðÁõ€èœôð½ÍÁ…¸øð½‘¥Øù€ì(€€€½¹ÍÐÉ•Í½ÕÉ”ô¡Œü¹É•Í½ÕÉ•Ìüýmt¤¹™¥¹¡¥Ñ•´ôù¥Ñ•´¹¥ôôõÉ•½É¹É•Í½ÕÉ•%¤±™É•”õ9Õµ‰•È¡É•½É¹±•Ù•°¤ôôôÀ±Á½¥¹Ñ½ÍÐõ5…Ñ ¹µ…à À±9Õµ‰•È¡É•½É¹ÍÁ•±±A½¥¹Ñ½ÍÐüüÄ¤¤±Á½¥¹ÑÌõÉ•½É¹É•Í½ÕÉ•%ôôôÍÁ•±°µÁ½¥¹ÑÌœ±ÕÍ…‰±”õ™É••ññÁ½¥¹ÑÌý™É••ññ9Õµ‰•È¡Œü¹ÍÁ•±±A½¥¹ÑÍÕÉÉ•¹ÐüüÀ¤øõÁ½¥¹Ñ½ÍÐè„…É•Í½ÕÉ”˜™É•Í½ÕÉ”¹ÕÉÉ•¹ÐøÀì(€€€É•ÑÕÉ¸€ñ‘¥Ø±…ÍÌô‰‘•Í¬µ…Éµ…Ñ¥½¹ÌˆøñÍÁ…¸ø‘í™É•”ü…¹ÑÉ¥ÀœéÁ½¥¹ÑÌýMÁ•±°Á½¥¹ÑÌ€‘íŒü¹ÍÁ•±±A½¥¹ÑÍÕÉÉ•¹ÐüüÁô¼‘íŒü¹ÍÁ•±±A½¥¹ÑÍ5…àüüÁôƒ
+Ü­½ÍÑ…È€‘íÁ½¥¹Ñ½ÍÑõ€éÉ•Í½ÕÉ”ý€‘íÉ•Í½ÕÉ”¹ÕÉÉ•¹Ñô¼‘íÉ•Í½ÕÉ”¹µ…á¥µÕµôÉ•ÍÕÉÍ€è%¹•¸É•ÍÕÉÌÙ…±ôð½ÍÁ…¸ø‘íÉ•½É¹‘…µ…”ý€ñ‰ÕÑÑ½¸ÑåÁ”ô‰‰ÕÑÑ½¸ˆ±…ÍÌô‰‘¥”µ±¥¹¬ˆ‘…Ñ„µÉ½±°ôˆ‘í…ÑÑÈ¡É•½É¹‘…µ…”¥ôˆ‘…Ñ„µÉ½±°µ±…‰•°ôˆ‘í…ÑÑÈ¡•¹ÑÉä¹¹…µ”¥ôƒ
+ÜÍ­…‘„ˆùM­…‘„€‘í…ÑÑÈ¡É•½É¹‘…µ…”¥ôð½‰ÕÑÑ½¸ù€èœôñ‰ÕÑÑ½¸ÑåÁ”ô‰‰ÕÑÑ½¸ˆ‘…Ñ„µÕÍ”µÍÁ•±°ôˆ‘í…ÑÑÈ¡É•½É¹¥¥ôˆ€‘íÕÍ…‰±”üœœè‘¥Í…‰±•ôù¹Û‘¹ð½‰ÕÑÑ½¸øð½‘¥Øù€ì(€ô(€É•ÑÕÉ¸¹Õ±°ì)ô)™Õ¹Ñ¥½¸¥¹Ù•¹Ñ½ÉåA¥¸¡•¹ÑÉä¥ì(€½¹ÍÐ•¹ÑÉ¥•Ìõ•¹ÑÉä¹•¹ÑÉ¥•Ìüýmt±É½ÕÁÌõl¸¸¹¹•ÜM•Ð¡•¹ÑÉ¥•Ì¹µ…À¡¥Ñ•´ôù¥Ñ•´¹…Ñ•½ÉåñðUÑÉÕÍÑ¹¥¹œœ¤¥tì(€½¹ÍÐÍ•Ñ¥½¸õ‘½Õµ•¹Ð¹É•…Ñ•±•µ•¹Ð Í•Ñ¥½¸œ¤íÍ•Ñ¥½¸¹±…ÍÍ9…µ”ô¥¹Ù•¹Ñ½ÉäµÁ¥¸œì(€¥˜ …É½ÕÁÌ¹±•¹Ñ ¥íÍ•Ñ¥½¸¹Ñ•áÑ½¹Ñ•¹Ðô%¹„›ÙÉ•·•°ƒ‘¹¹Ô¸œíÉ•ÑÕÉ¸Í•Ñ¥½¹ô(€½¹ÍÐ½Ý¹•ÈõÝ¥¹‘½Ü¹…‰¡…É…Ñ•É•Í­¡…É…Ñ•Èü¹¥‘ñðÁ±…å•Èœ±­•äô…Ù‰½Éµ¥¹Ù•¹Ñ½ÉäµÉ½ÕÀµØÈ´œ­½Ý¹•È±±•…å-•äô…Ù‰½Éµ¥¹Ù•¹Ñ½ÉäµÉ½ÕÀµØÄ´œ­½Ý¹•È±½¹ÍÕµ…‰±•…Ñ•½É¥•Ìõl5…Ðœ°Éå­•Èt±¡…Í½¹ÍÕµ…‰±•ÌõÉ½ÕÁÌ¹Í½µ”¡…Ñ•½Éäôù½¹ÍÕµ…‰±•…Ñ•½É¥•Ì¹¥¹±Õ‘•Ì¡…Ñ•½Éä¤¤±½¹ÍÕµ…‰±•É½ÕÀô}}™½½µ‘É¥¹­}|œ±…Ù…¥±…‰±•É½ÕÁÌõ¹•ÜM•Ð¡É½ÕÁÌ¹™¥±Ñ•È¡…Ñ•½Éäôø…½¹ÍÕµ…‰±•…Ñ•½É¥•Ì¹¥¹±Õ‘•Ì¡…Ñ•½Éä¤¤¤í¥˜¡¡…Í½¹ÍÕµ…‰±•Ì¥…Ù…¥±…‰±•É½ÕÁÌ¹…‘¡½¹ÍÕµ…‰±•É½ÕÀ¤í±•ÐÍ•±•Ñ•õ¡…Í½¹ÍÕµ…‰±•Ìý½¹ÍÕµ…‰±•É½ÕÀéÉ½ÕÁÍlÁtì(€ÑÉåí½¹ÍÐÍ…Ù•õ±½…±MÑ½É…”¹•Ñ%Ñ•´¡­•ä¤í¥˜¡…Ù…¥±…‰±•É½ÕÁÌ¹¡…Ì¡Í…Ù•¤¥Í•±•Ñ•õÍ…Ù•í•±Í•í½¹ÍÐ±•…äõ±½…±MÑ½É…”¹•Ñ%Ñ•´¡±•…å-•ä¤í¥˜¡±•…ä˜™½¹ÍÕµ…‰±•…Ñ•½É¥•Ì¹¥¹±Õ‘•Ì¡±•…ä¤˜™¡…Í½¹ÍÕµ…‰±•Ì¥Í•±•Ñ•õ½¹ÍÕµ…‰±•É½ÕÀí•±Í”¥˜¡±•…äôôôUÑÉÕÍÑ¹¥¹œœ˜™¡…Í½¹ÍÕµ…‰±•Ì¥Í•±•Ñ•õ½¹ÍÕµ…‰±•É½ÕÀí•±Í”¥˜¡…Ù…¥±…‰±•É½ÕÁÌ¹¡…Ì¡±•…ä¤¥Í•±•Ñ•õ±•…åõõ…Ñ¡íô(€½¹ÍÐÍ•±•Ðõ‘½Õµ•¹Ð¹É•…Ñ•±•µ•¹Ð Í•±•Ðœ¤íÍ•±•Ð¹±…ÍÍ9…µ”ô¥¹Ù•¹Ñ½ÉäµÉ½ÕÀµÍ•±•ÐœíÍ•±•Ð¹Í•ÑÑÑÉ¥‰ÕÑ” …É¥„µ±…‰•°œ°[‘±¨¥¹Ù•¹Ñ…É¥•ÉÕÁÀœ¤ì(€¥˜¡¡…Í½¹ÍÕµ…‰±•Ì¥í½¹ÍÐ½ÁÑ¥½¸õ‘½Õµ•¹Ð¹É•…Ñ•±•µ•¹Ð ½ÁÑ¥½¸œ¤í½ÁÑ¥½¸¹Ù…±Õ”õ½¹ÍÕµ…‰±•É½ÕÀí½ÁÑ¥½¸¹Ñ•áÑ½¹Ñ•¹Ðõ5…Ð€˜‘Éå¬ƒ
+Ü€‘í•¹ÑÉ¥•Ì¹™¥±Ñ•È¡¥Ñ•´ôù½¹ÍÕµ…‰±•…Ñ•½É¥•Ì¹¥¹±Õ‘•Ì¡¥Ñ•´¹…Ñ•½ÉåñðUÑÉÕÍÑ¹¥¹œœ¤¤¹±•¹Ñ¡õ€í½ÁÑ¥½¸¹Í•±•Ñ•õÍ•±•Ñ•ôôõ½¹ÍÕµ…‰±•É½ÕÀíÍ•±•Ð¹…ÁÁ•¹¡½ÁÑ¥½¸¥ô(€É½ÕÁÌ¹™¥±Ñ•È¡…Ñ•½Éäôø…½¹ÍÕµ…‰±•…Ñ•½É¥•Ì¹¥¹±Õ‘•Ì¡…Ñ•½Éä¤¤¹™½É… ¡…Ñ•½Éäôùí½¹ÍÐ½ÁÑ¥½¸õ‘½Õµ•¹Ð¹É•…Ñ•±•µ•¹Ð ½ÁÑ¥½¸œ¤í½ÁÑ¥½¸¹Ù…±Õ”õ…Ñ•½Éäí½ÁÑ¥½¸¹Ñ•áÑ½¹Ñ•¹Ðõ€‘í…Ñ•½Éåôƒ
+Ü€‘í•¹ÑÉ¥•Ì¹™¥±Ñ•È¡¥Ñ•´ôø¡¥Ñ•´¹…Ñ•½ÉåñðUÑÉÕÍÑ¹¥¹œœ¤ôôõ…Ñ•½Éä¤¹±•¹Ñ¡õ€í½ÁÑ¥½¸¹Í•±•Ñ•õ…Ñ•½ÉäôôõÍ•±•Ñ•íÍ•±•Ð¹…ÁÁ•¹¡½ÁÑ¥½¸¥ô¤ì(€½¹ÍÐ±¥ÍÐõ‘½Õµ•¹Ð¹É•…Ñ•±•µ•¹Ð ‘¥Øœ¤í±¥ÍÐ¹±…ÍÍ9…µ”ô¥¹Ù•¹Ñ½ÉäµÁ¥¸µ±¥ÍÐœì(€½¹ÍÐÁ…¥¹Ðô ¤ôùì(€€€Í•±•Ñ•õÍ•±•Ð¹Ù…±Õ”íÑÉåí±½…±MÑ½É…”¹Í•Ñ%Ñ•´¡­•ä±Í•±•Ñ•¥õ…Ñ¡íô(€€€±¥ÍÐ¹É•Á±…•¡¥±‘É•¸ ¤ì(€€€½¹ÍÐ…Ñ•½É¥•ÌõÍ•±•Ñ•ôôõ½¹ÍÕµ…‰±•É½ÕÀý½¹ÍÕµ…‰±•…Ñ•½É¥•ÌémÍ•±•Ñ•‘tì(€€€™½È¡½¹ÍÐ¥Ñ•´½˜•¹ÑÉ¥•Ì¹™¥±Ñ•È¡Ù…±Õ”ôù…Ñ•½É¥•Ì¹¥¹±Õ‘•Ì¡Ù…±Õ”¹…Ñ•½ÉåñðUÑÉÕÍÑ¹¥¹œœ¤¤¥ì(€€€€€½¹ÍÐ•‘¥‰±”ô½µ…Ññ™½½‘ñÉ…Ñ¥½¹ñÁÉ½Ù¥…¹ñ›ÙÉ»Ù‘•¹¡•Ð½¤¹Ñ•ÍÐ ¡¥Ñ•´¹…Ñ•½Éåñðœœ¤¬œ€œ­¥Ñ•´¹¹…µ”¤±‘É¥¹¬ô½‘Éå­ñ‘É¥¹¬½¤¹Ñ•ÍÐ¡¥Ñ•´¹…Ñ•½Éåñðœœ¤±‘•É•…Í”õ•‘¥‰±”üŸÐ•¸œé‘É¥¹¬üÉ¥¬•¸œè5¥¹Í­„œì(€€€€€½¹ÍÐÉ½Üõ‘½Õµ•¹Ð¹É•…Ñ•±•µ•¹Ð ‘¥Øœ¤íÉ½Ü¹±…ÍÍ9…µ”ô¥¹Ù•¹Ñ½ÉäµÁ¥¸µÉ½Üœì(€€€€€½¹ÍÐ¹…µ”õ‘½Õµ•¹Ð¹É•…Ñ•±•µ•¹Ð ÍÑÉ½¹œœ¤í¹…µ”¹Ñ•áÑ½¹Ñ•¹Ðõ¥Ñ•´¹¹…µ”ì(€€€€€½¹ÍÐ½¹ÑÉ½±Ìõ‘½Õµ•¹Ð¹É•…Ñ•±•µ•¹Ð ‘¥Øœ¤í½¹ÑÉ½±Ì¹±…ÍÍ9…µ”ô¥¹Ù•¹Ñ½ÉäµÍÑ•ÁÁ•Èœí½¹ÑÉ½±Ì¹Í•ÑÑÑÉ¥‰ÕÑ” É½±”œ°É½ÕÀœ¤í½¹ÑÉ½±Ì¹Í•ÑÑÑÉ¥‰ÕÑ” …É¥„µ±…‰•°œ°¹Ñ…°€œ­¥Ñ•´¹¹…µ”¤ì(€€€€€½¹ÍÐ‘•Œõ‘½Õµ•¹Ð¹É•…Ñ•±•µ•¹Ð ‰ÕÑÑ½¸œ¤í‘•Œ¹ÑåÁ”ô‰ÕÑÑ½¸œí‘•Œ¹Ñ•áÑ½¹Ñ•¹ÐôŸŠ"Hœí‘•Œ¹‘…Ñ…Í•Ð¹¥¹Ù•¹Ñ½Éå•Œõ¥Ñ•´¹¥í‘•Œ¹‘¥Í…‰±•õ¥Ñ•´¹ÅÕ…¹Ñ¥ÑäðôÀí‘•Œ¹Í•ÑÑÑÉ¥‰ÕÑ” …É¥„µ±…‰•°œ±€‘í‘•É•…Í•ô€‘í¥Ñ•´¹¹…µ•õ€¤í‘•Œ¹Ñ¥Ñ±”õ‘É¥¹¬üÉ¥¬•¸œé•‘¥‰±”üŸÐ•¸œè5¥¹Í­„µ••¸œì(€€€€€½¹ÍÐ½Õ¹Ðõ‘½Õµ•¹Ð¹É•…Ñ•±•µ•¹Ð ½ÕÑÁÕÐœ¤í½Õ¹Ð¹Ñ•áÑ½¹Ñ•¹Ðõ¥Ñ•´¹ÅÕ…¹Ñ¥Ñäí½Õ¹Ð¹Í•ÑÑÑÉ¥‰ÕÑ” …É¥„µ±…‰•°œ°¹Ñ…°œ¤ì(€€€€€½¹ÍÐ¥¹Œõ‘½Õµ•¹Ð¹É•…Ñ•±•µ•¹Ð ‰ÕÑÑ½¸œ¤í¥¹Œ¹ÑåÁ”ô‰ÕÑÑ½¸œí¥¹Œ¹Ñ•áÑ½¹Ñ•¹Ðôœ¬œí¥¹Œ¹‘…Ñ…Í•Ð¹¥¹Ù•¹Ñ½Éå%¹Œõ¥Ñ•´¹¥í¥¹Œ¹Í•ÑÑÑÉ¥‰ÕÑ” …É¥„µ±…‰•°œ°3‘œÑ¥±°•¸€œ­¥Ñ•´¹¹…µ”¤ì(€€€€€½¹ÑÉ½±Ì¹…ÁÁ•¹¡‘•Œ±½Õ¹Ð±¥¹Œ¤íÉ½Ü¹…ÁÁ•¹¡¹…µ”±½¹ÑÉ½±Ì¤í±¥ÍÐ¹…ÁÁ•¹¡É½Ü¤ì(€€€ô(€ôì(€Í•±•Ð¹…‘‘Ù•¹Ñ1¥ÍÑ•¹•È ¡…¹”œ±Á…¥¹Ð¤íÁ…¥¹Ð ¤íÍ•Ñ¥½¸¹…ÁÁ•¹¡Í•±•Ð±±¥ÍÐ¤íÉ•ÑÕÉ¸Í•Ñ¥½¸ì)ô)™Õ¹Ñ¥½¸ÁÕÉÍ•A¥¸¡•¹ÑÉä¥ì(€½¹ÍÐ­•åÌõmlÀœ°-½ÁÁ…Èt±lÍÀœ°M¥±Ù•Èt±l•Àœ°±•­ÑÉÕ´t±lÀœ°Õ±t±lÁÀœ°A±…Ñ¥¹„ut±½Ý¹•ÈõÝ¥¹‘½Ü¹…‰¡…É…Ñ•É•Í­¡…É…Ñ•Èü¹¥‘ñðÁ±…å•Èœ±Í•±•Ñ¥½¹-•äõ…Ù‰½ÉµÁÕÉÍ”µÕÉÉ•¹äµØÄ´‘í½Ý¹•Éõ€ì(€±•ÐÍ•±•Ñ•ôÀœíÑÉåí½¹ÍÐÍ…Ù•õ±½…±MÑ½É…”¹•Ñ%Ñ•´¡Í•±•Ñ¥½¹-•ä¤í¥˜¡­•åÌ¹Í½µ” ¡m­•åt¤ôù­•äôôõÍ…Ù•¤¥Í•±•Ñ•õÍ…Ù•‘õ…Ñ¡íô(€½¹ÍÐ±¥ÍÐõ‘½Õµ•¹Ð¹É•…Ñ•±•µ•¹Ð ‘¥Øœ¤í±¥ÍÐ¹±…ÍÍ9…µ”ôÁÕÉÍ”µ±¥ÍÐœí±¥ÍÐ¹‘…Ñ…Í•Ð¹ÁÕÉÍ•1¥ÍÐôœœí±¥ÍÐ¹‘…Ñ…Í•Ð¹ÁÕÉÍ•=Ý¹•Èõ½Ý¹•Èì(€™½È¡½¹ÍÐm­•ä±±…‰•±t½˜­•åÌ¥ì(€€€½¹ÍÐÉ½Üõ‘½Õµ•¹Ð¹É•…Ñ•±•µ•¹Ð ‘¥Øœ¤íÉ½Ü¹±…ÍÍ9…µ”ôÁÕÉÍ”µÉ•Í½ÕÉ”œì(€€€½¹ÍÐ¡½½Í”õ‘½Õµ•¹Ð¹É•…Ñ•±•µ•¹Ð ‰ÕÑÑ½¸œ¤í¡½½Í”¹ÑåÁ”ô‰ÕÑÑ½¸œí¡½½Í”¹±…ÍÍ9…µ”ôÁÕÉÍ”µ‘•¹½µ¥¹…Ñ¥½¸œí¡½½Í”¹‘…Ñ…Í•Ð¹ÁÕÉÍ•M•±•Ðõ­•äí¡½½Í”¹Í•ÑÑÑÉ¥‰ÕÑ” …É¥„µÁÉ•ÍÍ•œ±MÑÉ¥¹œ¡­•äôôõÍ•±•Ñ•¤¤í¡½½Í”¹Í•ÑÑÑÉ¥‰ÕÑ” …É¥„µ±…‰•°œ°[‘±¨€œ­±…‰•°¤ì(€€€½¹ÍÐÑ¥Ñ±”õ‘½Õµ•¹Ð¹É•…Ñ•±•µ•¹Ð ÍÑÉ½¹œœ¤íÑ¥Ñ±”¹Ñ•áÑ½¹Ñ•¹Ðõ±…‰•°í½¹ÍÐ½Õ¹Ðõ‘½Õµ•¹Ð¹É•…Ñ•±•µ•¹Ð ÍÁ…¸œ¤í½Õ¹Ð¹Ñ•áÑ½¹Ñ•¹Ðõ•¹ÑÉä¹½¥¹Ím­•åt¬œÍÐœí¡½½Í”¹…ÁÁ•¹¡Ñ¥Ñ±”±½Õ¹Ð¤ì(€€€½¹ÍÐ…‘©ÕÍÐõ‘½Õµ•¹Ð¹É•…Ñ•±•µ•¹Ð ‘¥Øœ¤í…‘©ÕÍÐ¹±…ÍÍ9…µ”ôÁÕÉÍ”µ…‘©ÕÍÑ•Èœí…‘©ÕÍÐ¹¡¥‘‘•¸õ­•ä„ôõÍ•±•Ñ•ì(€€€½¹ÍÐÍÑ•ÁÁ•Èõ‘½Õµ•¹Ð¹É•…Ñ•±•µ•¹Ð ‘¥Øœ¤íÍÑ•ÁÁ•È¹±…ÍÍ9…µ”ô¥¹Ù•¹Ñ½ÉäµÍÑ•ÁÁ•ÈœíÍÑ•ÁÁ•È¹Í•ÑÑÑÉ¥‰ÕÑ” É½±”œ°É½ÕÀœ¤íÍÑ•ÁÁ•È¹Í•ÑÑÑÉ¥‰ÕÑ” …É¥„µ±…‰•°œ°Ÿ¹‘É„€œ­±…‰•°¤ì(€€€½¹ÍÐÙ…±Õ”õ‘½Õµ•¹Ð¹É•…Ñ•±•µ•¹Ð ¥¹ÁÕÐœ¤íÙ…±Õ”¹ÑåÁ”ô¹Õµ‰•ÈœíÙ…±Õ”¹µ¥¸ôœÄœíÙ…±Õ”¹µ…àôœäääääääääœíÙ…±Õ”¹ÍÑ•ÀôœÄœíÙ…±Õ”¹Ù…±Õ”ôœÄœíÙ…±Õ”¹‘…Ñ…Í•Ð¹½¥¹MÑ•ÀôœœíÙ…±Õ”¹Í•ÑÑÑÉ¥‰ÕÑ” …É¥„µ±…‰•°œ°	•±½ÁÀ…ÑÐƒ‘¹‘É„›ÙÈ€œ­±…‰•°¤íÙ…±Õ”¹Ñ¥Ñ±”ô	•±½ÁÀÁ•È­±¥¬œì(€€€½¹ÍÐ¥¹Œõ‘½Õµ•¹Ð¹É•…Ñ•±•µ•¹Ð ‰ÕÑÑ½¸œ¤í¥¹Œ¹ÑåÁ”ô‰ÕÑÑ½¸œí¥¹Œ¹Ñ•áÑ½¹Ñ•¹Ðôœ¬œí¥¹Œ¹‘…Ñ…Í•Ð¹½¥¸õ­•äí¥¹Œ¹‘…Ñ…Í•Ð¹½¥¹•±Ñ„ôœÄœí¥¹Œ¹Í•ÑÑÑÉ¥‰ÕÑ” …É¥„µ±…‰•°œ°ŸY­„€œ­±…‰•°¬œµ•Ù…±Ð‰•±½ÁÀœ¤ì(€€€½¹ÍÐ‘•Œõ‘½Õµ•¹Ð¹É•…Ñ•±•µ•¹Ð ‰ÕÑÑ½¸œ¤í‘•Œ¹ÑåÁ”ô‰ÕÑÑ½¸œí‘•Œ¹Ñ•áÑ½¹Ñ•¹ÐôŸŠ"Hœí‘•Œ¹‘…Ñ…Í•Ð¹½¥¸õ­•äí‘•Œ¹‘…Ñ…Í•Ð¹½¥¹•±Ñ„ôœ´Äœí‘•Œ¹‘¥Í…‰±•õ•¹ÑÉä¹½¥¹Ím­•åtðôÀí‘•Œ¹Í•ÑÑÑÉ¥‰ÕÑ” …É¥„µ±…‰•°œ°5¥¹Í­„€œ­±…‰•°¬œµ•Ù…±Ð‰•±½ÁÀœ¤ì(€€€ÍÑ•ÁÁ•È¹…ÁÁ•¹¡Ù…±Õ”±¥¹Œ±‘•Œ¤í…‘©ÕÍÐ¹…ÁÁ•¹¡ÍÑ•ÁÁ•È¤íÉ½Ü¹…ÁÁ•¹¡¡½½Í”±…‘©ÕÍÐ¤í±¥ÍÐ¹…ÁÁ•¹¡É½Ü¤ì(€ô(€É•ÑÕÉ¸±¥ÍÐì)ô)™Õ¹Ñ¥½¸Í¡½Ý•Í­•Ñ…¥°¡•¹ÑÉä±íÑ½±”õÑÉÕ•ôõíô¥ì(€¥¹ÍÁ•Ð¹±…ÍÍ1¥ÍÐ¹É•µ½Ù” ½Á•¸œ¤ì(€¥˜¡Ñ½±”˜™‘•Í­A…¹•°¹±…ÍÍ1¥ÍÐ¹½¹Ñ…¥¹Ì ½Á•¸œ¤˜™‘•Í­A…¹•°¹‘…Ñ…Í•Ð¹¥Ñ•´ôôõ•¹ÑÉä¹¥¥í‘•Í­A…¹•°¹±…ÍÍ1¥ÍÐ¹É•µ½Ù” ½Á•¸œ¤íÉ•ÑÕÉ¹ô(€‘•Í­A…¹•°¹‘…Ñ…Í•Ð¹¥Ñ•´õ•¹ÑÉä¹¥í‘•Í­A…¹•°¹É•Á±…•¡¥±‘É•¸ ¤í‘•Í­A…¹•°¹±…ÍÍ1¥ÍÐ¹…‘ ½Á•¸œ¤ì(€½¹ÍÐ¡•…‘•Èõ‘½Õµ•¹Ð¹É•…Ñ•±•µ•¹Ð ‘¥Øœ¤í¡•…‘•È¹±…ÍÍ9…µ”ô¥¹ÍÁ•Ðµ¡•…œì(€¡•…‘•È¹…ÁÁ•¹¡•¹ÑÉä¹ÑåÁ”±‰ÕÑÑ½¸ Ÿ\œ° ¤ôù‘•Í­A…¹•°¹±…ÍÍ1¥ÍÐ¹É•µ½Ù” ½Á•¸œ¤°±½Í”œ¤¤ì(€½¹ÍÐ¹…µ”õ‘½Õµ•¹Ð¹É•…Ñ•±•µ•¹Ð  Èœ¤í¹…µ”¹Ñ•áÑ½¹Ñ•¹Ðõ•¹ÑÉä¹ÑåÁ”ôôôŸÙ•¹ÑåÉÍ‰…­ÉÕ¹œý•¹ÑÉä¹‰…­É½Õ¹ü¹Ñ¥Ñ±•ññ•¹ÑÉä¹¹…µ”é•¹ÑÉä¹¹…µ”ì(€½¹ÍÐ½Áäõ‘½Õµ•¹Ð¹É•…Ñ•±•µ•¹Ð Àœ¤í½Áä¹Ñ•áÑ½¹Ñ•¹Ðõ‘•Í­MÕµµ…Éä¡•¹ÑÉä¤ì(€½¹ÍÐÁ…É•¹Ðõ…µÁ…¥¹É…™Ð¹¥Ñ•µÌ¹™¥¹¡¤ôù¤¹¥ôôõ•¹ÑÉä¹Á…É•¹Ð¤ì(€¥˜¡Á…É•¹Ð¥¡•…‘•È¹™¥ÉÍÑ¡¥±¹Ñ•áÑ½¹Ñ•¹Ðõ•¹ÑÉä¹ÑåÁ”¬œƒ
+Ü€œ­Á…É•¹Ð¹¹…µ”ì(€‘•Í­A…¹•°¹…ÁÁ•¹¡¡•…‘•È±¹…µ”¤í¥˜¡•¹ÑÉä¹ÑåÁ”„ôôŸÙ•¹ÑåÉÍ‰…­ÉÕ¹œ˜˜…•¹ÑÉä¹Á±…å•É9½Ñ”¥‘•Í­A…¹•°¹…ÁÁ•¹¡½Áä¤ì(€¥˜¡•¹ÑÉä¹ÑåÁ”ôôôMÁ•±±•‘…É…¹Ñ•­¹¥¹œœ¥ì(€€€½¹ÍÐÍ•¹”õ…µÁ…¥¹É…™Ð¹¥Ñ•µÌ¹™¥¹¡¤ôù¤¹¥ôôõ•¹ÑÉä¹Í•¹•%¤ì(€€€¥˜¡Í•¹”¥ì(€€€€€½¹ÍÐÝÉ…ÁÁ•Èõ‘½Õµ•¹Ð¹É•…Ñ•±•µ•¹Ð ±…‰•°œ¤±¥¹ÁÕÐõ‘½Õµ•¹Ð¹É•…Ñ•±•µ•¹Ð Ñ•áÑ…É•„œ¤ì(€€€€€ÝÉ…ÁÁ•È¹Ñ•áÑ½¹Ñ•¹ÐôAÉ¥Ù…Ð…¹Ñ•­¹¥¹œœí¥¹ÁÕÐ¹É½ÝÌôàí¥¹ÁÕÐ¹Ù…±Õ”õÍ•¹”¹Í•¹”ü¹¹½Ñ•Ìüüœœí¥¹ÁÕÐ¹Í•ÑÑÑÉ¥‰ÕÑ” …É¥„µ±…‰•°œ°MÁ•±±•‘…É…¹Ñ•­¹¥¹…Èœ¤ì(€€€€€¥¹ÁÕÐ¹½¹¥¹ÁÕÐô ¤ôùì(€€€€€€€€¡Í•¹”¹Í•¹”üüõíô¤¹¹½Ñ•Ìõ¥¹ÁÕÐ¹Ù…±Õ”í•¹ÑÉä¹¹½Ñ”õ¥¹ÁÕÐ¹Ù…±Õ”í½Áä¹Ñ•áÑ½¹Ñ•¹Ðõ¥¹ÁÕÐ¹Ù…±Õ”íÍ…Ù•…µÁ…¥¸ ¤ì(€€€€€€€½¹ÍÐÍÕµµ…Éäõ‘½Õµ•¹Ð¹•Ñ±•µ•¹Ñ	å% ‘•Í¬µ•¹ÑÉä´œ­•¹ÑÉä¹¥¤ü¹ÅÕ•ÉåM•±•Ñ½È œéÍ½Á”€øÀœ¤í¥˜¡ÍÕµµ…Éä¥ÍÕµµ…Éä¹Ñ•áÑ½¹Ñ•¹Ðõ¥¹ÁÕÐ¹Ù…±Õ”¹Í±¥” À°ÄÈÔ¤ì(€€€€€ôì(€€€€€¥¹ÁÕÐ¹½¹‰±ÕÈô ¤ôùí¥˜ …¥¹ÁÕÐ¹Ù…±Õ”¹ÑÉ¥´ ¤¥í‘•Í­A…¹•°¹±…ÍÍ1¥ÍÐ¹É•µ½Ù” ½Á•¸œ¤í‘É…Ý•Í¬ ¥õôì(€€€€€ÝÉ…ÁÁ•È¹…ÁÁ•¹¡¥¹ÁÕÐ¤í‘•Í­A…¹•°¹…ÁÁ•¹¡ÝÉ…ÁÁ•È¤ì(€€€ô(€õ•±Í”¥˜¡•¹ÑÉä¹Á±…å•É9½Ñ”¥ì(€€€½¹ÍÐÑ¥Ñ±”õ‘½Õµ•¹Ð¹É•…Ñ•±•µ•¹Ð ±…‰•°œ¤íÑ¥Ñ±”¹Ñ•áÑ½¹Ñ•¹ÐôIÕ‰É¥¬œí½¹ÍÐ¹…µ•%¹ÁÕÐõ‘½Õµ•¹Ð¹É•…Ñ•±•µ•¹Ð ¥¹ÁÕÐœ¤í¹…µ•%¹ÁÕÐ¹Ù…±Õ”õ•¹ÑÉä¹¹…µ”í¹…µ•%¹ÁÕÐ¹µ…á1•¹Ñ ôàÀí¹…µ•%¹ÁÕÐ¹Í•ÑÑÑÉ¥‰ÕÑ” …É¥„µ±…‰•°œ°¹Ñ•­¹¥¹•¹ÌÉÕ‰É¥¬œ¤í¹…µ•%¹ÁÕÐ¹½¹¥¹ÁÕÐô ¤ôùí•¹ÑÉä¹¹…µ”õ¹…µ•%¹ÁÕÐ¹Ù…±Õ”í¹…µ”¹Ñ•áÑ½¹Ñ•¹Ðõ•¹ÑÉä¹¹…µ”í½¹ÍÐÁ¥¬õ‘½Õµ•¹Ð¹ÅÕ•ÉåM•±•Ñ½È¡€‘•Í¬µ•¹ÑÉä´‘íML¹•Í…Á”¡•¹ÑÉä¹¥¥ô€¹‘•Í¬µÁ¥­€¤í¥˜¡Á¥¬¥Á¥¬¹Ñ•áÑ½¹Ñ•¹Ðõ•¹ÑÉä¹¹…µ”íÍ…Ù•…µÁ…¥¸ ¥ôíÑ¥Ñ±”¹…ÁÁ•¹¡¹…µ•%¹ÁÕÐ¤ì(€€€½¹ÍÐÝÉ…ÁÁ•Èõ‘½Õµ•¹Ð¹É•…Ñ•±•µ•¹Ð ±…‰•°œ¤íÝÉ…ÁÁ•È¹Ñ•áÑ½¹Ñ•¹Ðô¹Ñ•­¹¥¹œœí½¹ÍÐ¥¹ÁÕÐõ‘½Õµ•¹Ð¹É•…Ñ•±•µ•¹Ð Ñ•áÑ…É•„œ¤í¥¹ÁÕÐ¹É½ÝÌôäí¥¹ÁÕÐ¹µ…á1•¹Ñ ôÔÀÀÀí¥¹ÁÕÐ¹Ù…±Õ”õ•¹ÑÉä¹¹½Ñ”í¥¹ÁÕÐ¹Í•ÑÑÑÉ¥‰ÕÑ” …É¥„µ±…‰•°œ°•¸…¹Ñ•­¹¥¹œœ¤í¥¹ÁÕÐ¹½¹¥¹ÁÕÐô ¤ôùí•¹ÑÉä¹¹½Ñ”õ¥¹ÁÕÐ¹Ù…±Õ”íÍ…Ù•…µÁ…¥¸ ¥ôíÝÉ…ÁÁ•È¹…ÁÁ•¹¡¥¹ÁÕÐ¤í‘•Í­A…¹•°¹…ÁÁ•¹¡Ñ¥Ñ±”±ÝÉ…ÁÁ•È¤ì(€õ•±Í”¥˜¡•¹ÑÉä¹ÑåÁ”ôôôMÑÉ¥ññ•¹ÑÉä¹ÑåÁ”ôôôMÑÉ¥‘ÍÕÁÁ³‘œœ¥ì(€€€½¹ÍÐ½µ‰…Ðõ•¹ÑÉä¹½µ‰…ÑMÑ…Ñ”üýíô±Í•Ñ¥½¸õ‘½Õµ•¹Ð¹É•…Ñ•±•µ•¹Ð Í•Ñ¥½¸œ¤±¡•…‘¥¹œõ‘½Õµ•¹Ð¹É•…Ñ•±•µ•¹Ð  Ìœ¤í¡•…‘¥¹œ¹Ñ•áÑ½¹Ñ•¹Ðõ•¹ÑÉä¹ÑåÁ”ôôôMÑÉ¥‘ÍÕÁÁ³‘œœüMÁ…É…ÐÍÑÉ¥‘ÍÕÁÁ³‘œœé½µ‰…Ð¹Á¡…Í”ôôô…Ñ¥Ù”œýC•Ÿ••¹‘”ƒ
+ÜÉÕ¹‘„€‘í½µ‰…Ð¹É½Õ¹‘õ€é½µ‰…Ð¹Á¡…Í”ôôô•¹‘•œüÙÍ±ÕÑ…ÍÑÉ¥œèMÑÉ¥‘Í›ÙÉ‰•É•‘•±Í”œíÍ•Ñ¥½¸¹…ÁÁ•¹¡¡•…‘¥¹œ¤ì(€€€½¹ÍÐÍ¥ÑÕ…Ñ¥½¸õ½µ‰…Ð¹•¹½Õ¹Ñ•ÉM¥ÑÕ…Ñ¥½¸ì(€€€¥˜¡Í¥ÑÕ…Ñ¥½¸¥í™½È¡½¹ÍÐm±…‰•°±Ñ•áÑt½˜mlM¥ÑÕ…Ñ¥½¸œ±Í¥ÑÕ…Ñ¥½¸¹Í¥ÑÕ…Ñ¥½¹t±l	•Ñ••¹‘”œ±Í¥ÑÕ…Ñ¥½¸¹‰•¡…Ù¥½Ét±l-½¹™±¥­ÐÕÑ³ÙÍ•Ì»‘Èœ±Í¥ÑÕ…Ñ¥½¸¹½¹™±¥ÑQÉ¥•Éut¥í½¹ÍÐ‰±½¬õ‘½Õµ•¹Ð¹É•…Ñ•±•µ•¹Ð Àœ¤í‰±½¬¹Ñ•áÑ½¹Ñ•¹Ðõ€‘í±…‰•±ôè€‘íÑ•áÐüüœõ€íÍ•Ñ¥½¸¹…ÁÁ•¹¡‰±½¬¥õô(€€€½¹ÍÐÉ½ÍÑ•Èõ‘½Õµ•¹Ð¹É•…Ñ•±•µ•¹Ð Õ°œ¤í™½È¡½¹ÍÐÁ•ÉÍ½¸½˜½µ‰…Ð¹Á…ÉÑ¥¥Á…¹ÑÌüýmt¥í½¹ÍÐ¥Ñ•´õ‘½Õµ•¹Ð¹É•…Ñ•±•µ•¹Ð ±¤œ¤í¥Ñ•´¹Ñ•áÑ½¹Ñ•¹Ðõ€‘íÁ•ÉÍ½¸¹¹…µ•ôƒ
+Ü€‘íÁ•ÉÍ½¸¹…ŒüüŸŠPôƒ
+Ü€‘íÁ•ÉÍ½¸¹¡Áô¼‘íÁ•ÉÍ½¸¹µ…á!Áô!A€íÉ½ÍÑ•È¹…ÁÁ•¹¡¥Ñ•´¥õ¥˜¡É½ÍÑ•È¹¡¥±‘9½‘•Ì¹±•¹Ñ ¥Í•Ñ¥½¸¹…ÁÁ•¹¡É½ÍÑ•È¤í‘•Í­A…¹•°¹…ÁÁ•¹¡Í•Ñ¥½¸¤ì(€€€‘•Í­A…¹•°¹…ÁÁ•¹¡‰ÕÑÑ½¸¡•¹ÑÉä¹ÑåÁ”ôôôMÑÉ¥‘ÍÕÁÁ³‘œœüI•‘¥•É„ÕÁÁ³‘œœèŸYÁÁ¹„ÍÑÉ¥œ° ¤ôùí‘•Í­A…¹•°¹±…ÍÍ1¥ÍÐ¹É•µ½Ù” ½Á•¸œ¤íÍ¡½ÝA…” ‰…ÑÑ±”œ¤íÝ¥¹‘½Ü¹‘¥ÍÁ…Ñ¡Ù•¹Ð¡¹•ÜÕÍÑ½µÙ•¹Ð …ˆé½Á•¸µ½µ‰…ÐµÍ•ÍÍ¥½¸œ±í‘•Ñ…¥°éí¥é•¹ÑÉä¹¥‘õô¤¥ô°Í•½¹‘…Éäœ¤¤ì(€€€‘•Í­A…¹•°¹…ÁÁ•¹¡‰ÕÑÑ½¸¡•¹ÑÉä¹ÑåÁ”ôôôMÑÉ¥‘ÍÕÁÁ³‘œœüMÑ…ÉÑ„™Ë•¸ÕÁÁ³‘œœé½µ‰…Ð¹Á¡…Í”ôôô…Ñ¥Ù”œü½ÉÑÏ‘ÑÐÍÑÉ¥œé½µ‰…Ð¹Á¡…Í”ôôô•¹‘•œüY¥Í„…ÙÍ±ÕÑ…ÍÑÉ¥œèMÑ…ÉÑ„ÍÑÉ¥œ° ¤ôùí‘•Í­A…¹•°¹±…ÍÍ1¥ÍÐ¹É•µ½Ù” ½Á•¸œ¤íÍ¡½ÝA…” ‰…ÑÑ±”œ¤íÝ¥¹‘½Ü¹‘¥ÍÁ…Ñ¡Ù•¹Ð¡¹•ÜÕÍÑ½µÙ•¹Ð …ˆéÍÑ…ÉÐµ½µ‰…ÐµÍ•ÍÍ¥½¸œ±í‘•Ñ…¥°éí¥é•¹ÑÉä¹¥‘õô¤¥ô°ÁÉ¥µ…Éäœ¤¤ì(€€€‘•Í­A…¹•°¹…ÁÁ•¹¡‰ÕÑÑ½¸¡•¹ÑÉä¹ÑåÁ”ôôôMÑÉ¥‘ÍÕÁÁ³‘œœüI…‘•É„ÕÁÁ³‘œœèI…‘•É„ÍÑÉ¥œ° ¤ôù‘•±•Ñ••Í­½µ‰…Ð¡•¹ÑÉä¤°‘…¹•Èœ¤¤ì(€õ•±Í”¥˜¡•¹ÑÉä¹ÑåÁ”ôôôM±ÕµÁ·ÙÑ”œ˜™•¹ÑÉä¹•¹½Õ¹Ñ•È¥ì(€€€½¹ÍÐ•¹½Õ¹Ñ•Èõ•¹ÑÉä¹•¹½Õ¹Ñ•È±Í•Ñ¥½¸õ‘½Õµ•¹Ð¹É•…Ñ•±•µ•¹Ð Í•Ñ¥½¸œ¤±¡•…‘¥¹œõ‘½Õµ•¹Ð¹É•…Ñ•±•µ•¹Ð  Ìœ¤í¡•…‘¥¹œ¹Ñ•áÑ½¹Ñ•¹Ðô7ÙÑ•ÍÕ¹‘•É±…œœíÍ•Ñ¥½¸¹…ÁÁ•¹¡¡•…‘¥¹œ¤ì(€€€½¹ÍÐ‘¥™™¥Õ±Ñå1…‰•°õí±½Üè3•œœ±µ½‘•É…Ñ”è7•ÑÑ±¥œœ±¡¥ è#Ùœœ°‰•±½Üµ±½ÜœèU¹‘•È³•œõm•¹½Õ¹Ñ•È¹‘¥™™¥Õ±Ñåtüü7ÙÑ”œì(€€€™½È¡½¹ÍÐm±…‰•°±Ñ•áÑt½˜ml5¥±«Ø½ ÍÛ•É¥¡•Ðœ±€‘í•¹½Õ¹Ñ•È¹¥¹ÁÕÐü¹•¹Ù¥É½¹µ•¹ÐüüŸŠPôƒ
+Ü€‘í‘¥™™¥Õ±Ñå1…‰•±ôƒ
+Ü€‘í•¹½Õ¹Ñ•È¹áÀüüÁô¼‘í•¹½Õ¹Ñ•È¹‰Õ‘•ÐüüÁôaAt±l	•Ñ••¹‘”œ±•¹½Õ¹Ñ•È¹Í¥ÑÕ…Ñ¥½¸ü¹‰•¡…Ù¥½Ét±l-½¹™±¥­ÐÕÑ³ÙÍ•Ì»‘Èœ±•¹½Õ¹Ñ•È¹Í¥ÑÕ…Ñ¥½¸ü¹½¹™±¥ÑQÉ¥•Éut¥í½¹ÍÐ‰±½¬õ‘½Õµ•¹Ð¹É•…Ñ•±•µ•¹Ð Àœ¤í‰±½¬¹Ñ•áÑ½¹Ñ•¹Ðõ€‘í±…‰•±ôè€‘íÑ•áÐüüœõ€íÍ•Ñ¥½¸¹…ÁÁ•¹¡‰±½¬¥ô(€€€½¹ÍÐÉ½ÍÑ•Èõ‘½Õµ•¹Ð¹É•…Ñ•±•µ•¹Ð Õ°œ¤í™½È¡½¹ÍÐÁ•ÉÍ½¸½˜•¹½Õ¹Ñ•È¹Á…ÉÑ¥¥Á…¹ÑÌüýmt¥í½¹ÍÐ¥Ñ•´õ‘½Õµ•¹Ð¹É•…Ñ•±•µ•¹Ð ±¤œ¤í¥Ñ•´¹Ñ•áÑ½¹Ñ•¹Ðõ€‘íÁ•ÉÍ½¸¹¹…µ•ôƒ
+Ü€‘íÁ•ÉÍ½¸¹ÁÉ½™¥±”ü¹…ŒüüŸŠPôƒ
+Ü€‘íÁ•ÉÍ½¸¹¡Áô¼‘íÁ•ÉÍ½¸¹µ…á!Áô!A€íÉ½ÍÑ•È¹…ÁÁ•¹¡¥Ñ•´¥õÍ•Ñ¥½¸¹…ÁÁ•¹¡É½ÍÑ•È¤ì(€€€½¹ÍÐ…ÁÁÉ½…¡•Ìõ‘½Õµ•¹Ð¹É•…Ñ•±•µ•¹Ð Õ°œ¤í™½È¡½¹ÍÐ…ÁÁÉ½… ½˜•¹½Õ¹Ñ•È¹Í¥ÑÕ…Ñ¥½¸ü¹…ÁÁÉ½…¡•Ìüýmt¥í½¹ÍÐ¥Ñ•´õ‘½Õµ•¹Ð¹É•…Ñ•±•µ•¹Ð ±¤œ¤í¥Ñ•´¹Ñ•áÑ½¹Ñ•¹Ðõ…ÁÁÉ½… í…ÁÁÉ½…¡•Ì¹…ÁÁ•¹¡¥Ñ•´¥õÍ•Ñ¥½¸¹…ÁÁ•¹¡…ÁÁÉ½…¡•Ì¤í‘•Í­A…¹•°¹…ÁÁ•¹¡Í•Ñ¥½¸¤ì(€€€‘•Í­A…¹•°¹…ÁÁ•¹¡‰ÕÑÑ½¸ I•‘¥•É„œ° ¤ôù•‘¥ÑÉ½µ•Í¬¡•¹ÑÉä¤°Í•½¹‘…Éäœ¤¤ì(€€€‘•Í­A…¹•°¹…ÁÁ•¹¡‰ÕÑÑ½¸ MÑ…ÉÑ„œ° ¤ôùí‘•Í­A…¹•°¹±…ÍÍ1¥ÍÐ¹É•µ½Ù” ½Á•¸œ¤íÍ¡½ÝA…” ‰…ÑÑ±”œ¤íÝ¥¹‘½Ü¹‘¥ÍÁ…Ñ¡Ù•¹Ð¡¹•ÜÕÍÑ½µÙ•¹Ð …ˆéÍÑ…ÉÐµ½µ‰…ÐµÍ•ÍÍ¥½¸œ±í‘•Ñ…¥°éí¥é•¹ÑÉä¹¥‘õô¤¥ô°ÁÉ¥µ…Éäœ¤¤ì(€õ•±Í”…É‘•Ñ…¥°¡‘•Í­A…¹•°±•¹ÑÉä¤ì(€¥˜¡•¹ÑÉä¹Á±…å•É…É˜™•¹ÑÉä¹ÑåÁ”ôôô%¹Ù•¹Ñ½Éäœ¥‘•Í­A…¹•°¹…ÁÁ•¹¡‰ÕÑÑ½¸ I•‘¥•É„¥¹Ù•¹Ñ…É¥”œ° ¤ôùí‘•Í­A…¹•°¹±…ÍÍ1¥ÍÐ¹É•µ½Ù” ½Á•¸œ¤íÝ¥¹‘½Ü¹…‰=Á•¹¡…É…Ñ•Èü¸ •‘¥Ðœ°•…Èœ¥ô°Í•½¹‘…Éäœ¤¤ì(€¥˜¡•¹ÑÉä¹¥„ôõ‘•Í­%€˜˜lŸÙ•¹ÑåÈœ°M•¸œ°­Ðt¹¥¹±Õ‘•Ì¡•¹ÑÉä¹ÑåÁ”¤¥ì(€€€‘•Í­A…¹•°¹…ÁÁ•¹¡‰ÕÑÑ½¸ ŸYÁÁ¹„€œ­•¹ÑÉä¹ÑåÁ”¹Ñ½1½Ý•É…Í” ¤° ¤ôùÙ¥Í¥Ñ•Í¬¡•¹ÑÉä¹¥¤°ÁÉ¥µ…Éäœ¤¤ì(€ô(€¥˜¡…µÁ…¥¹É…™Ð¹¥Ñ•µÌ¹¥¹±Õ‘•Ì¡•¹ÑÉä¤˜™•¹ÑÉä¹ÑåÁ”„ôôŸÙ•¹ÑåÉÍ‰…­ÉÕ¹œ˜™•¹ÑÉä¹ÑåÁ”„ôôMÑÉ¥œ˜™•¹ÑÉä¹ÑåÁ”„ôôMÑÉ¥‘ÍÕÁÁ³‘œœ¥‘•Í­A…¹•°¹…ÁÁ•¹¡‰ÕÑÑ½¸ I•‘¥•É„€œ­•¹ÑÉä¹ÑåÁ”¹Ñ½1½Ý•É…Í” ¤° ¤ôù•‘¥ÑÉ½µ•Í¬¡•¹ÑÉä¤¤¤ì(€¥˜¡•¹ÑÉä¹ÑåÁ”„ôôŸÙ•¹ÑåÉÍ‰…­ÉÕ¹œ¥‘•Í­A…¹•°¹…ÁÁ•¹¡‰ÕÑÑ½¸ 3‘œÕ¹‘…¸œ° ¤ôùÍÑ½Ü¡•¹ÑÉä¤¤¤ì(€¥˜¡•¹ÑÉä¹ÑåÁ”ôôô¹Ñ•­¹¥¹œœ˜˜¡•¹ÑÉä¹Á±…å•É9½Ñ•ññ…µÁ…¥¹É…™Ð¹¥Ñ•µÌ¹¥¹±Õ‘•Ì¡•¹ÑÉä¤¤¥‘•Í­A…¹•°¹…ÁÁ•¹¡‰ÕÑÑ½¸ I…‘•É„…¹Ñ•­¹¥¹œœ° ¤ôù‘•±•Ñ••Í­9½Ñ”¡•¹ÑÉä¤°‘…¹•Èœ¤¤ì)ô)™Õ¹Ñ¥½¸ÕÍÑ½µA¥¸¡•¹ÑÉä±¥¹‘•à¥ì(€½¹ÍÐÀõ‘½Õµ•¹Ð¹É•…Ñ•±•µ•¹Ð ‘¥Øœ¤íÀ¹±…ÍÍ9…µ”ô‘•Í¬µÁ¥¸œíÀ¹‘…Ñ…Í•Ð¹•¹ÑÉäõ•¹ÑÉä¹¥íÀ¹‘…Ñ…Í•Ð¹­¥¹õ•¹ÑÉä¹ÑåÁ”íÀ¹‘…Ñ…Í•Ð¹Í±½Ðõ¥¹‘•àíÀ¹¥ô‘•Í¬µ•¹ÑÉä´œ­•¹ÑÉä¹¥ì(€½¹ÍÐ•‘¥Ñ…‰±•9½Ñ”õ•¹ÑÉä¹ÑåÁ”ôôô¹Ñ•­¹¥¹œœ˜˜¡•¹ÑÉä¹Á±…å•É9½Ñ•ññ…µÁ…¥¹É…™Ð¹¥Ñ•µÌ¹¥¹±Õ‘•Ì¡•¹ÑÉä¤¤ì(€¥˜¡•¹ÑÉä¹ÑåÁ”ôôôŸÙ•¹ÑåÉÍ‰…­ÉÕ¹œ¥À¹±…ÍÍ1¥ÍÐ¹…‘ …‘Ù•¹ÑÕÉ”µ‰…­É½Õ¹µ…Éœ¤ì(€½¹ÍÐÉ½ÕÀõ…µÁ…¥¹É…™Ð¹¥Ñ•µÌ¹™¥¹¡¤ôù¤¹¥ôôõ•¹ÑÉä¹Á…É•¹Ð¤ì(€½¹ÍÐ±…‰•°õ‘½Õµ•¹Ð¹É•…Ñ•±•µ•¹Ð Íµ…±°œ¤í±…‰•°¹Ñ•áÑ½¹Ñ•¹Ðõ•¹ÑÉä¹ÑåÁ”ôôôŸÙ•¹ÑåÉÍ‰…­ÉÕ¹œýl	…­ÉÕ¹œ±•¹ÑÉä¹‰…­É½Õ¹ü¹É•…±µt¹™¥±Ñ•È¡	½½±•…¸¤¹©½¥¸ œƒ
+Ü€œ¤ém•¹ÑÉä¹ÑåÁ”±É½ÕÀü¹¹…µ•t¹™¥±Ñ•È¡	½½±•…¸¤¹©½¥¸ œƒ
+Ü€œ¤ì(€€€½¹ÍÐÁ¥¬õ‰ÕÑÑ½¸¡•¹ÑÉä¹ÑåÁ”ôôôŸÙ•¹ÑåÉÍ‰…­ÉÕ¹œý•¹ÑÉä¹‰…­É½Õ¹ü¹Ñ¥Ñ±•ññ•¹ÑÉä¹¹…µ”é•¹ÑÉä¹¹…µ”° ¤ôù•¹ÑÉä¹Ù¥•Üý•¹ÑÉä¹Ù¥•Ü ¤éÍ¡½Ý•Í­•Ñ…¥°¡•¹ÑÉä¤°‘•Í¬µÁ¥¬œ¤ì(€½¹ÍÐÍÕµµ…Éäõ‘½Õµ•¹Ð¹É•…Ñ•±•µ•¹Ð Àœ¤íÍÕµµ…Éä¹Ñ•áÑ½¹Ñ•¹Ðô¡‘•Í­MÕµµ…Éä¡•¹ÑÉä¤¤¹Í±¥” À°ÄÈÔ¤ì(€½¹ÍÐ™½±õ‰ÕÑÑ½¸¡±…å½ÕÐ ¤¹™½±‘Ím•¹ÑÉä¹¥‘tüŸŠZøœèŸŠZÐœ° ¤ôùí±…å½ÕÐ ¤¹™½±‘Ím•¹ÑÉä¹¥‘tô…±…å½ÕÐ ¤¹™½±‘Ím•¹ÑÉä¹¥‘tíÍ…Ù•…µÁ…¥¸ ¤í‘É…Ý•Í¬ ¥ô°‘•Í¬µ™½±œ¤ì(€™½±¹±…ÍÍ1¥ÍÐ¹…‘ ™½±µÑ½±”œ¤í™½±¹Ñ¥Ñ±”õ±…å½ÕÐ ¤¹™½±‘Ím•¹ÑÉä¹¥‘tü‘±°ÕÐ­½ÉÑ•Ðœè‘±°¥¡½À­½ÉÑ•Ðœí™½±¹Í•ÑÑÑÉ¥‰ÕÑ” …É¥„µ±…‰•°œ±™½±¹Ñ¥Ñ±”¤í™½±¹Í•ÑÑÑÉ¥‰ÕÑ” …É¥„µ•áÁ…¹‘•œ±MÑÉ¥¹œ …±…å½ÕÐ ¤¹™½±‘Ím•¹ÑÉä¹¥‘t¤¤í½¹ÍÐÁÕÐõ‰ÕÑÑ½¸ Ÿ\œ° ¤ôùÍÑ½Ü¡•¹ÑÉä¤°‘•Í¬µ™½±‘•Í¬µ±½Í”œ¤íÁÕÐ¹Ñ¥Ñ±”ôMÓ‘¹œ­½ÉÑ•ÐÃ”Í­É¥Ù‰½É‘•ÐœíÁÕÐ¹Í•ÑÑÑÉ¥‰ÕÑ” …É¥„µ±…‰•°œ°3‘œÕ¹‘…¸€œ­•¹ÑÉä¹¹…µ”¤í¥˜¡•¹ÑÉä¹ÑåÁ”ôôôŸÙ•¹ÑåÉÍ‰…­ÉÕ¹ññ•¹ÑÉä¹¡…É…Ñ•È˜™Á±…å•ÉA½ÉÑ…±5½‘”¥ÁÕÐ¹¡¥‘‘•¸õÑÉÕ”ì(€½¹ÍÐ¡•…õ‘½Õµ•¹Ð¹É•…Ñ•±•µ•¹Ð ‘¥Øœ¤í¡•…¹±…ÍÍ9…µ”ô‘•Í¬µ¡•…‘•Èœì(€¥˜¡l­Ðœ°ŸÙ•¹ÑåÈt¹¥¹±Õ‘•Ì¡•¹ÑÉä¹ÑåÁ”¤¥À¹±…ÍÍ1¥ÍÐ¹…‘ ‘•Í¬µ™½±‘•Èœ¤í¥˜¡•¹ÑÉä¹¡…É…Ñ•È¥À¹‘…Ñ…Í•Ð¹Á±…å•É¡…É…Ñ•ÈôÑÉÕ”œì(€¥˜¡±…å½ÕÐ ¤¹™½±‘Ím•¹ÑÉä¹¥‘t¥ì(€€€À¹±…ÍÍ1¥ÍÐ¹…‘ ‘•Í¬µ½µÁ…Ðœ¤ì(€€€±…‰•°¹Ñ•áÑ½¹Ñ•¹Ðõ•¹ÑÉä¹ÑåÁ”ì(€€€½¹ÍÐ…ÁÑ¥½¸õ‘½Õµ•¹Ð¹É•…Ñ•±•µ•¹Ð ‘¥Øœ¤í…ÁÑ¥½¸¹±…ÍÍ9…µ”ô½µÁ…Ðµ…ÁÑ¥½¸œí…ÁÑ¥½¸¹…ÁÁ•¹¡±…‰•°±Á¥¬¤ì(€€€¡•…¹…ÁÁ•¹¡…ÁÑ¥½¸±™½±±ÁÕÐ¤íÀ¹…ÁÁ•¹¡¡•…¤ì(€õ•±Í•ì(€€€½¹ÍÐÍåµ‰½°õíM•¸èŸŠ^$œ±A±…ÑÌèŸŠ2œ±¹Ñ•­¹¥¹œèŸŠr8œ±MÁ•±±•‘…É…¹Ñ•­¹¥¹œèŸŠr8õm•¹ÑÉä¹ÑåÁ•tì(€€€¥˜¡Íåµ‰½°¥ì(€€€€€½¹ÍÐ¥½¸õ‘½Õµ•¹Ð¹É•…Ñ•±•µ•¹Ð ÍÁ…¸œ¤í¥½¸¹±…ÍÍ9…µ”ô‘•Í¬µÍåµ‰½°œí¥½¸¹Ñ•áÑ½¹Ñ•¹ÐõÍåµ‰½°ì(€€€€€¥½¸¹Í•ÑÑÑÉ¥‰ÕÑ” …É¥„µ¡¥‘‘•¸œ°ÑÉÕ”œ¤í¡•…¹…ÁÁ•¹¡¥½¸¤ì(€€€ô(€€€¡•…¹…ÁÁ•¹¡±…‰•°±™½±±ÁÕÐ¤íÀ¹…ÁÁ•¹¡¡•…¤ì(€€€¥˜¡•¹ÑÉä¹ÑåÁ”ôôôMÑÉ¥‘Í­…ÉÑ„œ˜™•¹ÑÉä¹µ…ÁQ•µÁ±…Ñ”¥í½¹ÍÐÁÉ•Ù¥•Üõ‰ÕÑÑ½¸ œœ° ¤ôù•¹ÑÉä¹Ù¥•Üü¸ ¤°‘•Í¬µ½µ‰…Ðµµ…ÀµÁÉ•Ù¥•Üœ¤íÁÉ•Ù¥•Ü¹Ñ¥Ñ±”ôŸYÁÁ¹„­…ÉÑ•‘¥Ñ½É¸œíÁÉ•Ù¥•Ü¹Í•ÑÑÑÉ¥‰ÕÑ” …É¥„µ±…‰•°œ°ŸYÁÁ¹„ÍÑÉ¥‘Í­…ÉÑ…¸€œ­•¹ÑÉä¹¹…µ”¤íÁÉ•Ù¥•Ü¹ÍÑå±”¹Í•ÑAÉ½Á•ÉÑä œ´µµ…Àµ½±Ìœ±•¹ÑÉä¹µ…ÁQ•µÁ±…Ñ”¹Ý¥‘Ñ ¤íÁÉ•Ù¥•Ü¹ÍÑå±”¹Í•ÑAÉ½Á•ÉÑä œ´µµ…ÀµÉ½ÝÌœ±•¹ÑÉä¹µ…ÁQ•µÁ±…Ñ”¹¡•¥¡Ð¤íÁÉ•Ù¥•Ü¹ÍÑå±”¹Í•ÑAÉ½Á•ÉÑä œ´µµ…Àµ•±°µÝ¥‘Ñ œ°ÄÀÀ½•¹ÑÉä¹µ…ÁQ•µÁ±…Ñ”¹Ý¥‘Ñ ¬œ”œ¤íÁÉ•Ù¥•Ü¹ÍÑå±”¹Í•ÑAÉ½Á•ÉÑä œ´µµ…Àµ•±°µ¡•¥¡Ðœ°ÄÀÀ½•¹ÑÉä¹µ…ÁQ•µÁ±…Ñ”¹¡•¥¡Ð¬œ”œ¤í½¹ÍÐÙ¥•ÜõÝ¥¹‘½Ü¹…Ù‰½É‘½µ‰…Ñ5…ÁY¥•Ü±‰…­É½Õ¹õÙ¥•Üü¹‰…­É½Õ¹‘%µ…•5…É­ÕÀü¸¡•¹ÑÉä¹µ…ÁQ•µÁ±…Ñ”¤üüœœ±Ñ•ÉÉ…¥¸õÙ¥•Üü¹Ñ•ÉÉ…¥¹MÙ5…É­ÕÀü¸¡•¹ÑÉä¹µ…ÁQ•µÁ±…Ñ”¤üüœœíÁÉ•Ù¥•Ü¹¥¹¹•É!Q50õ‰…­É½Õ¹­Ñ•ÉÉ…¥¸¬œñÍÁ…¸±…ÍÌô‰½µ‰…Ðµµ…ÀµÉ¥ˆøð½ÍÁ…¸øœíÀ¹…ÁÁ•¹¡ÁÉ•Ù¥•Ü¥ô(€€€¥˜ …•‘¥Ñ…‰±•9½Ñ”¥À¹…ÁÁ•¹¡Á¥¬¤ì(€€€½¹ÍÐ…ÉÑM•±•Ñ½Èõìµ•‘¥„µ‰¥±œèœ…ÉµÁ¡½Ñ¼€¹Á¡½Ñ¼œ°µ•‘¥„µ­…ÉÑ„œèœ…Éµµ…À€¹µ…Àœ°µ•‘¥„µÍÑÉ¥œèœ…Éµ‰…ÑÑ±”€¹‰…ÑÑ±”õm•¹ÑÉä¹¥‘tì(€€€¥˜¡…ÉÑM•±•Ñ½È¥ì(€€€€€½¹ÍÐ…ÉÐõ‘½Õµ•¹Ð¹ÅÕ•ÉåM•±•Ñ½È¡…ÉÑM•±•Ñ½È¤¹±½¹•9½‘”¡ÑÉÕ”¤ì(€€€€€…ÉÐ¹Í•ÑÑÑÉ¥‰ÕÑ” …É¥„µ¡¥‘‘•¸œ°ÑÉÕ”œ¤ì(€€€€€½¹ÍÐ…ÁÑ¥½¸õ‘½Õµ•¹Ð¹É•…Ñ•±•µ•¹Ð ÍÁ…¸œ¤í…ÁÑ¥½¸¹±…ÍÍ9…µ”ôµ•‘¥„µ…ÁÑ¥½¸œí…ÁÑ¥½¸¹Ñ•áÑ½¹Ñ•¹Ðõ•¹ÑÉä¹¹…µ”ì(€€€€€Á¥¬¹±…ÍÍ1¥ÍÐ¹…‘ µ•‘¥„µÁ¥¬œ¤íÁ¥¬¹É•Á±…•¡¥±‘É•¸¡…ÉÐ±…ÁÑ¥½¸¤ì(€€€ô(€ô(€¥˜ …±…å½ÕÐ ¤¹™½±‘Ím•¹ÑÉä¹¥‘t¥ì(€€€¥˜¡•¹ÑÉä¹ÑåÁ”ôôôA•ÉÍ½¸œ¥À¹¥¹Í•ÉÑ	•™½É”¡Á½ÉÑÉ…¥Ñ	½à¡•¹ÑÉä¤±Á¥¬¤ì(€€€¥˜¡•‘¥Ñ…‰±•9½Ñ”¥ì(€€€€€½¹ÍÐÑ¥Ñ±”õ‘½Õµ•¹Ð¹É•…Ñ•±•µ•¹Ð  Ìœ¤íÑ¥Ñ±”¹±…ÍÍ9…µ”ô‘•Í¬µ¹½Ñ”µÑ¥Ñ±”œíÑ¥Ñ±”¹½¹Ñ•¹Ñ‘¥Ñ…‰±”ôÑÉÕ”œíÑ¥Ñ±”¹Í•ÑÑÑÉ¥‰ÕÑ” É½±”œ°Ñ•áÑ‰½àœ¤íÑ¥Ñ±”¹Í•ÑÑÑÉ¥‰ÕÑ” …É¥„µ±…‰•°œ°¹Ñ•­¹¥¹•¹ÌÉÕ‰É¥¬œ¤íÑ¥Ñ±”¹‘…Ñ…Í•Ð¹Á±…•¡½±‘•ÈôIÕ‰É¥¬œíÑ¥Ñ±”¹Ñ•áÑ½¹Ñ•¹Ðõ•¹ÑÉä¹¹…µ•ñðœœíÑ¥Ñ±”¹½¹¥¹ÁÕÐô ¤ôùí•¹ÑÉä¹¹…µ”õÑ¥Ñ±”¹¥¹¹•ÉQ•áÐíÍ…Ù•…µÁ…¥¸ ¥ôì(€€€€€½¹ÍÐ½Áäõ‘½Õµ•¹Ð¹É•…Ñ•±•µ•¹Ð ‘¥Øœ¤í½Áä¹±…ÍÍ9…µ”ô‘•Í¬µ¹½Ñ”µ‰½‘äœí½Áä¹½¹Ñ•¹Ñ‘¥Ñ…‰±”ôÑÉÕ”œí½Áä¹Í•ÑÑÑÉ¥‰ÕÑ” É½±”œ°Ñ•áÑ‰½àœ¤í½Áä¹Í•ÑÑÑÉ¥‰ÕÑ” …É¥„µµÕ±Ñ¥±¥¹”œ°ÑÉÕ”œ¤í½Áä¹Í•ÑÑÑÉ¥‰ÕÑ” …É¥„µ±…‰•°œ°¹Ñ•­¹¥¹•¹ÌÑ•áÐœ¤í½Áä¹‘…Ñ…Í•Ð¹Á±…•¡½±‘•ÈôM­É¥Ø…¹Ñ•­¹¥¹•»Š˜œí½Áä¹Ñ•áÑ½¹Ñ•¹Ðõ•¹ÑÉä¹¹½Ñ•ñðœœí½Áä¹½¹¥¹ÁÕÐô ¤ôùí•¹ÑÉä¹¹½Ñ”õ½Áä¹¥¹¹•ÉQ•áÐíÍ…Ù•…µÁ…¥¸ ¥ôí½Áä¹½¹­•å‘½Ý¸õ”ôùí¥˜¡”¹­•ä„ôô¹Ñ•Èññ”¹Í¡¥™Ñ-•åññ”¹¥Í½µÁ½Í¥¹œ¥É•ÑÕÉ¸í”¹ÁÉ•Ù•¹Ñ•™…Õ±Ð ¤í‘½Õµ•¹Ð¹•á•½µµ…¹ ¥¹Í•ÉÑ1¥¹•	É•…¬œ¤í½Áä¹‘¥ÍÁ…Ñ¡Ù•¹Ð¡¹•ÜÙ•¹Ð ¥¹ÁÕÐœ±í‰Õ‰‰±•ÌéÑÉÕ•ô¤¥ôíÀ¹…ÁÁ•¹¡Ñ¥Ñ±”±½Áä¤ì(€€€õ•±Í”¥˜¡ÍÕµµ…Éä¹Ñ•áÑ½¹Ñ•¹Ð˜™•¹ÑÉä¹ÑåÁ”„ôôŸÙ•¹ÑåÉÍ‰…­ÉÕ¹œ¥À¹…ÁÁ•¹¡ÍÕµµ…Éä¤ì(€€€¥˜¡•¹ÑÉä¹ÑåÁ”ôôôM•¸œ˜™•¹ÑÉä¹Í•¹”ü¹ÍÑ…­•Ì¥ì(€€€€€½¹ÍÐÍÑ…­•Ìõ‘½Õµ•¹Ð¹É•…Ñ•±•µ•¹Ð Àœ¤íÍÑ…­•Ì¹±…ÍÍ9…µ”ô‘•Í¬µÍÑ…­•ÌœíÍÑ…­•Ì¹Ñ•áÑ½¹Ñ•¹Ðõ•¹ÑÉä¹Í•¹”¹ÍÑ…­•ÌíÀ¹…ÁÁ•¹¡ÍÑ…­•Ì¤ì(€€€ô(€€€À¹…ÁÁ•¹¡‰…‘•I½Ü¡•¹ÑÉä¤¤ì(€€€½¹ÍÐ…É‘Ñ¥½¹ÌõÁ±…å•ÉA¥¹Ñ¥½¹Ì¡•¹ÑÉä¤í¥˜¡…É‘Ñ¥½¹Ì¥À¹¥¹Í•ÉÑ‘©…•¹Ñ!Q50 ‰•™½É••¹œ±…É‘Ñ¥½¹Ì¤ì(€€€¥˜¡•¹ÑÉä¹Á±…å•É…É˜™•¹ÑÉä¹ÑåÁ”ôôô%¹Ù•¹Ñ½Éäœ¥À¹…ÁÁ•¹¡¥¹Ù•¹Ñ½ÉåA¥¸¡•¹ÑÉä¤¤ì(€€€¥˜¡•¹ÑÉä¹Á±…å•É…É˜™•¹ÑÉä¹ÑåÁ”ôôôAÕÉÍ”œ¥À¹…ÁÁ•¹¡ÁÕÉÍ•A¥¸¡•¹ÑÉä¤¤ì(€€€¥˜¡•¹ÑÉä¹ÑåÁ”ôôôŸÙ•¹ÑåÉÍ‰…­ÉÕ¹œ¥ì(€€€€€½¹ÍÐ¡•…‘¥¹œõ‘½Õµ•¹Ð¹É•…Ñ•±•µ•¹Ð  Ìœ¤í¡•…‘¥¹œ¹Ñ•áÑ½¹Ñ•¹Ðô	…­ÉÕ¹œì(€€€€€½¹ÍÐÁ…É…É…Á¡Ìõ‰…­É½Õ¹‘A…É…É…Á¡Ì¡•¹ÑÉä¤±½¹Ñ•¹Ðõ‘½Õµ•¹Ð¹É•…Ñ•±•µ•¹Ð ‘¥Øœ¤í½¹Ñ•¹Ð¹±…ÍÍ9…µ”ô‰…­É½Õ¹µ½Áäœì(€€€€€™½È¡½¹ÍÐÑ•áÐ½˜Á…É…É…Á¡Ì¥í½¹ÍÐÁ…É…É…Á õ‘½Õµ•¹Ð¹É•…Ñ•±•µ•¹Ð Àœ¤íÁ…É…É…Á ¹Ñ•áÑ½¹Ñ•¹ÐõÑ•áÐí½¹Ñ•¹Ð¹…ÁÁ•¹¡Á…É…É…Á ¥ô(€€€€€À¹…ÁÁ•¹¡Á¥¬±¡•…‘¥¹œ±½¹Ñ•¹Ð¤ì(€€€ô(€ô(€½¹ÍÐÁ½Ìõ±…å½ÕÐ ¤¹Á½Í¥Ñ¥½¹Ím•¹ÑÉä¹¥‘uññlÌÀ¬¡¥¹‘•à”Ì¤¨ÈÔÔ°ÄÐÀ­5…Ñ ¹™±½½È¡¥¹‘•à¼Ì¤¨ÄØÕtì(€=‰©•Ð¹…ÍÍ¥¸¡À¹ÍÑå±”±í±•™ÐéÁ½ÍlÁt¬Áàœ±Ñ½ÀéÁ½ÍlÅt¬Áàô¤ì(€±•Ð‘É…œõ¹Õ±°±µ½Ù•õ™…±Í”ì(€À¹½¹Á½¥¹Ñ•É‘½Ý¸õ”ôùì(€€€¥˜¡”¹‰ÕÑÑ½¸„ôôÁññÁ¥¹¡MÑ…Ñ•ññ”¹Ñ…É•Ð¹±½Í•ÍÐ ‰ÕÑÑ½¸±¥¹ÁÕÐ±Ñ•áÑ…É•„±Í•±•Ð±m½¹Ñ•¹Ñ•‘¥Ñ…‰±”ô‰ÑÉÕ”‰tœ¤¥É•ÑÕÉ¸ì(€€€À¹Í•ÑA½¥¹Ñ•É…ÁÑÕÉ”¡”¹Á½¥¹Ñ•É%¤íÀ¹ÍÑå±”¹é%¹‘•àõMÑÉ¥¹œ ¬­‘•Í­MÑ…¬¤íµ½Ù•õ™…±Í”í‘É…œõm”¹±¥•¹Ñ`±”¹±¥•¹Ñd±À¹½™™Í•Ñ1•™Ð±À¹½™™Í•ÑQ½Átì(€ôì(€À¹½¹Á½¥¹Ñ•Éµ½Ù”õ”ôùì(€€€¥˜¡Á¥¹¡MÑ…Ñ”¥í‘É…œõ¹Õ±°íµ½Ù•õÑÉÕ”íÉ•ÑÕÉ¹ô(€€€¥˜ …‘É…ñð …µ½Ù•˜™5…Ñ ¹¡åÁ½Ð¡”¹±¥•¹Ñ`µ‘É…lÁt±”¹±¥•¹Ñdµ‘É…lÅt¤ðØ¤¥É•ÑÕÉ¸ì(€€€µ½Ù•õÑÉÕ”ì(€€€À¹ÍÑå±”¹±•™Ðô¡‘É…lÉt¬¡”¹±¥•¹Ñ`µ‘É…lÁt¤½é½½´¤¬ÁàœíÀ¹ÍÑå±”¹Ñ½Àô¡‘É…lÍt¬¡”¹±¥•¹Ñdµ‘É…lÅt¤½é½½´¤¬ÁàœíÕÁ‘…Ñ•½¹¹•Ñ¥½¹Ì ¤ì(€ôì(€À¹½¹Á½¥¹Ñ•ÉÕÀõÀ¹½¹Á½¥¹Ñ•É…¹•°ô ¤ôùí¥˜¡µ½Ù•˜™‘É…œ¥í±…å½ÕÐ ¤¹Á½Í¥Ñ¥½¹Ím•¹ÑÉä¹¥‘tõmÀ¹½™™Í•Ñ1•™Ð±À¹½™™Í•ÑQ½ÁtíÍ…Ù•…µÁ…¥¸ ¥õ‘É…œõ¹Õ±±ôì(€À¹…‘‘Ù•¹Ñ1¥ÍÑ•¹•È ±¥¬œ±”ôùí¥˜¡µ½Ù•¥íµ½Ù•õ™…±Í”í”¹ÍÑ½Á%µµ•‘¥…Ñ•AÉ½Á……Ñ¥½¸ ¥õ•±Í”¥˜ …”¹Ñ…É•Ð¹±½Í•ÍÐ ‰ÕÑÑ½¸±¥¹ÁÕÐ±Ñ•áÑ…É•„±Í•±•Ð±m½¹Ñ•¹Ñ•‘¥Ñ…‰±”ô‰ÑÉÕ”‰tœ¤¥Á¥¬¹±¥¬ ¥ô±ÑÉÕ”¤ì(€‰½…É¹…ÁÁ•¹¡À¤ì)ô)±•Ð‘•Í­MÑ…¬ôÈÔì)™Õ¹Ñ¥½¸Á±…•‘Ù•¹ÑÕÉ•±½Ü¡½Ý¹•È±…É‘Ì¥ì(€½¹ÍÐ•¹ÑÉ¥•Ìõ…É‘Ì¹™¥±Ñ•È¡•¹ÑÉäôø¡•¹ÑÉä¹ÑåÁ”ôôôM•¸œ˜™•¹ÑÉä¹Á…É•¹Ðôôõ½Ý¹•È¹¥¥ñð¡•¹ÑÉä¹ÑåÁ”ôôôŸÙ•¹ÑåÉÍ‰…­ÉÕ¹œ˜™•¹ÑÉä¹…‘Ù•¹ÑÕÉ•%ôôõ½Ý¹•È¹¥¤¤ì(€½¹ÍÐÁ½Í¥Ñ¥½¹Ìõ±…å½ÕÐ ¤¹Á½Í¥Ñ¥½¹Ìì(€¥˜ …•¹ÑÉ¥•Ì¹±•¹Ñ¡ññ•¹ÑÉ¥•Ì¹Í½µ”¡•¹ÑÉäôùÁ½Í¥Ñ¥½¹Ím•¹ÑÉä¹¥‘t¤¥É•ÑÕÉ¸™…±Í”ì(€½¹ÍÐÁ¥¹½Èõ•¹ÑÉäôù•¹ÑÉä˜™‘½Õµ•¹Ð¹•Ñ±•µ•¹Ñ	å% ‘•Í¬µ•¹ÑÉä´œ­•¹ÑÉä¹¥¤ì(€½¹ÍÐ½Á•¹¥¹œõ•¹ÑÉ¥•Ì¹™¥¹¡•¹ÑÉäôù•¹ÑÉä¹ÑåÁ”ôôôM•¸œ˜™•¹ÑÉä¹Í•¹”ü¹½Á•¹¥¹M•¹”¤ì(€½¹ÍÐ•¹‘¥¹œõ•¹ÑÉ¥•Ì¹™¥¹¡•¹ÑÉäôù•¹ÑÉä¹ÑåÁ”ôôôM•¸œ˜™•¹ÑÉä¹Í•¹”ü¹•¹‘¥¹M•¹”¤ì(€½¹ÍÐ‰…­É½Õ¹õ•¹ÑÉ¥•Ì¹™¥¹¡•¹ÑÉäôù•¹ÑÉä¹ÑåÁ”ôôôŸÙ•¹ÑåÉÍ‰…­ÉÕ¹œ¤ì(€½¹ÍÐÍÑ…¹‘…±½¹”õ•¹ÑÉ¥•Ì¹™¥±Ñ•È¡•¹ÑÉäôù•¹ÑÉä¹ÑåÁ”ôôôM•¸œ˜™•¹ÑÉä„ôõ½Á•¹¥¹œ˜™•¹ÑÉä„ôõ•¹‘¥¹œ¤ì(€½¹ÍÐ½Á•¹¥¹A¥¸õÁ¥¹½È¡½Á•¹¥¹œ¤±•¹‘¥¹A¥¸õÁ¥¹½È¡•¹‘¥¹œ¤±‰…­É½Õ¹‘A¥¸õÁ¥¹½È¡‰…­É½Õ¹¤ì(€¥˜ …½Á•¹¥¹A¥¸¥É•ÑÕÉ¸™…±Í”ì(€½¹ÍÐ…ÀôÌÐ±•¹Ñ•Èõ5…Ñ ¹µ…à äÀÀ°¡…¹Ù…Ì¹±¥•¹Ñ]¥‘Ñ ½é½½´¤¨¸ÔÈ°ÐÀ¬¡‰…­É½Õ¹‘A¥¸ü¹½™™Í•Ñ]¥‘Ñ üüÀ¤¬ÜÈ­½Á•¹¥¹A¥¸¹½™™Í•Ñ]¥‘Ñ ¼È¤ì(€½¹ÍÐÉ½Ý]¥‘Ñ õÍÑ…¹‘…±½¹”¹É•‘Õ” ¡Ý¥‘Ñ ±•¹ÑÉä¤ôùÝ¥‘Ñ ¬¡Á¥¹½È¡•¹ÑÉä¤ü¹½™™Í•Ñ]¥‘Ñ üüÀ¤°À¤­…À©5…Ñ ¹µ…à À±ÍÑ…¹‘…±½¹”¹±•¹Ñ ´Ä¤ì(€½¹ÍÐ½Á•¹¥¹Q½ÀôäÀ±‰…­É½Õ¹‘Q½ÀôÌÐ±É½ÝQ½Àõ5…Ñ ¹µ…à¡½Á•¹¥¹Q½À­½Á•¹¥¹A¥¸¹½™™Í•Ñ!•¥¡Ð±‰…­É½Õ¹‘A¥¸ý‰…­É½Õ¹‘Q½À­‰…­É½Õ¹‘A¥¸¹½™™Í•Ñ!•¥¡ÐèÀ¤¬ÜÈì(€¥˜¡‰…­É½Õ¹¥Á½Í¥Ñ¥½¹Ím‰…­É½Õ¹¹¥‘tõlÐÀ±‰…­É½Õ¹‘Q½Átì(€Á½Í¥Ñ¥½¹Ím½Á•¹¥¹œ¹¥‘tõm•¹Ñ•Èµ½Á•¹¥¹A¥¸¹½™™Í•Ñ]¥‘Ñ ¼È±½Á•¹¥¹Q½Átì(€±•Ð±•™Ðõ•¹Ñ•ÈµÉ½Ý]¥‘Ñ ¼Èì(€™½È¡½¹ÍÐ•¹ÑÉä½˜ÍÑ…¹‘…±½¹”¥í½¹ÍÐÁ¥¸õÁ¥¹½È¡•¹ÑÉä¤í¥˜ …Á¥¸¥½¹Ñ¥¹Õ”íÁ½Í¥Ñ¥½¹Ím•¹ÑÉä¹¥‘tõm±•™Ð±É½ÝQ½Átí±•™Ð¬õÁ¥¸¹½™™Í•Ñ]¥‘Ñ ­…Áô(€¥˜¡•¹‘¥¹œ¥í½¹ÍÐ•¹‘Q½ÀõÍÑ…¹‘…±½¹”¹±•¹Ñ ýÉ½ÝQ½À­5…Ñ ¹µ…à ¸¸¹ÍÑ…¹‘…±½¹”¹µ…À¡•¹ÑÉäôùÁ¥¹½È¡•¹ÑÉä¤ü¹½™™Í•Ñ!•¥¡ÐüüÀ¤¤¬ÜÈé½Á•¹¥¹Q½À­½Á•¹¥¹A¥¸¹½™™Í•Ñ!•¥¡Ð¬ÜÈíÁ½Í¥Ñ¥½¹Ím•¹‘¥¹œ¹¥‘tõm•¹Ñ•È´¡•¹‘¥¹A¥¸ü¹½™™Í•Ñ]¥‘Ñ üüÀ¤¼È±•¹‘Q½Áuô(€™½È¡½¹ÍÐ•¹ÑÉä½˜•¹ÑÉ¥•Ì¥í½¹ÍÐÁ¥¸õÁ¥¹½È¡•¹ÑÉä¤±Á½Í¥Ñ¥½¸õÁ½Í¥Ñ¥½¹Ím•¹ÑÉä¹¥‘tí¥˜¡Á¥¸˜™Á½Í¥Ñ¥½¸¥íÁ¥¸¹ÍÑå±”¹±•™ÐõÁ½Í¥Ñ¥½¹lÁt¬ÁàœíÁ¥¸¹ÍÑå±”¹Ñ½ÀõÁ½Í¥Ñ¥½¹lÅt¬Áàõô(€Í…Ù•…µÁ…¥¸ ¤íÉ•ÑÕÉ¸ÑÉÕ”ì)ô)™Õ¹Ñ¥½¸‘É…Ý•Í¬¡…ÕÑ½É…µ”õ™…±Í”¥ì(€½¹ÍÐ½Ý¹•Èõ‘•Í­%Ñ•´ ¤ì(€½¹ÍÐ…É‘Ìõµ…Ñ•É¥…° ¤¹™¥±Ñ•È¡¤ôø…±…å½ÕÐ ¤¹¡¥‘‘•¸¹¥¹±Õ‘•Ì¡¤¹¥¤¤ì(€¥¹ÍÁ•Ð¹±…ÍÍ1¥ÍÐ¹É•µ½Ù” ½Á•¸œ¤í‘•Í­A…¹•°¹±…ÍÍ1¥ÍÐ¹É•µ½Ù” ½Á•¸œ¤ì(€‰½…É¹ÅÕ•ÉåM•±•Ñ½É±° œ¹‘•Í¬µÁ¥¸œ¤¹™½É… ¡ÀôùÀ¹É•µ½Ù” ¤¤ì(€ÍÑ…Ñ¥A¥¹Ì¹™½É… ¡Á¥¸ôùíÁ¥¸¹¡¥‘‘•¸õÑÉÕ•ô¤ì(€½¹ÍÐÍÙœõ•° ½¹¹•Ñ¥½¹Ìœ¤ì(€ÍÙœ¹É•Á±…•¡¥±‘É•¸ ¤ì(€½¹ÍÐÙ¥Í¥‰±•…É‘Ìõ…É‘Ìì(€¥˜¡½Ý¹•Èü¹ÑåÁ”ôôôM•¸œ€˜˜…É‘Ì¹Í½µ”¡…Éôù…É¹¥ôôõ½Ý¹•È¹¥¤¥ì(€€€½¹ÍÐÍ•¹”õÍ•¹•…Ñ„¡½Ý¹•È¤ì(€€€½¹ÍÐ±¥¹­•õ¹•ÜM•Ð¡l¸¸¹Í•¹”¹±¥¹­Ì°¸¸¹Í•¹”¹µ•‘¥„¹µ…À¡­•äôøµ•‘¥„´œ­­•ä¤°¸¸¸¡MÑÉ¥¹œ¡Í•¹”¹¹½Ñ•Ìüüœœ¤¹ÑÉ¥´ ¤ýl´µ¹½Ñ•Ì´œ­½Ý¹•È¹¥‘témt¥t¤ì(€€€™½È¡½¹ÍÐ…É½˜…É‘Ì¹™¥±Ñ•È¡…Éôù±¥¹­•¹¡…Ì¡…É¹¥¤¤¥ì(€€€€€½¹ÍÐ±¥¹”õ‘½Õµ•¹Ð¹É•…Ñ•±•µ•¹Ñ9L ¡ÑÑÀè¼½ÝÝÜ¹ÜÌ¹½Éœ¼ÈÀÀÀ½ÍÙœœ°±¥¹”œ¤ì(€€€€€±¥¹”¹‘…Ñ…Í•Ð¹™É½´õ½Ý¹•È¹¥í±¥¹”¹‘…Ñ…Í•Ð¹Ñ¼õ…É¹¥íÍÙœ¹…ÁÁ•¹¡±¥¹”¤ì(€€€ô(€ô(€¥˜¡½Ý¹•Èü¹ÑåÁ”ôôôŸÙ•¹ÑåÈœ¥ì(€€€½¹ÍÐÍ•¹•Ìõ…É‘Ì¹™¥±Ñ•È¡…Éôù…É¹ÑåÁ”ôôôM•¸œ˜™…É¹Á…É•¹Ðôôõ½Ý¹•È¹¥¤ì(€€€½¹ÍÐ½Á•¹¥¹œõÍ•¹•Ì¹™¥¹¡…Éôù…É¹Í•¹”ü¹½Á•¹¥¹M•¹”¤±•¹‘¥¹œõÍ•¹•Ì¹™¥¹¡…Éôù…É¹Í•¹”ü¹•¹‘¥¹M•¹”¤ì(€€€½¹ÍÐ‰…­É½Õ¹õ…É‘Ì¹™¥¹¡…Éôù…É¹ÑåÁ”ôôôŸÙ•¹ÑåÉÍ‰…­ÉÕ¹œ˜™…É¹…‘Ù•¹ÑÕÉ•%ôôõ½Ý¹•È¹¥¤ì(€€€½¹ÍÐÍÑ…¹‘…±½¹”õÍ•¹•Ì¹™¥±Ñ•È¡Í•¹”ôùÍ•¹”„ôõ½Á•¹¥¹œ˜™Í•¹”„ôõ•¹‘¥¹œ¤ì(€€€½¹ÍÐ½¹¹•Ðô¡™É½´±Ñ¼¤ôùí¥˜ …™É½µñð…Ñ¼¥É•ÑÕÉ¸í½¹ÍÐ±¥¹”õ‘½Õµ•¹Ð¹É•…Ñ•±•µ•¹Ñ9L ¡ÑÑÀè¼½ÝÝÜ¹ÜÌ¹½Éœ¼ÈÀÀÀ½ÍÙœœ°±¥¹”œ¤í±¥¹”¹‘…Ñ…Í•Ð¹™É½´õ™É½´¹¥í±¥¹”¹‘…Ñ…Í•Ð¹Ñ¼õÑ¼¹¥íÍÙœ¹…ÁÁ•¹¡±¥¹”¥ôì(€€€½¹¹•Ð¡‰…­É½Õ¹±½Á•¹¥¹œ¤ì(€€€¥˜¡½Á•¹¥¹œ¥™½È¡½¹ÍÐÍ•¹”½˜€¡ÍÑ…¹‘…±½¹”¹±•¹Ñ ýÍÑ…¹‘…±½¹”é•¹‘¥¹œým•¹‘¥¹témt¤¥½¹¹•Ð¡½Á•¹¥¹œ±Í•¹”¤ì(€€€¥˜¡•¹‘¥¹œ¥™½È¡½¹ÍÐÍ•¹”½˜€¡ÍÑ…¹‘…±½¹”¹±•¹Ñ ýÍÑ…¹‘…±½¹”é½Á•¹¥¹œým½Á•¹¥¹témt¤¥½¹¹•Ð¡Í•¹”±•¹‘¥¹œ¤ì(€ô(€±•ÐÍ±½ÐôÀ±ÁÉ•Ù¥½ÕÍÉ½ÕÀì(€½¹ÍÐÉ½ÕÁ=˜õ¤ôù¤¹ÑåÁ”ôôôŸÙ•¹ÑåÈœü¡¤¹Á…É•¹ÑñðÉ½½Ðœ¤èµ…Ñ•É¥…°œì(€½¹ÍÐÉ½ÕÁ•õ‘•Í­%ôôôÉ½½ÐœýÉÉ…ä¹™É½´¡¹•ÜM•Ð¡Ù¥Í¥‰±•…É‘Ì¹µ…À¡É½ÕÁ=˜¤¤¤¹™±…Ñ5…À¡É½ÕÀôùÙ¥Í¥‰±•…É‘Ì¹™¥±Ñ•È¡¤ôùÉ½ÕÁ=˜¡¤¤ôôõÉ½ÕÀ¤¤éÙ¥Í¥‰±•…É‘Ìì(€™½È¡½¹ÍÐ•¹ÑÉä½˜É½ÕÁ•¥ì(€€€½¹ÍÐÉ½ÕÀõÉ½ÕÁ=˜¡•¹ÑÉä¤ì(€€€¥˜¡‘•Í­%ôôôÉ½½Ðœ˜™ÁÉ•Ù¥½ÕÍÉ½ÕÀ„ôõÕ¹‘•™¥¹•˜™ÁÉ•Ù¥½ÕÍÉ½ÕÀ„ôõÉ½ÕÀ¥Í±½ÐôÌ©5…Ñ ¹•¥°¡Í±½Ð¼Ì¤ì(€€€¥˜¡‘•Í­%„ôôÉ½½Ðœ˜™•¹ÑÉä¹ÑåÁ”ôôôŸÙ•¹ÑåÉÍ‰…­ÉÕ¹œ¥ì(€€€€€ÕÍÑ½µA¥¸¡•¹ÑÉä°À¤íÍ±½ÐôÌíÁÉ•Ù¥½ÕÍÉ½ÕÀõÉ½ÕÀí½¹Ñ¥¹Õ”ì(€€€ô(€€€ÕÍÑ½µA¥¸¡•¹ÑÉä±Í±½Ð¬¬¤íÁÉ•Ù¥½ÕÍÉ½ÕÀõÉ½ÕÀì(€ô(€¥˜¡½Ý¹•Èü¹ÑåÁ”ôôôŸÙ•¹ÑåÈœ¥Á±…•‘Ù•¹ÑÕÉ•±½Ü¡½Ý¹•È±…É‘Ì¤ì(€½¹ÍÐÁ¥¹Ìõl¸¸¹‰½…É¹ÅÕ•ÉåM•±•Ñ½É±° œ¹‘•Í¬µÁ¥¸œ¥tì(€±•ÐÉ½ÝQ½ÀôÄÐÀ±É½Ý!•¥¡ÐôÀ±ÁÉ•Ù¥½ÕÍI½Üô´Ä±‰½ÑÑ½´ôÜØÀì(€™½È¡½¹ÍÐÁ¥¸½˜Á¥¹Ì¥ì(€€€½¹ÍÐÉ½Üõ5…Ñ ¹™±½½È¡9Õµ‰•È¡Á¥¸¹‘…Ñ…Í•Ð¹Í±½Ð¤¼Ì¤ì(€€€¥˜¡É½Ü„ôõÁÉ•Ù¥½ÕÍI½Ü¥ì(€€€€€¥˜¡ÁÉ•Ù¥½ÕÍI½ÜøôÀ¥É½ÝQ½À¬õÉ½Ý!•¥¡Ð¬ÈÐì(€€€€€ÁÉ•Ù¥½ÕÍI½ÜõÉ½ÜíÉ½Ý!•¥¡ÐôÀì(€€€ô(€€€¥˜ …±…å½ÕÐ ¤¹Á½Í¥Ñ¥½¹ÍmÁ¥¸¹‘…Ñ…Í•Ð¹•¹ÑÉåt¥Á¥¸¹ÍÑå±”¹Ñ½ÀõÉ½ÝQ½À¬Áàœì(€€€É½Ý!•¥¡Ðõ5…Ñ ¹µ…à¡É½Ý!•¥¡Ð±Á¥¸¹½™™Í•Ñ!•¥¡Ð¤ì(€€€‰½ÑÑ½´õ5…Ñ ¹µ…à¡‰½ÑÑ½´±Á¥¸¹½™™Í•ÑQ½À­Á¥¸¹½™™Í•Ñ!•¥¡Ð¬ÔÀ¤ì(€ô(€‰½…É¹ÍÑå±”¹µ¥¹!•¥¡Ðõ‰½ÑÑ½´¬Áàœì(€‰…Í•\õ5…Ñ ¹µ…à àÔÀ±‰½…É¹±¥•¹Ñ]¥‘Ñ ±…¹Ù…Ì¹±¥•¹Ñ]¥‘Ñ ½é½½´¤ì(€‰…Í• õ5…Ñ ¹µ…à ÜØÀ±…¹Ù…Ì¹±¥•¹Ñ!•¥¡Ð½é½½´±‰½ÑÑ½´¤ì(€‰½…É¹ÍÑå±”¹Ý¥‘Ñ õ‰…Í•\¬Áàœí‰½…É¹ÍÑå±”¹¡•¥¡Ðõ‰…Í• ¬ÁàœíÍ¥é•	½…É‘MÕÉ™…” ¤ì(€‘½Õµ•¹Ð¹ÅÕ•ÉåM•±•Ñ½È œ¹‰½…ÉµÑ¥Ñ±”œ¤¹Ñ•áÑ½¹Ñ•¹ÐõÁ±…å•ÉA½ÉÑ…±5½‘”üMÁ•±…É•¹ÌÍ­É¥Ù‰½Éœè¡½Ý¹•Èü¹ÑåÁ•ñð-…µÁ…¹¨œ¤¬œƒ
+Ü€œ¬¡½Ý¹•Èü¹¹…µ•ññ…µÁ…¥¹É…™Ð¹¹…µ”¤ì(€½¹ÍÐ‰…Èõ‘½Õµ•¹Ð¹ÅÕ•ÉåM•±•Ñ½È œ¹…‘‘‰…Èœ¤í‰…È¹É•Á±…•¡¥±‘É•¸ ¤í½¹ÍÐ¡…É…Ñ•É=¹±äõÁ±…å•ÉA½ÉÑ…±5½‘•ññ…µÁ…¥¹É…™Ð¹¡…É…Ñ•É=¹±äí‰…È¹¡¥‘‘•¸õ™…±Í”í‰…È¹ÍÑå±”¹‘¥ÍÁ±…äôœœì(€¥˜¡Á±…å•ÉA½ÉÑ…±5½‘•ññ…µÁ…¥¹É…™Ð¹¡…É…Ñ•É=¹±ä¥ì(€€€‰…È¹Í•ÑÑÑÉ¥‰ÕÑ” …É¥„µ±…‰•°œ±Á±…å•ÉA½ÉÑ…±5½‘”üMÁ•±…É•¹ÌÍ­É¥Ù‰½ÉœèI½±±Á•ÉÍ½¹•¹ÌÍ­É¥Ù‰½Éœ¤ì(€€€‰…È¹…ÁÁ•¹¡‰ÕÑÑ½¸ Ÿ¾ò,¹Ñ•­¹¥¹œœ±É•…Ñ••Í­9½Ñ”°ÁÉ¥µ…Éäœ¤¤ì(€€€‰…È¹…ÁÁ•¹¡‰ÕÑÑ½¸ Ÿ¾ò,3‘œ™É…´­½ÉÐœ±½Á•¹MÑ½Ý•‘…É‘Ì°Í•½¹‘…Éäœ¤¤ì(€õ•±Í”¥˜ …¡…É…Ñ•É=¹±ä¥ì(€€€½¹ÍÐÁÉ¥µ…Éäõ½Ý¹•Èü¹ÑåÁ”ôôôŸÙ•¹ÑåÈœüM•¸œé½Ý¹•Èü¹ÑåÁ”ôôôM•¸œý¹Õ±°èŸÙ•¹ÑåÈœì(€€€¥˜¡ÁÉ¥µ…Éä¥‰…È¹…ÁÁ•¹¡‰ÕÑÑ½¸ Ÿ¾ò,3‘œÑ¥±°€œ­ÁÉ¥µ…Éä¹Ñ½1½Ý•É…Í” ¤° ¤ôù…‘‘=¹•Í¬¡ÁÉ¥µ…Éä¤°œœ¤¤ì(€€€‰…È¹…ÁÁ•¹¡‰ÕÑÑ½¸ Ÿ¾ò,ÙÉ‰•É•ÍÑÉ¥œ° ¤ôùíÝ¥¹‘½Ü¹‘¥ÍÁ…Ñ¡Ù•¹Ð¡¹•ÜÕÍÑ½µÙ•¹Ð …ˆé¹•Üµ½µ‰…ÐµÁ±…¸œ¤¤íÍ¡½ÝA…” ‰…ÑÑ±”œ¥ô°ÁÉ¥µ…Éäœ¤¤ì(€€€™½È¡½¹ÍÐÑåÁ”½˜l¸¸¸¡ÁÉ¥µ…ÉäýmtélM•¸t¤°A•ÉÍ½¸œ°A±…ÑÌœ°¹Ñ•­¹¥¹œœ°	¥±œ°-…ÉÑ„t¥‰…È¹…ÁÁ•¹¡‰ÕÑÑ½¸ Ÿ¾ò,€œ­ÑåÁ”° ¤ôùÑåÁ”ôôô¹Ñ•­¹¥¹œœýÉ•…Ñ••Í­9½Ñ” ¤é…‘‘=¹•Í¬¡ÑåÁ”¤°œœ¤¤ì(€ô(€½¹Ñ•áÑÑ¥½¹Ì¹É•Á±…•¡¥±‘É•¸ ¤ì(€¥˜¡½Ý¹•È¥ì(€€€½¹ÍÐÁ…É•¹Ðõ…µÁ…¥¹É…™Ð¹¥Ñ•µÌ¹™¥¹¡¤ôù¤¹¥ôôõ½Ý¹•È¹Á…É•¹Ð¤ì(€€€½¹Ñ•áÑÑ¥½¹Ì¹…ÁÁ•¹¡‰ÕÑÑ½¸ ŸŠ@€œ¬¡Á…É•¹Ðü¹¹…µ•ññ…µÁ…¥¹É…™Ð¹¹…µ”¤° ¤ôùÙ¥Í¥Ñ•Í¬¡Á…É•¹Ðü¹¥‘ñðÉ½½Ðœ¤°µ¥¹¤œ¤¤ì(€ô(€¥˜¡½Ý¹•Èü¹ÑåÁ”ôôôM•¸œ¥½¹Ñ•áÑÑ¥½¹Ì¹…ÁÁ•¹¡‰ÕÑÑ½¸ ŸYÁÁ¹„Í•¹­½ÉÐœ° ¤ôù•‘¥ÑÉ½µ•Í¬¡½Ý¹•È¤°µ¥¹¤œ¤¤ì(€¥˜ ……É‘Ì¹±•¹Ñ ¥½¹Ñ•áÑÑ¥½¹Ì¹…ÁÁ•¹ %¹„­½ÉÐ™É…µµ”œ¤ì(€É•ÅÕ•ÍÑ¹¥µ…Ñ¥½¹É…µ”  ¤ôùíÕÁ‘…Ñ•½¹¹•Ñ¥½¹Ì ¤í¥˜¡…ÕÑ½É…µ”¥™½ÕÍ…É‘Ì¡™…±Í”±…µÁ…¥¹É…™Ð¹¡…É…Ñ•É=¹±äü¥¹ÍÑ…¹ÐœèÍµ½½Ñ œ¥ô¤ì)ô)Ý¥¹‘½Ü¹…‘‘Ù•¹Ñ1¥ÍÑ•¹•È …ˆé½µ‰…Ðµµ…ÀµÙ¥•ÜµÉ•…‘äœ° ¤ôùí¥˜¡…µÁ…¥¹É…™Ð¥‘É…Ý•Í¬ ¥ô¤ì)Ý¥¹‘½Ü¹…‘‘Ù•¹Ñ1¥ÍÑ•¹•È …ˆé½µ‰…Ðµµ…ÀµÑ•µÁ±…Ñ•Ìµ¡…¹”œ° ¤ôùí¥˜¡…µÁ…¥¹É…™Ð˜˜……µÁ…¥¹É…™Ð¹¡…É…Ñ•É=¹±ä¥‘É…Ý•Í¬ ¥ô¤ì)‰½…É¹…‘‘Ù•¹Ñ1¥ÍÑ•¹•È Á½¥¹Ñ•ÉÕÀœ±”ôùì(€½¹ÍÐÁ¥¸õ”¹Ñ…É•Ð¹±½Í•ÍÐ œ¹Á¥¸œ¤ì(€¥˜ …Á¥¹ññÁ¥¸¹¡¥‘‘•¹ññ‘•Í­%„ôôÁ½ÉÐñð…Á¥¸¹ÍÑå±”¹±•™Ð¥É•ÑÕÉ¸ì(€½¹ÍÐ¥õ=‰©•Ð¹­•åÌ¡½É¥¥¹…°¤¹™¥¹¡­•äôù½É¥¥¹…±m­•åtôôõÁ¥¸¹‘…Ñ…Í•Ð¹…É¤ì(€¥˜¡¥¥í±…å½ÕÐ ¤¹Á½Í¥Ñ¥½¹Ím¥‘tõmÁ¥¸¹½™™Í•Ñ1•™Ð±Á¥¸¹½™™Í•ÑQ½ÁtíÍ…Ù•…µÁ…¥¸ ¥ô)ô¤ì)‰½…É¹…‘‘Ù•¹Ñ1¥ÍÑ•¹•È ±¥¬œ±”ôùì(€½¹ÍÐÁ¥¸õ”¹Ñ…É•Ð¹±½Í•ÍÐ œ¹Á¥¸œ¤ì(€¥˜ …Á¥¹ññ‘•Í­%„ôôÁ½ÉÐœ¥É•ÑÕÉ¸ì(€¥˜ …l¹ÁŒœ°Í•¹”t¹¥¹±Õ‘•Ì¡Á¥¸¹‘…Ñ…Í•Ð¹…É¤¥‘•Í­A…¹•°¹±…ÍÍ1¥ÍÐ¹É•µ½Ù” ½Á•¸œ¤ì(€¥˜¡”¹Ñ…É•Ð¹±½Í•ÍÐ œ¹½±±…ÁÍ”µ½¹ÑÉ½°œ¤¥ÅÕ•Õ•5¥É½Ñ…Í¬  ¤ôùì(€€€½¹ÍÐ¥õ=‰©•Ð¹­•åÌ¡½É¥¥¹…°¤¹™¥¹¡­•äôù½É¥¥¹…±m­•åtôôõÁ¥¸¹‘…Ñ…Í•Ð¹…É¤ì(€€€¥˜¡¥¥í±…å½ÕÐ ¤¹™½±‘Ím¥‘tõÁ¥¸¹±…ÍÍ1¥ÍÐ¹½¹Ñ…¥¹Ì ½±±…ÁÍ•œ¤íÍ…Ù•…µÁ…¥¸ ¥ô(€ô¤ì)ô±ÑÉÕ”¤ì)¥¹ÍÁ•Ð¹…ÁÁ•¹¡‰ÕÑÑ½¸ 3‘œÕ¹‘…¸œ° ¤ôùì(€½¹ÍÐ•¹ÑÉäõµ…Ñ•É¥…° ¤¹™¥¹¡¤ôù½É¥¥¹…±m¤¹¥‘tôôõ…Ñ¥Ù•…É¤ì(€¥˜¡•¹ÑÉä¥ÍÑ½Ü¡•¹ÑÉä¤ì)ô¤¤ì()ÑÉåí…µÁ…¥¹É…™Ðõ…µÁ…¥¹Ì¹™¥¹¡ŒôùŒ¹¥ôôõ±½…±MÑ½É…”¹•Ñ%Ñ•´ …Ù‰½Éµ±…ÍÐµ‘•Í¬µ…µÁ…¥¸œ¤¥ññ…µÁ…¥¹ÍlÁuññ¹Õ±±õ…Ñ¡í…µÁ…¥¹É…™Ðõ…µÁ…¥¹ÍlÁuññ¹Õ±±ô)™Õ¹Ñ¥½¸É•µ•µ‰•É9…Ø¡É•Á±…”õ™…±Í”¥ì(€¥˜¡É•ÍÑ½É¥¹9…Ø¥É•ÑÕÉ¸ì(€½¹ÍÐÉ½ÕÑ”õíÁ…”éÕÉÉ•¹ÑA…”±…µÁ…¥¸é…µÁ…¥¹É…™Ðü¹¥üý¹Õ±°±‘•Í¬é‘•Í­%°(€€€¥Ñ•´éÕÉÉ•¹ÑA…”ôôô…µÁ…¥¸œý…µÁ…¥¹É…™Ðü¹Í•±•Ñ•üý¹Õ±°é¹Õ±°°(€€€½É¥¥¸éÕÉÉ•¹ÑA…”ôôô…µÁ…¥¸œý•‘¥Ñ½É=É¥¥¸é¹Õ±±ôì(€ÑÉåì(€€€¥˜ …É•Á±…”€˜˜)M=8¹ÍÑÉ¥¹¥™ä¡¡¥ÍÑ½Éä¹ÍÑ…Ñ”ü¹…Ù•Í¬¤ôôõ)M=8¹ÍÑÉ¥¹¥™ä¡É½ÕÑ”¤¥É•ÑÕÉ¸ì(€€€¡¥ÍÑ½ÉåmÉ•Á±…”üÉ•Á±…•MÑ…Ñ”œèÁÕÍ¡MÑ…Ñ”t¡í…Ù•Í¬éÉ½ÕÑ•ô°œœ¤ì(€õ…Ñ¡íô)ô)™Õ¹Ñ¥½¸É•ÍÑ½É•9…Ø¡É½ÕÑ”¥ì(€½¹ÍÐŒõ…µÁ…¥¹Ì¹™¥¹¡ŒôùŒ¹¥ôôõÉ½ÕÑ”ü¹…µÁ…¥¸¤ì(€¥˜ …ñð…=‰©•Ð¹¡…Í=Ý¸¡Á…•Ì±É½ÕÑ”¹Á…”¤¥É•ÑÕÉ¸™…±Í”ì(€É•ÍÑ½É¥¹9…ØõÑÉÕ”ì(€ÑÉåì(€€€…µÁ…¥¹É…™ÐõŒí‘•Í­%õÉ½ÕÑ”¹‘•Í­ñðÉ½½Ðœì(€€€¥˜¡É½ÕÑ”¹Á…”ôôô‘•Í¬œ¥Ù¥Í¥Ñ•Í¬¡‘•Í­%¤ì(€€€•±Í”¥˜¡É½ÕÑ”¹Á…”ôôô…µÁ…¥¸œ¥½Á•¹…µÁ…¥¸¡Œ¹¥±É½ÕÑ”¹¥Ñ•´±É½ÕÑ”¹½É¥¥¸¤ì(€€€•±Í”Í¡½ÝA…”¡É½ÕÑ”¹Á…”¤ì(€õ™¥¹…±±åíÉ•ÍÑ½É¥¹9…Øõ™…±Í•ô(€É•ÑÕÉ¸ÑÉÕ”ì)ô)Ý¥¹‘½Ü¹…‘‘Ù•¹Ñ1¥ÍÑ•¹•È Á½ÁÍÑ…Ñ”œ±”ôùÉ•ÍÑ½É•9…Ø¡”¹ÍÑ…Ñ”ü¹…Ù•Í¬¤¤ì)Ý¥¹‘½Ü¹…‰M¡½Ý¡…É…Ñ•É•Í¬ô ¤ôùì(€¥˜¡Á±…å•ÉA½ÉÑ…±5½‘”˜˜…Ý¥¹‘½Ü¹…‰¡…É…Ñ•É•Í­¡…É…Ñ•È¥íÍ¡½ÝA…” Á±…å•ÉÌœ¤íÝ¥¹‘½Ü¹…‰M¡½ÝA±…å•É]•±½µ”ü¸ ¤íÉ•ÑÕÉ¸íô(€½¹ÍÐ½Á•¹%Ñ•´õ‘•Í­A…¹•°¹±…ÍÍ1¥ÍÐ¹½¹Ñ…¥¹Ì ½Á•¸œ¤ý‘•Í­A…¹•°¹‘…Ñ…Í•Ð¹¥Ñ•´é¹Õ±°ì(€•¹ÍÕÉ•¡…É…Ñ•É=¹±å•Í¬ ¤íÍ¡½ÝA…” ‘•Í¬œ¤í‘É…Ý•Í¬¡ÑÉÕ”¤ì(€¥˜¡½Á•¹%Ñ•´¥í½¹ÍÐ•¹ÑÉäõµ…Ñ•É¥…° ¤¹™¥¹¡¥Ñ•´ôù¥Ñ•´¹¥ôôõ½Á•¹%Ñ•´¤í¥˜¡•¹ÑÉä¥Í¡½Ý•Í­•Ñ…¥°¡•¹ÑÉä±íÑ½±”é™…±Í•ô¤í•±Í”‘•Í­A…¹•°¹±…ÍÍ1¥ÍÐ¹É•µ½Ù” ½Á•¸œ¤íô)ôì)±•Ð¥¹¥Ñ¥…±I½ÕÑ”íÑÉåí¥¹¥Ñ¥…±I½ÕÑ”õ¡¥ÍÑ½Éä¹ÍÑ…Ñ”ü¹…Ù•Í­õ…Ñ¡íô)¥˜ …É•ÍÑ½É•9…Ø¡¥¹¥Ñ¥…±I½ÕÑ”¤¥ì(€¥˜¡…µÁ…¥¹É…™Ð¥Ù¥Í¥Ñ•Í¬¡…µÁ…¥¹É…™Ð¹±…ÍÑ•Í­ñð¡…µÁ…¥¹É…™Ð¹¥ôôô•á¥ÍÑ¥¹œœüÁ½ÉÐœèÉ½½Ðœ¤¤ì(€•±Í”¥˜¡Á±…å•ÉA½ÉÑ…±5½‘”¥Í¡½ÝA…” Á±…å•ÉÌœ¤ì(€•±Í•íÝ¥¹‘½Ü¹…‘‘Ù•¹Ñ1¥ÍÑ•¹•È =5½¹Ñ•¹Ñ1½…‘•œ±É•…Ñ•…µÁ…¥¸±í½¹”éÑÉÕ•ô¤íô)ô)É•ÍÑ½É¥¹9…Øõ™…±Í”íÉ•µ•µ‰•É9…Ø¡ÑÉÕ”¤ì)Íå¹…µÁ…¥¹½¹Ñ•áÐ ¤ì)Ý¥¹‘½Ü¹…‘‘Ù•¹Ñ1¥ÍÑ•¹•È …ˆé¡…É…Ñ•Èµ¡…¹”œ° ¤ôùí¥˜ ……µÁ…¥¹É…™Ð˜˜…Á±…å•ÉA½ÉÑ…±5½‘•ññÁ±…å•ÉA½ÉÑ…±5½‘”˜˜…Ý¥¹‘½Ü¹…‰¡…É…Ñ•É•Í­¡…É…Ñ•È¥É•ÑÕÉ¸í¥˜¡ÕÉÉ•¹ÑA…”ôôô‘•Í¬œ¥í½¹ÍÐ½Á•¹%Ñ•´õ‘•Í­A…¹•°¹±…ÍÍ1¥ÍÐ¹½¹Ñ…¥¹Ì ½Á•¸œ¤ý‘•Í­A…¹•°¹‘…Ñ…Í•Ð¹¥Ñ•´é¹Õ±°í‘É…Ý•Í¬¡ÑÉÕ”¤í¥˜¡½Á•¹%Ñ•´¥í½¹ÍÐ•¹ÑÉäõµ…Ñ•É¥…° ¤¹™¥¹¡¥Ñ•´ôù¥Ñ•´¹¥ôôõ½Á•¹%Ñ•´¤í¥˜¡•¹ÑÉä¥Í¡½Ý•Í­•Ñ…¥°¡•¹ÑÉä±íÑ½±”é™…±Í•ô¤íõõô¤ì)Ý¥¹‘½Ü¹…Ù‰½É‘½µ‰…Ñ!½ÍÐõí•Ñ…µÁ…¥¸è ¤ôùÁ±…å•ÉA½ÉÑ…±5½‘•ññ…µÁ…¥¹É…™Ðü¹¡…É…Ñ•É=¹±äý¹Õ±°é…µÁ…¥¹É…™Ð±Í…Ù•…µÁ…¥¸±Í¡½ÝA…”±É•ÑÕÉ¹Q½•Í¬é¥ôùÙ¥Í¥Ñ•Í¬¡¥‘ñðÉ½½Ðœ¤±½Á•¹…µÁ…¥¹Ìè ¤ôùÍ¡½ÝA…” …µÁ…¥¹Ìœ¤±½Á•¹¡…É…Ñ•ÉÌè ¤ôùÍ¡½ÝA…” Á±…å•ÉÌœ¤±•Ñ¡…É…Ñ•ÉÌè ¤ôùÝ¥¹‘½Ü¹…‰½µ‰…Ñ¡…É…Ñ•ÉÌü¸ ¤üýmt±•ÑÕÉÉ•¹ÑM•¹•%è ¤ôù‘•Í­%Ñ•´ ¤ü¹ÑåÁ”ôôôM•¸œý‘•Í­%é¹Õ±°±•ÑÕÉÉ•¹Ñ•Í­%è ¤ôù‘•Í­%Ñ•´ ¤˜™l­Ðœ°ŸÙ•¹ÑåÈœ°M•¸t¹¥¹±Õ‘•Ì¡‘•Í­%Ñ•´ ¤¹ÑåÁ”¤ý‘•Í­%é¹Õ±°±‘•™…Õ±ÑI•Í½ÕÉ•9…µ”è¡ÑåÁ”±•á¥ÍÑ¥¹œ¤ôùÉ•Í½ÕÉ•9…µ”¡ÑåÁ”±•á¥ÍÑ¥¹œ¤±Í…Ù•¹½Õ¹Ñ•Èé•¹½Õ¹Ñ•ÈôùÝ¥¹‘½Ü¹…Ù‰½É‘¹½Õ¹Ñ•É!½ÍÐü¹Í…Ù”¡•¹½Õ¹Ñ•È¤±½Á•¹¥”é±½…‘¥•½ÉµÕ±„±Ñ½…ÍÐéÍ¡½ÝQ½…ÍÑôì)Ý¥¹‘½Ü¹…Ù‰½É‘¹½Õ¹Ñ•É!½ÍÐõíÑ½…ÍÐéÍ¡½ÝQ½…ÍÐ±Í…Ù”¡•¹½Õ¹Ñ•È¥í¥˜¡Á±…å•ÉA½ÉÑ…±5½‘•ñð……µÁ…¥¹É…™Ñññ…µÁ…¥¹É…™Ð¹¡…É…Ñ•É=¹±ä¥Ñ¡É½ÜÉÉ½È ŸYÁÁ¹„•¸­…µÁ…¹¨›ÙÈ…ÑÐÍÁ…É„·ÙÑ•Ð¸œ¤í½¹ÍÐÁ…É•¹ÐõÝ¥¹‘½Ü¹…Ù‰½É‘½µ‰…Ñ!½ÍÐ¹•ÑÕÉÉ•¹Ñ•Í­% ¤±¥Ñ•´õí¥é¹•Ý% ¤±ÑåÁ”èM±ÕµÁ·ÙÑ”œ±Á…É•¹Ð±¹…µ”éÉ•Í½ÕÉ•9…µ” M±ÕµÁ·ÙÑ”œ±…µÁ…¥¹É…™Ð¹¥Ñ•µÌ¹™¥±Ñ•È¡•¹ÑÉäôù•¹ÑÉä¹ÑåÁ”ôôôM±ÕµÁ·ÙÑ”œ¤¤±•¹½Õ¹Ñ•ÈéÍÑÉÕÑÕÉ•‘±½¹”¡•¹½Õ¹Ñ•È¥ôí…µÁ…¥¹É…™Ð¹¥Ñ•µÌ¹ÁÕÍ ¡¥Ñ•´¤í¥˜ …Á…É•¹Ð¥í½¹ÍÐ±…å½ÕÑÌõ…µÁ…¥¹É…™Ð¹±…å½ÕÑÌüüõíôí½¹ÍÐÉ½½Ñ•Í¬õ±…å½ÕÑÌ¹É½½Ðüü¡±…å½ÕÑÌ¹É½½Ðõí¡¥‘‘•¸émt±•áÑÉ„émt±Á½Í¥Ñ¥½¹Ìéíô±™½±‘Ìéíõô¤íÉ½½Ñ•Í¬¹•áÑÉ„üüõmtí¥˜ …É½½Ñ•Í¬¹•áÑÉ„¹¥¹±Õ‘•Ì¡¥Ñ•´¹¥¤¥É½½Ñ•Í¬¹•áÑÉ„¹ÁÕÍ ¡¥Ñ•´¹¥¤íõÍ…Ù•…µÁ…¥¸ ¤íÍ¡½ÝQ½…ÍÐ M±ÕµÁ·ÙÑ•ÐÍÁ…É…‘•ÌÃ”Í­É¥Ù‰½É‘•Ð¸œ¥õôì)¥˜¡Á±…å•ÉA½ÉÑ…±5½‘”¥í‘½Õµ•¹Ð¹‰½‘ä¹±…ÍÍ1¥ÍÐ¹…‘ Á±…å•Èµµ½‘”œ¤íÝ¥¹‘½Ü¹…‰M¡½Ý¡…É…Ñ•É•Í¬ ¤íô(

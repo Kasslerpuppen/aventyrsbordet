@@ -12,6 +12,7 @@ const labels=new Map([
   ['map','Ny karta'],['Karta','Ny karta'],
   ['image','Ny bild'],['Bild','Ny bild'],
   ['battlemap','Ny stridskarta'],['Stridskarta','Ny stridskarta'],
+  ['combatPlan','Stridsupplägg'],['Stridsupplägg','Stridsupplägg'],
   ['note','Ny anteckning'],['Anteckning','Ny anteckning'],
   ['feature','Ny förmåga'],['features','Ny förmåga'],
   ['feat','Ny feat'],

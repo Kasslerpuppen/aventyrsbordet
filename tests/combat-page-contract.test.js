@@ -22,7 +22,7 @@ test('combat page replaces the static modal and loads separate rule, model, and 
   assert.match(page,/combat-session\.js/);assert.match(page,/ab:open-combat-session/);assert.match(page,/activeCombatSessionId/);
   assert.match(page,/data-open-combat-map/);assert.match(page,/data-map-token/);
   assert.match(page,/measureCombatDistance/);assert.match(page,/data-toggle-map-measure/);assert.match(page,/data-map-measure-layer/);
-  assert.match(page,/data-combat-map-select/);assert.match(page,/data-open-map-creator/);assert.match(page,/data-save-combat/);assert.match(page,/Spara strid/);assert.match(page,/Skapa oväntat möte/);assert.match(page,/data-new-combat-session/);assert.match(page,/data-delete-combat-session/);assert.match(page,/ab:combat-home/);assert.match(page,/createCustomCreatureProfile/);assert.doesNotMatch(page,/combat-quick-encounter/);
+  assert.match(page,/data-combat-map-select/);assert.match(page,/data-open-map-creator/);assert.doesNotMatch(page,/data-create-map-from-hub|combat-map-utility/);assert.match(page,/data-save-combat/);assert.match(page,/Spara strid/);assert.match(page,/Skapa oväntat möte/);assert.match(page,/data-new-combat-session/);assert.match(page,/data-delete-combat-session/);assert.match(page,/ab:combat-home/);assert.match(page,/createCustomCreatureProfile/);assert.doesNotMatch(page,/combat-quick-encounter/);
   assert.match(page,/CREATURE_SOURCE_ATTRIBUTION/);assert.match(page,/Om de inbyggda varelserna och deras licens/);assert.match(page,/CREATURE_SOURCE_LICENSE/);assert.match(page,/profile\.datasetSource/);
   const mapView=await readFile(new URL('../dist/combat-map-view.js',import.meta.url),'utf8');
   assert.match(mapView,/Översikt · klicka för att öppna full karta/);
