@@ -30,6 +30,11 @@ test('SRD weapon catalog produces structured attacks with computed hit and damag
   assert.equal(createWeaponAttack('longbow',{}).ammunition,'Arrow');
   const result=rollAttackDice('1d8+3');assert.equal(result.dice.length,1);assert.ok(result.dice[0]>=1&&result.dice[0]<=8);assert.equal(result.total,result.dice[0]+3);
 });
+test('manual calculation mode uses entered attack and damage bonuses without applying ability or proficiency math',()=>{
+  const attack={...createWeaponAttack('longsword',{strength:18,proficiency:4}),manualAttackBonus:13,manualDamageBonus:6};
+  const values=attackValues(attack,{calculationMode:'manual',strength:30,proficiency:20});
+  assert.equal(values.attackBonus,13);assert.equal(values.damageExpression,'1d8+6');
+});
 test('form parsing preserves attack entries and rejects malformed attack data',()=>{
   const attack={id:'bow',source:'custom',name:'Kortbåge',ability:'dexterity',proficient:true,damageDice:'1d6',damageType:'piercing',reach:0,normalRange:80,longRange:320};
   const sheet=parseCharacter({name:'Testhjälte',attackEntries:JSON.stringify([attack]),attacks:'Gammal sparad text'});

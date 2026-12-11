@@ -1,4 +1,4 @@
-import {normalizeAttacks,attackEditorMarkup,bindCharacterAttacks} from './character-attacks.js';
+import {normalizeAttacks,attackValues,attackEditorMarkup,bindCharacterAttacks} from './character-attacks.js';
 import {SRD_ARMOR,SRD_SPECIES,PHB_2024_SPECIES,SRD_CLASSES,SRD_SUBCLASSES,SRD_SKILLS,PHB_2024_BACKGROUNDS,backgroundForId,classForName,classSkillRule,normalizeResources,speciesTraitsForName} from './character-rules.js';
 import {characterResourcesMarkup,bindCharacterResources} from './character-resources.js';
 import {recordEditorMarkup,bindRecordEditors} from './character-records.js';
@@ -16,13 +16,28 @@ import {characterDefaults,parseCharacter,numericFields,textFields,validateSkillS
 
 export function bindCharacterSheet(form,character,onDirty=()=>{}){
   if(!form)return;bindCharacterAttacks(form,character,onDirty);bindCharacterResources(form,character,onDirty);bindRecordEditors(form,onDirty,{getResources:()=>character.resources??[],getSpellPoints:()=>({current:Number(form.querySelector('[name="spellPointsCurrent"]')?.value??character.spellPointsCurrent),maximum:Number(form.querySelector('[name="spellPointsMax"]')?.value??character.spellPointsMax)})});
-  const calculatedKeys=new Set(['className','ancestry','experiencePoints',...ABILITIES,'armorId','shieldEquipped','spellcastingAbility']);
+  const calculatedKeys=new Set(['calculationMode','className','ancestry','experiencePoints',...ABILITIES,'armorId','shieldEquipped','spellcastingAbility']);
   const speciesTraitsField=form.querySelector('[name="speciesTraits"]');
   if(speciesTraitsField&&!speciesTraitsField.value.trim())speciesTraitsField.value=speciesTraitsForName(character.ancestry);
   if(speciesTraitsField)character.speciesTraits=speciesTraitsField.value;
   let previousCalculated=structuredClone(character),lastClassName=character.className,lastBackgroundId=character.backgroundId,lastSpeciesName=character.ancestry;
   const updateCalculated=(refreshChoices=false)=>{
     const formData=new FormData(form);
+    const previousMode=character.calculationMode;
+    if(formData.has('calculationMode'))character.calculationMode=formData.get('calculationMode');
+    const modeChanged=previousMode!==character.calculationMode;
+    const restoringAutomaticScores=modeChanged&&character.calculationMode==='automatic'&&Boolean(character.automaticBaseAbilityScores);
+    if(modeChanged){
+      if(character.calculationMode==='manual'){
+        character.automaticBaseAbilityScores={...(character.baseAbilityScores??{})};
+        character.baseAbilityScores=Object.fromEntries(ABILITIES.map(ability=>[ability,Number(character[ability])||10]));
+        character.manualSkillBonuses=Object.fromEntries(skillValues(previousCalculated).map(item=>[item.id,item.bonus]));
+        character.manualSaveBonuses=Object.fromEntries(savingThrowValues(previousCalculated).map(item=>[item.ability,item.bonus]));
+        character.attackEntries=(character.attackEntries??[]).map(attack=>({...attack,manualAttackBonus:attackValues(attack,previousCalculated).attackBonus,manualDamageBonus:Number(attackValues(attack,previousCalculated).damageExpression.match(/([+-]\d+)$/)?.[1]??0)}));
+      }else if(character.automaticBaseAbilityScores){
+        character.baseAbilityScores={...character.automaticBaseAbilityScores};character.automaticBaseAbilityScores=null;
+      }
+    }
     for(const key of textFields)if(formData.has(key))character[key]=formData.get(key);
     const speciesPicker=form.querySelector('[data-species-picker]'),customSpecies=form.querySelector('[data-custom-ancestry]'),customSpeciesWrap=form.querySelector('[data-custom-species]'),previousSpeciesName=lastSpeciesName;
     if(speciesPicker){const custom=speciesPicker.value==='__custom';if(customSpeciesWrap)customSpeciesWrap.hidden=!custom;character.ancestry=custom?(customSpecies?.value??''):speciesPicker.value;const ancestryValue=form.querySelector('[name="ancestry"]');if(ancestryValue)ancestryValue.value=character.ancestry;}
@@ -36,7 +51,13 @@ export function bindCharacterSheet(form,character,onDirty=()=>{}){
       }
       lastSpeciesName=character.ancestry;
     }
-    for(const key of Object.keys(numericFields))if(formData.has(key)&&formData.get(key)!=='')character[key]=Number(formData.get(key));
+    for(const key of Object.keys(numericFields))if(formData.has(key)&&formData.get(key)!==''){if(!(modeChanged&&character.calculationMode==='manual'&&ABILITIES.includes(key)))character[key]=Number(formData.get(key));}
+    if(character.calculationMode==='manual'){
+      character.manualSkillBonuses=Object.fromEntries([...form.querySelectorAll('[data-manual-skill]')].map(input=>[input.dataset.manualSkill,Number(input.value)||0]));
+      character.manualSaveBonuses=Object.fromEntries([...form.querySelectorAll('[data-manual-save]')].map(input=>[input.dataset.manualSave,Number(input.value)||0]));
+    }
+    const manualSkills=form.querySelector('[name="manualSkillBonuses"]'),manualSaves=form.querySelector('[name="manualSaveBonuses"]'),automaticScores=form.querySelector('[name="automaticBaseAbilityScores"]');
+    if(manualSkills)manualSkills.value=JSON.stringify(character.manualSkillBonuses??{});if(manualSaves)manualSaves.value=JSON.stringify(character.manualSaveBonuses??{});if(automaticScores)automaticScores.value=JSON.stringify(character.automaticBaseAbilityScores);
     if(character.backgroundId!==lastBackgroundId){
       const fixedSkills=new Set(backgroundForId(character.backgroundId)?.skillProficiencies??[]);
       form.querySelectorAll('[data-class-skill-slot]').forEach(input=>{if(fixedSkills.has(input.value))input.value='';});
@@ -44,37 +65,41 @@ export function bindCharacterSheet(form,character,onDirty=()=>{}){
     }
     character.backgroundAbilityChoice=readOriginChoice(form,character.backgroundAbilityChoice,character.backgroundId);
     character.baseAbilityScores={...(character.baseAbilityScores??{})};
-    for(const ability of ABILITIES){const input=form.querySelector(`[name="${ability}"]`);if(input)character.baseAbilityScores[ability]=Number(input.value)||10;}
+    for(const ability of ABILITIES){const input=form.querySelector(`[name="${ability}"]`);if(input&&!restoringAutomaticScores)character.baseAbilityScores[ability]=modeChanged&&character.calculationMode==='manual'?(Number(character[ability])||10):(Number(input.value)||10);}
     character.shieldEquipped=form.querySelector('input[type="checkbox"][name="shieldEquipped"]')?.checked??false;
     const skillChoices=readSkillInputs(form,character.expertiseChoices,character.className,character.backgroundId);
     character.classSkillProficiencies=skillChoices.classSkills;character.backgroundSkillProficiencies=skillChoices.backgroundSkills;
-    validateSkillSources(character.classSkillProficiencies,character.backgroundSkillProficiencies,character.className,character.backgroundId);
+    if(character.calculationMode==='automatic')validateSkillSources(character.classSkillProficiencies,character.backgroundSkillProficiencies,character.className,character.backgroundId);
     character.skillProficiencies=[...new Set([...character.classSkillProficiencies,...character.backgroundSkillProficiencies])];
     character.expertiseChoices=skillChoices.expertiseChoices;
-    const choices=readAdvancementInputs(form,character.advancementChoices,character.className);
+    const choices=character.calculationMode==='automatic'?readAdvancementInputs(form,character.advancementChoices,character.className):{serialized:character.advancementChoices??[],complete:character.advancementChoices??[]};
     character.advancementChoices=choices.complete;
-    const updated=deriveCharacter(character,{previous:previousCalculated,preserveCurrentHp:true});
-    Object.assign(character,updated);previousCalculated=structuredClone(updated);
-    for(const key of ['level','proficiency','initiative','maxHp','ac','speed','hitDiceTotal','hitDiceRemaining','hitDieSize','spellAttack','spellSaveDc']){
-      const input=form.querySelector(`[name="${key}"]`);if(input){input.value=character[key];input.readOnly=isCalculatedField(key,character);}
+    for(const [name,value] of [['classSkillProficiencies',character.classSkillProficiencies],['backgroundSkillProficiencies',character.backgroundSkillProficiencies],['expertiseChoices',character.expertiseChoices],['advancementChoices',choices.serialized]]){const hidden=form.querySelector(`[name="${name}"]`);if(hidden)hidden.value=JSON.stringify(value);}
+    const updated=character.calculationMode==='automatic'?deriveCharacter(character,{previous:previousCalculated,preserveCurrentHp:true}):{...character};
+    Object.assign(character,updated);if(character.calculationMode==='automatic')previousCalculated=structuredClone(updated);
+    if(modeChanged){const attackEditor=form.querySelector('[data-character-attacks]');if(attackEditor){const holder=document.createElement('div');holder.innerHTML=attackEditorMarkup(character.attackEntries,character);attackEditor.replaceWith(holder.firstElementChild);bindCharacterAttacks(form,character,onDirty);}}
+    for(const key of ['level','proficiency','initiative','maxHp','ac','speed','hitDiceTotal','hitDiceRemaining','hitDieSize','spellAttack','spellSaveDc',...ABILITIES]){
+      const input=form.querySelector(`[name="${key}"]`);if(input){input.value=ABILITIES.includes(key)&&character.calculationMode==='automatic'?character.baseAbilityScores[key]:character[key];input.readOnly=isCalculatedField(key,character);}
     }
     const hp=form.querySelector('[name="hp"]');if(hp)hp.value=character.hp;
+    form.querySelectorAll('.ability-modifier').forEach(node=>{node.hidden=character.calculationMode==='manual';});
+    const calculationHelp=form.querySelector('.calculation-mode small');if(calculationHelp)calculationHelp.textContent=character.calculationMode==='manual'?'Alla beräknade värden anges direkt, även attackbonusar, färdigheter och räddningsslag.':'Värden följer SRD-reglerna för XP, klass, bakgrund och utrustning.';
     form.querySelectorAll('[data-ability-total]').forEach(node=>{node.textContent=character[node.dataset.abilityTotal];});
-    const spellAbility=form.querySelector('[name="spellcastingAbility"]');if(spellAbility){spellAbility.value=character.spellcastingAbility;spellAbility.readOnly=!!classForName(character.className)?.spellAbility;}
-    const subclass=form.querySelector('[name="subclass"]');if(subclass){subclass.disabled=character.level<subclassLevelForClass(character.className);subclass.placeholder=subclass.disabled?'Tillgänglig från nivå 3':'Välj underklass';}
+    const spellAbility=form.querySelector('[name="spellcastingAbility"]');if(spellAbility){spellAbility.value=character.spellcastingAbility;spellAbility.readOnly=character.calculationMode==='automatic'&&!!classForName(character.className)?.spellAbility;}
+    const subclass=form.querySelector('[name="subclass"]');if(subclass){subclass.disabled=character.calculationMode==='automatic'&&character.level<subclassLevelForClass(character.className);subclass.placeholder=subclass.disabled?'Tillgänglig från nivå 3':'Välj underklass';}
     const acSummary=form.querySelector('[data-combat-ac]');if(acSummary)acSummary.textContent=character.ac;
     form.querySelectorAll('[data-ability-modifier]').forEach(node=>{node.textContent=signed(abilityModifier(character[node.dataset.abilityModifier]));});
-    form.querySelectorAll('[data-save-value]').forEach(node=>{const value=savingThrowValues(character).find(item=>item.ability===node.dataset.saveValue);node.textContent=signed(value?.bonus??0);});
-    const skills=skillValues(character);form.querySelectorAll('[data-skill-value]').forEach(node=>{const value=skills.find(item=>item.id===node.dataset.skillValue);node.textContent=signed(value?.bonus??0);});
+    form.querySelectorAll('[data-save-value]').forEach(node=>{const value=savingThrowValues(character).find(item=>item.ability===node.dataset.saveValue);node.textContent=signed(character.calculationMode==='manual'?(character.manualSaveBonuses?.[node.dataset.saveValue]??0):(value?.bonus??0));});
+    const skills=skillValues(character);form.querySelectorAll('[data-skill-value]').forEach(node=>{const value=skills.find(item=>item.id===node.dataset.skillValue);node.textContent=signed(character.calculationMode==='manual'?(character.manualSkillBonuses?.[node.dataset.skillValue]??0):(value?.bonus??0));});
     const summary=form.querySelector('[data-progression-summary]');if(summary)summary.innerHTML=progressionMarkup(character);
     const hiddenAdvancement=form.querySelector('[name="advancementChoices"]');if(hiddenAdvancement)hiddenAdvancement.value=JSON.stringify(choices.serialized);
     form.querySelectorAll('[data-advancement-level]').forEach(row=>{
       const kind=row.querySelector('[data-advancement-kind]')?.value??'';
       row.querySelectorAll('[data-advancement-group]').forEach(group=>{group.hidden=group.dataset.advancementGroup!==kind;});
     });
-    if(refreshChoices){const panel=form.querySelector('[data-advancement-panel]');if(panel)panel.innerHTML=advancementMarkup(character);const skillPanel=form.querySelector('[data-skill-options]');if(skillPanel)skillPanel.innerHTML=skillOptionsMarkup(character);}
+    if(refreshChoices||previousMode!==character.calculationMode){const panel=form.querySelector('[data-advancement-panel]');if(panel)panel.innerHTML=advancementMarkup(character);const skillPanel=form.querySelector('[data-skill-options]');if(skillPanel)skillPanel.innerHTML=skillOptionsMarkup(character);const savePanel=form.querySelector('[data-save-options]');if(savePanel)savePanel.innerHTML=saveOptionsMarkup(character);}
     const originPanel=form.querySelector('[data-background-origin]');if(originPanel)originPanel.innerHTML=backgroundOriginMarkup(character);
-    const featInput=form.querySelector('[name="backgroundFeat"]');if(featInput){featInput.value=character.backgroundFeat;featInput.readOnly=!!backgroundForId(character.backgroundId);}
+    const featInput=form.querySelector('[name="backgroundFeat"]');if(featInput){featInput.value=character.backgroundFeat;featInput.readOnly=character.calculationMode==='automatic'&&!!backgroundForId(character.backgroundId);}
     const originChoice=form.querySelector('[name="backgroundAbilityChoice"]');if(originChoice)originChoice.value=JSON.stringify(character.backgroundAbilityChoice);
   };
   updateCalculated();
@@ -89,17 +114,13 @@ export function bindCharacterSheet(form,character,onDirty=()=>{}){
       lastClassName=event.target.value;
     }
     const choiceInput=event.target.matches('[data-advancement-kind],[data-advancement-score],[data-advancement-feat]'),skillInput=event.target.matches('[data-class-skill-slot],[data-background-skill-slot],[data-expertise-slot-level]'),originInput=event.target.matches('[data-origin-mode],[data-origin-plus2],[data-origin-plus1],[data-origin-ability]'),speciesInput=event.target.matches('[data-species-picker],[data-custom-ancestry]');
-    if(calculatedKeys.has(key)||key==='backgroundId'||choiceInput||skillInput||originInput||speciesInput)updateCalculated(key==='className'||key==='experiencePoints'||key==='backgroundId'||skillInput||originInput);
+    if(calculatedKeys.has(key)||key==='backgroundId'||choiceInput||skillInput||originInput||speciesInput||event.target.matches('[data-manual-skill],[data-manual-save]')||character.calculationMode==='manual'&&Object.hasOwn(numericFields,key))updateCalculated(key==='className'||key==='experiencePoints'||key==='backgroundId'||skillInput||originInput||key==='calculationMode');
     else if(key==='proficiency')character[key]=Number(event.target.value)||0;
     const hidden=form.querySelector('[name="attackEntries"]');if(!hidden)return;
     let attacks;try{attacks=normalizeAttacks(hidden.value);}catch{return;}
     form.querySelectorAll('.attack-card').forEach((card,index)=>{
-      const attack=attacks[index];if(!attack)return;
-      const abilityModifier=Math.floor((Number(character[attack.ability]??10)-10)/2),attackBonus=abilityModifier+(attack.proficient?Number(character.proficiency??0):0)+attack.attackAdjustment;
-      const damageBonus=(attack.addAbilityDamage?abilityModifier:0)+attack.damageAdjustment,dice=attack.twoHanded&&attack.versatileDamage?attack.versatileDamage:attack.damageDice;
-      const damage=dice+(damageBonus?(damageBonus>0?'+':'')+damageBonus:'');
-      const range=attack.normalRange?`${attack.normalRange}/${attack.longRange} fot`:attack.reach?`${attack.reach} fot räckvidd`:'—';
-      const summary=card.querySelector('.attack-summary small');if(summary)summary.textContent=`${attackBonus>=0?'+':''}${attackBonus} träff · ${damage} · ${range}`;
+      const attack=attacks[index];if(!attack)return;const values=attackValues(attack,character);
+      const summary=card.querySelector('.attack-summary small');if(summary)summary.textContent=`${values.attackBonus>=0?'+':''}${values.attackBonus} träff · ${values.damageExpression} · ${values.range}`;
     });onDirty();
   });
 }
@@ -107,6 +128,7 @@ export function bindCharacterSheet(form,character,onDirty=()=>{}){
 const abilityNames={strength:'Styrka',dexterity:'Smidighet',constitution:'Fysik',intelligence:'Intelligens',wisdom:'Visdom',charisma:'Karisma'};
 function progressionMarkup(character){
   const summary=progressionSummary(character),levelText=summary.next?`${character.experiencePoints} / ${summary.next} XP · ${summary.remaining} XP till nivå ${summary.level+1}`:`${character.experiencePoints} XP · högsta nivån`;
+  if(character.calculationMode==='manual')return `<div class="progression-line"><strong>Manuell nivå ${character.level}</strong><span>${character.experiencePoints} XP · ändras inte automatiskt</span></div>`;
   return `<div class="progression-line"><strong>Nivå ${summary.level}</strong><span>${levelText}</span></div><div class="progression-track"><i style="width:${summary.progress}%"></i></div>`;
 }
 function skillOptionsMarkup(character){
@@ -115,7 +137,7 @@ function skillOptionsMarkup(character){
   const backgroundRows=background?`<p class="background-skill-list">${background.skillProficiencies.map(id=>SRD_SKILLS.find(item=>item.id===id)?.label).join(' · ')}</p>`:character.backgroundId==='custom'?Array.from({length:2},(_,index)=>`<label>${index+1}. bakgrundsfärdighet<select data-background-skill-slot="${index}">${options(SRD_SKILLS.map(item=>item.id).filter(id=>!classChoices.includes(id)),backgroundChoices[index]??'')}</select></label>`).join(''):'<p>Välj en bakgrund för att lägga till dess färdigheter.</p>';
   const expertiseRows=expertiseSlotsForClass(character.className,character.level).map(slot=>Array.from({length:slot.count},(_,index)=>`<label>Nivå ${slot.level} · expertis ${index+1}<select data-expertise-slot-level="${slot.level}" data-expertise-slot-index="${index}">${options(available,expertise.get(slot.level)?.[index]??'')}</select></label>`).join('')).join('');
   const skills=skillValues(character),classHelp=rule.count?`Välj ${rule.count} från klassens lista. Bakgrundsfärdigheter kan inte väljas igen.`:'Klassen har inga registrerade klassval.';
-  return '<div class="skill-source-choices"><div><h5>Klassens färdigheter</h5><p>'+classHelp+'</p>'+classRows+'</div><div><h5>Bakgrundens färdigheter</h5><p>'+(character.backgroundId==='custom'?'Välj två från valfri bakgrund.':background?'Ges automatiskt av '+background.label+'.':'Välj bakgrund eller Anpassad.')+'</p>'+backgroundRows+'</div><div><h5>Expertis</h5><p>Val visas när klassen låser upp dem och kräver en redan tränad färdighet.</p>'+expertiseRows+'</div></div><div class="derived-grid skill-grid">'+skills.map(skill=>`<div class="derived-row"><span>${skill.label}${skill.proficient?' · träning':''}${skill.expertise?' · expertis':''}</span><strong data-skill-value="${skill.id}">${signed(skill.bonus)}</strong></div>`).join('')+'</div>';
+  return '<div class="skill-source-choices"><div><h5>Klassens färdigheter</h5><p>'+classHelp+'</p>'+classRows+'</div><div><h5>Bakgrundens färdigheter</h5><p>'+(character.backgroundId==='custom'?'Välj två från valfri bakgrund.':background?'Ges automatiskt av '+background.label+'.':'Välj bakgrund eller Anpassad.')+'</p>'+backgroundRows+'</div><div><h5>Expertis</h5><p>Val visas när klassen låser upp dem och kräver en redan tränad färdighet.</p>'+expertiseRows+'</div></div><div class="derived-grid skill-grid">'+skills.map(skill=>`<div class="derived-row"><span>${skill.label}${skill.proficient?' · träning':''}${skill.expertise?' · expertis':''}</span>${character.calculationMode==='manual'?`<input type="number" data-manual-skill="${skill.id}" aria-label="${skill.label} bonus" value="${Number(character.manualSkillBonuses?.[skill.id]??skill.bonus)}">`:`<strong data-skill-value="${skill.id}">${signed(skill.bonus)}</strong>`}</div>`).join('')+'</div>';
 }
 function readSkillInputs(form,previousChoices,className,backgroundId){
   const distinct=(values,blocked=new Set())=>{const used=new Set(blocked);return values.map(input=>{const value=input.value;if(!value||used.has(value)){if(value)input.value='';return '';}used.add(value);return value;}).filter(Boolean);};
@@ -132,7 +154,7 @@ function readSkillInputs(form,previousChoices,className,backgroundId){
   return {classSkills,backgroundSkills,expertiseChoices};
 }
 function saveOptionsMarkup(character){
-  return '<div class="derived-grid save-grid">'+savingThrowValues(character).map(save=>`<div class="derived-row"><span>${abilityNames[save.ability]}${save.proficient?' · träning':''}</span><strong data-save-value="${save.ability}">${signed(save.bonus)}</strong></div>`).join('')+'</div>';
+  return '<div class="derived-grid save-grid">'+savingThrowValues(character).map(save=>`<div class="derived-row"><span>${abilityNames[save.ability]}${save.proficient?' · träning':''}</span>${character.calculationMode==='manual'?`<input type="number" data-manual-save="${save.ability}" aria-label="${abilityNames[save.ability]} räddningsbonus" value="${Number(character.manualSaveBonuses?.[save.ability]??save.bonus)}">`:`<strong data-save-value="${save.ability}">${signed(save.bonus)}</strong>`}</div>`).join('')+'</div>';
 }
 function backgroundPickerMarkup(character){
   return `<label>Bakgrund<select name="backgroundId"><option value="" ${character.backgroundId===''?'selected':''}>Välj bakgrund</option>${PHB_2024_BACKGROUNDS.map(item=>`<option value="${item.id}" ${character.backgroundId===item.id?'selected':''}>${item.label}</option>`).join('')}<option value="custom" ${character.backgroundId==='custom'?'selected':''}>Annan / anpassad</option></select></label>`;
@@ -188,6 +210,7 @@ function readAdvancementInputs(form,previousChoices,className){
 }
 function isKnownSpecies(value){const text=String(value??'').toLowerCase();return PHB_2024_SPECIES.some(item=>item.id===text||item.label.split(' (')[0].toLowerCase()===text.split(' (')[0]);}
 function isCalculatedField(key,character){
+  if(character.calculationMode==='manual')return false;
   const klass=classForName(character.className),spellAbility=String(character.spellcastingAbility??'').toLowerCase();
   if(['level','proficiency','initiative','ac','hitDiceTotal'].includes(key))return true;
   if(['maxHp','hitDieSize'].includes(key))return Boolean(klass);
@@ -198,19 +221,19 @@ function isCalculatedField(key,character){
 
 export function characterFormMarkup(character,{field,area,pair}){
   const p=characterDefaults(character);
-  const number=(label,key)=>{const [min,max]=numericFields[key];const readonly=isCalculatedField(key,p)?' readonly aria-readonly="true"':'';const value=ABILITIES.includes(key)?p.baseAbilityScores[key]:p[key];const html=field(ABILITIES.includes(key)?`${label} · grundvärde`:label,key,value,`type="number" min="${min}" max="${max}"${readonly}`);return ABILITIES.includes(key)?html+`<small class="ability-modifier">Nuvarande värde <b data-ability-total="${key}">${p[key]}</b> · bonus <b data-ability-modifier="${key}">${signed(abilityModifier(p[key]))}</b></small>`:html;};
+  const number=(label,key)=>{const [min,max]=numericFields[key];const readonly=isCalculatedField(key,p)?' readonly aria-readonly="true"':'';const ability=ABILITIES.includes(key),value=ability?(p.calculationMode==='manual'?p[key]:p.baseAbilityScores[key]):p[key];const html=field(ability&&p.calculationMode==='automatic'?`${label} · grundvärde`:label,key,value,`type="number" min="${min}" max="${max}"${readonly}`);return ability?html+`<small class="ability-modifier">${p.calculationMode==='automatic'?'Nuvarande värde':'Egenskapsbonus'} <b data-ability-total="${key}">${p[key]}</b> · bonus <b data-ability-modifier="${key}">${signed(abilityModifier(p[key]))}</b></small>`:html;};
   const heading=(id,label,help='')=>`<section class="sheet-section" id="sheet-${id}"><div class="sheet-section-head"><h3>${label}</h3>${help?`<p>${help}</p>`:''}</div>`;
   const end='</section>';
   const nav='<nav class="sheet-nav" aria-label="Rollpersonens blad"><a href="#sheet-identity">Identitet</a><a href="#sheet-abilities">Värden</a><a href="#sheet-combat">Strid</a><a href="#sheet-features">Förmågor</a><a href="#sheet-magic">Magi</a><a href="#sheet-gear">Utrustning</a></nav>';
   const oldAttacks=p.attacks?`<details class="legacy-attack-notes"><summary>Äldre fritextanteckningar om attacker</summary>${area('Sparade anteckningar · de raderas inte','attacks',p.attacks)}<p class="field-help">Lägg till motsvarande poster ovan när du vill använda tärningsslag och tydliga vapenegenskaper.</p></details>`:'';
-  return '<p class="field-help sheet-baseline">D&amp;D 5e (2024) · SRD 5.2.1 med bakgrunder från Player’s Handbook. Fyll i det som är relevant; attacker och vanliga värden hjälper bladet direkt under spel.</p>'+nav+
+  return '<p class="field-help sheet-baseline">D&amp;D 5e (2024) med valfri automatisk SRD-beräkning. Fyll i det som är relevant; attacker och vanliga värden hjälper bladet direkt under spel.</p>'+nav+`<input type="hidden" name="classSkillProficiencies" value="${escapeHtml(JSON.stringify(p.classSkillProficiencies??[]))}"><input type="hidden" name="backgroundSkillProficiencies" value="${escapeHtml(JSON.stringify(p.backgroundSkillProficiencies??[]))}"><input type="hidden" name="expertiseChoices" value="${escapeHtml(JSON.stringify(p.expertiseChoices??[]))}"><input type="hidden" name="manualSkillBonuses" value="${escapeHtml(JSON.stringify(p.manualSkillBonuses??{}))}"><input type="hidden" name="manualSaveBonuses" value="${escapeHtml(JSON.stringify(p.manualSaveBonuses??{}))}"><input type="hidden" name="automaticBaseAbilityScores" value="${escapeHtml(JSON.stringify(p.automaticBaseAbilityScores))}">`+
     heading('identity','Identitet och ursprung','Rollpersonens namn och grundläggande sammanhang.')+
     field('Rollpersonens namn','name',p.name,'maxlength="140" placeholder="Skriv rollpersonens namn"')+pair(field('Spelare','player',p.player,'placeholder="Spelarens namn"'),speciesPickerMarkup(p))+'<p class="field-help">Välj bland alla tio spelbara arter i 2024 års Player’s Handbook. Anpassad art kan anges i fritext; artens egenskaper antecknas längre ner.</p><datalist id="srd-classes">'+srdClasses.map(name=>'<option value="'+name+'"></option>').join('')+'</datalist><datalist id="srd-subclasses">'+SRD_SUBCLASSES.map(item=>'<option value="'+item.label+'"></option>').join('')+'</datalist>'+pair(field('Härkomst / variant','lineage',p.lineage,'placeholder="Exempelvis skogsalv"'),field('Storlek','size',p.size,'placeholder="Liten eller medelstor"'))+pair(field('Klass','className',p.className,'list="srd-classes" placeholder="Välj klass"'),number('Nivå','level'))+field('Erfarenhetspoäng · XP','experiencePoints',p.experiencePoints,'type="number" min="0" max="999999999" step="1"')+'<div data-progression-summary>'+progressionMarkup(p)+'</div><div class="level-up-guide"><h4>Nivåval</h4><p>Här visas val som låses upp av klassnivån. Egenskapshöjningar räknas in i bonusar, AC, färdigheter och besvärjelser. Färdighetsval ges av särskilda klassförmågor.</p><div data-advancement-panel>'+advancementMarkup(p)+'</div></div>'+pair(field('Underklass','subclass',p.subclass,'list="srd-subclasses" placeholder="'+(p.level<3?'Tillgänglig från nivå 3':'Välj underklass')+'"'+(p.level<3?' disabled':'')),backgroundPickerMarkup(p))+pair(field('Egen bakgrundstitel','backgroundName',p.backgroundName,'placeholder="Används för Anpassad"'),area('Bakgrundsanteckningar','background',p.background))+'<div data-background-origin>'+backgroundOriginMarkup(p)+'</div>'+end+
     heading('abilities','Grundegenskaper','Bonusar beräknas automatiskt från värdena.')+
     pair(number('Styrka','strength'),number('Smidighet','dexterity'))+pair(number('Fysik','constitution'),number('Intelligens','intelligence'))+pair(number('Visdom','wisdom'),number('Karisma','charisma'))+number('Träningsbonus','proficiency')+end+
     heading('combat','Strid och försvar','Snabböversikt, attacker och resurser som ofta behövs under spel.')+
     `<div class="sheet-combat-summary"><span><small>HP</small><strong>${p.hp} / ${p.maxHp}</strong><em>+${p.tempHp} tillfälliga</em></span><span><small>AC</small><strong data-combat-ac>${p.ac}</strong></span><span><small>Initiativ</small><strong>${p.initiative>=0?'+':''}${p.initiative}</strong></span><span><small>Hastighet</small><strong>${p.speed} fot</strong></span></div>`+
-    pair(number('AC','ac'),number('Initiativbonus','initiative'))+'<label class="armor-picker">Rustning<select name="armorId">'+SRD_ARMOR.map(armor=>`<option value="${armor.id}" ${p.armorId===armor.id?'selected':''}>${armor.label}</option>`).join('')+'</select></label><label class="check-row"><input type="hidden" name="shieldEquipped" value="false"><input type="checkbox" name="shieldEquipped" value="true" '+(p.shieldEquipped?'checked':'')+'> Sköld (+2 AC)</label>'+pair(number('Nuvarande HP','hp'),number('Max HP','maxHp'))+pair(number('Tillfälliga HP','tempHp'),number('Hastighet (fot)','speed'))+pair(number('Hit Dice totalt','hitDiceTotal'),number('Hit Dice kvar','hitDiceRemaining'))+pair(field('Hit Die · d4, d6, d8, d10 eller d12','hitDieSize',p.hitDieSize,'type="number" min="4" max="12" step="2" readonly aria-readonly="true"'),number('Utmattning','exhaustion'))+field('Death Saves · framgångar och misslyckanden','deathSaves',p.deathSaves)+'<h4 class="derived-heading">Räddningsslag · klassens träning inräknad</h4>'+saveOptionsMarkup(p)+
+    pair(number('AC','ac'),number('Initiativbonus','initiative'))+'<label class="armor-picker">Rustning<select name="armorId">'+SRD_ARMOR.map(armor=>`<option value="${armor.id}" ${p.armorId===armor.id?'selected':''}>${armor.label}</option>`).join('')+'</select></label><label class="check-row"><input type="hidden" name="shieldEquipped" value="false"><input type="checkbox" name="shieldEquipped" value="true" '+(p.shieldEquipped?'checked':'')+'> Sköld (+2 AC)</label>'+pair(number('Nuvarande HP','hp'),number('Max HP','maxHp'))+pair(number('Tillfälliga HP','tempHp'),number('Hastighet (fot)','speed'))+pair(number('Hit Dice totalt','hitDiceTotal'),number('Hit Dice kvar','hitDiceRemaining'))+pair(field('Hit Die','hitDieSize',p.hitDieSize,`type="number" min="${numericFields.hitDieSize[0]}" max="${numericFields.hitDieSize[1]}" step="1"${p.calculationMode==='automatic'?' readonly aria-readonly="true"':''}`),number('Utmattning','exhaustion'))+field('Death Saves · framgångar och misslyckanden','deathSaves',p.deathSaves)+'<h4 class="derived-heading">Räddningsslag · '+(p.calculationMode==='automatic'?'klassens träning inräknad':'manuella värden')+'</h4>'+`<div data-save-options>${saveOptionsMarkup(p)}</div>`+
     '<div class="attack-section"><div class="sheet-subhead"><h4>Vapen och attacker</h4><p>Välj ett SRD-vapen för att fylla i skada och räckvidd. Träff- och skadetärning kan slås direkt.</p></div>'+attackEditorMarkup(p.attackEntries,p)+'</div>'+oldAttacks+
     area('Räddningsslag, resistenser, immuniteter och tillstånd','defenses',p.defenses)+end+
     heading('features','Färdigheter, förmågor och resurser','Skriv klassförmågor och feats; spåra användningar och återställning separat.')+

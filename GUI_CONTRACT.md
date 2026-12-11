@@ -12,7 +12,7 @@ ska utgå från denna kod, aldrig från en äldre app.js eller separat skiss.
 - `app.js`: liten modulentré; ingen alternativ renderare. `resource-names.js` v1 samlar redigerbara standardnamn; namn är aldrig identitet eller sparvillkor.
 - `style.css`: originalets stilar, gemensamma för framtida vyer.
 - `character-workspace.js`: rollpersoner och spelarportal i det kanoniska GUI:t.
-- `character-model.js` v7, `character-rules.js` v9, `character-progression.js` v7,
+- `character-model.js` v8, `character-rules.js` v9, `character-progression.js` v7,
   `character-advancement.js` v3, `character-origin.js` v1, `character-records.js` v5
   och `character-sheet.js`: separat modell, SRD/PHB-regler, progression, ursprungsval,
   klassval, strukturerade poster och formulär. `character-desk-model.js` v4 projicerar samlat inventarie, börs,
@@ -22,12 +22,18 @@ ska utgå från denna kod, aldrig från en äldre app.js eller separat skiss.
 - `adventure-public-text.js` 1.0.0: skiljer offentlig äventyrstext från äldre
   insats- och spelledarhemlighetsstycken som tidigare hamnat i bakgrundsfältet.
 
-GUI-versionen är 1.10.0. Spelarportalen använder `?view=player` och samma
+GUI-versionen är 1.10.0. Karaktärsbladet erbjuder automatisk SRD-beräkning och ett
+manuellt läge för homebrew/custom-rollpersoner. I manuellt läge bevaras redigerade
+grundvärden, stridsvärden, nivå, träningsbonus, färdighetsbonusar och räddningsslag
+utan att XP eller val skriver över dem. Delningsformatet är v7 och kan läsa in v6
+som automatläge; lokalt sparformat är fortsatt v3. XP-raden högerställer nästa
+nivå-sammanfattningen. Spelarportalen använder `?view=player` och samma
 `#workspace`/canvas som kampanjspelet, med en standardkortstyp `Person` för
 rollpersonen. Spelarläget visar bara den importerade rollpersonen och sparar i
 `aventyrsbordet-player-portal-v3`; spelledarens rollpersonsbibliotek använder
-`aventyrsbordet-character-desk-v3`. Sparformatet är v3 och delningsformatet v6;
-äldre rollpersonskopior och delningar stöds inte. XP enligt SRD 5.2.1 styr nivå 1–20,
+`aventyrsbordet-character-desk-v3`. Sparformatet är v3 och delningsformatet v7;
+äldre rollpersonskopior stöds inte, och delningsformat v6 uppgraderas automatiskt.
+I automatiskt läge styr XP enligt SRD 5.2.1 nivå 1–20,
 och XP-sänkning tar bort nivåbundna värden igen. Träningsbonus, grundegenskaper,
 initiativ, räddningsslag, färdighetsbonusar, HP, Hit Dice, hastighet,
 besvärjelsebonusar och AC beräknas från valen. Klassens färdighetsval och antal,

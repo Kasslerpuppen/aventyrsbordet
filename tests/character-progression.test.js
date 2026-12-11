@@ -81,3 +81,9 @@ test('an omitted character name gets an editable default and derived fields cann
   const custom=parseCharacter({name:'Test',className:'Egen klass',experiencePoints:'300',maxHp:'17',hitDieSize:'10',speed:'40',wisdom:'14',spellcastingAbility:'Wisdom'},{});
   assert.equal(custom.level,2);assert.equal(custom.maxHp,17);assert.equal(custom.hitDieSize,10);assert.equal(custom.speed,40);assert.equal(custom.spellAttack,4);assert.equal(custom.spellSaveDc,12);
 });
+
+test('manual calculation mode preserves homebrew values instead of applying SRD automation',()=>{
+  const manual=parseCharacter({calculationMode:'manual',className:'Hexblade Homebrew',backgroundId:'custom',level:'37',experiencePoints:'300',proficiency:'9',ac:'31',initiative:'12',hp:'42',maxHp:'80',speed:'55',hitDiceTotal:'37',hitDiceRemaining:'22',hitDieSize:'20',strength:'24',dexterity:'18',constitution:'21',intelligence:'16',wisdom:'14',charisma:'27',armorId:'Obsidian plate',spellcastingAbility:'Charisma',spellAttack:'15',spellSaveDc:'23',manualSkillBonuses:{arcana:12,stealth:-2},manualSaveBonuses:{charisma:14}});
+  assert.equal(manual.level,37);assert.equal(manual.proficiency,9);assert.equal(manual.ac,31);assert.equal(manual.maxHp,80);assert.equal(manual.hitDieSize,20);assert.equal(manual.strength,24);assert.equal(manual.spellAttack,15);assert.equal(manual.manualSkillBonuses.arcana,12);assert.equal(manual.manualSaveBonuses.charisma,14);
+  const reopened=parseCharacter(manual,manual);assert.equal(reopened.level,37);assert.equal(reopened.ac,31);assert.equal(reopened.manualSkillBonuses.stealth,-2);
+});

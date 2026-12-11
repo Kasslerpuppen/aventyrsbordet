@@ -5,6 +5,7 @@ import {finishRest} from './character-rest.js';
 import {makeTransfer} from './character-transfer.js';
 import {downloadCharacter,showCharacterImport,showCharacterShare,showImportReview,sheetField,sheetArea,sheetPair,escapeHTML} from './character-ui.js';
 import {characterDeskCards} from './character-desk-model.js';
+import {attackValues} from './character-attacks.js';
 
 export const CHARACTER_DESK_KEY='aventyrsbordet-character-desk-v3';
 export const CHARACTER_DESK_VERSION='character-desk-v3';
@@ -61,7 +62,7 @@ function attackCards(character){
   const entries=character.attackEntries??[];
   if(!entries.length)return '<p class="field-help">Inga vapen valda ännu. Lägg till vapen under Redigera.</p>';
   return entries.map(attack=>{
-    const ability=Math.floor((Number(character[attack.ability]??10)-10)/2),bonus=ability+(attack.proficient?Number(character.proficiency??0):0)+Number(attack.attackAdjustment??0),damageBonus=(attack.addAbilityDamage?ability:0)+Number(attack.damageAdjustment??0),damage=(attack.twoHanded&&attack.versatileDamage?attack.versatileDamage:attack.damageDice)+(damageBonus?(damageBonus>0?'+':'')+damageBonus:'');
+    const values=attackValues(attack,character),bonus=values.attackBonus,damage=values.damageExpression;
     return `<article class="character-attack"><div><strong>${esc(attack.name)}</strong><small>${esc(attack.damageType||'')} · ${attack.normalRange?`${attack.normalRange}/${attack.longRange} fot`:attack.reach?`${attack.reach} fot räckvidd`:''}</small></div><div class="attack-roll-buttons"><button type="button" class="dice-link" data-roll="1d20${bonus>=0?'+':''}${bonus}" data-roll-label="${esc(attack.name)} · träff">Träff ${bonus>=0?'+':''}${bonus}</button><button type="button" class="dice-link" data-roll="${esc(damage)}" data-roll-label="${esc(attack.name)} · skada">Skada ${esc(damage)}</button></div></article>`;
   }).join('');
 }
@@ -96,7 +97,7 @@ async function shrinkPortrait(file){
   }finally{bitmap.close?.();}
 }
 function editor(character){
-  return `<form class="character-editor panel" id="character-edit-form"><div class="character-editor-head"><div class="eyebrow">${draft?'NY ROLLPERSON':'REDIGERA ROLLPERSON'}</div><h2>${esc(character.name||'En ny rollperson')}</h2><p>SRD 5.2.1 / D&amp;D 2024. XP styr nivå och automatiska värden. Klass, bakgrund och nivå låser upp färdighets- och egenskapsval. Klassförmågor, feats och effekter som saknar regeldata antecknas manuellt.</p></div><div class="fields">${characterPortraitField(character)}${characterFormMarkup(character,{field:sheetField,area:sheetArea,pair:sheetPair})}</div><p class="error" role="alert" id="character-editor-error">${esc(errorMessage)}</p><footer class="character-editor-footer"><span id="character-save-state" role="status">${dirty?'Sparar ändringar…':draft?'Sparas när du ändrar ett fält':'Sparad lokalt'}</span><div><button type="button" class="secondary" data-character-action="cancel">Tillbaka</button><button type="submit" class="primary">Öppna skrivbord</button></div></footer></form>`;
+  return `<form class="character-editor panel" id="character-edit-form"><div class="character-editor-head"><div class="eyebrow">${draft?'NY ROLLPERSON':'REDIGERA ROLLPERSON'}</div><h2>${esc(character.name||'En ny rollperson')}</h2><p>SRD 5.2.1 / D&amp;D 2024. Välj automatisk beräkning för regelbaserade värden eller manuell för homebrew och helt egna rollpersoner.</p></div><div class="fields"><label class="calculation-mode">Beräkning<select name="calculationMode"><option value="automatic" ${character.calculationMode==='automatic'?'selected':''}>Automatisk</option><option value="manual" ${character.calculationMode==='manual'?'selected':''}>Manuell</option></select><small>${character.calculationMode==='manual'?'Beräknade värden, färdigheter och räddningsslag kan anges fritt.':'Värden följer SRD-reglerna för XP, klass, bakgrund och utrustning.'}</small></label>${characterPortraitField(character)}${characterFormMarkup(character,{field:sheetField,area:sheetArea,pair:sheetPair})}</div><p class="error" role="alert" id="character-editor-error">${esc(errorMessage)}</p><footer class="character-editor-footer"><span id="character-save-state" role="status">${dirty?'Sparar ändringar…':draft?'Sparas när du ändrar ett fält':'Sparad lokalt'}</span><div><button type="button" class="secondary" data-character-action="cancel">Tillbaka</button><button type="submit" class="primary">Öppna skrivbord</button></div></footer></form>`;
 }
 function noCharacter(){
   return `<div class="character-welcome panel"><div class="eyebrow">${playerMode?'DIN PLATS VID BORDET':'SPELARGRUPPEN'}</div><h2>${playerMode?'Ta fram din rollperson.':'Lägg en rollperson på skrivbordet.'}</h2><p>${playerMode?'Importera länken från spelledaren eller skapa ditt blad. Du ser bara din egen karaktär i det här läget.':'Skapa en rollperson eller importera en sparad karaktär. Den visas sedan som ett kort på kanvasskrivbordet.'}</p><div class="actions"><button type="button" class="primary" data-character-action="new">Skapa rollperson</button><button type="button" class="secondary" data-character-action="import">Importera karaktär</button></div></div>`;

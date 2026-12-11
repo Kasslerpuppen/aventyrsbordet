@@ -2,6 +2,24 @@
 
 Uppdaterad 10 december 2026.
 
+## Beräkningsläge för rollpersoner · 11 december 2026
+
+Rollpersonsformuläret har en väljare före porträttdelen för automatisk eller
+manuell beräkning. Automatläget använder fortsatt SRD 5.2.1 / D&D 2024.
+Manuellt läge stänger av regelhärledda värden och låter spelaren ange nivå,
+egenskaper, AC, HP, hastighet, Hit Dice, träningsbonus, magivärden, färdighets-
+och räddningsbonusar samt attack- och skadebonusar. Värdena sparas och återöppnas
+utan XP- eller klassberäkning. Ändring till automatläge återgår till XP och
+regeldata; basvärden från före manuell växling används igen när de finns.
+
+Karaktärsmodell är v8, progression v7, regeldata v9, formulär och attackmodul
+förblir separata. Delningsformatet höjs till v7 och validerar/uppgraderar v6-
+exporter till automatläge; lokalt omslagssparformat förblir v3. XP-radens
+sammanfattning ligger nu till höger om nivån. `npm test` passerar 289/289,
+`USE_SPARTICUZ=1 npm run test:portal` passerar med riktiga Chromium-flöden,
+inklusive växling, spara/återöppna av manuellt läge och XP-radens placering.
+`USE_SPARTICUZ=1 npm run test:gui` passerar också alla åtta GUI-flöden.
+
 ## Beslut och gemensam bas
 
 Användaren har uttryckligen beställt merge av nya GUI:t och borttagning av det
