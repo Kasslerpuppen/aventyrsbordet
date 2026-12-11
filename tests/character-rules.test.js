@@ -4,7 +4,7 @@ import {CHARACTER_RULES_VERSION,SRD_SPECIES,PHB_2024_SPECIES,speciesTraitsForNam
 import {CHARACTER_REST_VERSION,finishRest} from '../dist/character-rest.js';
 
 test('SRD 5.2.1 character rules include all nine species and twelve classes',()=>{
-  assert.equal(CHARACTER_RULES_VERSION,'dnd-2024-character-rules-v8');
+  assert.equal(CHARACTER_RULES_VERSION,'dnd-2024-character-rules-v9');
   assert.equal(SRD_SPECIES.length,9);assert.equal(new Set(SRD_SPECIES.map(item=>item.id)).size,9);
   assert.equal(PHB_2024_SPECIES.length,10);assert.ok(PHB_2024_SPECIES.some(item=>item.id==='aasimar'));
   assert.ok(PHB_2024_SPECIES.every(item=>item.traitsText.length>0));assert.match(speciesTraitsForName('Aasimar'),/Celestial Revelation/);assert.match(speciesTraitsForName('elf'),/Fey Ancestry/);assert.equal(speciesTraitsForName('Custom folk'),'');
@@ -64,5 +64,6 @@ test('long rest restores HP and eligible resources, recovers Hit Dice and clears
 test('resource data is bounded and validated before save or transfer',()=>{
   const resource={id:'spell-slot-1',name:'Spell slot nivå 1',current:1,maximum:2,recovery:'long'};
   assert.deepEqual(normalizeResources([resource]),[resource]);
-  for(const invalid of [[{...resource,current:3}],[{...resource,recovery:'weekly'}],[{...resource,name:' '}],Array.from({length:81},(_,i)=>({...resource,id:'r'+i}))])assert.throws(()=>normalizeResources(invalid));
+  assert.deepEqual(normalizeResources([{...resource,name:' '}]).map(item=>item.name),['Ny resurs']);
+  for(const invalid of [[{...resource,current:3}],[{...resource,recovery:'weekly'}],Array.from({length:81},(_,i)=>({...resource,id:'r'+i}))])assert.throws(()=>normalizeResources(invalid));
 });

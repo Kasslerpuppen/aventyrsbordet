@@ -1,4 +1,4 @@
-# Gemensamt GUI · 1.9.0
+# Gemensamt GUI · 1.10.0
 
 `dist/index.html` är den enda produktentrén. Alla nya vyer och förhandsversioner
 ska utgå från denna kod, aldrig från en äldre app.js eller separat skiss.
@@ -9,11 +9,11 @@ ska utgå från denna kod, aldrig från en äldre app.js eller separat skiss.
 - `campaign-bridge.js` 1.4.0: generatorresultat till GUI:ts kampanjposter.
 - `generator-ui.js` 1.0.0: generatorpanel och händelser.
 - `generator-engine.js` 1.0.0: adapter till befintliga generatorer.
-- `app.js`: liten modulentré; ingen alternativ renderare.
+- `app.js`: liten modulentré; ingen alternativ renderare. `resource-names.js` v1 samlar redigerbara standardnamn; namn är aldrig identitet eller sparvillkor.
 - `style.css`: originalets stilar, gemensamma för framtida vyer.
 - `character-workspace.js`: rollpersoner och spelarportal i det kanoniska GUI:t.
-- `character-model.js` v6, `character-rules.js` v8, `character-progression.js` v7,
-  `character-advancement.js` v2, `character-origin.js` v1, `character-records.js` v4
+- `character-model.js` v7, `character-rules.js` v9, `character-progression.js` v7,
+  `character-advancement.js` v3, `character-origin.js` v1, `character-records.js` v5
   och `character-sheet.js`: separat modell, SRD/PHB-regler, progression, ursprungsval,
   klassval, strukturerade poster och formulär. `character-desk-model.js` v4 projicerar samlat inventarie, börs,
   besvärjelser, förmågor och resurser som kort.
@@ -22,7 +22,7 @@ ska utgå från denna kod, aldrig från en äldre app.js eller separat skiss.
 - `adventure-public-text.js` 1.0.0: skiljer offentlig äventyrstext från äldre
   insats- och spelledarhemlighetsstycken som tidigare hamnat i bakgrundsfältet.
 
-GUI-versionen är 1.9.0. Spelarportalen använder `?view=player` och samma
+GUI-versionen är 1.10.0. Spelarportalen använder `?view=player` och samma
 `#workspace`/canvas som kampanjspelet, med en standardkortstyp `Person` för
 rollpersonen. Spelarläget visar bara den importerade rollpersonen och sparar i
 `aventyrsbordet-player-portal-v3`; spelledarens rollpersonsbibliotek använder
@@ -71,6 +71,20 @@ multiformat V19; `PlaceEngine` är 0.3. Namn- och platsgeneratorerna har ännu i
 deras exakta innehåll låses med SHA-256 i `dist/gui-manifest.json`.
 Gissa inte versionsnummer. Namn finns även internt i NPC-paketet enligt dess kontrakt.
 GUI-kampanjernas befintliga sparnyckel är `avbord-ui-campaigns-v2`.
+
+## Skapande och namngivning
+
+Principen är **skapa först, namnge när det passar**. Alla skapa-/lägg tillvägar i
+menyer, kampanjstruktur, skrivbord, portal och generatorresultat skapar eller öppnar
+resursen direkt. Kampanjer, akter, äventyr, scener, rollpersoner, personer, platser,
+bilder, kartor, anteckningar och strukturerade poster får redigerbara standardnamn
+från `resource-names.js` v1 när visningsetiketter behövs. Resurs-ID, sparning och
+länkar bygger aldrig på namnet. Om ett namn rensas före sparning används ett nytt
+standardnamn; det får inte stoppa sparning. Inga obligatoriska namnformulär,
+`required`-namnfält eller namnvalideringar får läggas till. Innehållsval som behövs
+för att definiera resursen, exempelvis kategori, mängd eller generatorinställningar,
+behålls. Regressioner ska täcka skapande, sparning, återöppning och namnbyte utan
+att identitet eller länkar ändras.
 
 ## Integrationskrav
 

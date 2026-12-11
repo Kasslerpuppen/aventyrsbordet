@@ -16,7 +16,8 @@ test('expanded sheet survives workspace export and reopen',()=>{
 });
 test('invalid changes fail without mutating the saved sheet',()=>{
   const old=characterDefaults({name:'Test'}),before=structuredClone(old);
-  for(const values of [{hp:'11',maxHp:'10'},{tempHp:'-1'},{level:'21'},{gp:'1.5'},{strength:''},{name:'  '},{inventory:{secret:true}}])assert.throws(()=>parseCharacter(values,old));
+  assert.equal(parseCharacter({name:'  '},old).name,'Ny rollperson');
+  for(const values of [{hp:'11',maxHp:'10'},{tempHp:'-1'},{level:'21'},{gp:'1.5'},{strength:''},{inventory:{secret:true}}])assert.throws(()=>parseCharacter(values,old));
   assert.deepEqual(old,before);
 });
 test('SRD weapon catalog produces structured attacks with computed hit and damage rolls',()=>{

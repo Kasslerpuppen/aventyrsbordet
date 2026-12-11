@@ -21,6 +21,18 @@ function legacyV4(transfer){
   const revision=createHash('sha256').update(JSON.stringify(keys.map(key=>[key,character[key]]))).digest('hex');
   return {...transfer,version:4,revision,baseRevision:revision,character};
 }
+test('create, save, reopen and rename an unnamed character without changing its identity or linked records',async()=>{
+  const backing=storage(),store=new PortalStore(backing);await store.load();
+  const draft=characterDefaults({id:'nameless-pc',name:'',equipmentEntries:[{id:'linked-rope',name:'',quantity:1,category:'Utrustning'}],resources:[{id:'linked-mana',name:'',current:0,maximum:2,recovery:'long'}]});
+  await store.save(draft,null,null);
+  const reopened=new PortalStore(backing);await reopened.load();const saved=reopened.get('nameless-pc');
+  assert.equal(saved.character.name,'Ny rollperson');assert.equal(saved.character.equipmentEntries[0].name,'Nytt föremål');assert.equal(saved.character.resources[0].name,'Ny resurs');
+  const renamed={...saved.character,name:'Aster',equipmentEntries:saved.character.equipmentEntries.map(item=>({...item,name:'Replängd'}))};
+  await reopened.save(renamed,saved.revision,saved.baseRevision);
+  const afterRename=new PortalStore(backing);await afterRename.load();const result=afterRename.get('nameless-pc');
+  assert.equal(result.character.name,'Aster');assert.equal(result.character.id,'nameless-pc');assert.equal(result.character.equipmentEntries[0].id,'linked-rope');assert.equal(result.character.equipmentEntries[0].name,'Replängd');assert.equal(result.character.resources[0].id,'linked-mana');
+});
+
 test('compressed fragment and JSON roundtrip preserve Unicode and only player fields',async()=>{
   const character={...hero(),secret:'GM_SECRET',campaigns:[{notes:'GM_CAMPAIGN'}],npc:{secret:'GM_NPC'}};
   const original=structuredClone(character),transfer=await makeTransfer(character);

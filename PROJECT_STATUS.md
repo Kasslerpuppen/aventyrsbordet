@@ -623,3 +623,28 @@ passerade igen på denna slutliga main. PR #7 är en äldre, separat portal-PR
 och innehåller inte det här arbetet. PR #17:s merge ändrade `dist` och startade
 automatiskt Pages-workflow #13; körningen avslutades med success. Ingen manuell
 Pages-publicering eller separat `workflow_dispatch` gjordes.
+
+## Skapa först, namnge när det passar · 11 december 2026
+
+Arbetet ligger på `codex/remove-name-blockers`, baserad på verifierad GitHub-main
+och lokal `origin/main` SHA `a0353147992b923de3f38e940b523fd266502c7f`.
+Skapa/Lägg till skapar nu direkt med redigerbara standardnamn. ID:n och länkar
+är oberoende av namn; tomma namn normaliseras vid sparning. Namnkrav togs bort
+från kampanjstart, strukturmeny, personformulär, scenens platslänk,
+skrivbordets materialknappar, anteckningar, inventarie, resurs-/förmåge-/besvärjelseposter,
+rollpersoner och valda feats. Generatorernas innehållsval, inventariekvantiteter,
+resursvärden och andra nödvändiga innehållsval valideras fortsatt.
+
+Gemensam namngivning finns i `dist/resource-names.js` v1. GUI är 1.10.0;
+character model v7, rules v9, records v5 och advancement v3. Separata generatorer
+i bruk är NPC 0.11.0, scenariotext V19 och PlaceEngine 0.3. Principen är dokumenterad
+i `AGENTS.md` och `GUI_CONTRACT.md`.
+
+`npm test` passerar 286/286. `USE_SPARTICUZ=1 npm run test:portal` passerar med
+Chromium: standardnamngiven kampanj, kampanjbyte/namnbyte, scen och länkad plats,
+ID-/länkintegritet, skrivbordsmedia och anteckningars sparning/återöppning samt
+portalflöden. `USE_SPARTICUZ=1 npm run test:gui` passerar generatorerna,
+äventyrssparning/återöppning, tärningsbrickan och formatet Beskyddaren.
+Ändringarna är lokalt committade. En fristående HTML-preview har byggts från
+leveranscommitten och öppnats/klicktestats i Chromium för kampanj-, kampanjbyte-
+och scenflöde utan namnkrav. Ingen push, merge eller Pages-publicering.

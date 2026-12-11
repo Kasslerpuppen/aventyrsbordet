@@ -16,7 +16,7 @@ test('SRD XP thresholds determine level and proficiency, including deleveling',(
 });
 
 test('class level choices are capped and ability increases apply and reverse with XP',()=>{
-  assert.equal(CHARACTER_ADVANCEMENT_VERSION,'srd-5.2.1-class-advancement-v2');
+  assert.equal(CHARACTER_ADVANCEMENT_VERSION,'srd-5.2.1-class-advancement-v3');
   assert.deepEqual(asiLevelsForClass('Fighter'),[4,6,8,12,14,16]);
   assert.deepEqual(asiLevelsForClass('Rogue'),[4,8,10,12,16]);
   assert.deepEqual(expertiseSlotsForClass('Rogue',6),[{level:1,count:2},{level:6,count:2}]);
@@ -74,8 +74,8 @@ test('class, ability, species and equipment choices recalculate rules fields',()
   assert.equal(characterDefaults({name:'Test',ancestry:'Aasimar'}).speed,30);
 });
 
-test('missing name has a clear validation error and derived fields cannot be overridden',()=>{
-  assert.throws(()=>parseCharacter({name:'  ',experiencePoints:'300',proficiency:'20',initiative:'10'}),/Ange rollpersonens namn/);
+test('an omitted character name gets an editable default and derived fields cannot be overridden',()=>{
+  assert.equal(parseCharacter({name:'  ',experiencePoints:'300',proficiency:'20',initiative:'10'}).name,'Ny rollperson');
   const result=parseCharacter({name:'Test',classSkillProficiencies:JSON.stringify(['athletics','perception']),advancementChoices:JSON.stringify([{level:4,choice:'asi',scores:{strength:2}}]),experiencePoints:'6500',proficiency:'20',maxHp:'9999',initiative:'-9',spellSaveDc:'99'}, {className:'Fighter',constitution:12});
   assert.equal(result.level,5);assert.equal(result.proficiency,3);assert.equal(result.maxHp,39);assert.equal(result.initiative,0);assert.equal(result.spellSaveDc,0);
   const custom=parseCharacter({name:'Test',className:'Egen klass',experiencePoints:'300',maxHp:'17',hitDieSize:'10',speed:'40',wisdom:'14',spellcastingAbility:'Wisdom'},{});

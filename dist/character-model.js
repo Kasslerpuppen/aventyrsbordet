@@ -4,13 +4,15 @@ import {normalizeRecords} from './character-records.js';
 import {ABILITIES,deriveCharacter,levelForExperience} from './character-progression.js';
 import {advancementOpportunities,normalizeAdvancementChoices,normalizeExpertiseChoices,subclassLevelForClass} from './character-advancement.js';
 import {normalizeBackgroundAbilityChoice} from './character-origin.js';
+import {withDefaultResourceName} from './resource-names.js';
 
-export const CHARACTER_MODEL_VERSION='character-model-v6';
+export const CHARACTER_MODEL_VERSION='character-model-v7';
 export const numericFields={level:[1,20,1],experiencePoints:[0,999999999,0],ac:[0,99,10],initiative:[-30,30,0],hp:[0,9999,10],maxHp:[1,9999,10],tempHp:[0,9999,0],speed:[0,999,30],proficiency:[0,20,2],hitDiceTotal:[0,20,1],hitDiceRemaining:[0,20,1],hitDieSize:[4,12,8],exhaustion:[0,6,0],spellAttack:[-20,50,0],spellSaveDc:[0,99,0],spellPointsCurrent:[0,999999,0],spellPointsMax:[0,999999,0],strength:[1,30,10],dexterity:[1,30,10],constitution:[1,30,10],intelligence:[1,30,10],wisdom:[1,30,10],charisma:[1,30,10],cp:[0,999999999,0],sp:[0,999999999,0],ep:[0,999999999,0],gp:[0,999999999,0],pp:[0,999999999,0]};
 export const textFields=['name','player','ancestry','lineage','size','className','subclass','spellcastingAbility','armorId','backgroundId','backgroundName','backgroundFeat','speciesTraits','background','skills','features','languages','defenses','attacks','spells','spellSlots','equipment','inventory','notes','hitDice','deathSaves'];
 const choiceFields=['backgroundAbilityChoice','advancementChoices','classSkillProficiencies','backgroundSkillProficiencies','expertiseChoices'];
 export function characterDefaults(character={}){
   const result={...Object.fromEntries(textFields.map(key=>[key,''])),...Object.fromEntries(Object.entries(numericFields).map(([key,[,,value]])=>[key,value])),portrait:'',attackEntries:[],resources:[],featureEntries:[],equipmentEntries:[],spellEntries:[],skillProficiencies:[],skillExpertise:[],classSkillProficiencies:[],backgroundSkillProficiencies:[],backgroundAbilityChoice:{mode:'three-one',abilities:['strength','dexterity','constitution']},expertiseChoices:[],advancementChoices:[],shieldEquipped:false,armorId:'unarmored',...character};
+  result.name=withDefaultResourceName('character',result.name);
   result.attackEntries=normalizeAttacks(result.attackEntries);result.resources=normalizeResources(result.resources);
   for(const [kind,key] of [['features','featureEntries'],['equipment','equipmentEntries'],['spells','spellEntries']])result[key]=normalizeRecords(kind,result[key]);
   result.backgroundAbilityChoice=normalizeBackgroundAbilityChoice(result.backgroundAbilityChoice,result.backgroundId);
@@ -50,7 +52,7 @@ export function parseCharacter(values,original={}){
   if(Object.hasOwn(values,'resources')){let resources=values.resources;try{if(typeof resources==='string')resources=JSON.parse(resources);}catch{throw Error('Resurserna kunde inte läsas.');}result.resources=normalizeResources(resources);}
   if(Object.hasOwn(values,'attackEntries')){let attacks=values.attackEntries;try{if(typeof attacks==='string')attacks=JSON.parse(attacks);}catch{throw Error('Attackerna kunde inte läsas.');}result.attackEntries=normalizeAttacks(attacks);}
   for(const [kind,key] of [['features','featureEntries'],['equipment','equipmentEntries'],['spells','spellEntries']])if(Object.hasOwn(values,key)){let entries=values[key];try{if(typeof entries==='string')entries=JSON.parse(entries);}catch{throw Error('Poster i formuläret kunde inte läsas.');}result[key]=normalizeRecords(kind,entries);}
-  if(!result.name.trim())throw Error('Ange rollpersonens namn.');
+  result.name=withDefaultResourceName('character',result.name);
   if(result.hitDiceRemaining>result.hitDiceTotal)throw Error('Återstående Hit Dice kan inte överstiga totalen.');
   if(![4,6,8,10,12].includes(result.hitDieSize))throw Error('Välj en giltig Hit Die: d4, d6, d8, d10 eller d12.');
   if(!SRD_ARMOR.some(armor=>armor.id===result.armorId))throw Error('Välj en rustning från listan.');

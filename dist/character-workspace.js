@@ -1,5 +1,6 @@
 import {PortalStore,PORTAL_KEY} from './portal-store.js';
 import {characterDefaults,characterFormMarkup,parseCharacter,bindCharacterSheet} from './character-sheet.js';
+import {defaultResourceName} from './resource-names.js';
 import {finishRest} from './character-rest.js';
 import {makeTransfer} from './character-transfer.js';
 import {downloadCharacter,showCharacterImport,showCharacterShare,showImportReview,sheetField,sheetArea,sheetPair,escapeHTML} from './character-ui.js';
@@ -65,7 +66,7 @@ function attackCards(character){
   }).join('');
 }
 function deskDetails(character){
-  return `<div class="character-desk-detail"><section><h3>Ursprung</h3><p>${esc(character.backgroundName||character.backgroundId||'Ingen bakgrund vald')} · ${esc(character.backgroundFeat||'Ingen ursprungsfeat vald')}</p>${character.speciesTraits?`<p><strong>Artens egenskaper</strong><br>${esc(character.speciesTraits).replace(/\n/g,'<br>')}</p>`:''}</section><section><h3>Attacker</h3>${attackCards(character)}</section><section><h3>Förmågor</h3>${featureCards(character)}</section><section><h3>Resurser</h3>${resourceCards(character)}</section><section><h3>Inventarie</h3>${equipmentCards(character)}<form class="inventory-add" data-add-equipment><label>Nytt föremål<input name="equipment-name" required maxlength="200" placeholder="Exempel: Ransoner"></label><label>Grupp<select name="equipment-category">${['Utrustning','Mat','Kläder','Koger','Drycker','Verktyg','Magi','Övrigt'].map(value=>`<option>${value}</option>`).join('')}</select></label><label>Antal<input name="equipment-quantity" type="number" min="1" max="999999" value="1" required></label><button type="submit" class="secondary">＋ Lägg till föremål</button></form></section><section><h3>Börs</h3>${purseCards(character)}</section><section><h3>Besvärjelser</h3>${spellCards(character)}<p>Spell attack ${character.spellAttack>=0?'+':''}${character.spellAttack} · Save DC ${character.spellSaveDc||'—'}</p></section></div>`;
+  return `<div class="character-desk-detail"><section><h3>Ursprung</h3><p>${esc(character.backgroundName||character.backgroundId||'Ingen bakgrund vald')} · ${esc(character.backgroundFeat||'Ingen ursprungsfeat vald')}</p>${character.speciesTraits?`<p><strong>Artens egenskaper</strong><br>${esc(character.speciesTraits).replace(/\n/g,'<br>')}</p>`:''}</section><section><h3>Attacker</h3>${attackCards(character)}</section><section><h3>Förmågor</h3>${featureCards(character)}</section><section><h3>Resurser</h3>${resourceCards(character)}</section><section><h3>Inventarie</h3>${equipmentCards(character)}<form class="inventory-add" data-add-equipment><label>Nytt föremål<input name="equipment-name" maxlength="200" placeholder="Nytt föremål"></label><label>Grupp<select name="equipment-category">${['Utrustning','Mat','Kläder','Koger','Drycker','Verktyg','Magi','Övrigt'].map(value=>`<option>${value}</option>`).join('')}</select></label><label>Antal<input name="equipment-quantity" type="number" min="1" max="999999" value="1" required></label><button type="submit" class="secondary">＋ Lägg till föremål</button></form></section><section><h3>Börs</h3>${purseCards(character)}</section><section><h3>Besvärjelser</h3>${spellCards(character)}<p>Spell attack ${character.spellAttack>=0?'+':''}${character.spellAttack} · Save DC ${character.spellSaveDc||'—'}</p></section></div>`;
 }
 window.abCharacterDeskDetails=deskDetails;
 window.abCharacterDeskCardActions=entry=>{
@@ -215,9 +216,9 @@ document.addEventListener('click',event=>{
 });
 document.addEventListener('submit',event=>{
   const form=event.target.closest('[data-add-equipment]');if(!form)return;event.preventDefault();
-  const data=new FormData(form),name=String(data.get('equipment-name')??'').trim(),quantity=Number(data.get('equipment-quantity')),category=String(data.get('equipment-category')??'Utrustning');
-  if(!name||!Number.isInteger(quantity)||quantity<1)return status('Ange ett föremål och ett antal som är minst 1.');
-  const c=structuredClone(active.character);c.equipmentEntries.push({id:crypto.randomUUID(),name,category,quantity,weight:0,notes:''});
+  const data=new FormData(form),typedName=String(data.get('equipment-name')??'').trim(),quantity=Number(data.get('equipment-quantity')),category=String(data.get('equipment-category')??'Utrustning');
+  if(!Number.isInteger(quantity)||quantity<1)return status('Ange ett antal som är minst 1.');
+  const c=structuredClone(active.character),name=typedName||defaultResourceName('equipment',c.equipmentEntries);c.equipmentEntries.push({id:crypto.randomUUID(),name,category,quantity,weight:0,notes:''});
   persistUpdated(c,`${name} lades till (${quantity} st).`).catch(error=>status(error.message));
 });
 document.querySelectorAll('[data-page-nav="players"]').forEach(button=>button.addEventListener('click',()=>{if(view==='player'){view='sl';render();}}));

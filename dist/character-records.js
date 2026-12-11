@@ -1,5 +1,6 @@
 // Versioned structured character entries: equipment, features, and spells.
-export const CHARACTER_RECORDS_VERSION='character-records-v4';
+import {defaultResourceName,withDefaultResourceName} from './resource-names.js';
+export const CHARACTER_RECORDS_VERSION='character-records-v5';
 export const INVENTORY_CATEGORIES=['Utrustning','Mat','Kläder','Koger','Drycker','Verktyg','Magi','Övrigt'];
 const shapes={
   features:{label:'förmåga',fields:[['name','Namn','text'],['detail','Effekt / villkor','text'],['uses','Kvar','number'],['maximum','Max','number'],['recovery','Återställning','select']]},
@@ -13,7 +14,7 @@ export function normalizeRecords(kind,input){
   if(input==null||input==='')return [];
   let value=input;if(typeof value==='string'){try{value=JSON.parse(value)}catch{throw Error('Posterna kunde inte läsas.')}}
   if(!Array.isArray(value)||value.length>250)throw Error('Högst 250 poster av samma typ kan sparas.');
-  const ids=new Set();return value.map((raw,index)=>{
+  const ids=new Set(),names=[];return value.map((raw,index)=>{
     if(!raw||typeof raw!=='object'||Array.isArray(raw))throw Error('En post är ogiltig.');
     const record={id:typeof raw.id==='string'&&raw.id?raw.id:id()};
     if(ids.has(record.id))throw Error('Posterna måste ha unika identiteter.');ids.add(record.id);
@@ -27,7 +28,7 @@ export function normalizeRecords(kind,input){
       }
       const limit=key==='detail'||key==='notes'?4000:200;record[key]=String(raw[key]??'').trim().slice(0,limit);
     }
-    if(!record.name)throw Error('Varje post behöver ett namn.');
+    record.name=withDefaultResourceName(kind==='features'?'features':kind==='equipment'?'equipment':'spells',record.name,names);names.push(record.name);
     if(kind==='features'&&!['short','long','manual'].includes(record.recovery))throw Error('Välj kort vila, lång vila eller manuell återställning för förmågan.');
     if(kind==='features'&&record.uses>record.maximum)throw Error('Kvarvarande användningar kan inte överstiga maxvärdet.');
     return record;
@@ -56,7 +57,7 @@ export function bindRecordEditors(root,onDirty=()=>{},options={}){
   const editor=event.target.closest('[data-record-editor]');if(!editor)return;const kind=editor.dataset.recordEditor;
   const renderOptions={resources:options.getResources?.()??options.resources??[],spellPoints:options.getSpellPoints?.()??options.spellPoints??{current:0,maximum:0}};
   if(event.target.matches('[data-record-move-category]')){const input=editor.querySelector('input[type=hidden]'),list=JSON.parse(input.value),row=event.target.closest('[data-record-row]');list[Number(row.dataset.index)].category=event.target.dataset.recordMoveCategory;input.value=JSON.stringify(list);editor.outerHTML=recordEditorMarkup(kind,list,renderOptions);onDirty();return;}
-  if(event.target.matches('[data-record-add]')){const input=editor.querySelector('input[type=hidden]'),list=JSON.parse(input.value);const seed=kind==='equipment'?{name:'',category:event.target.dataset.category||'Utrustning',quantity:1,weight:0,notes:''}:kind==='features'?{name:'',detail:'',uses:0,maximum:0,recovery:'manual'}:{name:'',level:0,prepared:false,range:'',damage:'',spellPointCost:1,notes:'',resourceId:'spell-points'};list.push({id:id(),...seed});input.value=JSON.stringify(list);editor.outerHTML=recordEditorMarkup(kind,list,renderOptions);onDirty();}
+  if(event.target.matches('[data-record-add]')){const input=editor.querySelector('input[type=hidden]'),list=JSON.parse(input.value),nameKind=kind==='features'?'features':kind==='equipment'?'equipment':'spells';const seed=kind==='equipment'?{name:defaultResourceName(nameKind,list),category:event.target.dataset.category||'Utrustning',quantity:1,weight:0,notes:''}:kind==='features'?{name:defaultResourceName(nameKind,list),detail:'',uses:0,maximum:0,recovery:'manual'}:{name:defaultResourceName(nameKind,list),level:0,prepared:false,range:'',damage:'',spellPointCost:1,notes:'',resourceId:'spell-points'};list.push({id:id(),...seed});input.value=JSON.stringify(list);editor.outerHTML=recordEditorMarkup(kind,list,renderOptions);onDirty();}
   if(event.target.matches('[data-record-remove]')){const input=editor.querySelector('input[type=hidden]'),list=JSON.parse(input.value);list.splice(Number(event.target.closest('[data-record-row]').dataset.index),1);input.value=JSON.stringify(list);editor.outerHTML=recordEditorMarkup(kind,list,renderOptions);onDirty();}
  });
  root?.addEventListener('input',event=>{const row=event.target.closest('[data-record-row]');if(!row)return;const editor=row.closest('[data-record-editor]'),list=JSON.parse(editor.querySelector('input[type=hidden]').value),key=event.target.dataset.recordKey;if(!key)return;list[Number(row.dataset.index)][key]=event.target.type==='checkbox'?event.target.checked:event.target.type==='number'?Number(event.target.value):event.target.value;editor.querySelector('input[type=hidden]').value=JSON.stringify(list);onDirty();});
