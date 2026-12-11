@@ -30,8 +30,16 @@ och `spells` är strukturerade poster. Profiler valideras innan de sparas.
 Paketformatet importerar data, inte boktext eller bilder. Lägg bara in data som
 du har rätt att använda; fältet `source` följer med till varje stridsprofil.
 
-Inbyggda data är fortfarande begränsade till 14 SRD 5.2.1-poster; fyra har
-kompletta statblock och används av den inbyggda mötesgeneratorn. Volo’s Guide
-är inte paketerad här. Varelser ur material som användaren äger kan läggas till
-med detta kontrakt. Mötesbudgetens nuvarande regler är SRD 5.2.1 / D&D 2024;
-importerat `ruleset` ändrar inte XP-beräkningen.
+Det inbyggda registret innehåller 322 fullständiga varelseprofiler ur SRD
+5.2.1. Det är licensierat under CC BY 4.0 och krediteras i stridsförberedelsen;
+källan och SRD-versionen följer varje profil. Det är urvalet som SRD publicerar,
+inte en inbäddning av hela Monster Manual. `creature-statblocks.js` 2.0.0,
+dataset 1.1.0 och `creature-registry.js` 1.2.0 är versionsmärkta separat.
+
+Profiler från källor som användaren har rätt att använda kan läggas in manuellt med
+käll- och regelversionsmärkning eller importeras som ett fullständigt varelsepaket
+med kontraktet ovan. Importen sparas i kampanjens lokala data. Appen hämtar inte
+bokdata från D&D Beyond och läser inte in godtycklig export automatiskt; JSON-filen
+behöver följa detta kontrakt. Mötesgeneratorn använder XP-budgeten enligt
+SRD 5.2.1 / D&D 2024. En profil som överskrider budgeten, exempelvis Tarrasque,
+kan fortfarande väljas manuellt men dras inte som slumpmöte.

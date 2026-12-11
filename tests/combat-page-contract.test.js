@@ -14,7 +14,7 @@ test('combat page replaces the static modal and loads separate rule, model, and 
   assert.match(app,/combat-map-builder\.js/);
   assert.match(gui,/battle:document\.querySelector\('#combat-page'\)/);
   assert.match(gui,/avbordCombatHost=/);
-  assert.match(gui,/ab:edit-combat-map/);assert.match(gui,/if\(type==='Stridskarta'\)/);assert.match(gui,/getCurrentDeskId/);assert.match(gui,/Förbered strid/);
+  assert.match(gui,/ab:edit-combat-map/);assert.match(gui,/if\(type==='Stridskarta'\)/);assert.match(gui,/getCurrentDeskId/);assert.match(gui,/returnToDesk/);assert.match(gui,/Förbered strid/);assert.match(gui,/ab:start-combat-session/);assert.doesNotMatch(gui,/\['Person','Plats','Anteckning','Bild','Karta','Stridskarta'\]/);
   const builder=await readFile(new URL('../dist/combat-map-builder.js',import.meta.url),'utf8');
   assert.match(builder,/COMBAT_MAP_BUILDER_VERSION/);assert.doesNotMatch(builder,/data-map-name[^>]*required/);assert.match(builder,/data-terrain-cell/);assert.match(builder,/data-library-filter/);assert.match(builder,/data-map-background-file/);
   const page=await readFile(new URL('../dist/combat-page.js',import.meta.url),'utf8');
@@ -22,7 +22,8 @@ test('combat page replaces the static modal and loads separate rule, model, and 
   assert.match(page,/combat-session\.js/);assert.match(page,/ab:open-combat-session/);assert.match(page,/activeCombatSessionId/);
   assert.match(page,/data-open-combat-map/);assert.match(page,/data-map-token/);
   assert.match(page,/measureCombatDistance/);assert.match(page,/data-toggle-map-measure/);assert.match(page,/data-map-measure-layer/);
-  assert.match(page,/data-combat-map-select/);assert.match(page,/data-open-map-creator/);
+  assert.match(page,/data-combat-map-select/);assert.match(page,/data-open-map-creator/);assert.match(page,/data-save-combat/);assert.match(page,/Spara strid/);assert.match(page,/Slumpa ett snabbt möte/);assert.match(page,/ab:start-combat-session/);assert.match(page,/createCustomCreatureProfile/);assert.doesNotMatch(page,/data-new-combat/);
+  assert.match(page,/CREATURE_SOURCE_ATTRIBUTION/);assert.match(page,/Om de inbyggda varelserna och deras licens/);assert.match(page,/CREATURE_SOURCE_LICENSE/);assert.match(page,/profile\.datasetSource/);
   const mapView=await readFile(new URL('../dist/combat-map-view.js',import.meta.url),'utf8');
   assert.match(mapView,/Översikt · klicka för att öppna full karta/);
   assert.match(mapView,/Mät avstånd/);assert.match(mapView,/data-map-measure-readout/);
