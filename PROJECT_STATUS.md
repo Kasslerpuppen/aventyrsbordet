@@ -33,7 +33,7 @@ den här ändringen.
 
 ## Artbesvärjelser på rollpersonens skrivbord · 11 december 2026
 
-Arbetet ligger på `codex/high-elf-spells`, baserad på verifierad GitHub-`main`
+Arbetet utvecklades på `codex/high-elf-spells` från verifierad GitHub-`main`
 och lokal `origin/main`, båda `80e12206102192f98e069ff8db1d90ab4947806a`.
 High Elf-cantrip beräknades och sparades, men tappades eftersom skrivbordets
 kortprojektion bara tog med manuella `spellEntries`. Artbesvärjelser projiceras
@@ -44,11 +44,16 @@ Granskningen hittade också att High Elf utan valt cantrip visade en dold defaul
 (Prestidigitation), och att Aasimarens fasta Light-cantrip fanns i egenskapstext
 men saknades i besvärjelsedata. Inget valt cantrip ger nu ingen cantrip, Aasimar
 ger Light med Charisma och fasta artföljder visas även när det saknas ett
-nivåbundet val. GUI är 1.12.0. Regressionen täcker artbesvärjelser för alla
+nivåbundet val. GUI är 1.12.1. Regressionen täcker artbesvärjelser för alla
 konfigurerade härkomstlinjer; browserprovet byter High Elf till Drow, verifierar
 att gammal cantrip tas bort och bekräftar sparning/återöppning samt Aasimarens
-Light/Charisma. `npm test` passerar 299/299 och `USE_SPARTICUZ=1 npm run
-test:portal` passerar i Chromium.
+Light/Charisma. PR #23 integrerades först som `901eeaabfe6e1a414020fd20d30ce298c6dc508a`.
+Browserkontrollen efter merge upptäckte att den härledda Spell-kortåtgärden
+fortfarande gick via vanlig resursförbrukning; PR #24 lade till skrivskyddat
+kortbeteende och integrerades som `1ee81e281b8baaef56696d1f9f19dbad8f267ff1`.
+Efter PR #24 passerar `npm test` 299/299 och `USE_SPARTICUZ=1 npm run
+test:portal` i Chromium, inklusive kontroll att artbesvärjelser saknar
+förbrukningsknapp. Ingen Pages-publicering gjordes.
 
 ## Genererade NPC-statblock · 11 december 2026
 
