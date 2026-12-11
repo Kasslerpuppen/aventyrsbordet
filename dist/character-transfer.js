@@ -42,6 +42,14 @@ async function version7Revision(character){
   });
   return hash(JSON.stringify(previousV7Keys.map(key=>[key,sheet[key]])));
 }
+async function version8LegacySpellRevision(character){
+  let sourceSpells=character.spellEntries??[];
+  if(typeof sourceSpells==='string'){try{sourceSpells=JSON.parse(sourceSpells)}catch{sourceSpells=[]}}
+  if(!Array.isArray(sourceSpells)||sourceSpells.some(spell=>spell&&(Object.hasOwn(spell,'attackType')||Object.hasOwn(spell,'saveAbility'))))return null;
+  const sheet=playerCharacter(character);
+  sheet.spellEntries=sheet.spellEntries.map(({attackType,saveAbility,...legacySpell})=>legacySpell);
+  return hash(JSON.stringify(keys.map(key=>[key,sheet[key]])));
+}
 export async function makeTransfer(character,baseRevision){
   const clean=playerCharacter(character),revision=await characterRevision(clean);
   const value={format:TRANSFER_FORMAT,version:CHARACTER_TRANSFER_VERSION,ruleset:RULESET,revision,baseRevision:baseRevision===undefined?revision:baseRevision,exportedAt:new Date().toISOString(),character:clean};
@@ -64,7 +72,10 @@ export async function validateTransfer(value){
   for(const key of numericKeys)if(typeof input[key]!=='number')fail('Karaktärsfilen innehåller ogiltiga tal.');
   const character=playerCharacter(input);
   const expectedRevision=await characterRevision(character);
-  if(value.version===CHARACTER_TRANSFER_VERSION&&expectedRevision!==value.revision)fail('Karaktärsdata stämmer inte med versionen. Be om en ny export.');
+  if(value.version===CHARACTER_TRANSFER_VERSION&&expectedRevision!==value.revision){
+    const legacyRevision=await version8LegacySpellRevision(input);
+    if(legacyRevision!==value.revision)fail('Karaktärsdata stämmer inte med versionen. Be om en ny export.');
+  }
   if(typeof value.exportedAt!=='string'||!Number.isFinite(Date.parse(value.exportedAt)))fail('Exportdatumet är ogiltigt.');
   const revision=await characterRevision(character);
   return {format:TRANSFER_FORMAT,version:CHARACTER_TRANSFER_VERSION,ruleset:RULESET,revision,baseRevision:value.baseRevision,exportedAt:value.exportedAt,character};

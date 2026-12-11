@@ -4,37 +4,40 @@ Uppdaterad 11 december 2026.
 
 ## Sammanhållen strid och varelsepaket · 11 december 2026
 
-Arbetet levereras från `codex/combat-desk-context`, baserad direkt på aktuell
-`50dd75ff70db7569231acfc7b8b5bfe48b5b0a6c` (merge av tidigare stridskarta- och
-mötesarbete). Befintlig kartmodell v2, kartvy 1.4.0, editor 1.5.0, token-/rutnätsstöd,
-vatten- och vägglager samt tidigare stridsfunktionalitet är bevarade.
+Arbetet fortsätter från aktuell GitHub-main `de3317c401f3fa20ca751f347da05792d4b65d62`.
+Den innehåller PR #25:s stridskartor, stridsledning och monsterstöd samt PR #26:s
+kompatibilitetsfix för äldre rollpersonsbesvärjelser. Ändringen i
+`character-transfer.js` och regressionen för importer från sparformat v8 bevaras.
 
-Granskningen fann att nya `Strid`-poster alltid lades i rotens extra-lista och
-att legacy-möten sparades utan skrivbordskoppling. Äventyr och scener visade inte
-sina stridskort, vilket gjorde sparade möten svåra att hitta. Stridsession v1.1.0
-bevarar nu skrivbordets `parent` genom skapande, migration och återöppning; strider
-från äventyr/scener visas där och rotlistan används bara när striden saknar kontext.
-En dold stridsvy skapar inte en oavsiktlig rotstrid vid kampanjladdning. Kartor får
-automatiska redigerbara namn och sparas/visas på skrivbordet där de skapas.
+Befintlig kartmodell v2, kartvy 1.4.0, editor 1.5.0, token-/rutnätsstöd,
+vatten- och vägglager samt tidigare stridsfunktionalitet är bevarade. Granskningen
+fann att nya `Strid`-poster alltid lades i rotens extra-lista och att äldre möten
+sparades utan skrivbordskoppling. Äventyr och scener visade inte sina stridskort.
+Stridssession v1.1.0 bevarar nu skrivbordets `parent` genom skapande, migration och
+återöppning; strider från äventyr/scener visas där och rotlistan används bara när
+striden saknar kontext. En dold stridsvy skapar inte en oavsiktlig rotstrid vid
+kampanjladdning. Kartor får automatiska redigerbara namn och sparas/visas på
+skrivbordet där de skapas.
 
 Det inbyggda registret hade 14 varelser men endast fyra fullständiga profiler,
 och mötesgeneratorn använde bara dessa fyra. Ny separat `creature-statblocks.js`
 1.0.0 innehåller fullständiga stridsprofiler för samtliga 14 SRD 5.2.1-varelser.
 `creature-registry.js` är 1.1.0, `combat-profile.js` 1.0.0 och
 `encounter-engine.js` 1.2.0. Profilerna bär källa, regelversion och modulversion
-in i stridsledaren. `combat-session.js` är 1.1.0; GUI är 1.15.0.
-Ingen Volo’s Guide-databas hittades lokalt och bokmaterial ingår inte. Äldre
-statusposter längre ned dokumenterar respektive historiskt läge; de ersätter inte
-versions- och beteendekontrakten ovan.
+in i stridsledaren. `combat-session.js` är 1.1.0; GUI är 1.15.0. Ingen Volo’s
+Guide-databas hittades lokalt och bokmaterial ingår inte. Äldre statusposter längre
+ned dokumenterar historiska lägen; de ersätter inte kontrakten ovan.
 
-Verifierat: `npm test` passerar 333/333. Chromium-flödena `test:encounter-flow`,
-`test:portal`, `test:npc-statblocks` och `test:gui` passerar. Det första GUI-försöket
-stannade i ett befintligt canvas-dragtest; omkörningen passerade alla steg.
-`git diff --check` passerar. Fristående HTML-preview är byggd från leverans-
-committens träd och har öppnats direkt i Chromium; kampanjstart fungerar utan
-sidfel. PR-merge, tester efter integration och Pages-verifiering återstår.
-Användaren har uttryckligen godkänt push, merge till aktuell main och Pages-
-verifiering efter granskad version.
+Pages-workflow #19 misslyckades efter PR #25. Den publicerade sidan låg kvar på
+GUI 1.12.1 medan main hade GUI 1.14.0. Den aktuella main innehåller dessutom
+kompatibilitetsfixen för äldre delningsformat v8. Efter den här ändringens merge
+måste Pages köras och den publicerade appen verifieras.
+
+Efter lokal integration med main `de3317c401f3fa20ca751f347da05792d4b65d62`
+passerar `npm test` 334/334. Chromium-proven `test:encounter-flow`, `test:portal`,
+`test:npc-statblocks` och `test:gui` passerar; `git diff --check` passerar. PR-
+merge och Pages-ompublicering/verifiering återstår. Användaren har uttryckligen
+godkänt push, merge till aktuell main och Pages-verifiering.
 
 ## Artval och rasbundna följder · 11 december 2026
 
