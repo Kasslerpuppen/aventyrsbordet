@@ -30,8 +30,10 @@ Verifiering före integration: `npm test` passerar 336/336. Chromium-proven
 `test:encounter-flow`, `test:portal`, `test:gui` och `test:npc-statblocks` passerar;
 `git diff --check` passerar. Encounter-provet täcker scen-/äventyrskoppling,
 kartskapande/sparning/återöppning, profilkällor och stridsåteröppning efter reload.
-Leveranscommit, preview-SHA/länk och efterföljande main/Pages-verifiering
-registreras när de är slutförda.
+Fristående HTML-preview är byggd från exakt kodcommit
+`8a128558c9bf4201a6c7190494568f0488962a68` och klicktestad i Chromium: filen
+öppnas, visar 322 profiler, sparar en karta och strid och startar dem igen utan
+sidfel. Integrering mot main och Pages-verifiering återstår.
 
 ## Artval och rasbundna följder · 11 december 2026
 
