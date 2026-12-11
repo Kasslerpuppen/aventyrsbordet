@@ -9,7 +9,8 @@ export const SRD_SPECIES=[
   {id:'human',label:'Människa (Human)',speed:30},{id:'orc',label:'Orch (Orc)',speed:30},
   {id:'tiefling',label:'Tiefling',speed:30}
 ];
-// PHB 2024 species summaries seed the editable species-traits field.
+// Legacy PHB 2024 summaries remain available for saved-note migration. New
+// characters use the structured species-choice module instead.
 const speciesTraitNotes={
   aasimar:'Mörkerseende 18 m. Celestial Resistance: resistens mot nekrotisk och radiant skada. Healing Hands. Light Bearer: kantrippen Light. Celestial Revelation från nivå 3; välj form när den aktiveras.',
   dragonborn:'Draconic Ancestry: välj draktyp och skadetyp. Breath Weapon: kon 4,5 m eller linje 9 m; antal användningar lika med träningsbonusen, skada 1d10 (ökar på nivå 5, 11 och 17). Damage Resistance mot din draktyp. Mörkerseende 18 m. Draconic Flight från nivå 5, en gång per lång vila.',

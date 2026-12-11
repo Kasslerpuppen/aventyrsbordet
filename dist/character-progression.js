@@ -1,8 +1,9 @@
 import {SRD_ARMOR,SRD_CLASSES,PHB_2024_SPECIES,SRD_SKILLS,backgroundForId,classForName} from './character-rules.js';
 import {advancementAbilityBonuses,expertiseSkillsAtLevel,normalizeAdvancementChoices,normalizeExpertiseChoices} from './character-advancement.js';
 import {backgroundAbilityBonuses,normalizeBackgroundAbilityChoice} from './character-origin.js';
+import {speciesEffectsFor} from './character-species.js';
 
-export const CHARACTER_PROGRESSION_VERSION='dnd-2024-character-progression-v7';
+export const CHARACTER_PROGRESSION_VERSION='dnd-2024-character-progression-v8';
 export const EXPERIENCE_THRESHOLDS=[0,300,900,2700,6500,14000,23000,34000,48000,64000,85000,100000,120000,140000,165000,195000,225000,265000,305000,355000];
 export const ABILITIES=['strength','dexterity','constitution','intelligence','wisdom','charisma'];
 export const abilityModifier=score=>Math.floor((Number(score??10)-10)/2);
@@ -46,7 +47,10 @@ export function deriveCharacter(character,{previous=null,preserveCurrentHp=false
   for(const ability of ABILITIES)result[ability]=baseScores[ability]+originBonuses[ability]+activeBonuses[ability];
   result.classSkillProficiencies=[...new Set(result.classSkillProficiencies??[])];
   result.backgroundSkillProficiencies=backgroundForId(result.backgroundId)?.skillProficiencies??[...new Set(result.backgroundSkillProficiencies??[])];
-  result.skillProficiencies=[...new Set([...result.classSkillProficiencies,...result.backgroundSkillProficiencies])];
+  result.speciesChoices=result.speciesChoices??{};
+  const speciesEffects=speciesEffectsFor(result);
+  result.speciesSkillProficiencies=speciesEffects.skill?[speciesEffects.skill]:[];
+  result.skillProficiencies=[...new Set([...result.classSkillProficiencies,...result.backgroundSkillProficiencies,...result.speciesSkillProficiencies])];
   result.expertiseChoices=normalizeExpertiseChoices(result.expertiseChoices,result.className,result.skillProficiencies);
   result.skillExpertise=expertiseSkillsAtLevel(result.expertiseChoices,result.level);
   const klass=classForName(result.className),hitDie=klass?.hitDie??(Number(result.hitDieSize)||8);
@@ -61,14 +65,24 @@ export function deriveCharacter(character,{previous=null,preserveCurrentHp=false
   result.spellSaveDc=canCast?8+spellMod+result.proficiency:klass?0:Number(result.spellSaveDc)||0;
   const species=speciesForName(result.ancestry);
   if(species)result.speed=species.speed;
-  result.initiative=abilityModifier(result.dexterity)+(result.backgroundFeat==='Alert'?result.proficiency:0);
+  if(speciesEffects.speed)result.speed=speciesEffects.speed;
+  if(speciesEffects.size)result.size=speciesEffects.size==='small'?'Liten':'Medelstor';
+  result.speciesTraitsApplied=speciesEffects.traits;
+  result.speciesSpells=speciesEffects.spells;
+  const speciesFeat=speciesEffects.species==='human'?speciesEffects.choice.feat:'';
+  const hasAlert=result.backgroundFeat==='Alert'||speciesFeat==='Alert',hasTough=result.backgroundFeat==='Tough'||speciesFeat==='Tough';
+  const speciesSpellAbility=speciesEffects.spellAbility;
+  result.speciesSpellAbility=speciesSpellAbility;
+  result.speciesSpellAttack=speciesEffects.spellAttack;
+  result.speciesSpellSaveDc=speciesEffects.spellSaveDc;
+  result.initiative=abilityModifier(result.dexterity)+(hasAlert?result.proficiency:0);
   const armor=armorForId(result.armorId),dex=abilityModifier(result.dexterity),shield=result.shieldEquipped?2:0;
   if(armor.id==='unarmored'&&klass?.id==='barbarian')result.ac=10+dex+abilityModifier(result.constitution)+shield;
   else if(armor.id==='unarmored'&&!result.shieldEquipped&&klass?.id==='monk')result.ac=10+dex+abilityModifier(result.wisdom);
   else result.ac=armor.base+Math.min(dex,armor.maxDex??dex)+shield;
   if(klass){
     const con=abilityModifier(result.constitution),base=Math.max(1,hitDie+con),perLevel=Math.max(1,fixedHpPerLevel(hitDie)+con);
-    result.maxHp=base+(result.level-1)*perLevel+(result.backgroundFeat==='Tough'?2*result.level:0);
+    result.maxHp=base+(result.level-1)*perLevel+speciesEffects.hpPerLevel*result.level+(hasTough?2*result.level:0);
     if(previous&&preserveCurrentHp&&Number(result.hp)===Number(previous.hp))result.hp=Math.max(0,Math.min(result.maxHp,Number(result.hp)+result.maxHp-Number(previous.maxHp)));
     else result.hp=Math.max(0,Math.min(result.maxHp,Number(result.hp)||0));
   }

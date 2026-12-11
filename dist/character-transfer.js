@@ -1,15 +1,17 @@
 import {CHARACTER_MODEL_VERSION,characterDefaults,parseCharacter,numericFields,textFields} from './character-model.js';
 import {CHARACTER_RECORDS_VERSION} from './character-records.js';
+import {CHARACTER_SPECIES_VERSION} from './character-species.js';
 
 export const TRANSFER_FORMAT='aventyrsbordet-character';
 export const RULESET='srd-5.2.1';
 export const MAX_TRANSFER_BYTES=300_000;
 export const MAX_LINK_LENGTH=6000;
-const keys=['id',...textFields,...Object.keys(numericFields),'portrait','attackEntries','resources','featureEntries','equipmentEntries','spellEntries','skillProficiencies','skillExpertise','classSkillProficiencies','backgroundSkillProficiencies','backgroundAbilityChoice','expertiseChoices','advancementChoices','baseAbilityScores','shieldEquipped','calculationMode','manualSkillBonuses','manualSaveBonuses','automaticBaseAbilityScores'];
-const legacyKeys=keys.filter(key=>!['calculationMode','manualSkillBonuses','manualSaveBonuses','automaticBaseAbilityScores'].includes(key));
-export const CHARACTER_TRANSFER_VERSION=7;
+const keys=['id',...textFields,...Object.keys(numericFields),'portrait','attackEntries','resources','featureEntries','equipmentEntries','spellEntries','skillProficiencies','skillExpertise','classSkillProficiencies','backgroundSkillProficiencies','backgroundAbilityChoice','speciesChoices','expertiseChoices','advancementChoices','baseAbilityScores','shieldEquipped','calculationMode','manualSkillBonuses','manualSaveBonuses','automaticBaseAbilityScores'];
+const legacyV6Keys=keys.filter(key=>!['calculationMode','manualSkillBonuses','manualSaveBonuses','automaticBaseAbilityScores','speciesChoices'].includes(key));
+const previousV7Keys=keys.filter(key=>key!=='speciesChoices');
+export const CHARACTER_TRANSFER_VERSION=8;
 export const CHARACTER_SAVE_VERSION=3;
-export const CHARACTER_SCHEMA_VERSION=CHARACTER_MODEL_VERSION+'+'+CHARACTER_RECORDS_VERSION;
+export const CHARACTER_SCHEMA_VERSION=CHARACTER_MODEL_VERSION+'+'+CHARACTER_RECORDS_VERSION+'+'+CHARACTER_SPECIES_VERSION;
 const revisionPattern=/^[a-f0-9]{64}$/;
 const fail=message=>{throw Error(message);};
 
@@ -36,14 +38,15 @@ export async function makeTransfer(character,baseRevision){
 }
 export async function validateTransfer(value){
   if(!value||value.format!==TRANSFER_FORMAT)fail('Det här är inte en karaktärsfil från Äventyrsbordet.');
-  if(value.version!==CHARACTER_TRANSFER_VERSION&&value.version!==6)fail('Karaktärsfilens formatversion stöds inte. Uppdatera sidan eller be om en ny export.');
+  if(![CHARACTER_TRANSFER_VERSION,7,6].includes(value.version))fail('Karaktärsfilens formatversion stöds inte. Uppdatera sidan eller be om en ny export.');
   if(value.ruleset!==RULESET)fail('Karaktärens regelbas stöds inte. Den här versionen använder SRD 5.2.1.');
   if(!revisionPattern.test(value.revision)||!(value.baseRevision===null||revisionPattern.test(value.baseRevision)))fail('Versionsuppgifterna är ogiltiga.');
   const input=value.character;
   if(!input||typeof input!=='object'||Array.isArray(input))fail('Karaktärsdata saknas.');
-  const incomingKeys=value.version===6?legacyKeys:keys;
+  const incomingKeys=value.version===6?legacyV6Keys:value.version===7?previousV7Keys:keys;
   for(const key of incomingKeys)if(!Object.hasOwn(input,key))fail('Karaktärsfilen är ofullständig: '+key+'.');
-  if(value.version===6&&await hash(JSON.stringify(legacyKeys.map(key=>[key,input[key]])))!==value.revision)fail('Karaktärsdata stämmer inte med versionen. Be om en ny export.');
+  const revisionKeys=value.version===6?legacyV6Keys:value.version===7?previousV7Keys:null;
+  if(revisionKeys&&await hash(JSON.stringify(revisionKeys.map(key=>[key,input[key]])))!==value.revision)fail('Karaktärsdata stämmer inte med versionen. Be om en ny export.');
   const numericKeys=Object.keys(numericFields);
   for(const key of numericKeys)if(typeof input[key]!=='number')fail('Karaktärsfilen innehåller ogiltiga tal.');
   const character=playerCharacter(input);

@@ -23,17 +23,17 @@ ska utgå från denna kod, aldrig från en äldre app.js eller separat skiss.
 - `adventure-public-text.js` 1.0.0: skiljer offentlig äventyrstext från äldre
   insats- och spelledarhemlighetsstycken som tidigare hamnat i bakgrundsfältet.
 
-GUI-versionen är 1.11.0. Karaktärsbladet erbjuder automatisk SRD-beräkning och ett
+GUI-versionen är 1.12.0. Karaktärsbladet erbjuder automatisk SRD-beräkning och ett
 manuellt läge för homebrew/custom-rollpersoner. I manuellt läge bevaras redigerade
 grundvärden, stridsvärden, nivå, träningsbonus, färdighetsbonusar och räddningsslag
-utan att XP eller val skriver över dem. Delningsformatet är v7 och kan läsa in v6
+utan att XP eller val skriver över dem. Delningsformatet är v8 och kan läsa in v6/v7
 som automatläge; lokalt sparformat är fortsatt v3. XP-raden högerställer nästa
 nivå-sammanfattningen. Spelarportalen använder `?view=player` och samma
 `#workspace`/canvas som kampanjspelet, med en standardkortstyp `Person` för
 rollpersonen. Spelarläget visar bara den importerade rollpersonen och sparar i
 `aventyrsbordet-player-portal-v3`; spelledarens rollpersonsbibliotek använder
-`aventyrsbordet-character-desk-v3`. Sparformatet är v3 och delningsformatet v7;
-äldre rollpersonskopior stöds inte, och delningsformat v6 uppgraderas automatiskt.
+`aventyrsbordet-character-desk-v3`. Sparformatet är v3 och delningsformatet v8;
+delningsformat v6 och v7 uppgraderas automatiskt.
 I automatiskt läge styr XP enligt SRD 5.2.1 nivå 1–20,
 och XP-sänkning tar bort nivåbundna värden igen. Träningsbonus, grundegenskaper,
 initiativ, räddningsslag, färdighetsbonusar, HP, Hit Dice, hastighet,
@@ -41,10 +41,18 @@ besvärjelsebonusar och AC beräknas från valen. Klassens färdighetsval och an
 bakgrundens fasta färdigheter, PHB 2024:s 16 bakgrunder och tio arter visas i
 formuläret. Bakgrundens egenskaper (+2/+1 eller +1/+1/+1), ursprungsfeat,
 klassens ASI/feat-val och nivå 19-val begränsas av reglerna; underklass är låst
-före nivå 3. Alert och Tough påverkar initiativ respektive max HP. Artens
-egenskapstext fylls i som redigerbar fritext, och egna anteckningar bevaras när
-art byts. Spell slots, förberedda besvärjelser och vissa klass-, verktygs- och
-utrustningsval anges fortfarande manuellt. Första start skapar ingen provkampanj och öppnar kampanjskapandet
+före nivå 3. Alert och Tough påverkar initiativ respektive max HP. PHB-artens
+regelval visas i artstyrda listor: alvlinje, gnomlinje, tiefling-arv, draktyp,
+goliatens jätteförfader, mänsklig färdighet/Origin feat, aasimarens Celestial
+Revelation-form, samt artbundna färdighets-, cantrip-, spellcasting ability-,
+andningsform- och storleksval där reglerna ger dem. Valen sparas i ett separat,
+versionsmärkt species-modulformat och deras följder visas på formuläret och
+rollpersonens skrivbord. Relevanta följder räknas in i färdighetsträning,
+hastighet, storlek, dwarfens max HP, Alert/Tough från human Versatile-val,
+besvärjelsebonusar och nivåbundna artbesvärjelser. Fältet för artanteckningar är
+bara för egna tillägg; äldre artanteckningar bevaras. Anpassade arter kan fortsatt
+antecknas fritt. Spell slots och vissa klass-, verktygs- och utrustningsval anges
+fortfarande manuellt. Första start skapar ingen provkampanj och öppnar kampanjskapandet
 direkt när ingen kampanj finns. Ett sparat rollformulär eller SL-kort öppnar
 spelarens skrivbord från en tydlig knapp. Den lokala spelarvyn har en isolerad
 rollpersons-canvas; kampanjinnehåll förblir på kampanjens skrivbord. En tom

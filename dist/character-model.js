@@ -5,22 +5,25 @@ import {ABILITIES,deriveCharacter,levelForExperience} from './character-progress
 import {advancementOpportunities,normalizeAdvancementChoices,normalizeExpertiseChoices,subclassLevelForClass} from './character-advancement.js';
 import {normalizeBackgroundAbilityChoice} from './character-origin.js';
 import {withDefaultResourceName} from './resource-names.js';
+import {normalizeSpeciesChoices,speciesEffectsFor} from './character-species.js';
 
-export const CHARACTER_MODEL_VERSION='character-model-v8';
+export const CHARACTER_MODEL_VERSION='character-model-v9';
 export const numericFields={level:[1,999,1],experiencePoints:[0,999999999,0],ac:[0,999,10],initiative:[-999,999,0],hp:[0,999999,10],maxHp:[1,999999,10],tempHp:[0,999999,0],speed:[0,9999,30],proficiency:[0,999,2],hitDiceTotal:[0,999,1],hitDiceRemaining:[0,999,1],hitDieSize:[1,100,8],exhaustion:[0,999,0],spellAttack:[-999,999,0],spellSaveDc:[0,999,0],spellPointsCurrent:[0,999999,0],spellPointsMax:[0,999999,0],strength:[1,999,10],dexterity:[1,999,10],constitution:[1,999,10],intelligence:[1,999,10],wisdom:[1,999,10],charisma:[1,999,10],cp:[0,999999999,0],sp:[0,999999999,0],ep:[0,999999999,0],gp:[0,999999999,0],pp:[0,999999999,0]};
 export const textFields=['name','player','ancestry','lineage','size','className','subclass','spellcastingAbility','armorId','backgroundId','backgroundName','backgroundFeat','speciesTraits','background','skills','features','languages','defenses','attacks','spells','spellSlots','equipment','inventory','notes','hitDice','deathSaves'];
-const choiceFields=['backgroundAbilityChoice','advancementChoices','classSkillProficiencies','backgroundSkillProficiencies','expertiseChoices'];
+const choiceFields=['backgroundAbilityChoice','advancementChoices','classSkillProficiencies','backgroundSkillProficiencies','expertiseChoices','speciesChoices'];
 export function characterDefaults(character={}){
-  const result={...Object.fromEntries(textFields.map(key=>[key,''])),...Object.fromEntries(Object.entries(numericFields).map(([key,[,,value]])=>[key,value])),portrait:'',attackEntries:[],resources:[],featureEntries:[],equipmentEntries:[],spellEntries:[],skillProficiencies:[],skillExpertise:[],classSkillProficiencies:[],backgroundSkillProficiencies:[],backgroundAbilityChoice:{mode:'three-one',abilities:['strength','dexterity','constitution']},expertiseChoices:[],advancementChoices:[],manualSkillBonuses:{},manualSaveBonuses:{},automaticBaseAbilityScores:null,calculationMode:'automatic',shieldEquipped:false,armorId:'unarmored',...character};
+  const result={...Object.fromEntries(textFields.map(key=>[key,''])),...Object.fromEntries(Object.entries(numericFields).map(([key,[,,value]])=>[key,value])),portrait:'',attackEntries:[],resources:[],featureEntries:[],equipmentEntries:[],spellEntries:[],skillProficiencies:[],skillExpertise:[],classSkillProficiencies:[],backgroundSkillProficiencies:[],backgroundAbilityChoice:{mode:'three-one',abilities:['strength','dexterity','constitution']},speciesChoices:{},expertiseChoices:[],advancementChoices:[],manualSkillBonuses:{},manualSaveBonuses:{},automaticBaseAbilityScores:null,calculationMode:'automatic',shieldEquipped:false,armorId:'unarmored',...character};
   if(!['automatic','manual'].includes(result.calculationMode))result.calculationMode='automatic';
   result.name=withDefaultResourceName('character',result.name);
   result.attackEntries=normalizeAttacks(result.attackEntries);result.resources=normalizeResources(result.resources);
   for(const [kind,key] of [['features','featureEntries'],['equipment','equipmentEntries'],['spells','spellEntries']])result[key]=normalizeRecords(kind,result[key]);
   result.backgroundAbilityChoice=normalizeBackgroundAbilityChoice(result.backgroundAbilityChoice,result.backgroundId);
+  result.speciesChoices=normalizeSpeciesChoices({...result.speciesChoices,lineage:result.speciesChoices?.lineage||result.lineage},result.ancestry);
   result.classSkillProficiencies=normalizeSkillIds(result.classSkillProficiencies);result.backgroundSkillProficiencies=backgroundForId(result.backgroundId)?.skillProficiencies??normalizeSkillIds(result.backgroundSkillProficiencies);
   if(result.calculationMode==='automatic')validateSkillSources(result.classSkillProficiencies,result.backgroundSkillProficiencies,result.className,result.backgroundId);
   if(result.calculationMode==='automatic')result.advancementChoices=normalizeAdvancementChoices(result.advancementChoices,result.className);
-  result.skillProficiencies=[...new Set([...result.classSkillProficiencies,...result.backgroundSkillProficiencies])];
+  const speciesSkill=speciesEffectsFor(result).skill;
+  result.skillProficiencies=[...new Set([...result.classSkillProficiencies,...result.backgroundSkillProficiencies,...(speciesSkill?[speciesSkill]:[])])];
   if(result.calculationMode==='automatic')result.expertiseChoices=normalizeExpertiseChoices(result.expertiseChoices,result.className,result.skillProficiencies);
   if(result.calculationMode==='automatic')result.skillExpertise=[...new Set(result.expertiseChoices.filter(item=>item.level<=result.level).flatMap(item=>item.skills))];
   return deriveCharacter(result);
@@ -55,10 +58,12 @@ export function parseCharacter(values,original={}){
   if(result.automaticBaseAbilityScores!==null){if(!result.automaticBaseAbilityScores||typeof result.automaticBaseAbilityScores!=='object'||Array.isArray(result.automaticBaseAbilityScores)||ABILITIES.some(ability=>!Number.isInteger(Number(result.automaticBaseAbilityScores[ability]))||Number(result.automaticBaseAbilityScores[ability])<1||Number(result.automaticBaseAbilityScores[ability])>30))throw Error('De sparade automatiska grundegenskaperna är ogiltiga.');}
   if(Object.hasOwn(values,'shieldEquipped'))result.shieldEquipped=values.shieldEquipped===true||values.shieldEquipped==='true'||values.shieldEquipped==='on';
   result.backgroundAbilityChoice=normalizeBackgroundAbilityChoice(result.backgroundAbilityChoice,result.backgroundId);
+  result.speciesChoices=normalizeSpeciesChoices({...result.speciesChoices,lineage:result.speciesChoices?.lineage||result.lineage},result.ancestry);
   if(result.calculationMode==='automatic')result.advancementChoices=normalizeAdvancementChoices(result.advancementChoices,result.className);
   result.classSkillProficiencies=normalizeSkillIds(result.classSkillProficiencies);result.backgroundSkillProficiencies=backgroundForId(result.backgroundId)?.skillProficiencies??normalizeSkillIds(result.backgroundSkillProficiencies);
   if(result.calculationMode==='automatic')validateSkillSources(result.classSkillProficiencies,result.backgroundSkillProficiencies,result.className,result.backgroundId);
-  result.skillProficiencies=[...new Set([...result.classSkillProficiencies,...result.backgroundSkillProficiencies])];
+  const speciesSkill=speciesEffectsFor(result).skill;
+  result.skillProficiencies=[...new Set([...result.classSkillProficiencies,...result.backgroundSkillProficiencies,...(speciesSkill?[speciesSkill]:[])])];
   if(result.calculationMode==='automatic')result.expertiseChoices=normalizeExpertiseChoices(result.expertiseChoices,result.className,result.skillProficiencies);
   if(result.calculationMode==='automatic')result.skillExpertise=[...new Set(result.expertiseChoices.filter(item=>item.level<=levelForExperience(Number(result.experiencePoints)||0)).flatMap(item=>item.skills))];
   if(Object.hasOwn(values,'resources')){let resources=values.resources;try{if(typeof resources==='string')resources=JSON.parse(resources);}catch{throw Error('Resurserna kunde inte läsas.');}result.resources=normalizeResources(resources);}
