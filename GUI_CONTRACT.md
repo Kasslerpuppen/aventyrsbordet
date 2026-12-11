@@ -1,4 +1,4 @@
-# Gemensamt GUI · 1.10.0
+# Gemensamt GUI · 1.11.0
 
 `dist/index.html` är den enda produktentrén. Alla nya vyer och förhandsversioner
 ska utgå från denna kod, aldrig från en äldre app.js eller separat skiss.
@@ -6,8 +6,9 @@ ska utgå från denna kod, aldrig från en äldre app.js eller separat skiss.
 ## Ansvar
 
 - `gui.js`: originalets GUI, kort, arbetsyta, tärningsbricka och kampanjredigering.
-- `campaign-bridge.js` 1.4.0: generatorresultat till GUI:ts kampanjposter.
-- `generator-ui.js` 1.0.0: generatorpanel och händelser.
+- `campaign-bridge.js` 1.5.0: generatorresultat till GUI:ts kampanjposter.
+- `generator-ui.js` 1.1.0: generatorpanel och händelser.
+- `npc-statblock-view.js` 1.0.0: separat presentation och redigering av NPC-statblock.
 - `generator-engine.js` 1.0.0: adapter till befintliga generatorer.
 - `app.js`: liten modulentré; ingen alternativ renderare. `resource-names.js` v1 samlar redigerbara standardnamn; namn är aldrig identitet eller sparvillkor.
 - `style.css`: originalets stilar, gemensamma för framtida vyer.
@@ -22,7 +23,7 @@ ska utgå från denna kod, aldrig från en äldre app.js eller separat skiss.
 - `adventure-public-text.js` 1.0.0: skiljer offentlig äventyrstext från äldre
   insats- och spelledarhemlighetsstycken som tidigare hamnat i bakgrundsfältet.
 
-GUI-versionen är 1.10.0. Karaktärsbladet erbjuder automatisk SRD-beräkning och ett
+GUI-versionen är 1.11.0. Karaktärsbladet erbjuder automatisk SRD-beräkning och ett
 manuellt läge för homebrew/custom-rollpersoner. I manuellt läge bevaras redigerade
 grundvärden, stridsvärden, nivå, träningsbonus, färdighetsbonusar och räddningsslag
 utan att XP eller val skriver över dem. Delningsformatet är v7 och kan läsa in v6
@@ -91,6 +92,17 @@ standardnamn; det får inte stoppa sparning. Inga obligatoriska namnformulär,
 för att definiera resursen, exempelvis kategori, mängd eller generatorinställningar,
 behålls. Regressioner ska täcka skapande, sparning, återöppning och namnbyte utan
 att identitet eller länkar ändras.
+
+## Genererade NPC:er och statblock
+
+**Genererade NPC:er ska ha statblock som standard.** Det gäller fristående NPC:er,
+äventyrsrollbesättning och platsers personal. Återanvänd NPC-generatorns
+regelprofiler och bevara regler, berättelseroll och profil genom kampanjbryggan
+och sparningen. Statblocket ska visas och kunna redigeras från personkortet.
+Produktflöden ska inte skicka `statBlock:false` som standard. Regeldata,
+generering och presentation hålls separata i NPC-generatorns regelmoduler,
+generatorerna/kampanjbryggan och `npc-statblock-view.js`. Regressioner ska
+kontrollera alla skapandevägar samt sparning, återöppning och redigering.
 
 ## Integrationskrav
 

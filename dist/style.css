@@ -212,3 +212,24 @@
 #workspace .desk-detail>label input,#workspace .desk-detail>label textarea{box-sizing:border-box;width:100%;min-width:0;padding:9px 10px;border:1px solid var(--line);border-radius:8px;background:var(--card);color:var(--ink);font:inherit}
 #workspace .desk-detail>label input{min-height:40px}
 #workspace .desk-detail>label textarea{min-height:180px;resize:vertical;line-height:1.5}
+.npc-stat-block{margin:12px 0;padding:12px;border:1px solid var(--line);border-radius:10px;background:var(--soft);color:var(--ink)}
+.npc-stat-block>summary{cursor:pointer;color:var(--green);font-weight:750}
+.npc-stat-version{margin:8px 0;color:var(--muted);font-size:10px}
+.npc-stat-summary,.npc-stat-abilities{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:7px;margin:9px 0}
+.npc-stat-abilities{grid-template-columns:repeat(3,minmax(0,1fr))}
+.npc-stat-value,.npc-stat-ability{min-width:0;padding:7px;border-radius:7px;background:var(--card)}
+.npc-stat-value small,.npc-stat-ability small{display:block;color:var(--muted);font-size:9px}
+.npc-stat-value strong,.npc-stat-ability strong{display:block;margin-top:3px;font-size:13px}
+.npc-stat-block h4{margin:12px 0 5px;font:650 13px var(--display-font)}
+.npc-stat-block h5{margin:8px 0 5px;font-size:11px}
+.npc-stat-block label{display:grid;gap:4px;color:var(--muted);font-size:10px;font-weight:650}
+.npc-stat-block input,.npc-stat-block textarea{box-sizing:border-box;width:100%;min-width:0;padding:7px;border:1px solid var(--line);border-radius:7px;background:var(--card);color:var(--ink);font:inherit}
+.npc-stat-block textarea{min-height:68px;resize:vertical}
+.npc-stat-action{margin:8px 0;padding:8px;border:1px solid var(--line);border-radius:8px;background:var(--card)}
+.npc-stat-action-fields{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}
+.npc-stat-action-line{display:flex;flex-wrap:wrap;gap:8px;color:var(--muted);font-size:10px}
+.npc-stat-tactics,.npc-stat-presence{display:block;margin:10px 0;color:var(--ink);font-size:11px;line-height:1.5}
+.generator-person-stat{background:var(--soft)}
+.generator-business-staff{padding:7px 0;border-top:1px solid var(--line)}
+.generator-business-staff>h4{margin:8px 0;font:650 14px var(--display-font)}
+@media(max-width:600px){.npc-stat-summary{grid-template-columns:repeat(2,minmax(0,1fr))}.npc-stat-abilities{grid-template-columns:repeat(3,minmax(0,1fr))}.npc-stat-action-fields{grid-template-columns:repeat(2,minmax(0,1fr))}}

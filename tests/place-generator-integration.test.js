@@ -14,7 +14,7 @@ test('scenario places keep description and use separate and staff cards stay uni
   const generatedNames=[...draft.npcs.map(person=>person.name),...draft.places.map(place=>place.name),
     ...draft.places.flatMap(place=>(place.placeContext.businesses??[]).flatMap(business=>(business.staff??[]).map(person=>person.name)))];
   assert.equal(new Set(generatedNames.map(name=>name.toLocaleLowerCase('sv-SE'))).size,generatedNames.length);
-  assert.ok(draft.npcs.every(person=>person.rules===undefined));
+  assert.ok(draft.npcs.every(person=>person.rules?.system==='dnd5e'&&person.rules.statBlock));
   assert.ok(draft.npcs.every(person=>person.appearance&&person.voice&&person.manner&&person.pressure&&person.line));
   for(const scene of draft.adventure.scenes){
     const place=places.get(scene.placeId);

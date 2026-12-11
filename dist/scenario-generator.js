@@ -56,7 +56,7 @@ function generatePlaceCards({realmId,seed,descriptions,uses,nameStyle,makePlace,
 }
 function buildPerson({seed,realmId,role,goal,secrets,makePerson,key='expert',nameStyle=realmSettings[realmId].nameStyle}){
   const profile={id:`${sanitizeId(key)}-${sanitizeId(role)}`,name:role,goal:goal||'hjälpa gruppen att hitta en väg framåt',goalVariants:[goal||'hjälpa gruppen att hitta en väg framåt'],tags:['expert','kontakt'],secrets:Array.isArray(secrets)&&secrets.length?secrets:['Har ännu inte berättat allt om det som hänt.']};
-  return makePerson({professionProfile:profile,ancestry:realmSettings[realmId].ancestry,nameStyle,seed:`${seed}|npc|${key}`,id:`${seed}|npc|${key}`,statBlock:false});
+  return makePerson({professionProfile:profile,ancestry:realmSettings[realmId].ancestry,nameStyle,seed:`${seed}|npc|${key}`,id:`${seed}|npc|${key}`});
 }
 function finishAdventure({payload,npcs,places,sceneKeys,makeId,timestamp,format,seed,seedExplicit,terrain}){
   const expert=payload.bakgrund.fakta.person;

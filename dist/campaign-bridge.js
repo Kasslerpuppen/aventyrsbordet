@@ -1,4 +1,20 @@
-// CampaignBridge 1.4.0 — generator output to editable GUI campaign items.
+// CampaignBridge 1.5.0 — generator output, including editable NPC statblocks, to GUI campaign items.
+
+function npcPersonItem(npc,{parent=null,generatedRole=''}={}){
+ const item={...structuredClone(npc),id:newId(),type:'Person',parent,name:npc.name,tags:[...(npc.tags||[])],notes:npc.notes||'',
+  sourceNpcId:npc.id??null,generatedRole:generatedRole||npc.generatedRole||npc.role||npc.roleLabel||npc.roles?.[0]||'',
+  cardTraits:{...(npc.cardTraits||{}),knows:npc.cardTraits?.knows??!!npc.secret,recruit:npc.cardTraits?.recruit??false}};
+ if(npc.rules)item.rules=structuredClone(npc.rules);
+ if(parent)item.placeCardId=parent;
+ return item;
+}
+function placeStaffCards(staff,parentId){
+ return (staff??[]).map(npc=>{
+  const person=npcPersonItem(npc,{parent:parentId,generatedRole:npc.roleLabel||npc.roles?.[0]||npc.profession});
+  campaignDraft.items.push(person);
+  return {...structuredClone(npc),personCardId:person.id};
+ });
+}
 
 function generatedSceneNotes(clue,situation,context=''){
  return [[clue,'Ledtråd'],[situation,'Att spela på'],[context,'Scenstöd']].filter(([text])=>String(text??'').trim()).map(([text,label])=>label+': '+text).join('\n\n');
@@ -30,8 +46,14 @@ window.avbordGeneratorHost={
   const actParent=parentFor('Äventyr');
   const adventure={id:newId(),type:'Äventyr',name:a.title,note:[resolve(a.stakes)?'Insatser: '+resolve(a.stakes):'',resolve(a.secret)?'Spelledarhemlighet: '+resolve(a.secret):''].filter(Boolean).join('\n\n'),parent:actParent,generatedScenario:{...a.generatedScenario,contract:a.scenario.schema},generatedAdventure:structuredClone(a.scenario),backgroundCardId:newId()};
   campaignDraft.items.push(adventure);
-  for(const npc of out.npcs){const id=newId();idMap.set(npc.id,id);const item={id,type:'Person',parent:null,name:npc.name,tags:[...(npc.tags||[])],ancestry:npc.ancestry,profession:npc.profession,appearance:npc.appearance,voice:npc.voice,manner:npc.manner,line:npc.line,goal:npc.goal,pressure:npc.pressure,secret:npc.secret,notes:npc.notes||'',cardTraits:{knows:!!npc.secret,recruit:false},generatedRole:npc.role||''};campaignDraft.items.push(item);for(const slot of a.cast.filter(x=>x.npcId===npc.id))peopleByKey[slot.key]=item}
-  for(const place of out.places){const id=newId();idMap.set(place.id,id);campaignDraft.items.push({id,type:'Plats',parent:null,name:place.name,note:place.description||place.use||'',placeData:{kind:place.kind,description:place.description,use:place.use,placeContext:place.placeContext,businesses:place.businesses,staff:place.staff}})}
+  for(const npc of out.npcs){const slot=a.cast.find(x=>x.npcId===npc.id),item=npcPersonItem(npc,{generatedRole:npc.role||slot?.label||''});idMap.set(npc.id,item.id);campaignDraft.items.push(item);for(const castSlot of a.cast.filter(x=>x.npcId===npc.id))peopleByKey[castSlot.key]=item}
+  for(const place of out.places){
+   const id=newId();idMap.set(place.id,id);
+   const item={id,type:'Plats',parent:null,name:place.name,note:place.description||place.use||'',placeData:{kind:place.kind,description:place.description,use:place.use,staff:[]}};
+   campaignDraft.items.push(item);
+   const staff=placeStaffCards(place.staff,id),businesses=(place.businesses??place.placeContext?.businesses??[]).map(business=>({...structuredClone(business),staff:placeStaffCards(business.staff,id)}));
+   item.placeData={...item.placeData,placeContext:place.placeContext?{...structuredClone(place.placeContext),businesses}:place.placeContext,businesses,staff};
+  }
   const opening=a.scenario?.['öppning']??{},openingRead=resolve(opening['läs högt']||a.hook),openingPlaceId=idMap.get(opening.plats?.id);
   const isOpening=source=>source.key==='opening'||source.kind==='opening'||source.opening===true;
   const isEnding=source=>source.key==='ending'||source.kind==='ending'||source.kind==='focus'||source.ending===true||/^(slutscen|avslutning)\b/i.test(resolve(source.title));
@@ -50,7 +72,13 @@ window.avbordGeneratorHost={
   adventure.openingSceneId=openingScene.id;
   campaignDraft.selected=adventure.id;saveCampaign();visitDesk('root');showToast('Äventyret lades till i kampanjen.');
  },
- addPerson(npc){const item={id:newId(),type:'Person',parent:null,name:npc.name,tags:[...(npc.tags||[])],ancestry:npc.ancestry,profession:npc.profession,appearance:npc.appearance,voice:npc.voice,manner:npc.manner,line:npc.line,goal:npc.goal,pressure:npc.pressure,secret:npc.secret,notes:npc.notes||'',cardTraits:{knows:!!npc.secret,recruit:false}};campaignDraft.items.push(item);saveCampaign();selectItem(item.id);showToast('Personen lades till.');},
- addPlace(result){const p=result.root,item={id:newId(),type:'Plats',parent:null,name:p.name,note:p.description||'',placeData:{kind:p.type,description:p.description,use:p.operations?.services?.join(', '),population:p.population,businesses:result.children.map(c=>({name:c.name,type:c.type,operations:c.operations,staff:c.staff})),staff:p.staff}};campaignDraft.items.push(item);saveCampaign();selectItem(item.id);showToast('Platsen lades till.');}
+ addPerson(npc){const item=npcPersonItem(npc);campaignDraft.items.push(item);saveCampaign();selectItem(item.id);showPage('campaign');showToast('Personen lades till.');},
+ addPlace(result){
+  const p=result.root,item={id:newId(),type:'Plats',parent:null,name:p.name,note:p.description||'',placeData:{kind:p.type,description:p.description,use:p.operations?.services?.join(', '),population:p.population,businesses:[],staff:[]}};
+  campaignDraft.items.push(item);
+  item.placeData.staff=placeStaffCards(p.staff,item.id);
+  item.placeData.businesses=result.children.map(c=>({name:c.name,type:c.type,operations:c.operations,links:c.links,staff:placeStaffCards(c.staff,item.id)}));
+  saveCampaign();selectItem(item.id);showToast('Platsen lades till.');
+ }
 };
 

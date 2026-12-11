@@ -24,7 +24,7 @@ function makeScenarioPlace(options,recent=[]) {
 
 function makeScenarioPerson(options={}) {
   const {professionProfile,...settings}=options;
-  return createNPC({...settings,...(professionProfile?{catalog:[professionProfile],profession:professionProfile.name,strictProfession:true}:{}),statBlock:false});
+  return createNPC({...settings,...(professionProfile?{catalog:[professionProfile],profession:professionProfile.name,strictProfession:true}:{})});
 }
 
 export function generateAdventure(options={}) {
@@ -35,7 +35,7 @@ export function generateAdventure(options={}) {
 }
 
 export function generatePerson(options={}) {
-  return createNPC({...options,statBlock:options.statBlock??false});
+  return createNPC(options);
 }
 
 export function generateSettlement(options={}) {
