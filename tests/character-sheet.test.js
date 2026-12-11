@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {characterDefaults,parseCharacter,numericFields,textFields} from '../dist/character-sheet.js';
+import {characterDefaults,parseCharacter,characterFormMarkup,numericFields,textFields} from '../dist/character-sheet.js';
 import {normalizeAttack,createWeaponAttack,attackValues,rollAttackDice} from '../dist/character-attacks.js';
 import {weapons,WEAPON_CATALOG_VERSION} from '../dist/weapon-catalog.js';
 import {createInitialState,validateState} from '../dist/model.js';
@@ -20,11 +20,16 @@ test('invalid changes fail without mutating the saved sheet',()=>{
   for(const values of [{hp:'11',maxHp:'10'},{tempHp:'-1'},{level:'21'},{gp:'1.5'},{strength:''},{inventory:{secret:true}}])assert.throws(()=>parseCharacter(values,old));
   assert.deepEqual(old,before);
 });
+test('legacy free equipment notes are preserved but the obsolete empty field is not rendered',()=>{
+ const saved=characterDefaults({equipment:'Gamla fria utrustningsanteckningar'}),reopened=parseCharacter({name:'Test'},saved),field=(label,key,value)=>`<label>${label}<input name="${key}" value="${value}"></label>`,area=(label,key,value)=>`<label>${label}<textarea name="${key}">${value}</textarea></label>`,pair=(left,right)=>left+right,html=characterFormMarkup(reopened,{field,area,pair});
+ assert.equal(reopened.equipment,'Gamla fria utrustningsanteckningar','removing the legacy field does not discard its saved data');
+ assert.doesNotMatch(html,/name="equipment"/,'the empty legacy box is no longer shown above the structured inventory');
+});
 test('SRD weapon catalog produces structured attacks with computed hit and damage rolls',()=>{
   assert.equal(weapons.length,38);assert.equal(new Set(weapons.map(item=>item.id)).size,38);
   assert.equal(WEAPON_CATALOG_VERSION,'srd-5.2.1-weapons-v1');
   const attack=normalizeAttack({id:'sword',source:'srd',weaponId:'longsword',name:'Långsvärd',ability:'strength',proficient:true,damageDice:'1d8',damageType:'slashing',reach:5,versatileDamage:'1d10'});
-  assert.deepEqual(attackValues(attack,{strength:16,proficiency:2}),{abilityMod:3,proficiency:2,attackBonus:5,damageExpression:'1d8+3',range:'5 fot räckvidd'});
+  assert.deepEqual(attackValues(attack,{strength:16,proficiency:2}),{abilityMod:3,proficiency:2,baseAttackBonus:5,equipmentAttackBonus:0,attackBonus:5,baseDamageBonus:3,equipmentDamageBonus:0,damageBonus:3,damageExpression:'1d8+3',range:'5 fot räckvidd',equipmentSources:[]});
   const versatile=attackValues({...attack,twoHanded:true},{strength:16,proficiency:2});assert.equal(versatile.damageExpression,'1d10+3');
   const dagger=createWeaponAttack('dagger',{strength:12,dexterity:16});assert.equal(dagger.ability,'dexterity');assert.equal(attackValues(dagger,{dexterity:16}).range,'5 fot · kast 20/60 fot');
   assert.equal(createWeaponAttack('longbow',{}).ammunition,'Arrow');

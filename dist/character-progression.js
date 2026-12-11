@@ -2,8 +2,9 @@ import {SRD_ARMOR,SRD_CLASSES,PHB_2024_SPECIES,SRD_SKILLS,backgroundForId,classF
 import {advancementAbilityBonuses,expertiseSkillsAtLevel,normalizeAdvancementChoices,normalizeExpertiseChoices} from './character-advancement.js';
 import {backgroundAbilityBonuses,normalizeBackgroundAbilityChoice} from './character-origin.js';
 import {speciesEffectsFor} from './character-species.js';
+import {effectiveCharacter,equipmentSavingBonus,equipmentSkillBonus} from './character-items.js';
 
-export const CHARACTER_PROGRESSION_VERSION='dnd-2024-character-progression-v8';
+export const CHARACTER_PROGRESSION_VERSION='dnd-2024-character-progression-v9';
 export const EXPERIENCE_THRESHOLDS=[0,300,900,2700,6500,14000,23000,34000,48000,64000,85000,100000,120000,140000,165000,195000,225000,265000,305000,355000];
 export const ABILITIES=['strength','dexterity','constitution','intelligence','wisdom','charisma'];
 export const abilityModifier=score=>Math.floor((Number(score??10)-10)/2);
@@ -17,14 +18,16 @@ const armorForId=id=>SRD_ARMOR.find(item=>item.id===id)??SRD_ARMOR[0];
 const fixedHpPerLevel=hitDie=>Math.floor(hitDie/2)+1;
 
 export function savingThrowValues(character){
-  if(character.calculationMode==='manual')return ABILITIES.map(ability=>({ability,bonus:Number(character.manualSaveBonuses?.[ability])||0,proficient:false}));
+  const effective=effectiveCharacter(character);
+  if(character.calculationMode==='manual')return ABILITIES.map(ability=>{const equipment=equipmentSavingBonus(character,ability),baseBonus=Number(character.manualSaveBonuses?.[ability])||0;return {ability,baseBonus,equipmentBonus:equipment,bonus:baseBonus+equipment,proficient:false};});
   const klass=classForName(character.className),trained=new Set(klass?.savingThrows??[]),proficiency=proficiencyForLevel(character.level);
-  return ABILITIES.map(ability=>({ability,bonus:abilityModifier(character[ability])+(trained.has(ability)?proficiency:0),proficient:trained.has(ability)}));
+  return ABILITIES.map(ability=>{const baseBonus=abilityModifier(effective[ability])+(trained.has(ability)?proficiency:0),equipment=equipmentSavingBonus(character,ability);return {ability,baseBonus,equipmentBonus:equipment,bonus:baseBonus+equipment,proficient:trained.has(ability)}});
 }
 export function skillValues(character){
-  if(character.calculationMode==='manual')return SRD_SKILLS.map(skill=>({id:skill.id,label:skill.label,ability:skill.ability,proficient:false,expertise:false,bonus:Number(character.manualSkillBonuses?.[skill.id])||0}));
+  const effective=effectiveCharacter(character),gear=equipmentSkillBonus(character);
+  if(character.calculationMode==='manual')return SRD_SKILLS.map(skill=>({id:skill.id,label:skill.label,ability:skill.ability,proficient:false,expertise:false,baseBonus:Number(character.manualSkillBonuses?.[skill.id])||0,equipmentBonus:gear,bonus:(Number(character.manualSkillBonuses?.[skill.id])||0)+gear}));
   const trained=new Set(character.skillProficiencies??[]),expertise=new Set(character.skillExpertise??[]),proficiency=proficiencyForLevel(character.level);
-  return SRD_SKILLS.map(skill=>({id:skill.id,label:skill.label,ability:skill.ability,proficient:trained.has(skill.id),expertise:expertise.has(skill.id),bonus:abilityModifier(character[skill.ability])+(trained.has(skill.id)?proficiency:0)+(expertise.has(skill.id)?proficiency:0)}));
+  return SRD_SKILLS.map(skill=>{const baseBonus=abilityModifier(effective[skill.ability])+(trained.has(skill.id)?proficiency:0)+(expertise.has(skill.id)?proficiency:0);return {id:skill.id,label:skill.label,ability:skill.ability,proficient:trained.has(skill.id),expertise:expertise.has(skill.id),baseBonus,equipmentBonus:gear,bonus:baseBonus+gear}});
 }
 export function deriveCharacter(character,{previous=null,preserveCurrentHp=false}={}){
   const result={...character};
@@ -79,7 +82,7 @@ export function deriveCharacter(character,{previous=null,preserveCurrentHp=false
   const armor=armorForId(result.armorId),dex=abilityModifier(result.dexterity),shield=result.shieldEquipped?2:0;
   if(armor.id==='unarmored'&&klass?.id==='barbarian')result.ac=10+dex+abilityModifier(result.constitution)+shield;
   else if(armor.id==='unarmored'&&!result.shieldEquipped&&klass?.id==='monk')result.ac=10+dex+abilityModifier(result.wisdom);
-  else result.ac=armor.base+Math.min(dex,armor.maxDex??dex)+shield;
+  else result.ac=armor.base+(armor.maxDex===0?0:Math.min(dex,armor.maxDex??dex))+shield;
   if(klass){
     const con=abilityModifier(result.constitution),base=Math.max(1,hitDie+con),perLevel=Math.max(1,fixedHpPerLevel(hitDie)+con);
     result.maxHp=base+(result.level-1)*perLevel+speciesEffects.hpPerLevel*result.level+(hasTough?2*result.level:0);

@@ -103,7 +103,7 @@ async function shrinkPortrait(file){
   }finally{bitmap.close?.();}
 }
 function editor(character){
-  return `<form class="character-editor panel" id="character-edit-form"><div class="character-editor-head"><div class="eyebrow">${draft?'NY ROLLPERSON':'REDIGERA ROLLPERSON'}</div><h2>${esc(character.name||'En ny rollperson')}</h2><p>SRD 5.2.1 / D&amp;D 2024. Välj automatisk beräkning för regelbaserade värden eller manuell för homebrew och helt egna rollpersoner.</p></div><div class="fields"><label class="calculation-mode">Beräkning<select name="calculationMode"><option value="automatic" ${character.calculationMode==='automatic'?'selected':''}>Automatisk</option><option value="manual" ${character.calculationMode==='manual'?'selected':''}>Manuell</option></select><small>${character.calculationMode==='manual'?'Beräknade värden, färdigheter och räddningsslag kan anges fritt.':'Värden följer SRD-reglerna för XP, klass, bakgrund och utrustning.'}</small></label>${characterPortraitField(character)}${characterFormMarkup(character,{field:sheetField,area:sheetArea,pair:sheetPair})}</div><p class="error" role="alert" id="character-editor-error">${esc(errorMessage)}</p><footer class="character-editor-footer"><span id="character-save-state" role="status">${dirty?'Sparar ändringar…':draft?'Sparas när du ändrar ett fält':'Sparad lokalt'}</span><div><button type="button" class="secondary" data-character-action="cancel">Tillbaka</button><button type="submit" class="primary">Öppna skrivbord</button></div></footer></form>`;
+  return `<form class="character-editor panel" id="character-edit-form"><div class="character-editor-head"><div class="eyebrow">${draft?'NY ROLLPERSON':'REDIGERA ROLLPERSON'}</div><h2>${esc(character.name||'En ny rollperson')}</h2><p>SRD 5.2.1 / D&amp;D 2024. Välj automatisk beräkning för regelbaserade värden eller manuell för homebrew och helt egna rollpersoner.</p></div><div class="fields"><label class="calculation-mode">Beräkning<select name="calculationMode"><option value="automatic" ${character.calculationMode==='automatic'?'selected':''}>Automatisk</option><option value="manual" ${character.calculationMode==='manual'?'selected':''}>Manuell</option></select><small>${character.calculationMode==='manual'?'Beräknade värden, färdigheter och räddningsslag kan anges fritt.':'Värden följer SRD-reglerna för XP, klass, bakgrund och utrustning.'}</small></label>${characterPortraitField(character)}${characterFormMarkup(character,{field:sheetField,area:sheetArea,pair:sheetPair})}</div><p class="error" role="alert" id="character-editor-error">${esc(errorMessage)}</p><footer class="character-editor-footer"><span id="character-save-state" role="status">${dirty?'Sparar ändringar…':draft?'Sparas när du ändrar ett fält':'Sparad lokalt'}</span><div><button type="button" class="secondary" data-character-action="cancel">Tillbaka</button><button type="button" class="primary" data-character-view="player">Öppna skrivbord</button></div></footer></form>`;
 }
 function noCharacter(){
   return `<div class="character-welcome panel"><div class="eyebrow">${playerMode?'DIN PLATS VID BORDET':'SPELARGRUPPEN'}</div><h2>${playerMode?'Ta fram din rollperson.':'Lägg en rollperson på skrivbordet.'}</h2><p>${playerMode?'Importera länken från spelledaren eller skapa ditt blad. Du ser bara din egen karaktär i det här läget.':'Skapa en rollperson eller importera en sparad karaktär. Den visas sedan som ett kort på kanvasskrivbordet.'}</p><div class="actions"><button type="button" class="primary" data-character-action="new">Skapa rollperson</button><button type="button" class="secondary" data-character-action="import">Importera karaktär</button></div></div>`;
@@ -129,7 +129,7 @@ function markCharacterDirty(){
   clearTimeout(saveTimer);const form=root.querySelector('#character-edit-form');if(!form)return;
   const revision=editRevision;saveTimer=setTimeout(()=>{saveTimer=null;saveCharacter(new FormData(form),{automatic:true,revision}).catch(()=>{});},400);
 }
-async function saveCharacter(values,{automatic=false,navigate=!automatic,revision=editRevision}={}){
+async function saveCharacter(values,{automatic=false,navigate=false,revision=editRevision}={}){
   const snapshot=Object.fromEntries(values);
   const operation=saveQueue.then(async()=>{
     busy=true;
@@ -137,7 +137,7 @@ async function saveCharacter(values,{automatic=false,navigate=!automatic,revisio
       const original=getCharacter()??{},character=parseCharacter(snapshot,original),expected=active?.revision??null,base=active?.baseRevision??null;
       await store.save(character,expected,base);active=store.get(character.id);draft=null;errorMessage='';if(revision===editRevision)dirty=false;publishedCharacter();
       if(navigate){clearTimeout(saveTimer);view='player';render();status('Ändringarna sparades.');}
-      else{const state=root.querySelector('#character-save-state'),button=root.querySelector('#character-edit-form button[type="submit"]'),playerTab=root.querySelector('[data-character-view="player"]');if(state)state.textContent=dirty?'Sparar senaste ändringen…':'Sparat automatiskt';if(button)button.textContent='Öppna skrivbord';if(playerTab){playerTab.disabled=false;playerTab.removeAttribute('title');}status('Ändringarna sparas automatiskt.');}
+      else{const state=root.querySelector('#character-save-state'),playerTab=root.querySelector('[data-character-view="player"]');if(state)state.textContent=dirty?'Sparar senaste ändringen…':'Sparat automatiskt';if(playerTab){playerTab.disabled=false;playerTab.removeAttribute('title');}status('Ändringarna sparas automatiskt.');}
       return true;
     }finally{busy=false;}
   });
@@ -240,7 +240,7 @@ root?.addEventListener('input',event=>{
 });
 root?.addEventListener('change',event=>{if(event.target.closest('#character-edit-form'))markCharacterDirty();});
 root?.addEventListener('submit',event=>{
-  if(event.target.id==='character-edit-form'){event.preventDefault();clearTimeout(saveTimer);saveTimer=null;saveCharacter(new FormData(event.target),{navigate:true,revision:editRevision}).catch(()=>{});}
+  if(event.target.id==='character-edit-form'){event.preventDefault();clearTimeout(saveTimer);saveTimer=null;saveCharacter(new FormData(event.target),{automatic:true,revision:editRevision}).catch(()=>{});}
 });
 window.abOpenCharacter=(_viewName,sectionId)=>{document.querySelector('[data-page-nav="players"]')?.click();view='edit';render();if(sectionId)requestAnimationFrame(()=>root.querySelector('#sheet-'+CSS.escape(sectionId))?.scrollIntoView({block:'start'}));};
 window.abShowPlayerWelcome=()=>{view='welcome';render();};

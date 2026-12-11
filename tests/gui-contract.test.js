@@ -31,8 +31,9 @@ test('fresh start opens campaign creation and player desk stays attached to the 
  assert.match(workspace,/Spelarens skrivbord/);
  assert.match(workspace,/view='player';render\(\);return/,'selecting a saved character opens the player desk');
  assert.match(workspace,/saveTimer=setTimeout/,'edited fields are saved automatically');
- assert.match(workspace,/async function saveCharacter\(values,\{automatic=false,navigate=!automatic/,'automatic saves persist without navigating away from the editor');
- assert.match(workspace,/button\.textContent='Öppna skrivbord'/,'the save action becomes a desk navigation action');
+ assert.match(workspace,/async function saveCharacter\(values,\{automatic=false,navigate=false/,'saving does not navigate unless an explicit navigation action handles it');
+ assert.match(workspace,/type=\"button\" class=\"primary\" data-character-view=\"player\">Öppna skrivbord/,'the desk button is an explicit navigation action, not the form submit button');
+ assert.match(workspace,/saveCharacter\(new FormData\(event.target\),\{automatic:true,revision:editRevision\}\)/,'a submitted form saves in place');
  assert.match(gui,/desk-rest-actions/,'short and long rests are attached to the player character card');
  assert.match(gui,/if\(e\.isPrimary&&touchPoints\.size\)resetTouchGesture\(\)/,'a new primary touch clears any pointer left by an interrupted gesture');
  assert.match(gui,/window\.addEventListener\('pointerup',endTouch,true\).*window\.addEventListener\('pointercancel',endTouch,true\)/,'touch tracking is cleared even when a gesture ends outside the canvas');

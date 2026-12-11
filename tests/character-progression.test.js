@@ -5,7 +5,7 @@ import {CHARACTER_PROGRESSION_VERSION,EXPERIENCE_THRESHOLDS,abilityModifier,expe
 import {CHARACTER_ADVANCEMENT_VERSION,advancementOpportunities,asiLevelsForClass,expertiseSlotsForClass} from '../dist/character-advancement.js';
 
 test('SRD XP thresholds determine level and proficiency, including deleveling',()=>{
-  assert.equal(CHARACTER_PROGRESSION_VERSION,'dnd-2024-character-progression-v8');
+  assert.equal(CHARACTER_PROGRESSION_VERSION,'dnd-2024-character-progression-v9');
   assert.deepEqual(EXPERIENCE_THRESHOLDS,[0,300,900,2700,6500,14000,23000,34000,48000,64000,85000,100000,120000,140000,165000,195000,225000,265000,305000,355000]);
   assert.equal(levelForExperience(299),1);assert.equal(levelForExperience(300),2);assert.equal(levelForExperience(355000),20);
   assert.equal(proficiencyForLevel(1),2);assert.equal(proficiencyForLevel(5),3);assert.equal(proficiencyForLevel(17),6);
@@ -66,7 +66,7 @@ test('class, ability, species and equipment choices recalculate rules fields',()
   assert.equal(hero.maxHp,32);assert.equal(hero.hitDieSize,6);assert.equal(hero.ac,13);assert.equal(hero.spellAttack,7);assert.equal(hero.spellSaveDc,15);
   assert.equal(abilityModifier(9),-1);assert.equal(abilityModifier(18),4);
   assert.deepEqual(savingThrowValues(hero).filter(item=>item.proficient).map(item=>item.ability),['intelligence','wisdom']);
-  assert.deepEqual(skillValues(hero).find(item=>item.id==='arcana'),{id:'arcana',label:'Arkana',ability:'intelligence',proficient:true,expertise:true,bonus:10});
+  assert.deepEqual(skillValues(hero).find(item=>item.id==='arcana'),{id:'arcana',label:'Arkana',ability:'intelligence',proficient:true,expertise:true,baseBonus:10,equipmentBonus:0,bonus:10});
   const armored=parseCharacter({armorId:'half-plate',shieldEquipped:'true'},hero);assert.equal(armored.ac,19);
   const barbarian=parseCharacter({className:'Barbarian',classSkillProficiencies:JSON.stringify(['athletics','survival']),expertiseChoices:'[]',armorId:'unarmored',shieldEquipped:'false',constitution:'16',wisdom:'12',dexterity:'14',experiencePoints:'0',hp:String(armored.hp)},armored);
   assert.equal(barbarian.ac,15);assert.equal(barbarian.hitDieSize,12);assert.equal(barbarian.spellAttack,0);assert.equal(barbarian.spellSaveDc,0);

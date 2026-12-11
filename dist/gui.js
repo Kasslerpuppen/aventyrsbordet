@@ -1,4 +1,4 @@
-// AdventureDeskGUI 1.15.0 — canonical GUI, from working-tree source.
+// AdventureDeskGUI 1.21.0 — canonical GUI, from working-tree source.
 
 const playerPortalMode=new URLSearchParams(location.search).get('view')==='player';
 const inspect=document.querySelector('#inspect'),toast=document.querySelector('#toast');let activeCard='place';const details={npc:['Person','Noro den långväga','NPC · Budbärare','Ett kompakt kort visar bild, roll och ett par spelbara ledtrådar. Tryck för hela personkortet, relationer och egna noteringar.'],place:['Plats','Stengården','Plats · Vadställe','Platskortet visar miljö och vad gruppen kan upptäcka eller göra här. Kampanjkartan och scenen är länkade som separata kort.'],scene:['Scen','Portarna sjunger','Scen','Scenkortet samlar spelledarens stöd: vad som händer, uppläsning, val och möjliga följder.'],map:['Karta','Flodvägen','Karta · Kampanjöversikt','Kartkort kan placeras bredvid personer, platser och scener. Markörer visar bara kampanjens platser och kopplingar.'],photo:['Bild','Stengården','Bild · Stämning','Bilder kan användas som handouts eller privata SL-referenser. Källa, bildtext och synlighet finns i detaljpanelen.'],note:['Anteckning','Fråga om lyktorna','Anteckning · Privat för SL','Egna lappar får finnas löst på skrivbordet eller fästas vid en scen eller person.'],battle:['Stridsledare','Kajen','Strid · turordning och HP','Hantera initiativ, tursteg, deltagarnas HP, tillstånd och reaktioner på samma sida.']};
@@ -1153,20 +1153,22 @@ function inventoryPin(entry){
   const entries=entry.entries??[],groups=[...new Set(entries.map(item=>item.category||'Utrustning'))];
   const section=document.createElement('section');section.className='inventory-pin';
   if(!groups.length){section.textContent='Inga föremål ännu.';return section}
-  const key='avbord-inventory-group-v1-'+(window.abCharacterDeskCharacter?.id||'player');let selected=groups[0];
-  try{const saved=localStorage.getItem(key);if(groups.includes(saved))selected=saved}catch{}
+  const owner=window.abCharacterDeskCharacter?.id||'player',key='avbord-inventory-group-v2-'+owner,legacyKey='avbord-inventory-group-v1-'+owner,consumableCategories=['Mat','Drycker'],hasConsumables=groups.some(category=>consumableCategories.includes(category)),consumableGroup='__food-drink__',availableGroups=new Set(groups.filter(category=>!consumableCategories.includes(category)));if(hasConsumables)availableGroups.add(consumableGroup);let selected=hasConsumables?consumableGroup:groups[0];
+  try{const saved=localStorage.getItem(key);if(availableGroups.has(saved))selected=saved;else{const legacy=localStorage.getItem(legacyKey);if(legacy&&consumableCategories.includes(legacy)&&hasConsumables)selected=consumableGroup;else if(legacy==='Utrustning'&&hasConsumables)selected=consumableGroup;else if(availableGroups.has(legacy))selected=legacy}}catch{}
   const select=document.createElement('select');select.className='inventory-group-select';select.setAttribute('aria-label','Välj inventariegrupp');
-  groups.forEach(category=>{const option=document.createElement('option');option.value=category;option.textContent=`${category} · ${entries.filter(item=>(item.category||'Utrustning')===category).length}`;option.selected=category===selected;select.append(option)});
+  if(hasConsumables){const option=document.createElement('option');option.value=consumableGroup;option.textContent=`Mat & dryck · ${entries.filter(item=>consumableCategories.includes(item.category||'Utrustning')).length}`;option.selected=selected===consumableGroup;select.append(option)}
+  groups.filter(category=>!consumableCategories.includes(category)).forEach(category=>{const option=document.createElement('option');option.value=category;option.textContent=`${category} · ${entries.filter(item=>(item.category||'Utrustning')===category).length}`;option.selected=category===selected;select.append(option)});
   const list=document.createElement('div');list.className='inventory-pin-list';
   const paint=()=>{
     selected=select.value;try{localStorage.setItem(key,selected)}catch{}
     list.replaceChildren();
-    for(const item of entries.filter(value=>(value.category||'Utrustning')===selected)){
-      const edible=/mat|food|ration|provian|dryck|förnödenhet/i.test(selected+' '+item.name);
+    const categories=selected===consumableGroup?consumableCategories:[selected];
+    for(const item of entries.filter(value=>categories.includes(value.category||'Utrustning'))){
+      const edible=/mat|food|ration|provian|förnödenhet/i.test((item.category||'')+' '+item.name),drink=/dryck|drink/i.test(item.category||''),decrease=edible?'Ät en':drink?'Drick en':'Minska';
       const row=document.createElement('div');row.className='inventory-pin-row';
       const name=document.createElement('strong');name.textContent=item.name;
       const controls=document.createElement('div');controls.className='inventory-stepper';controls.setAttribute('role','group');controls.setAttribute('aria-label','Antal '+item.name);
-      const dec=document.createElement('button');dec.type='button';dec.textContent='−';dec.dataset.inventoryDec=item.id;dec.disabled=item.quantity<=0;dec.setAttribute('aria-label',`${edible?'Ät en':'Minska'} ${item.name}`);dec.title=edible?'Ät en':'Minska med en';
+      const dec=document.createElement('button');dec.type='button';dec.textContent='−';dec.dataset.inventoryDec=item.id;dec.disabled=item.quantity<=0;dec.setAttribute('aria-label',`${decrease} ${item.name}`);dec.title=drink?'Drick en':edible?'Ät en':'Minska med en';
       const count=document.createElement('output');count.textContent=item.quantity;count.setAttribute('aria-label','Antal');
       const inc=document.createElement('button');inc.type='button';inc.textContent='+';inc.dataset.inventoryInc=item.id;inc.setAttribute('aria-label','Lägg till en '+item.name);
       controls.append(dec,count,inc);row.append(name,controls);list.append(row);

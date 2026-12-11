@@ -7,7 +7,7 @@ export class PortalStore{
     const raw=this.storage.getItem(this.key);this.snapshot=raw;
     if(raw===null)return;
     let saved;try{saved=JSON.parse(raw);}catch{throw Error('Sparade karaktärer kunde inte läsas. Originaldata har inte ändrats.');}
-    if(saved?.version!==CHARACTER_SAVE_VERSION||!Array.isArray(saved.characters)||saved.characters.length>100)throw Error('Det sparade portalformatet stöds inte. Originaldata har inte ändrats.');
+    if(![3,4,CHARACTER_SAVE_VERSION].includes(saved?.version)||!Array.isArray(saved.characters)||saved.characters.length>100)throw Error('Det sparade portalformatet stöds inte. Originaldata har inte ändrats.');
     const characters=[];for(const value of saved.characters)characters.push(await validateTransfer(value));
     if(new Set(characters.map(record=>record.character.id)).size!==characters.length)throw Error('Sparade karaktärer har dubbla identiteter. Originaldata har inte ändrats.');
     this.records=characters;this.activeId=characters.some(r=>r.character.id===saved.activeId)?saved.activeId:characters[0]?.character.id??null;

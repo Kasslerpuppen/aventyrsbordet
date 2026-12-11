@@ -1,4 +1,5 @@
 import {weapons,weaponById,WEAPON_CATALOG_VERSION,damageTypeLabel} from './weapon-catalog.js';
+import {effectiveCharacter,equipmentAttackBonuses} from './character-items.js';
 
 const abilityNames={strength:'Styrka',dexterity:'Smidighet',constitution:'Fysik',intelligence:'Intelligens',wisdom:'Visdom',charisma:'Karisma'};
 const damageTypes=['bludgeoning','piercing','slashing','acid','cold','fire','force','lightning','necrotic','poison','psychic','radiant','thunder'];
@@ -45,19 +46,20 @@ export function createWeaponAttack(weaponId,character={}){
 }
 export function createCustomAttack(){return normalizeAttack({id:crypto.randomUUID(),source:'custom',name:'',damageDice:'1d4',damageType:'bludgeoning',reach:5,addAbilityDamage:true});}
 export function attackValues(attack,character={}){
-  const abilityMod=mod(character[attack.ability]),proficiency=attack.proficient?Number(character.proficiency??0):0;
-  const attackBonus=character.calculationMode==='manual'?(Number.isInteger(attack.manualAttackBonus)?attack.manualAttackBonus:0):abilityMod+proficiency+attack.attackAdjustment;
+  const effective=effectiveCharacter(character),abilityMod=mod(effective[attack.ability]),proficiency=attack.proficient?Number(character.proficiency??0):0,gear=equipmentAttackBonuses(character,attack.id);
+  const baseAttackBonus=character.calculationMode==='manual'?(Number.isInteger(attack.manualAttackBonus)?attack.manualAttackBonus:0):abilityMod+proficiency+attack.attackAdjustment;
+  const attackBonus=baseAttackBonus+gear.attack;
   const dice=attack.twoHanded&&attack.versatileDamage?attack.versatileDamage:attack.damageDice;
-  const damageBonus=character.calculationMode==='manual'?(Number.isInteger(attack.manualDamageBonus)?attack.manualDamageBonus:0):(attack.addAbilityDamage?abilityMod:0)+attack.damageAdjustment;
+  const baseDamageBonus=character.calculationMode==='manual'?(Number.isInteger(attack.manualDamageBonus)?attack.manualDamageBonus:0):(attack.addAbilityDamage?abilityMod:0)+attack.damageAdjustment,damageBonus=baseDamageBonus+gear.damage;
   const damageExpression=dice+(damageBonus? signed(damageBonus):'');
   const range=attack.normalRange?(attack.reach&&attack.properties.includes('Thrown')?`${attack.reach} fot · kast ${attack.normalRange}/${attack.longRange} fot`:`${attack.normalRange}/${attack.longRange} fot`):attack.reach?`${attack.reach} fot räckvidd`:'—';
-  return {abilityMod,proficiency,attackBonus,damageExpression,range};
+  return {abilityMod,proficiency,baseAttackBonus,equipmentAttackBonus:gear.attack,attackBonus,baseDamageBonus,equipmentDamageBonus:gear.damage,damageBonus,damageExpression,range,equipmentSources:gear.sources};
 }
 export function combatAttacksForCharacter(character={}){
-  const attacks=(character.attackEntries??[]).map(attack=>{const values=attackValues(attack,character);return {...attack,...values,hitBonus:values.attackBonus,damage:values.damageExpression,kind:'weapon'}});
+  const effective=effectiveCharacter(character),attacks=(character.attackEntries??[]).map(attack=>{const values=attackValues(attack,character);return {...attack,...values,hitBonus:values.attackBonus,damage:values.damageExpression,kind:'weapon'}});
   for(const spell of character.spellEntries??[]){
     const attackType=['attack','save','other'].includes(spell.attackType)?spell.attackType:'other',damageExpression=String(spell.damage??'').trim();
-    if(attackType==='attack'||attackType==='save'||damageExpression)attacks.push({id:spell.id,name:spell.name,...(attackType==='attack'?{hitBonus:Number(character.spellAttack)||0}:{}),damageExpression,range:spell.range,kind:'spell',attackType,saveAbility:spell.saveAbility??'',saveDc:Number(character.spellSaveDc)||0});
+    if(attackType==='attack'||attackType==='save'||damageExpression)attacks.push({id:spell.id,name:spell.name,...(attackType==='attack'?{hitBonus:Number(effective.speciesSpellAttack||effective.spellAttack)||0}:{}),damageExpression,range:spell.range,kind:'spell',attackType,saveAbility:spell.saveAbility??'',saveDc:Number(effective.speciesSpellSaveDc||effective.spellSaveDc)||0});
   }
   return attacks;
 }

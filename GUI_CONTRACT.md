@@ -1,4 +1,4 @@
-# Gemensamt GUI · 1.15.0
+# Gemensamt GUI · 1.21.0
 
 `dist/index.html` är den enda produktentrén. Alla nya vyer och förhandsversioner
 ska utgå från denna kod, aldrig från en äldre app.js eller separat skiss.
@@ -13,15 +13,33 @@ ska utgå från denna kod, aldrig från en äldre app.js eller separat skiss.
 - `app.js`: liten modulentré; ingen alternativ renderare. `resource-names.js` v1 samlar redigerbara standardnamn; namn är aldrig identitet eller sparvillkor.
 - `style.css`: originalets stilar, gemensamma för framtida vyer.
 - `character-workspace.js`: rollpersoner och spelarportal i det kanoniska GUI:t.
-- `character-model.js` v8, `character-rules.js` v9, `character-progression.js` v7,
-  `character-advancement.js` v3, `character-origin.js` v1, `character-records.js` v6
+- `character-model.js` v10, `character-rules.js` v9, `character-progression.js` v9,
+  `character-advancement.js` v3, `character-origin.js` v1, `character-records.js` v7
   och `character-sheet.js`: separat modell, SRD/PHB-regler, progression, ursprungsval,
-  klassval, strukturerade poster och formulär. `character-desk-model.js` v4 projicerar samlat inventarie, börs,
+  klassval, strukturerade poster och formulär. `character-desk-model.js` v6 projicerar samlat inventarie, börs,
   besvärjelser, förmågor och resurser som kort.
   `portal-store.js` lokal lagring; `character-transfer.js` delning och
   importkonflikter; `character-ui.js` kopplar in dessa flöden.
 - `character-species.js` v1 håller D&D 2024-artval och deras följder skilda från
-  rollformulär och lagring. Delningsformat v8 och lokalt sparformat v3.
+  rollformulär och lagring. Delningsformat v10 och lokalt sparformat v5.
+- `character-items.js` v1.1.0 håller SRD 5.2.1-katalogen och den strukturerade
+  effektmodellen (`character-equipment-effects-v1.0.0`) skilda från poster,
+  beräkningar och UI. Ägande, utrustning och attunement är separata tillstånd;
+  bara giltigt utrustade/attunerade effekter räknas. Grundvärden lagras orörda,
+  och effektiva AC-, egenskaps-, räddnings-, färdighets-, fart-, resistens- och
+  vapenbonusar projiceras gemensamt till blad, spelarens skrivbord och strid.
+  Samma namngivna effekt staplas inte med sig själv; olika namngivna effekter
+  kombineras. Beskrivande förmågor och effekter som kräver aktivering hanteras
+  inte automatiskt.
+- Utrustningsredigering visar kompakta fullbreddsrader med namn, antal och direkt
+  `Bärs`/`Används i strid`-kontroll. Detaljer och strukturerade effekter fälls ut per
+  post; tomma kategorier döljs. Egna poster får kategori i ett gemensamt tilläggsfält,
+  och SRD-katalogen ligger i inventariets grupp `Magi`. På spelarens inventariekort är `Mat` och `Drycker`
+samlade i ett kombinerat filter som visas som standard när sådana poster finns;
+kategoriväljaren behåller övriga grupper som separata val. Den äldre fritextrutan för
+  buren/använd utrustning visas inte; sparad gammal text bevaras. Buren rustning och
+  sköld kopplas till effektiv AC och den aktiva vapenposten till attacker. AC visar
+  effektivt värde och anger när ett manuellt grundvärde används.
 - `adventure-public-text.js` 1.0.0: skiljer offentlig äventyrstext från äldre
   insats- och spelledarhemlighetsstycken som tidigare hamnat i bakgrundsfältet.
 - `combat-map-model.js` v2 lagrar stridskartmallar med separata vatten- och
@@ -79,17 +97,17 @@ ska utgå från denna kod, aldrig från en äldre app.js eller separat skiss.
   raderas från stridsvyn. Strider kan förberedas från kampanj, äventyr eller scen
   och återfinns efter omladdning på rätt skrivbord.
 
-GUI-versionen är 1.15.0. Karaktärsbladet erbjuder automatisk SRD-beräkning och ett
+GUI-versionen är 1.21.0. Karaktärsbladet erbjuder automatisk SRD-beräkning och ett
 manuellt läge för homebrew/custom-rollpersoner. I manuellt läge bevaras redigerade
 grundvärden, stridsvärden, nivå, träningsbonus, färdighetsbonusar och räddningsslag
-utan att XP eller val skriver över dem. Delningsformatet är v8 och kan läsa in v6/v7
-som automatläge; lokalt sparformat är fortsatt v3. XP-raden högerställer nästa
+utan att XP eller val skriver över dem. Delningsformatet är v10 och kan läsa in v6–v9
+som automatläge; lokalt sparformat är v5 och uppgraderar v3–v4. XP-raden högerställer nästa
 nivå-sammanfattningen. Spelarportalen använder `?view=player` och samma
 `#workspace`/canvas som kampanjspelet, med en standardkortstyp `Person` för
 rollpersonen. Spelarläget visar bara den importerade rollpersonen och sparar i
 `aventyrsbordet-player-portal-v3`; spelledarens rollpersonsbibliotek använder
-`aventyrsbordet-character-desk-v3`. Sparformatet är v3 och delningsformatet v8;
-delningsformat v6 och v7 uppgraderas automatiskt.
+`aventyrsbordet-character-desk-v3`. Sparformatet är v5 och delningsformatet v10;
+delningsformat v6–v9 uppgraderas automatiskt.
 I automatiskt läge styr XP enligt SRD 5.2.1 nivå 1–20,
 och XP-sänkning tar bort nivåbundna värden igen. Träningsbonus, grundegenskaper,
 initiativ, räddningsslag, färdighetsbonusar, HP, Hit Dice, hastighet,
@@ -123,9 +141,13 @@ tillägg av föremål. Besvärjelser kan kopplas till en spårad mana- eller
 besvärjelseplatsresurs. Kort och lång vila ligger i sidopanelens avsnitt Vila.
 Spelarens inventarie är ett kort med gruppväljare och justerbara mängder direkt
 på kortet; minskning i matgruppen använder posten (t.ex. äter en ranson).
-Redigeringsbladet visar inventarieposter i separata kategorilistor med flera
-kolumner. Den gamla fria inventory-anteckningen bevaras i sparad data men visas
-inte längre som ett förvirrande fält. Rollpersoner sparas tillbaka till listvyn.
+Redigeringsbladet visar inventarieposter i fullbredda kategorilistor; tomma grupper
+döljs och postdetaljer fälls ut vid behov. Varje lista har en lokal plusknapp och
+varje post en synlig X-knapp; ytterligare kategorilistor skapas från en hopfällbar
+kontroll under listorna. Enter sparar redigeringsfältet utan att navigera bort;
+skrivbordet öppnas via den uttryckliga knappen eller fliken. Äldre fria inventory- och
+utrustningsanteckningar bevaras i sparad data men visas inte som tomma fritextfält.
+Rollpersoner sparas tillbaka till listvyn.
 Detaljpanelen visar fortfarande alla grupperade poster. En separat börs visar
 mynt. Valörer väljs en i taget och visar då plus/minus-kontroller. Under Magi
 kan Spell points spåras med kvar/max utan en manuell resursdefinition. Varje

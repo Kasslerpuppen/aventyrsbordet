@@ -1,19 +1,22 @@
 // Versioned projection from the character record to player desk cards.
 import {speciesEffectsFor} from './character-species.js';
-export const CHARACTER_DESK_CARDS_VERSION='character-desk-cards-v5';
+import {effectiveCharacter} from './character-items.js';
+import {attackValues} from './character-attacks.js';
+export const CHARACTER_DESK_CARDS_VERSION='character-desk-cards-v6';
 
 export function characterDeskCards(character){
   if(!character)return [];
+  const effective=effectiveCharacter(character);
   const cards=[{
     id:`character-${character.id}`,type:'Person',character:true,name:character.name,
     ancestry:character.ancestry,profession:character.className,level:character.level,portrait:character.portrait||'',
-    appearance:`${character.hp}/${character.maxHp} HP · AC ${character.ac} · initiativ ${character.initiative>=0?'+':''}${character.initiative}`,
+    appearance:`${character.hp}/${character.maxHp} HP · AC ${effective.ac} · ${effective.effective.speed} fot · initiativ ${character.initiative>=0?'+':''}${character.initiative}${effective.effective.resistances.length?` · resistens: ${effective.effective.resistances.join(', ')}`:''}`,
     tags:['Rollperson']
   }];
-  for(const attack of character.attackEntries??[])cards.push({
+  for(const attack of character.attackEntries??[]){const values=attackValues(attack,character);cards.push({
     id:`attack-${character.id}-${attack.id}`,type:'Attack',playerCard:true,name:attack.name,
-    attack,summary:`${attack.damageDice}${attack.damageType?` ${attack.damageType}`:''} · ${attack.normalRange?`${attack.normalRange}/${attack.longRange} fot`:attack.reach?`${attack.reach} fot räckvidd`:'närstrid'}`
-  });
+    attack:{...attack,...values},summary:`${values.attackBonus>=0?'+':''}${values.attackBonus} träff · ${values.damageExpression}${attack.damageType?` ${attack.damageType}`:''} · ${values.range}${values.equipmentSources.length?` · ${values.equipmentSources.map(item=>item.itemName).join(', ')}`:''}`
+  });}
   const inventory=character.equipmentEntries??[];
   if(inventory.length)cards.push({
     id:`inventory-${character.id}`,type:'Inventory',playerCard:true,name:'Inventarie',entries:inventory,

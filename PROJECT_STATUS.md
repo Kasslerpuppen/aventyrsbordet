@@ -2,6 +2,42 @@
 
 Uppdaterad 11 december 2026.
 
+## Magiska föremål och utrustningseffekter · 11 december 2026
+
+Arbetet sker på `codex/magic-items-effects`. Feature-bascommiten `64ae37f`
+byggde på verifierad GitHub-main `ad082b8`; main uppdaterades därefter till
+`707ef4b` och integrerades lokalt i `03d56de`. GitHub-main uppdaterades sedan till
+`6e5fffe` och slogs lokalt ihop i `ffe945f` före denna UI-fix.
+Utrustningsraderna hade tidigare ingen tydlig bär-/användningsåtgärd och deras
+avancerade kontroller pressades in i en enda kolumn. UI:t visar nu en direkt
+`Bärs`- eller `Används i strid`-växel och håller effekt-/inställningsformuläret
+utfällbart. Den gamla tomma fritextrutan är borttagen
+från formuläret (sparad äldre text bevaras), SRD-katalogen ligger i gruppen Magi,
+och kategorier utan föremål döljs. Varje post är en kompakt fullbreddsrad som
+öppnar detaljerna först vid redigering. Varje kategori har en egen plusknapp och
+varje rad en synlig X-knapp; ytterligare listor skapas vid behov från en hopfällbar
+kontroll under listorna. Enter sparar rollformuläret utan att lämna det; navigering
+till spelarens skrivbord sker bara via en uttrycklig åtgärd.
+
+`character-items.js` v1.1.0 behåller SRD 5.2.1-katalog och effektmodell
+(`character-equipment-effects-v1.0.0`) separerade. Buren inventarierustning och
+sköld styr AC; avtagning återgår till rätt grundvärde. AC-formuläret skiljer
+mellan manuellt grundvärde och effektivt värde. Ägande, utrustning och attunement
+är separata. Attunementgräns, inkompatibel utrustning och kombinationsregler
+valideras gemensamt; samma effektiva projektion används i rollblad, spelardesk och
+strid. Grundvärden skrivs inte över av bonusar.
+
+GUI 1.21.0. Delningsformat v10 kan läsa v6–v9; lokalt sparformat v5 läser v3–v4.
+GUI-kontraktet dokumenterar AC-kopplingen, katalogen under Magi och kompakta
+kategorilistor med lokala tilläggs- och borttagningskontroller. Regressionen provar
+20 föremål och synlig radborttagning i webbläsaren. Inventariekortet samlar Mat och
+Drycker i standardvyn när sådana poster finns; övriga kategorier väljs separat.
+Webbläsarflödet täcker utrustning/avrustning, magisk tung rustning med positiv och
+negativ DEX, sköld, vapen, attunement, sparning/återöppning, smal layout och
+överensstämmande värden i strid. Inkommande skada tillämpar inte ännu resistenser
+automatiskt; effektbeskrivningar som kräver aktivering visas men simuleras inte.
+Ingen Pages-publicering görs för den här uppgiften.
+
 ## Sammanhållen strid och varelsepaket · 11 december 2026
 
 PR #28 integrerades i `main` som merge-commit
