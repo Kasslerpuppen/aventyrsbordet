@@ -1,6 +1,7 @@
 import {CHARACTER_MODEL_VERSION,characterDefaults,parseCharacter,numericFields,textFields} from './character-model.js';
 import {CHARACTER_RECORDS_VERSION} from './character-records.js';
 import {CHARACTER_SPECIES_VERSION} from './character-species.js';
+import {CHARACTER_ITEMS_VERSION,CHARACTER_EFFECT_MODEL_VERSION,ITEM_CATALOG_VERSION} from './character-items.js';
 
 export const TRANSFER_FORMAT='aventyrsbordet-character';
 export const RULESET='srd-5.2.1';
@@ -9,9 +10,9 @@ export const MAX_LINK_LENGTH=6000;
 const keys=['id',...textFields,...Object.keys(numericFields),'portrait','attackEntries','resources','featureEntries','equipmentEntries','spellEntries','skillProficiencies','skillExpertise','classSkillProficiencies','backgroundSkillProficiencies','backgroundAbilityChoice','speciesChoices','expertiseChoices','advancementChoices','baseAbilityScores','shieldEquipped','calculationMode','manualSkillBonuses','manualSaveBonuses','automaticBaseAbilityScores'];
 const legacyV6Keys=keys.filter(key=>!['calculationMode','manualSkillBonuses','manualSaveBonuses','automaticBaseAbilityScores','speciesChoices'].includes(key));
 const previousV7Keys=keys.filter(key=>key!=='speciesChoices');
-export const CHARACTER_TRANSFER_VERSION=8;
-export const CHARACTER_SAVE_VERSION=3;
-export const CHARACTER_SCHEMA_VERSION=CHARACTER_MODEL_VERSION+'+'+CHARACTER_RECORDS_VERSION+'+'+CHARACTER_SPECIES_VERSION;
+export const CHARACTER_TRANSFER_VERSION=10;
+export const CHARACTER_SAVE_VERSION=5;
+export const CHARACTER_SCHEMA_VERSION=CHARACTER_MODEL_VERSION+'+'+CHARACTER_RECORDS_VERSION+'+'+CHARACTER_SPECIES_VERSION+'+'+CHARACTER_ITEMS_VERSION+'+'+CHARACTER_EFFECT_MODEL_VERSION+'+'+ITEM_CATALOG_VERSION;
 const revisionPattern=/^[a-f0-9]{64}$/;
 const fail=message=>{throw Error(message);};
 
@@ -32,6 +33,7 @@ async function hash(canonical){
 }
 async function version7Revision(character){
   const sheet=playerCharacter(character);
+  sheet.equipmentEntries=legacyEquipmentEntries(sheet.equipmentEntries);
   let sourceSpells=character.spellEntries??[];
   if(typeof sourceSpells==='string'){try{sourceSpells=JSON.parse(sourceSpells)}catch{sourceSpells=[]}}
   const hadAttackType=Array.isArray(sourceSpells)&&sourceSpells.some(spell=>spell&&Object.hasOwn(spell,'attackType'));
@@ -42,12 +44,14 @@ async function version7Revision(character){
   });
   return hash(JSON.stringify(previousV7Keys.map(key=>[key,sheet[key]])));
 }
-async function version8LegacySpellRevision(character){
+function legacyEquipmentEntries(entries){return entries.map(({id,name,category,quantity,weight,notes})=>({id,name,category,quantity,weight,notes}));}
+async function version8Revision(character){
   let sourceSpells=character.spellEntries??[];
   if(typeof sourceSpells==='string'){try{sourceSpells=JSON.parse(sourceSpells)}catch{sourceSpells=[]}}
-  if(!Array.isArray(sourceSpells)||sourceSpells.some(spell=>spell&&(Object.hasOwn(spell,'attackType')||Object.hasOwn(spell,'saveAbility'))))return null;
   const sheet=playerCharacter(character);
-  sheet.spellEntries=sheet.spellEntries.map(({attackType,saveAbility,...legacySpell})=>legacySpell);
+  sheet.equipmentEntries=legacyEquipmentEntries(sheet.equipmentEntries);
+  if(Array.isArray(sourceSpells)&&sourceSpells.some(spell=>spell&&Object.hasOwn(spell,'attackType')))sheet.spellEntries=sheet.spellEntries.map(({saveAbility,...spell})=>spell);
+  else sheet.spellEntries=sheet.spellEntries.map(({attackType,saveAbility,...spell})=>spell);
   return hash(JSON.stringify(keys.map(key=>[key,sheet[key]])));
 }
 export async function makeTransfer(character,baseRevision){
@@ -58,7 +62,7 @@ export async function makeTransfer(character,baseRevision){
 }
 export async function validateTransfer(value){
   if(!value||value.format!==TRANSFER_FORMAT)fail('Det här är inte en karaktärsfil från Äventyrsbordet.');
-  if(![CHARACTER_TRANSFER_VERSION,7,6].includes(value.version))fail('Karaktärsfilens formatversion stöds inte. Uppdatera sidan eller be om en ny export.');
+  if(![CHARACTER_TRANSFER_VERSION,9,8,7,6].includes(value.version))fail('Karaktärsfilens formatversion stöds inte. Uppdatera sidan eller be om en ny export.');
   if(value.ruleset!==RULESET)fail('Karaktärens regelbas stöds inte. Den här versionen använder SRD 5.2.1.');
   if(!revisionPattern.test(value.revision)||!(value.baseRevision===null||revisionPattern.test(value.baseRevision)))fail('Versionsuppgifterna är ogiltiga.');
   const input=value.character;
@@ -68,14 +72,13 @@ export async function validateTransfer(value){
   const revisionKeys=value.version===6?legacyV6Keys:value.version===7?previousV7Keys:null;
   if(value.version===6&&await hash(JSON.stringify(revisionKeys.map(key=>[key,input[key]])))!==value.revision)fail('Karaktärsdata stämmer inte med versionen. Be om en ny export.');
   if(value.version===7&&await version7Revision(input)!==value.revision)fail('Karaktärsdata stämmer inte med versionen. Be om en ny export.');
+  if(value.version===8&&await version8Revision(input)!==value.revision)fail('Karaktärsdata stämmer inte med versionen. Be om en ny export.');
   const numericKeys=Object.keys(numericFields);
   for(const key of numericKeys)if(typeof input[key]!=='number')fail('Karaktärsfilen innehåller ogiltiga tal.');
   const character=playerCharacter(input);
   const expectedRevision=await characterRevision(character);
-  if(value.version===CHARACTER_TRANSFER_VERSION&&expectedRevision!==value.revision){
-    const legacyRevision=await version8LegacySpellRevision(input);
-    if(legacyRevision!==value.revision)fail('Karaktärsdata stämmer inte med versionen. Be om en ny export.');
-  }
+  if(value.version===9&&expectedRevision!==value.revision)fail('Karaktärsdata stämmer inte med versionen. Be om en ny export.');
+  if(value.version===CHARACTER_TRANSFER_VERSION&&expectedRevision!==value.revision)fail('Karaktärsdata stämmer inte med versionen. Be om en ny export.');
   if(typeof value.exportedAt!=='string'||!Number.isFinite(Date.parse(value.exportedAt)))fail('Exportdatumet är ogiltigt.');
   const revision=await characterRevision(character);
   return {format:TRANSFER_FORMAT,version:CHARACTER_TRANSFER_VERSION,ruleset:RULESET,revision,baseRevision:value.baseRevision,exportedAt:value.exportedAt,character};

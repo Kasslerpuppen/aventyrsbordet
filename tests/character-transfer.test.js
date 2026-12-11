@@ -51,17 +51,17 @@ test('compressed fragment and JSON roundtrip preserve Unicode and only player fi
   assert.deepEqual(await transferFromInput(JSON.stringify(transfer)),transfer);
   assert.match(escapeHTML('<img onerror="x">'),/&lt;img/);
 });
-test('manual homebrew values survive share transfer and legacy v6/v7 imports upgrade to v8',async()=>{
+test('manual homebrew values survive share transfer and legacy v6/v7 imports upgrade to v10',async()=>{
   const manual=parseCharacter({name:'Hemvävd',calculationMode:'manual',className:'Witchblade',level:'27',proficiency:'8',ac:'29',maxHp:'72',hitDiceTotal:'27',hitDiceRemaining:'22',hitDieSize:'20',armorId:'Moonsteel',manualSkillBonuses:{arcana:11},manualSaveBonuses:{wisdom:7}},{id:'homebrew-pc'});
   const shared=await makeTransfer(manual),reopened=await parseTransferJSON(JSON.stringify(shared));
   assert.equal(reopened.character.calculationMode,'manual');assert.equal(reopened.character.level,27);assert.equal(reopened.character.ac,29);assert.equal(reopened.character.manualSkillBonuses.arcana,11);assert.equal(reopened.character.armorId,'Moonsteel');
   const current=await makeTransfer(hero()),legacyKeys=['id',...textFields,...Object.keys(numericFields),'portrait','attackEntries','resources','featureEntries','equipmentEntries','spellEntries','skillProficiencies','skillExpertise','classSkillProficiencies','backgroundSkillProficiencies','backgroundAbilityChoice','expertiseChoices','advancementChoices','baseAbilityScores','shieldEquipped'],legacyCharacter=Object.fromEntries(legacyKeys.map(key=>[key,current.character[key]])),legacyRevision=createHash('sha256').update(JSON.stringify(legacyKeys.map(key=>[key,legacyCharacter[key]]))).digest('hex');
   const upgraded=await validateTransfer({...current,version:6,revision:legacyRevision,baseRevision:legacyRevision,character:legacyCharacter});
-  assert.equal(upgraded.version,8);assert.equal(upgraded.character.calculationMode,'automatic');assert.equal(upgraded.character.id,current.character.id);
+  assert.equal(upgraded.version,10);assert.equal(upgraded.character.calculationMode,'automatic');assert.equal(upgraded.character.id,current.character.id);
   const legacyV7Keys=['id',...textFields,...Object.keys(numericFields),'portrait','attackEntries','resources','featureEntries','equipmentEntries','spellEntries','skillProficiencies','skillExpertise','classSkillProficiencies','backgroundSkillProficiencies','backgroundAbilityChoice','expertiseChoices','advancementChoices','baseAbilityScores','shieldEquipped','calculationMode','manualSkillBonuses','manualSaveBonuses','automaticBaseAbilityScores'];
   const legacyV7Character=Object.fromEntries(legacyV7Keys.map(key=>[key,current.character[key]])),legacyV7Revision=createHash('sha256').update(JSON.stringify(legacyV7Keys.map(key=>[key,legacyV7Character[key]]))).digest('hex');
   const upgradedV7=await validateTransfer({...current,version:7,revision:legacyV7Revision,baseRevision:legacyV7Revision,character:legacyV7Character});
-  assert.equal(upgradedV7.version,8);assert.equal(upgradedV7.character.id,current.character.id);
+  assert.equal(upgradedV7.version,10);assert.equal(upgradedV7.character.id,current.character.id);
 });
 test('pre-PR25 v8 libraries and JSON imports retain saved spells and unrelated characters',async()=>{
   const spellCharacter={...hero(),id:'legacy-spell-pc',name:'Legacy spell',spellEntries:[{id:'legacy-magic-missile',name:'Magic Missile',level:1,prepared:false,range:'120 fot',damage:'3d4+3 kraftskada',spellPointCost:1,notes:'V,S',resourceId:''}]};
@@ -85,6 +85,17 @@ test('pre-PR25 v8 libraries and JSON imports retain saved spells and unrelated c
   assert.deepEqual(reopened.records.map(record=>record.character.id).sort(),[existing.id,spellCharacter.id].sort());
   assert.equal(reopened.get(existing.id).character.notes,'Preserve me.');
   assert.equal(reopened.get(spellCharacter.id).character.spellEntries[0].name,'Magic Missile');
+});
+test('v4 local save wrappers reopen and upgrade to the current v5 format',async()=>{
+  const character={...hero(),id:'legacy-v4-wrapper',equipmentEntries:[{id:'chainmail',name:'Ringbrynja',slot:'armor',equipped:true,baseArmorId:'chain-mail'}]};
+  const transfer=await makeTransfer(character),key='aventyrsbordet-character-desk-v3',backing=storage();
+  backing.setItem(key,JSON.stringify({version:4,characters:[transfer],activeId:character.id}));
+  const store=new PortalStore(backing,key);await store.load();
+  assert.equal(store.get(character.id).character.equipmentEntries[0].equipped,true);
+  await store.save(store.get(character.id).character,store.get(character.id).revision,store.get(character.id).baseRevision);
+  assert.equal(JSON.parse(backing.getItem(key)).version,5);
+  const reopened=new PortalStore(backing,key);await reopened.load();
+  assert.equal(reopened.get(character.id).character.equipmentEntries[0].baseArmorId,'chain-mail');
 });
 test('DM to separate player storage, edit, reload and return retains the base version',async()=>{
   const dm=hero(),initial=await makeTransfer(dm),playerStorage=storage(),store=new PortalStore(playerStorage);await store.load();
@@ -127,7 +138,7 @@ test('long links signal JSON fallback and preserve exact data',async()=>{
 });
 test('malformed, incomplete, future and tampered transfers fail closed',async()=>{
   const valid=await makeTransfer(hero());
-  for(const change of [{version:9},{ruleset:'srd-5.1'},{baseRevision:'yesterday'},{exportedAt:'no date'},{character:{...valid.character,hp:9999}},{character:{...valid.character,tempHp:true}},{character:{...valid.character,name:''}},{character:{...valid.character,attackEntries:[{id:'bad',source:'custom',name:'broken',damageDice:'fire'}]}},{revision:'f'.repeat(64)}])await assert.rejects(()=>validateTransfer({...valid,...change}));
+  for(const change of [{version:11},{ruleset:'srd-5.1'},{baseRevision:'yesterday'},{exportedAt:'no date'},{character:{...valid.character,hp:9999}},{character:{...valid.character,tempHp:true}},{character:{...valid.character,name:''}},{character:{...valid.character,attackEntries:[{id:'bad',source:'custom',name:'broken',damageDice:'fire'}]}},{revision:'f'.repeat(64)}])await assert.rejects(()=>validateTransfer({...valid,...change}));
   const incomplete=structuredClone(valid);delete incomplete.character.backgroundAbilityChoice;await assert.rejects(()=>validateTransfer(incomplete));
   await assert.rejects(()=>parseTransferJSON('{broken'));
   await assert.rejects(()=>parseTransferJSON(' '.repeat(300001)));

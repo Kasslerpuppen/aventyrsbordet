@@ -11,6 +11,7 @@ import {fullMapMarkup,minimapMarkup} from './combat-map-view.js';
 import {mountEncounterGenerator} from './encounter-generator.js';
 import {createCombatSession,normalizeCombatSession} from './combat-session.js';
 import {parseCreaturePack} from './creature-pack.js';
+import {effectiveCharacter} from './character-items.js';
 import {createCustomCreatureProfile} from './custom-creature.js';
 import {CREATURE_SOURCE_ATTRIBUTION,CREATURE_SOURCE_LICENSE} from './creature-statblocks.js';
 
@@ -39,7 +40,7 @@ function ensureSession(current=campaign()){
  const layouts=current.layouts??={};const rootDesk=layouts.root??(layouts.root={hidden:[],extra:[],positions:{},folds:{}});rootDesk.extra??=[];for(const entry of current.items.filter(item=>item.type==='Strid'&&item.parent))rootDesk.extra=rootDesk.extra.filter(id=>id!==entry.id);for(const entry of current.items.filter(item=>item.type==='Strid'&&!item.parent))if(!rootDesk.extra.includes(entry.id))rootDesk.extra.push(entry.id);
  delete current.combatState;host()?.saveCampaign?.();return session;
 }
-function characterCombatData(character){return {attacks:combatAttacksForCharacter(character),savingThrows:Object.fromEntries(savingThrowValues(character).map(save=>[save.ability,save.bonus])),features:[...(character.featureEntries??[]),...(character.spellEntries??[]).map(spell=>({...spell,detail:[`Nivå ${spell.level}`,spell.attackType==='save'?`Räddningsslag ${saveAbilityNames[spell.saveAbility]??'egenskap saknas'} · SV ${character.spellSaveDc||'—'}`:spell.attackType==='attack'?'Träffslag mot AC':null,spell.range,spell.notes].filter(Boolean).join(' · ')}))]};}
+function characterCombatData(character){const effective=effectiveCharacter(character),resistances=effective.effective.resistances;return {attacks:combatAttacksForCharacter(character),savingThrows:Object.fromEntries(savingThrowValues(character).map(save=>[save.ability,save.bonus])),features:[...(character.featureEntries??[]),...resistances.map(type=>({name:`Utrustning · ${type}-resistens`,detail:`Aktiv från utrustet föremål (${effective.effective.sources.filter(item=>item.type==='resistance'&&item.damageType===type).map(item=>item.itemName).join(', ')})` })),...(character.spellEntries??[]).map(spell=>({...spell,detail:[`Nivå ${spell.level}`,spell.attackType==='save'?`Räddningsslag ${saveAbilityNames[spell.saveAbility]??'egenskap saknas'} · SV ${character.spellSaveDc||'—'}`:spell.attackType==='attack'?'Träffslag mot AC':null,spell.range,spell.notes].filter(Boolean).join(' · ')}))]};}
 function syncCharacterCombatData(raw){
  const combat=normalizeCombat(raw),characters=new Map(players().map(character=>[character.id,character]));
  return {...combat,participants:combat.participants.map(participant=>{
@@ -63,7 +64,7 @@ function sceneNpcs(sceneId=selectedSceneId){const scene=campaignScenes().find(it
 function encounterParty(combat){const chosen=players().filter(character=>combat.participants.some(person=>person.source==='character'&&person.sourceId===character.id));const party=chosen.length?chosen:players();if(!party.length)return null;return {partySize:Math.min(12,party.length),level:Math.max(1,Math.min(20,Math.round(party.reduce((sum,character)=>sum+Number(character.level||1),0)/party.length)))}}
 function customCreatureProfiles(){return campaign()?.customCreatureProfiles??[]}
 function combatCount(combat,name){return combat.participants.filter(p=>p.name===name||new RegExp('^'+name.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+' \\d+$').test(p.name)).length}
-function characterParticipant(character){const {attacks,features,savingThrows}=characterCombatData(character);return makeParticipant({source:'character',sourceId:character.id,side:'ally',name:character.name,hp:character.hp,maxHp:character.maxHp,tempHp:character.tempHp??0,ac:character.ac,initiativeBonus:character.initiative,speed:character.speed,features,attacks,savingThrows});}
+function characterParticipant(character){const effective=effectiveCharacter(character),{attacks,features,savingThrows}=characterCombatData(character);return makeParticipant({source:'character',sourceId:character.id,side:'ally',name:character.name,hp:character.hp,maxHp:character.maxHp,tempHp:character.tempHp??0,ac:effective.ac,initiativeBonus:character.initiative,speed:effective.effective.speed,features,attacks,savingThrows});}
 function profileParticipant(profile,{name=profile.name,sourceId=profile.id,groupId=null}={}){const snapshot=participantSnapshot(profile,{id:crypto.randomUUID?.()??`combat-${Date.now()}-${Math.random()}`,sourceId,groupId,name});return makeParticipant(snapshot)}
 function importedEncounterParticipants(encounter,combat){
  const normalized=normalizeEncounter(encounter),nonce=crypto.randomUUID?.()??String(Date.now()),groupMap=new Map();
