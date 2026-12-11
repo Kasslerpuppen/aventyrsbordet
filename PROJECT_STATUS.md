@@ -2,11 +2,13 @@
 
 ## Stridsflöden och scenbundna upplägg · 11 december 2026
 
-Arbetet sker på `codex/combat-creation-hub`, baserad på verifierad GitHub-main
-`9a930e930e62626758bfaa2674ac96651993703a`. Stridssidan är en skapa-sida med två
-primära val: **Förbered strid** och **Skapa oväntat möte**. Kartor skapas under
-**Skapa** eller väljs/skapas i stridsförberedelsen; stridssidan har ingen separat
-kartgenväg. Den globala listan över kampanjens alla strider är borttagen.
+PR #32 integrerades i `main` som merge-commit
+`7aa0d1c6f5e727afd72b601a1038a2adc29263fb`, byggd ovanpå verifierad main
+`9a930e930e62626758bfaa2674ac96651993703a`. Slutträdet matchar den granskade
+arbetsversionen. Stridssidan är en skapa-sida med två primära val:
+**Förbered strid** och **Skapa oväntat möte**. Kartor skapas under **Skapa** eller
+väljs/skapas i stridsförberedelsen; stridssidan har ingen separat kartgenväg. Den
+globala listan över kampanjens alla strider är borttagen.
 
 `combat-plan.js` 1.0.0 sparar ett upplägg separat. Start från upplägget skapar en
 ny `combat-session.js` 1.2.0-spelomgång med länk till upplägget och nytt initiativ;
@@ -28,13 +30,14 @@ Upplägg och sessioner visas på det skrivbord där de skapades och kan öppnas 
 raderas därifrån. Att radera ett upplägg lämnar redan startade sessioner kvar.
 Äldre combat-session v1.0.0 och v1.1.0 läses vidare.
 
-GUI-kontraktet är 1.25.0. Riktade Node-tester passerar (mötesmotor 11/11 och
-stridssidekontrakt 1/1), liksom syntaxkontroller och `git diff --check`.
-Fristående preview byggs från lokal commit och är inte browserklicktestad.
-Chromium-provet kunde inte starta eftersom Playwrights Chromium-binär saknas;
-webbläsarklicktest är därför inte verifierat. En fristående HTML-preview byggs
-efter lokal commit från exakt käll-SHA. Ingen push, merge eller Pages-publicering
-ingår.
+GUI-kontraktet är 1.25.0. Efter integration passerade riktade Node-tester
+(mötesmotor 11/11 och stridssidekontrakt 1/1), syntaxkontroller samt
+`git diff --check` på `main`. Playwrights Chromium-binär saknas, så det lokala
+automatiserade webbläsarflödet kunde inte startas. Den publicerade Pages-sidan
+kontrollerades däremot i webbläsare: stridssidan och rollpersonsurvalet i
+snabbmötet laddade. Deploy-jobb #25 lyckades för merge-committen:
+https://github.com/Kasslerpuppen/aventyrsbordet/actions/runs/48886927798
+Publicerad version: https://kasslerpuppen.github.io/aventyrsbordet/
 
 Uppdaterad 11 december 2026.
 
