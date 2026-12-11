@@ -16,15 +16,18 @@ const armorForId=id=>SRD_ARMOR.find(item=>item.id===id)??SRD_ARMOR[0];
 const fixedHpPerLevel=hitDie=>Math.floor(hitDie/2)+1;
 
 export function savingThrowValues(character){
+  if(character.calculationMode==='manual')return ABILITIES.map(ability=>({ability,bonus:Number(character.manualSaveBonuses?.[ability])||0,proficient:false}));
   const klass=classForName(character.className),trained=new Set(klass?.savingThrows??[]),proficiency=proficiencyForLevel(character.level);
   return ABILITIES.map(ability=>({ability,bonus:abilityModifier(character[ability])+(trained.has(ability)?proficiency:0),proficient:trained.has(ability)}));
 }
 export function skillValues(character){
+  if(character.calculationMode==='manual')return SRD_SKILLS.map(skill=>({id:skill.id,label:skill.label,ability:skill.ability,proficient:false,expertise:false,bonus:Number(character.manualSkillBonuses?.[skill.id])||0}));
   const trained=new Set(character.skillProficiencies??[]),expertise=new Set(character.skillExpertise??[]),proficiency=proficiencyForLevel(character.level);
   return SRD_SKILLS.map(skill=>({id:skill.id,label:skill.label,ability:skill.ability,proficient:trained.has(skill.id),expertise:expertise.has(skill.id),bonus:abilityModifier(character[skill.ability])+(trained.has(skill.id)?proficiency:0)+(expertise.has(skill.id)?proficiency:0)}));
 }
 export function deriveCharacter(character,{previous=null,preserveCurrentHp=false}={}){
   const result={...character};
+  if(result.calculationMode==='manual')return result;
   const xp=Math.max(0,Math.trunc(Number(result.experiencePoints)||0)),oldLevel=Number(previous?.level)||Number(result.level)||1;
   result.experiencePoints=xp;result.level=levelForExperience(xp);result.proficiency=proficiencyForLevel(result.level);
   result.advancementChoices=normalizeAdvancementChoices(result.advancementChoices,result.className);
@@ -72,6 +75,7 @@ export function deriveCharacter(character,{previous=null,preserveCurrentHp=false
   return result;
 }
 export function progressionSummary(character){
+  if(character.calculationMode==='manual')return {level:Number(character.level)||1,current:Number(character.experiencePoints)||0,next:null,remaining:0,progress:0};
   const level=levelForExperience(character.experiencePoints),current=EXPERIENCE_THRESHOLDS[level-1],next=EXPERIENCE_THRESHOLDS[level];
   if(!next)return {level,current,next:null,remaining:0,progress:100};
   const span=next-current,earned=Math.max(0,Number(character.experiencePoints||0)-current);

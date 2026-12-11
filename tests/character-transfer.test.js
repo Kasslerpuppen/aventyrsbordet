@@ -5,7 +5,7 @@ import {createHash} from 'node:crypto';
 import {gzipSync} from 'node:zlib';
 import {makeTransfer,encodeTransfer,decodeTransfer,validateTransfer,parseTransferJSON,characterRevision,importStatus,transferLink,MAX_LINK_LENGTH,playerCharacter} from '../dist/character-transfer.js';
 import {PortalStore,PORTAL_KEY} from '../dist/portal-store.js';
-import {srdSpecies,characterDefaults,numericFields,textFields} from '../dist/character-sheet.js';
+import {srdSpecies,characterDefaults,parseCharacter,numericFields,textFields} from '../dist/character-sheet.js';
 import {transferFromInput,escapeHTML} from '../dist/character-ui.js';
 const hero=()=>characterDefaults({id:crypto.randomUUID(),name:'Åsa Älvfot 🐉',inventory:'2 rep\n1 lykta',notes:'Spelarens anteckningar'});
 function storage(){const map=new Map();return {getItem:key=>map.get(key)??null,setItem:(key,value)=>map.set(key,value)};}
@@ -21,6 +21,18 @@ function legacyV4(transfer){
   const revision=createHash('sha256').update(JSON.stringify(keys.map(key=>[key,character[key]]))).digest('hex');
   return {...transfer,version:4,revision,baseRevision:revision,character};
 }
+test('create, save, reopen and rename an unnamed character without changing its identity or linked records',async()=>{
+  const backing=storage(),store=new PortalStore(backing);await store.load();
+  const draft=characterDefaults({id:'nameless-pc',name:'',equipmentEntries:[{id:'linked-rope',name:'',quantity:1,category:'Utrustning'}],resources:[{id:'linked-mana',name:'',current:0,maximum:2,recovery:'long'}]});
+  await store.save(draft,null,null);
+  const reopened=new PortalStore(backing);await reopened.load();const saved=reopened.get('nameless-pc');
+  assert.equal(saved.character.name,'Ny rollperson');assert.equal(saved.character.equipmentEntries[0].name,'Nytt föremål');assert.equal(saved.character.resources[0].name,'Ny resurs');
+  const renamed={...saved.character,name:'Aster',equipmentEntries:saved.character.equipmentEntries.map(item=>({...item,name:'Replängd'}))};
+  await reopened.save(renamed,saved.revision,saved.baseRevision);
+  const afterRename=new PortalStore(backing);await afterRename.load();const result=afterRename.get('nameless-pc');
+  assert.equal(result.character.name,'Aster');assert.equal(result.character.id,'nameless-pc');assert.equal(result.character.equipmentEntries[0].id,'linked-rope');assert.equal(result.character.equipmentEntries[0].name,'Replängd');assert.equal(result.character.resources[0].id,'linked-mana');
+});
+
 test('compressed fragment and JSON roundtrip preserve Unicode and only player fields',async()=>{
   const character={...hero(),secret:'GM_SECRET',campaigns:[{notes:'GM_CAMPAIGN'}],npc:{secret:'GM_NPC'}};
   const original=structuredClone(character),transfer=await makeTransfer(character);
@@ -31,6 +43,14 @@ test('compressed fragment and JSON roundtrip preserve Unicode and only player fi
   assert.deepEqual(await transferFromInput('https://example.test/aventyrsbordet/portal.html#character='+encoded),transfer);
   assert.deepEqual(await transferFromInput(JSON.stringify(transfer)),transfer);
   assert.match(escapeHTML('<img onerror="x">'),/&lt;img/);
+});
+test('manual homebrew values survive share transfer and legacy v6 imports upgrade to v7',async()=>{
+  const manual=parseCharacter({name:'Hemvävd',calculationMode:'manual',className:'Witchblade',level:'27',proficiency:'8',ac:'29',maxHp:'72',hitDiceTotal:'27',hitDiceRemaining:'22',hitDieSize:'20',armorId:'Moonsteel',manualSkillBonuses:{arcana:11},manualSaveBonuses:{wisdom:7}},{id:'homebrew-pc'});
+  const shared=await makeTransfer(manual),reopened=await parseTransferJSON(JSON.stringify(shared));
+  assert.equal(reopened.character.calculationMode,'manual');assert.equal(reopened.character.level,27);assert.equal(reopened.character.ac,29);assert.equal(reopened.character.manualSkillBonuses.arcana,11);assert.equal(reopened.character.armorId,'Moonsteel');
+  const current=await makeTransfer(hero()),legacyKeys=['id',...textFields,...Object.keys(numericFields),'portrait','attackEntries','resources','featureEntries','equipmentEntries','spellEntries','skillProficiencies','skillExpertise','classSkillProficiencies','backgroundSkillProficiencies','backgroundAbilityChoice','expertiseChoices','advancementChoices','baseAbilityScores','shieldEquipped'],legacyCharacter=Object.fromEntries(legacyKeys.map(key=>[key,current.character[key]])),legacyRevision=createHash('sha256').update(JSON.stringify(legacyKeys.map(key=>[key,legacyCharacter[key]]))).digest('hex');
+  const upgraded=await validateTransfer({...current,version:6,revision:legacyRevision,baseRevision:legacyRevision,character:legacyCharacter});
+  assert.equal(upgraded.version,7);assert.equal(upgraded.character.calculationMode,'automatic');assert.equal(upgraded.character.id,current.character.id);
 });
 test('DM to separate player storage, edit, reload and return retains the base version',async()=>{
   const dm=hero(),initial=await makeTransfer(dm),playerStorage=storage(),store=new PortalStore(playerStorage);await store.load();
@@ -73,7 +93,7 @@ test('long links signal JSON fallback and preserve exact data',async()=>{
 });
 test('malformed, incomplete, future and tampered transfers fail closed',async()=>{
   const valid=await makeTransfer(hero());
-  for(const change of [{version:7},{ruleset:'srd-5.1'},{baseRevision:'yesterday'},{exportedAt:'no date'},{character:{...valid.character,hp:9999}},{character:{...valid.character,tempHp:true}},{character:{...valid.character,name:''}},{character:{...valid.character,attackEntries:[{id:'bad',source:'custom',name:'broken',damageDice:'fire'}]}},{revision:'f'.repeat(64)}])await assert.rejects(()=>validateTransfer({...valid,...change}));
+  for(const change of [{version:8},{ruleset:'srd-5.1'},{baseRevision:'yesterday'},{exportedAt:'no date'},{character:{...valid.character,hp:9999}},{character:{...valid.character,tempHp:true}},{character:{...valid.character,name:''}},{character:{...valid.character,attackEntries:[{id:'bad',source:'custom',name:'broken',damageDice:'fire'}]}},{revision:'f'.repeat(64)}])await assert.rejects(()=>validateTransfer({...valid,...change}));
   const incomplete=structuredClone(valid);delete incomplete.character.backgroundAbilityChoice;await assert.rejects(()=>validateTransfer(incomplete));
   await assert.rejects(()=>parseTransferJSON('{broken'));
   await assert.rejects(()=>parseTransferJSON(' '.repeat(300001)));
@@ -115,5 +135,5 @@ test('revision includes combat and every projected field, independent of propert
   assert.equal(await characterRevision(Object.fromEntries(Object.entries(p).reverse())),first);
   assert.equal(await characterRevision({...p,secret:'changed'}),first);
   assert.equal(await characterRevision({...p,proficiency:20}),first);
-  for(const [key,value]of Object.entries(playerCharacter(p))){if(['id','level','proficiency','skillProficiencies','skillExpertise','subclass','className','backgroundId','classSkillProficiencies','backgroundSkillProficiencies','expertiseChoices','initiative','ac','maxHp','speed','hitDiceTotal','hitDiceRemaining','hitDieSize','spellAttack','spellSaveDc','strength','dexterity','constitution','intelligence','wisdom','charisma'].includes(key))continue;let changed,candidate;if(key==='attackEntries')changed=[{id:'sword',source:'custom',name:'Långsvärd',ability:'strength',damageDice:'1d8',damageType:'slashing'}];else if(key==='resources')changed=[{id:'resource-test',name:'Test',current:0,maximum:1,recovery:'long'}];else if(key==='featureEntries')changed=[{name:'Ny förmåga',detail:'Ändrad',uses:1,maximum:1,recovery:'long'}];else if(key==='equipmentEntries')changed=[{name:'Nytt föremål',quantity:1,weight:1}];else if(key==='spellEntries')changed=[{name:'Ny besvärjelse',level:1,prepared:true}];else if(key==='hitDiceRemaining')changed=Math.max(0,value-1);else if(key==='hitDiceTotal')changed=value+1;else if(key==='hitDieSize')changed=([4,6,8,10,12].find(size=>size!==value));else if(key==='portrait')changed='data:image/jpeg;base64,'+Buffer.from('different portrait').toString('base64');else if(key==='backgroundAbilityChoice')changed={...value,plus2:'strength'};else if(key==='advancementChoices')changed=[{level:4,choice:'asi',scores:{strength:2}}];else if(key==='baseAbilityScores')changed={...value,strength:value.strength+1};else if(key==='armorId')changed='leather';else if(key==='shieldEquipped')changed=!value;else if(key==='backgroundSkillProficiencies'||key==='expertiseChoices')continue;else changed=typeof value==='number'?(key==='hp'?value-1:value+1):typeof value==='string'?value+'x':value;if(key==='spellPointsCurrent')candidate={...p,spellPointsCurrent:value+1,spellPointsMax:Math.max(p.spellPointsMax,value+1)};else candidate={...p,[key]:changed};try{assert.notEqual(await characterRevision(candidate),first,key);}catch(error){if(!/Nivåval|egenskapshöjning|Egenskapshöjning/.test(error.message))throw error;}}
+  for(const [key,value]of Object.entries(playerCharacter(p))){if(['id','level','proficiency','skillProficiencies','skillExpertise','subclass','className','backgroundId','classSkillProficiencies','backgroundSkillProficiencies','expertiseChoices','initiative','ac','maxHp','speed','hitDiceTotal','hitDiceRemaining','hitDieSize','spellAttack','spellSaveDc','strength','dexterity','constitution','intelligence','wisdom','charisma'].includes(key))continue;let changed,candidate;if(key==='attackEntries')changed=[{id:'sword',source:'custom',name:'Långsvärd',ability:'strength',damageDice:'1d8',damageType:'slashing'}];else if(key==='resources')changed=[{id:'resource-test',name:'Test',current:0,maximum:1,recovery:'long'}];else if(key==='featureEntries')changed=[{name:'Ny förmåga',detail:'Ändrad',uses:1,maximum:1,recovery:'long'}];else if(key==='equipmentEntries')changed=[{name:'Nytt föremål',quantity:1,weight:1}];else if(key==='spellEntries')changed=[{name:'Ny besvärjelse',level:1,prepared:true}];else if(key==='hitDiceRemaining')changed=Math.max(0,value-1);else if(key==='hitDiceTotal')changed=value+1;else if(key==='hitDieSize')changed=([4,6,8,10,12].find(size=>size!==value));else if(key==='portrait')changed='data:image/jpeg;base64,'+Buffer.from('different portrait').toString('base64');else if(key==='backgroundAbilityChoice')changed={...value,plus2:'strength'};else if(key==='advancementChoices')changed=[{level:4,choice:'asi',scores:{strength:2}}];else if(key==='baseAbilityScores')changed={...value,strength:value.strength+1};else if(key==='armorId')changed='leather';else if(key==='shieldEquipped')changed=!value;else if(key==='manualSkillBonuses')changed={athletics:1};else if(key==='manualSaveBonuses')changed={strength:1};else if(key==='automaticBaseAbilityScores')changed={strength:15,dexterity:10,constitution:10,intelligence:10,wisdom:10,charisma:10};else if(key==='calculationMode')changed='manual';else if(key==='backgroundSkillProficiencies'||key==='expertiseChoices')continue;else changed=typeof value==='number'?(key==='hp'?value-1:value+1):typeof value==='string'?value+'x':value;if(key==='spellPointsCurrent')candidate={...p,spellPointsCurrent:value+1,spellPointsMax:Math.max(p.spellPointsMax,value+1)};else candidate={...p,[key]:changed};try{assert.notEqual(await characterRevision(candidate),first,key);}catch(error){if(!/Nivåval|egenskapshöjning|Egenskapshöjning/.test(error.message))throw error;}}
 });

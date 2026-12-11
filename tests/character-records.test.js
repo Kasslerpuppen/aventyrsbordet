@@ -14,8 +14,8 @@ test('features, equipment and spells stay structured across parse, save and reop
  assert.equal(reopened.spellEntries[1].resourceId,'mana');
  assert.equal(reopened.spellEntries[1].spellPointCost,1,'legacy leveled spells receive a default editable point cost');
 });
-test('structured rows reject malformed names, counts, recovery labels and duplicate IDs',()=>{
- assert.throws(()=>normalizeRecords('features',[{name:' ',uses:0,maximum:0,recovery:'manual'}]));
+test('structured rows default blank names and still validate counts, recovery labels and duplicate IDs',()=>{
+ const nameless=normalizeRecords('features',[{id:'draft',name:' ',uses:0,maximum:0,recovery:'manual'}]);assert.equal(nameless[0].name,'Ny förmåga');assert.equal(nameless[0].id,'draft');
  assert.match(recordEditorMarkup('features',[{id:'draft',name:'',detail:'',uses:0,maximum:0,recovery:'manual'}]),/data-record-key="name"/);
  assert.throws(()=>normalizeRecords('features',[{id:'a',name:'X',uses:2,maximum:1,recovery:'short'}]));
  assert.throws(()=>normalizeRecords('features',[{id:'a',name:'X',uses:0,maximum:1,recovery:'yearly'}]));

@@ -16,7 +16,7 @@ test('SRD XP thresholds determine level and proficiency, including deleveling',(
 });
 
 test('class level choices are capped and ability increases apply and reverse with XP',()=>{
-  assert.equal(CHARACTER_ADVANCEMENT_VERSION,'srd-5.2.1-class-advancement-v2');
+  assert.equal(CHARACTER_ADVANCEMENT_VERSION,'srd-5.2.1-class-advancement-v3');
   assert.deepEqual(asiLevelsForClass('Fighter'),[4,6,8,12,14,16]);
   assert.deepEqual(asiLevelsForClass('Rogue'),[4,8,10,12,16]);
   assert.deepEqual(expertiseSlotsForClass('Rogue',6),[{level:1,count:2},{level:6,count:2}]);
@@ -74,10 +74,16 @@ test('class, ability, species and equipment choices recalculate rules fields',()
   assert.equal(characterDefaults({name:'Test',ancestry:'Aasimar'}).speed,30);
 });
 
-test('missing name has a clear validation error and derived fields cannot be overridden',()=>{
-  assert.throws(()=>parseCharacter({name:'  ',experiencePoints:'300',proficiency:'20',initiative:'10'}),/Ange rollpersonens namn/);
+test('an omitted character name gets an editable default and derived fields cannot be overridden',()=>{
+  assert.equal(parseCharacter({name:'  ',experiencePoints:'300',proficiency:'20',initiative:'10'}).name,'Ny rollperson');
   const result=parseCharacter({name:'Test',classSkillProficiencies:JSON.stringify(['athletics','perception']),advancementChoices:JSON.stringify([{level:4,choice:'asi',scores:{strength:2}}]),experiencePoints:'6500',proficiency:'20',maxHp:'9999',initiative:'-9',spellSaveDc:'99'}, {className:'Fighter',constitution:12});
   assert.equal(result.level,5);assert.equal(result.proficiency,3);assert.equal(result.maxHp,39);assert.equal(result.initiative,0);assert.equal(result.spellSaveDc,0);
   const custom=parseCharacter({name:'Test',className:'Egen klass',experiencePoints:'300',maxHp:'17',hitDieSize:'10',speed:'40',wisdom:'14',spellcastingAbility:'Wisdom'},{});
   assert.equal(custom.level,2);assert.equal(custom.maxHp,17);assert.equal(custom.hitDieSize,10);assert.equal(custom.speed,40);assert.equal(custom.spellAttack,4);assert.equal(custom.spellSaveDc,12);
+});
+
+test('manual calculation mode preserves homebrew values instead of applying SRD automation',()=>{
+  const manual=parseCharacter({calculationMode:'manual',className:'Hexblade Homebrew',backgroundId:'custom',level:'37',experiencePoints:'300',proficiency:'9',ac:'31',initiative:'12',hp:'42',maxHp:'80',speed:'55',hitDiceTotal:'37',hitDiceRemaining:'22',hitDieSize:'20',strength:'24',dexterity:'18',constitution:'21',intelligence:'16',wisdom:'14',charisma:'27',armorId:'Obsidian plate',spellcastingAbility:'Charisma',spellAttack:'15',spellSaveDc:'23',manualSkillBonuses:{arcana:12,stealth:-2},manualSaveBonuses:{charisma:14}});
+  assert.equal(manual.level,37);assert.equal(manual.proficiency,9);assert.equal(manual.ac,31);assert.equal(manual.maxHp,80);assert.equal(manual.hitDieSize,20);assert.equal(manual.strength,24);assert.equal(manual.spellAttack,15);assert.equal(manual.manualSkillBonuses.arcana,12);assert.equal(manual.manualSaveBonuses.charisma,14);
+  const reopened=parseCharacter(manual,manual);assert.equal(reopened.level,37);assert.equal(reopened.ac,31);assert.equal(reopened.manualSkillBonuses.stealth,-2);
 });

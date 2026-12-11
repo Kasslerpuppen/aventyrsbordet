@@ -235,11 +235,11 @@ function syncCampaignContext(){
     bar.insertBefore(crumb,anchor);
   });
 }
-document.querySelectorAll('[data-add]').forEach(b=>b.onclick=()=>{showToast(b.dataset.add+' tillagt på skrivbordet')});document.querySelector('#focus').onclick=focusCards;document.querySelector('#share').onclick=()=>showToast('Fler skrivbordsval');document.querySelector('#open-card').onclick=()=>{inspect.classList.remove('open');if(activeCard==='scene'){openDeskScene()}else{const d=details[activeCard];document.querySelector('#full-title').textContent=d[1];document.querySelector('#full-meta').textContent=d[2];renderFormulaText(document.querySelector('#full-copy'),activeCard==='npc'?d[3]+' Noro bär en flodkniv som gör 2d4+2 skada.':d[3]);showOverlay('full-card')}};
+document.querySelectorAll('[data-add]').forEach(b=>b.onclick=()=>{const type=b.dataset.add;if(type==='Anteckning')createDeskNote();else addOnDesk(type)});document.querySelector('#focus').onclick=focusCards;document.querySelector('#share').onclick=()=>showToast('Fler skrivbordsval');document.querySelector('#open-card').onclick=()=>{inspect.classList.remove('open');if(activeCard==='scene'){openDeskScene()}else{const d=details[activeCard];document.querySelector('#full-title').textContent=d[1];document.querySelector('#full-meta').textContent=d[2];renderFormulaText(document.querySelector('#full-copy'),activeCard==='npc'?d[3]+' Noro bär en flodkniv som gör 2d4+2 skada.':d[3]);showOverlay('full-card')}};
 document.querySelectorAll('[data-close]').forEach(b=>b.onclick=()=>closeOverlay(b.dataset.close));document.querySelectorAll('.overlay').forEach(o=>o.addEventListener('click',e=>{if(e.target===o)closeOverlay(o.id)}));document.addEventListener('keydown',e=>{if(e.key==='Escape'){document.querySelectorAll('.overlay.show').forEach(o=>closeOverlay(o.id));inspect.classList.remove('open')}});document.querySelectorAll('[data-map-place]').forEach(b=>b.onclick=()=>{closeOverlay('map-view');openCard('place')});document.querySelector('#start-battle').onclick=e=>{document.querySelector('#battle-state').textContent='Strid pågår';e.currentTarget.textContent='Strid pågår';showToast('Stridsläget är öppet')};document.querySelector('#scene-action').onclick=()=>{closeOverlay('scene-view');if(campaignDraft)visitDesk('port');else showPage('campaigns')};
 new ResizeObserver(()=>{if(zoom===1){baseW=0;baseH=0}updateConnections()}).observe(canvas);requestAnimationFrame(updateConnections);
 const pages={desk:document.querySelector('#workspace'),players:document.querySelector('#characters-page'),campaigns:document.querySelector('#campaigns-page'),campaign:document.querySelector('#campaign-detail-page'),create:document.querySelector('#create-page'),library:document.querySelector('#library-page')};function showPage(name){if(name!=='desk'&&!playerPortalMode&&campaignDraft?.characterOnly){const resume=campaignResume;campaignDraft=campaigns.find(c=>c.id===resume?.id)||campaigns[0]||null;deskId=resume?.desk||campaignDraft?.lastDesk||'root';campaignResume=null;}currentPage=name;syncCampaignContext();Object.entries(pages).forEach(([key,el])=>{if(key==='desk'){el.style.display=name==='desk'?'flex':'none'}else el.classList.toggle('active',key===name)});document.querySelectorAll('[data-page-nav]').forEach(b=>b.classList.toggle('active',b.dataset.pageNav===name||name==='campaign'&&b.dataset.pageNav==='campaigns'));if(name==='desk')requestAnimationFrame(updateConnections);rememberNav()}
-document.querySelectorAll('[data-page-nav]').forEach(b=>b.addEventListener('click',()=>{if(b.dataset.pageNav==='battle'){showOverlay('battle-view');return}if(b.dataset.pageNav==='desk')deskFromContext();else showPage(b.dataset.pageNav)}));document.querySelectorAll('[data-new-campaign]').forEach(b=>b.onclick=()=>showOverlay('new-campaign-view'));
+document.querySelectorAll('[data-page-nav]').forEach(b=>b.addEventListener('click',()=>{if(b.dataset.pageNav==='battle'){showOverlay('battle-view');return}if(b.dataset.pageNav==='desk')deskFromContext();else showPage(b.dataset.pageNav)}));document.querySelectorAll('[data-new-campaign]').forEach(b=>b.onclick=createCampaign);
 const el = id => document.getElementById(id);
 const newId = () => 'item-'+Date.now().toString(36)+'-'+Math.random().toString(36).slice(2);
 let campaigns=[];
@@ -371,7 +371,14 @@ function campaignTiles(){
     const tile=document.createElement('article');tile.className='campaign-tile created-campaign';
     tile.innerHTML='<div class="tile-art river-art"><span></span></div><div class="tile-content"><h2></h2><p></p><div class="tile-footer"></div></div>';
     tile.querySelector('.tile-art span').textContent=c.id==='existing'?'EXEMPELKAMPANJ':'EGEN KAMPANJ';
-    tile.querySelector('h2').textContent=c.name;tile.querySelector('p').textContent=c.description;
+    const title=tile.querySelector('h2');title.textContent=c.name;title.tabIndex=0;title.setAttribute('role','button');title.setAttribute('aria-label','Byt namn på kampanjen '+c.name);title.title='Byt namn';
+    const beginRename=()=>{
+      const input=document.createElement('input');input.className='campaign-name-edit';input.maxLength=80;input.value=c.name;input.setAttribute('aria-label','Kampanjnamn');title.replaceChildren(input);input.focus();input.select();let finished=false;
+      const finish=cancel=>{if(finished)return;finished=true;if(!cancel)c.name=input.value.trim()||resourceName('Kampanj',campaigns.filter(entry=>entry.id!==c.id));saveCampaign();campaignTiles();if(campaignDraft?.id===c.id){syncCampaignContext();el('campaign-heading').textContent=c.name}};
+      input.onblur=()=>finish(false);input.onkeydown=event=>{if(event.key==='Enter'||event.key==='Escape'){event.preventDefault();finish(event.key==='Escape')}};
+    };
+    title.onclick=beginRename;title.onkeydown=event=>{if(event.key==='Enter'||event.key===' '){event.preventDefault();beginRename()}};
+    tile.querySelector('p').textContent=c.description;
     tile.querySelector('.tile-footer').append(button('Öppna kampanj',()=>openCampaignDesk(c.id)));
     list.insertBefore(tile,createTile);
   }
@@ -422,12 +429,7 @@ function parentFor(type){
 }
 function addItem(type,name,note=''){
   const parent=parentFor(type);
-  if(!name){
-    const siblings=campaignDraft.items.filter(i=>i.parent===parent && i.type===type);
-    let n=siblings.length+1;
-    while(siblings.some(i=>i.name===type+' '+n)) n++;
-    name=type+' '+n;
-  }
+  if(!name)name=resourceName(type,campaignDraft.items.filter(i=>i.parent===parent&&i.type===type));
   const item={id:newId(),type,name,note,parent};
   campaignDraft.items.push(item);selectItem(item.id);showPage('campaign');
 }
@@ -590,26 +592,13 @@ function npcFields(host,person,onChange){
     host.append(group);
   }
 }
-function createPerson(after){
-  const person={id:newId(),type:'Person',parent:null,name:'',tags:[],notes:'',archived:false,memories:[],reactions:[]};
-  const dialog=document.createElement('dialog');dialog.className='material-pocket npc-profile';
-  const form=document.createElement('div'),heading=document.createElement('h2'),label=document.createElement('label'),name=document.createElement('input');
-  heading.textContent='Skapa person';label.textContent='Namn';name.required=true;name.maxLength=140;label.append(name);form.append(heading,label);
-  npcFields(form,person,()=>{});
-  function save(){
-    person.name=name.value.trim();
-    name.setCustomValidity(person.name?'':'Skriv ett namn.');if(!name.reportValidity())return;
-    campaignDraft.items.push(person);saveCampaign();dialog.close();after(person);
-  }
-  name.oninput=()=>name.setCustomValidity('');
-  name.onkeydown=e=>{if(e.key==='Enter'&&!e.isComposing){e.preventDefault();save()}};
-  form.append(button('Skapa person',save,'primary'),button('Avbryt',()=>dialog.close()));
-  dialog.append(form);document.body.append(dialog);dialog.onclose=()=>dialog.remove();dialog.showModal();name.focus();
+function createPerson(after=()=>{}){
+  const person={id:newId(),type:'Person',parent:null,name:resourceName('Person',campaignDraft.items),tags:[],notes:'',archived:false,memories:[],reactions:[]};
+  campaignDraft.items.push(person);saveCampaign();after(person);return person;
 }
 function requestItem(type){
   if(type==='Person'){createPerson(person=>{selectItem(person.id);showPage('campaign')});return}
-  if(type==='Äventyr'||type==='Scen')addItem(type);
-  else openStructureForm(type);
+  addItem(type);
 }
 function reorder(item,target){
   if(!target||target===item||target.parent!==item.parent||target.type!==item.type)return;
@@ -733,15 +722,8 @@ function renderScene(panel,item,parent){
           createPerson(person=>{scene.links.push(person.id);saveCampaign();renderEditor()});
           return;
         }
-        choices.replaceChildren();
-        const input=document.createElement('input');input.placeholder='Namn på '+type.toLowerCase();input.setAttribute('aria-label',input.placeholder);
-        function create(){
-          if(!input.value.trim()){input.focus();return}
-          const entry={id:newId(),type,name:input.value.trim(),note:'',parent:null};
-          campaignDraft.items.push(entry);scene.links.push(entry.id);saveCampaign();renderEditor();
-        }
-        input.onkeydown=e=>{if(e.key==='Enter')create();if(e.key==='Escape')renderChoices()};
-        choices.append(input,button('Skapa och koppla',create),button('Avbryt',renderChoices));input.focus();
+        const entry={id:newId(),type,name:resourceName(type,campaignDraft.items),note:'',parent:null};
+        campaignDraft.items.push(entry);scene.links.push(entry.id);saveCampaign();renderEditor();
       };
       choices.append(picker);
     }
@@ -806,7 +788,7 @@ function renderEditor(){
     let done=false;
     function finish(cancel){
       if(done)return;done=true;
-      if(!cancel && input.value.trim())item.name=input.value.trim();
+      if(!cancel)item.name=input.value.trim()||resourceName(item.type,campaignDraft.items.filter(entry=>entry.id!==item.id));
       saveCampaign();rename.textContent=item.name;title.replaceChildren(rename);
       document.querySelectorAll('[data-item="'+item.id+'"] .tree-item').forEach(b=>b.textContent=item.name);
     }
@@ -840,47 +822,14 @@ function renderEditor(){
 
 }
 campaignTiles();
-bindLocalEditor('new-campaign-form', 'campaign-name', form => {
-  campaignDraft = {
-    name: form.querySelector('#campaign-name').value.trim(),
-    description: form.querySelector('#campaign-desc').value.trim(),
-    items: []
-  };
-  campaignDraft.id=newId();
+document.querySelectorAll('[data-new-structure]').forEach(button=>button.onclick=()=>requestItem(button.dataset.newStructure));
+el('structure-add').onchange=event=>{const type=event.target.value;event.target.value='';if(type)requestItem(type)};
+function resourceName(type,existing=[]){return window.AventyrsbordetResourceNames?.defaultResourceName(type,existing)??('Nytt '+String(type).toLocaleLowerCase('sv-SE'));}
+function createCampaign(){
+  campaignDraft={id:newId(),name:resourceName('Kampanj',campaigns),description:'',items:[]};
   campaigns.push(campaignDraft);saveCampaign();campaignTiles();openCampaignDesk(campaignDraft.id);
-  closeOverlay('new-campaign-view');
-  form.reset();
-});
-
-function bindLocalEditor(formId, nameId, save){
-  const form = document.getElementById(formId);
-  const name = document.getElementById(nameId);
-  function commit(){
-    name.setCustomValidity(name.value.trim() ? '' : 'Skriv ett namn.');
-    if (form.reportValidity()) save(form);
-  }
-  name.addEventListener('input', () => name.setCustomValidity(''));
-  form.querySelector('[data-save-form]').addEventListener('click', commit);
-  name.addEventListener('keydown', event => {
-    if (event.key === 'Enter' && !event.isComposing) {
-      event.preventDefault();
-      commit();
-    }
-  });
-  form.addEventListener('submit', event => {
-    event.preventDefault();
-    commit();
-  });
 }
-
-function openStructureForm(type){el('structure-form').reset();document.querySelector('#structure-form-type').textContent='EGET '+type.toUpperCase();document.querySelector('#structure-form-title').textContent=type==='Akt'?'Lägg till en akt':type==='Äventyr'?'Skriv ett eget äventyr':type==='Scen'?'Skriv en egen scen':'Skapa '+type.toLowerCase();document.querySelector('#structure-name').placeholder=type==='Akt'?'Till exempel: Norr om floden':'Ge det ett namn';document.querySelector('#structure-form').dataset.type=type;showOverlay('structure-form-view')}
-document.querySelectorAll('[data-new-structure]').forEach(b=>b.onclick=()=>requestItem(b.dataset.newStructure));
-el('structure-add').onchange=e=>{const type=e.target.value;e.target.value='';if(type)requestItem(type)};
-bindLocalEditor('structure-form','structure-name',form=>{
-  addItem(form.dataset.type,el('structure-name').value.trim(),el('structure-copy').value.trim());
-  closeOverlay('structure-form-view');form.reset();
-});
-document.querySelectorAll('[data-open-scene]').forEach(b=>b.onclick=()=>showOverlay('scene-view'));document.querySelector('#import-asset').onclick=()=>showToast('Lägg till bild, karta eller eget material');document.querySelectorAll('[data-open-image]').forEach(b=>b.onclick=()=>showLightbox('Stengården'));document.querySelectorAll('[data-open-map]').forEach(b=>b.onclick=()=>showOverlay('map-view'));document.querySelectorAll('[data-open-battle]').forEach(b=>b.onclick=()=>showOverlay('battle-view'));document.querySelector('#open-generators').onclick=()=>showToast('Generatorer öppnas som valfria verktyg');
+document.querySelectorAll('[data-open-scene]').forEach(b=>b.onclick=()=>showOverlay('scene-view'));document.querySelector('#import-asset').onclick=()=>addOnDesk('Bild');document.querySelectorAll('[data-open-image]').forEach(b=>b.onclick=()=>showLightbox('Stengården'));document.querySelectorAll('[data-open-map]').forEach(b=>b.onclick=()=>showOverlay('map-view'));document.querySelectorAll('[data-open-battle]').forEach(b=>b.onclick=()=>showOverlay('battle-view'));document.querySelector('#open-generators').onclick=()=>showToast('Generatorer öppnas som valfria verktyg');
 
 const root=document.documentElement,themeKey='avbord-ui-theme',accentKey='avbord-ui-accent',appearanceKey='avbord-ui-appearances-v1';
 const customThemeNames={miriel:'Míriel',minusia:'Minusia'},themeColorVars={canvas:['--canvas'],surface:['--paper','--card','--header'],accent:['--green','--green2'],text:['--ink']};
@@ -968,7 +917,7 @@ el('workspace').addEventListener('click',event=>{
   if(!deskPanel.classList.contains('open')||deskPanel.contains(event.target)||event.target.closest('.desk-pin,.pin'))return;
   deskPanel.classList.remove('open');
 });
-const deskItem=()=>campaignDraft.items.find(i=>i.id===deskId);
+const deskItem=()=>campaignDraft?.items?.find(i=>i.id===deskId);
 function layout(){
   if(playerPortalMode)return playerDeskState.layout;
   const layouts=campaignDraft.layouts??={};
@@ -1041,12 +990,12 @@ function place(entry){
 function addOnDesk(type,name){
   const owner=deskItem();
   const parent=(type==='Scen'&&owner?.type==='Äventyr'||type==='Äventyr'&&owner?.type==='Akt')?owner.id:null;
-  const entry={id:newId(),type,name:name||type+' '+(campaignDraft.items.filter(i=>i.type===type&&i.parent===parent).length+1),note:'',parent};
+  const entry={id:newId(),type,name:name||resourceName(type,campaignDraft.items.filter(i=>i.type===type&&i.parent===parent)),note:'',parent};
   campaignDraft.items.push(entry);place(entry);
   showDeskDetail(entry);
 }
 function createDeskNote(){
-  const note={id:(playerPortalMode?'player-note-':campaignDraft?.characterOnly?'character-note-':'note-')+newId(),type:'Anteckning',name:'Ny anteckning',note:'',playerNote:true};
+  const note={id:(playerPortalMode?'player-note-':campaignDraft?.characterOnly?'character-note-':'note-')+newId(),type:'Anteckning',name:resourceName('Anteckning',playerPortalMode?playerDeskState.notes:campaignDraft?.items||characterDeskNotes),note:'',playerNote:true};
   if(playerPortalMode)playerDeskState.notes.push(note);
   else if(campaignDraft?.characterOnly)characterDeskNotes.push(note);
   else campaignDraft.items.push(note);
@@ -1086,12 +1035,10 @@ function openPocket(type){
   section('Hämta material',available.filter(i=>!local.some(j=>j.id===i.id)),true);
   if(!mediaCards.some(i=>i.type===type)){
     const create=button('＋ Skapa '+type.toLowerCase(),()=>{
+      pocket.close();
       if(type==='Person'){createPerson(person=>{place(person);showDeskDetail(person)});return}
-      if(['Äventyr','Scen'].includes(type)){addOnDesk(type);return}
-      if(type==='Anteckning'){pocket.close();createDeskNote();return}
-      const input=document.createElement('input');input.placeholder='Namn';input.setAttribute('aria-label','Namn');
-      const save=()=>{if(input.value.trim())addOnDesk(type,input.value.trim());else input.focus()};
-      create.replaceWith(input,button('Lägg fram',save));input.focus();input.onkeydown=e=>{if(e.key==='Enter')save()};
+      if(type==='Anteckning'){createDeskNote();return}
+      addOnDesk(type);
     });pocket.append(create);
   }
   if(!pocket.open)pocket.showModal();
@@ -1385,7 +1332,7 @@ function drawDesk(autoFrame=false){
   }else if(!characterOnly){
     const primary=owner?.type==='Äventyr'?'Scen':owner?.type==='Scen'?null:'Äventyr';
     if(primary)bar.append(button('＋ Lägg till '+primary.toLowerCase(),()=>addOnDesk(primary),''));
-    for(const type of [...(primary?[primary]:['Scen']),'Person','Plats','Anteckning','Bild','Karta','Stridskarta'])bar.append(button(type===primary?type+' ▾':'＋ '+type,()=>type==='Anteckning'?createDeskNote():openPocket(type),''));
+    for(const type of [...(primary?[]:['Scen']),'Person','Plats','Anteckning','Bild','Karta','Stridskarta'])bar.append(button('＋ '+type,()=>type==='Anteckning'?createDeskNote():addOnDesk(type),''));
   }
   contextActions.replaceChildren();
   if(owner){
@@ -1450,9 +1397,9 @@ let initialRoute;try{initialRoute=history.state?.avDesk}catch{}
 if(!restoreNav(initialRoute)){
   if(campaignDraft)visitDesk(campaignDraft.lastDesk||(campaignDraft.id==='existing'?'port':'root'));
   else if(playerPortalMode)showPage('players');
-  else{showPage('campaigns');showOverlay('new-campaign-view');}
+  else{window.addEventListener('DOMContentLoaded',createCampaign,{once:true});}
 }
 restoringNav=false;rememberNav(true);
 syncCampaignContext();
-window.addEventListener('ab:character-change',()=>{if(currentPage==='desk'){const openItem=deskPanel.classList.contains('open')?deskPanel.dataset.item:null;drawDesk(true);if(openItem){const entry=material().find(item=>item.id===openItem);if(entry)showDeskDetail(entry,{toggle:false});}}});
+window.addEventListener('ab:character-change',()=>{if(!campaignDraft&&!playerPortalMode||playerPortalMode&&!window.abCharacterDeskCharacter)return;if(currentPage==='desk'){const openItem=deskPanel.classList.contains('open')?deskPanel.dataset.item:null;drawDesk(true);if(openItem){const entry=material().find(item=>item.id===openItem);if(entry)showDeskDetail(entry,{toggle:false});}}});
 if(playerPortalMode){document.body.classList.add('player-mode');window.abShowCharacterDesk();}

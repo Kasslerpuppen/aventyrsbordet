@@ -1,5 +1,6 @@
+import {withDefaultResourceName} from './resource-names.js';
 // D&D 5e (2024), SRD 5.2.1 character options. Keep rules data separate from UI.
-export const CHARACTER_RULES_VERSION='dnd-2024-character-rules-v8';
+export const CHARACTER_RULES_VERSION='dnd-2024-character-rules-v9';
 export const proficiencyBonusForLevel=level=>{const value=Number(level);if(!Number.isInteger(value)||value<1||value>20)throw Error('Nivån måste vara ett heltal mellan 1 och 20.');return 2+Math.floor((value-1)/4);};
 export const SRD_SPECIES=[
   {id:'dragonborn',label:'Drakfödd (Dragonborn)',speed:30},{id:'dwarf',label:'Dvärg (Dwarf)',speed:30},
@@ -112,14 +113,13 @@ export const classForName=name=>SRD_CLASSES.find(item=>item.id===String(name??''
 export function normalizeResources(value){
   if(value===undefined||value===null)return [];
   if(!Array.isArray(value)||value.length>80)throw Error('Ogiltiga resurser eller för många resursrader.');
-  const ids=new Set();
+  const ids=new Set(),names=[];
   return value.map((item,index)=>{
     if(!item||typeof item!=='object'||Array.isArray(item))throw Error('En resursrad är ogiltig.');
     const id=typeof item.id==='string'&&/^[a-zA-Z0-9_-]{1,100}$/.test(item.id)?item.id:'resource-'+index;
     if(ids.has(id))throw Error('Resurserna måste ha unika identiteter.');ids.add(id);
-    const name=typeof item.name==='string'?item.name.trim():'';
+    const name=withDefaultResourceName('resource',item.name,names).slice(0,120);names.push(name);
     const maximum=Number(item.maximum),current=Number(item.current),recovery=item.recovery;
-    if(!name||name.length>120)throw Error('Ge varje resurs ett namn på högst 120 tecken.');
     if(!Number.isInteger(maximum)||maximum<0||maximum>999||!Number.isInteger(current)||current<0||current>maximum)throw Error('Resursens antal måste ligga mellan 0 och maxvärdet.');
     if(!REST_TYPES.includes(recovery))throw Error('Välj kort vila, lång vila eller manuell återställning för resursen.');
     return {id,name,current,maximum,recovery};

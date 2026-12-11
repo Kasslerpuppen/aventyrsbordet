@@ -1,8 +1,9 @@
+import {withDefaultResourceName} from './resource-names.js';
 // D&D 5e (2024), SRD 5.2.1 class-level choices. Keep progression rules out of the form.
 import {classForName,SRD_SKILLS} from './character-rules.js';
 const ABILITIES=['strength','dexterity','constitution','intelligence','wisdom','charisma'];
 
-export const CHARACTER_ADVANCEMENT_VERSION='srd-5.2.1-class-advancement-v2';
+export const CHARACTER_ADVANCEMENT_VERSION='srd-5.2.1-class-advancement-v3';
 const STANDARD_ASI_LEVELS=[4,8,12,16];
 const ASI_LEVELS={fighter:[4,6,8,12,14,16],rogue:[4,8,10,12,16]};
 
@@ -28,8 +29,7 @@ export function normalizeAdvancementChoices(value,className=''){
     if(!allowed)throw Error(`Klassen får inget nivåval på nivå ${level}.`);
     if(!['asi','feat'].includes(choice))throw Error('Välj egenskapshöjning eller feat för varje nivåval.');
     if(choice==='feat'){
-      const featName=typeof item.featName==='string'?item.featName.trim():'';
-      if(!featName||featName.length>120)throw Error('Ange namnet på din feat.');
+      const featName=withDefaultResourceName('feat',item.featName).slice(0,120);
       return {level,choice,featName};
     }
     if(level===19)throw Error('På nivå 19 väljer du en Epic Boon eller annan tillgänglig feat.');

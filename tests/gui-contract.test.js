@@ -8,13 +8,18 @@ test('canonical entry loads original GUI, campaign bridge and module bootstrap w
  assert.match(html,/src="\.\/gui.js"/);assert.match(html,/src="\.\/campaign-bridge.js"/);assert.match(html,/type="module" src="\.\/app.js"/);
  for(const id of ['dice-grid','dice-stage','dice-formula','canvas','campaign-detail-page','open-generators'])assert.ok(html.includes('id="'+id+'"'));
  assert.doesNotMatch(html,/type="importmap"|data:text\/javascript|id="adventure-generator"/);
- assert.equal((await read('app.js')).trim(),"// Canonical GUI entry point. Do not restore the retired application renderer.\nimport './generator-ui.js';\nimport './character-workspace.js';");
+ assert.equal((await read('app.js')).trim(),"// Canonical GUI entry point. Do not restore the retired application renderer.\nimport {defaultResourceName} from './resource-names.js';\nimport './generator-ui.js';\nimport './character-workspace.js';\nwindow.AventyrsbordetResourceNames={defaultResourceName};");
+ assert.match(await read('app.js'),/resource-names\.js/);assert.doesNotMatch(html,/new-campaign-view|structure-form-view|campaign-name.*required|structure-name.*required/);
+ const naming=await read('resource-names.js');assert.match(naming,/RESOURCE_NAMES_VERSION='resource-names-v1'/);assert.match(naming,/export function defaultResourceName/);
  assert.ok(html.includes('id="characters-app"')); assert.ok(html.includes('data-page-nav="players"'));
  for(const file of ['character-model.js','character-rules.js','character-sheet.js','character-records.js','portal-store.js','character-transfer.js'])assert.ok((await read(file)).length>0,file);
 });
 test('fresh start opens campaign creation and player desk stays attached to the saved character',async()=>{
  const gui=await read('gui.js'),workspace=await read('character-workspace.js');
- assert.match(gui,/else if\(playerPortalMode\)showPage\('players'\);\s*else\{showPage\('campaigns'\);showOverlay\('new-campaign-view'\);\}/);
+ assert.match(gui,/else if\(playerPortalMode\)showPage\('players'\);\s*else\{window\.addEventListener\('DOMContentLoaded',createCampaign/);
+ assert.match(gui,/function createCampaign\(\)[\s\S]*?name:resourceName\('Kampanj',campaigns\)/);
+ assert.match(gui,/function createPerson\(after=\(\)=>\{\}\)[\s\S]*?campaignDraft\.items\.push\(person\)/);
+ assert.match(gui,/document\.querySelectorAll\('\[data-add\]'\)[\s\S]*?addOnDesk\(type\)/);
  assert.match(gui,/playerPortalMode&&!window\.abCharacterDeskCharacter\).*showPage\('players'\)/);
  assert.match(gui,/campaignResume=campaignDraft\?\{id:campaignDraft.id,desk:/);
  assert.match(gui,/name!=='desk'&&!playerPortalMode&&campaignDraft\?\.characterOnly/);

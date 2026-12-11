@@ -5,8 +5,9 @@ export const TRANSFER_FORMAT='aventyrsbordet-character';
 export const RULESET='srd-5.2.1';
 export const MAX_TRANSFER_BYTES=300_000;
 export const MAX_LINK_LENGTH=6000;
-const keys=['id',...textFields,...Object.keys(numericFields),'portrait','attackEntries','resources','featureEntries','equipmentEntries','spellEntries','skillProficiencies','skillExpertise','classSkillProficiencies','backgroundSkillProficiencies','backgroundAbilityChoice','expertiseChoices','advancementChoices','baseAbilityScores','shieldEquipped'];
-export const CHARACTER_TRANSFER_VERSION=6;
+const keys=['id',...textFields,...Object.keys(numericFields),'portrait','attackEntries','resources','featureEntries','equipmentEntries','spellEntries','skillProficiencies','skillExpertise','classSkillProficiencies','backgroundSkillProficiencies','backgroundAbilityChoice','expertiseChoices','advancementChoices','baseAbilityScores','shieldEquipped','calculationMode','manualSkillBonuses','manualSaveBonuses','automaticBaseAbilityScores'];
+const legacyKeys=keys.filter(key=>!['calculationMode','manualSkillBonuses','manualSaveBonuses','automaticBaseAbilityScores'].includes(key));
+export const CHARACTER_TRANSFER_VERSION=7;
 export const CHARACTER_SAVE_VERSION=3;
 export const CHARACTER_SCHEMA_VERSION=CHARACTER_MODEL_VERSION+'+'+CHARACTER_RECORDS_VERSION;
 const revisionPattern=/^[a-f0-9]{64}$/;
@@ -21,10 +22,9 @@ export function playerCharacter(character){
 }
 export async function characterRevision(character){
   const sheet=playerCharacter(character);
-  const canonical=JSON.stringify(keys.map(key=>[key,sheet[key]]));
-  return digest(canonical);
+  return hash(JSON.stringify(keys.map(key=>[key,sheet[key]])));
 }
-async function digest(canonical){
+async function hash(canonical){
   const digest=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(canonical));
   return [...new Uint8Array(digest)].map(n=>n.toString(16).padStart(2,'0')).join('');
 }
@@ -36,18 +36,19 @@ export async function makeTransfer(character,baseRevision){
 }
 export async function validateTransfer(value){
   if(!value||value.format!==TRANSFER_FORMAT)fail('Det här är inte en karaktärsfil från Äventyrsbordet.');
-  if(value.version!==CHARACTER_TRANSFER_VERSION)fail('Karaktärsfilens formatversion stöds inte. Uppdatera sidan eller be om en ny export.');
+  if(value.version!==CHARACTER_TRANSFER_VERSION&&value.version!==6)fail('Karaktärsfilens formatversion stöds inte. Uppdatera sidan eller be om en ny export.');
   if(value.ruleset!==RULESET)fail('Karaktärens regelbas stöds inte. Den här versionen använder SRD 5.2.1.');
   if(!revisionPattern.test(value.revision)||!(value.baseRevision===null||revisionPattern.test(value.baseRevision)))fail('Versionsuppgifterna är ogiltiga.');
   const input=value.character;
   if(!input||typeof input!=='object'||Array.isArray(input))fail('Karaktärsdata saknas.');
-  const incomingKeys=keys;
+  const incomingKeys=value.version===6?legacyKeys:keys;
   for(const key of incomingKeys)if(!Object.hasOwn(input,key))fail('Karaktärsfilen är ofullständig: '+key+'.');
+  if(value.version===6&&await hash(JSON.stringify(legacyKeys.map(key=>[key,input[key]])))!==value.revision)fail('Karaktärsdata stämmer inte med versionen. Be om en ny export.');
   const numericKeys=Object.keys(numericFields);
   for(const key of numericKeys)if(typeof input[key]!=='number')fail('Karaktärsfilen innehåller ogiltiga tal.');
   const character=playerCharacter(input);
   const expectedRevision=await characterRevision(character);
-  if(expectedRevision!==value.revision)fail('Karaktärsdata stämmer inte med versionen. Be om en ny export.');
+  if(value.version===CHARACTER_TRANSFER_VERSION&&expectedRevision!==value.revision)fail('Karaktärsdata stämmer inte med versionen. Be om en ny export.');
   if(typeof value.exportedAt!=='string'||!Number.isFinite(Date.parse(value.exportedAt)))fail('Exportdatumet är ogiltigt.');
   const revision=await characterRevision(character);
   return {format:TRANSFER_FORMAT,version:CHARACTER_TRANSFER_VERSION,ruleset:RULESET,revision,baseRevision:value.baseRevision,exportedAt:value.exportedAt,character};

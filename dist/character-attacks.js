@@ -12,9 +12,12 @@ export function normalizeAttack(raw={}){
   if(!raw||typeof raw!=='object'||Array.isArray(raw))throw Error('En attackpost är ogiltig.');
   const weapon=weaponById(raw.weaponId),source=raw.source==='srd'&&weapon?'srd':'custom';
   const fallback=weapon??{};
+  for(const key of ['manualAttackBonus','manualDamageBonus'])if(raw[key]!=null&&(!Number.isInteger(Number(raw[key]))||Number(raw[key])<-999||Number(raw[key])>999))throw Error('En manuell attackbonus måste vara ett heltal mellan −999 och 999.');
   const result={
     id:typeof raw.id==='string'&&raw.id?raw.id:crypto.randomUUID(),source,weaponId:source==='srd'?fallback.id:'',
     catalogVersion:source==='srd'?WEAPON_CATALOG_VERSION:'',name:String(raw.name??fallback.name??'Egen attack').slice(0,140),
+    manualAttackBonus:Number.isInteger(Number(raw.manualAttackBonus))&&raw.manualAttackBonus!==null?Number(raw.manualAttackBonus):null,
+    manualDamageBonus:Number.isInteger(Number(raw.manualDamageBonus))&&raw.manualDamageBonus!==null?Number(raw.manualDamageBonus):null,
     ability:abilityNames[raw.ability]?raw.ability:'strength',proficient:raw.proficient===true,
     attackAdjustment:Number.isInteger(Number(raw.attackAdjustment))?Number(raw.attackAdjustment):0,
     damageDice:String(raw.damageDice??fallback.damage??'1d4'),damageType:damageTypes.includes(raw.damageType)?raw.damageType:(fallback.damageType??'bludgeoning'),
@@ -43,9 +46,9 @@ export function createWeaponAttack(weaponId,character={}){
 export function createCustomAttack(){return normalizeAttack({id:crypto.randomUUID(),source:'custom',name:'',damageDice:'1d4',damageType:'bludgeoning',reach:5,addAbilityDamage:true});}
 export function attackValues(attack,character={}){
   const abilityMod=mod(character[attack.ability]),proficiency=attack.proficient?Number(character.proficiency??0):0;
-  const attackBonus=abilityMod+proficiency+attack.attackAdjustment;
+  const attackBonus=character.calculationMode==='manual'?(Number.isInteger(attack.manualAttackBonus)?attack.manualAttackBonus:0):abilityMod+proficiency+attack.attackAdjustment;
   const dice=attack.twoHanded&&attack.versatileDamage?attack.versatileDamage:attack.damageDice;
-  const damageBonus=(attack.addAbilityDamage?abilityMod:0)+attack.damageAdjustment;
+  const damageBonus=character.calculationMode==='manual'?(Number.isInteger(attack.manualDamageBonus)?attack.manualDamageBonus:0):(attack.addAbilityDamage?abilityMod:0)+attack.damageAdjustment;
   const damageExpression=dice+(damageBonus? signed(damageBonus):'');
   const range=attack.normalRange?(attack.reach&&attack.properties.includes('Thrown')?`${attack.reach} fot · kast ${attack.normalRange}/${attack.longRange} fot`:`${attack.normalRange}/${attack.longRange} fot`):attack.reach?`${attack.reach} fot räckvidd`:'—';
   return {abilityMod,proficiency,attackBonus,damageExpression,range};
@@ -73,7 +76,7 @@ export function attackEditorMarkup(attacks,character){
     const source=attack.source==='srd'?'<span class="badge dim">SRD-vapen</span>':'<span class="badge gold">Egen</span>';
     const details=`<details class="attack-details"><summary>Detaljer ${props.length?'<span>'+esc(props.join(' · '))+'</span>':''}</summary><div class="attack-fields">`+
       (attack.source==='srd'?`<label>Vapen<select data-attack-index="${index}" data-attack-key="weaponId">${weaponOptions().replace(`value="${attack.weaponId}"`,`value="${attack.weaponId}" selected`)}</select></label>`:`<label>Attackens namn<input data-attack-index="${index}" data-attack-key="name" value="${esc(attack.name)}" maxlength="140"></label><label>Skada · tärning eller fast värde<input data-attack-index="${index}" data-attack-key="damageDice" value="${esc(attack.damageDice)}" placeholder="1d8" pattern="([0-9]{1,2}d[0-9]{1,3}|[0-9]{1,3})"></label><label>Skadetyp<select data-attack-index="${index}" data-attack-key="damageType">${damageTypes.map(type=>`<option value="${type}"${type===attack.damageType?' selected':''}>${esc(damageTypeLabel(type))}</option>`).join('')}</select></label>`)+
-      select('Förmåga',index,'ability',attack.ability,Object.entries(abilityNames))+check('Lägg till träningsbonus',index,'proficient',attack.proficient)+number('Övrig träffbonus',index,'attackAdjustment',attack.attackAdjustment,-99,99)+check('Lägg till egenskapsbonus på skada',index,'addAbilityDamage',attack.addAbilityDamage)+number('Övrig skadebonus',index,'damageAdjustment',attack.damageAdjustment,-999,999)+
+      (character.calculationMode==='manual'?number('Manuell träffbonus',index,'manualAttackBonus',attack.manualAttackBonus??0,-999,999)+number('Manuell skadebonus',index,'manualDamageBonus',attack.manualDamageBonus??0,-999,999):select('Förmåga',index,'ability',attack.ability,Object.entries(abilityNames))+check('Lägg till träningsbonus',index,'proficient',attack.proficient)+number('Övrig träffbonus',index,'attackAdjustment',attack.attackAdjustment,-99,99)+check('Lägg till egenskapsbonus på skada',index,'addAbilityDamage',attack.addAbilityDamage)+number('Övrig skadebonus',index,'damageAdjustment',attack.damageAdjustment,-999,999))+
       (attack.versatileDamage?check('Använd med två händer · '+attack.versatileDamage,index,'twoHanded',attack.twoHanded):'')+
       (attack.source==='custom'?number('Räckvidd i fot',index,'reach',attack.reach,0,999)+number('Normal räckvidd i fot',index,'normalRange',attack.normalRange,0,99999)+number('Lång räckvidd i fot',index,'longRange',attack.longRange,0,99999):'')+
       `<label class="attack-notes">Egna egenskaper eller anteckningar<textarea data-attack-index="${index}" data-attack-key="notes" maxlength="2000">${esc(attack.notes)}</textarea></label><button type="button" class="btn small danger" data-remove-attack="${index}">Ta bort attack</button></div></details>`;

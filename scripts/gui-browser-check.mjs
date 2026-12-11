@@ -14,7 +14,7 @@ try{
  browser=await chromium.launch({...options,headless:true});const page=await browser.newPage({viewport:{width:1440,height:1000}});page.setDefaultTimeout(10000);
  const errors=[];page.on('pageerror',e=>errors.push(e.message));
  await page.goto(`http://127.0.0.1:${server.address().port}/`);
- await page.locator('#new-campaign-view.show').waitFor();await page.locator('#campaign-name').fill('GUI-browser-test');await page.getByRole('button',{name:'Skapa kampanj',exact:true}).click();await page.locator('#workspace').waitFor({state:'visible'});await page.locator('#boardScale[style*="padding"]').waitFor();
+ await page.locator('#workspace').waitFor({state:'visible'});assert.match(await page.locator('.board-title').innerText(),/Ny kampanj$/,'fresh start creates a default-named campaign directly');await page.locator('#boardScale[style*="padding"]').waitFor();
  assert.equal(await page.locator('[data-mode]').count(),0,'preparation and play mode controls are removed');
  assert.equal(await page.locator('.scene-banner').count(),0,'scene play banner is removed');
  assert.equal(await page.getByRole('button',{name:'Spela scen',exact:true}).count(),0);
@@ -202,7 +202,7 @@ try{
  const protectorPage=await browser.newPage({viewport:{width:1440,height:1000}}),protectorErrors=[];
  protectorPage.on('pageerror',e=>protectorErrors.push(e.message));
  await protectorPage.goto(`http://127.0.0.1:${server.address().port}/`);
- await protectorPage.locator('#new-campaign-view.show').waitFor();await protectorPage.locator('#campaign-name').fill('Protector browser test');await protectorPage.getByRole('button',{name:'Skapa kampanj',exact:true}).click();await protectorPage.locator('#workspace').waitFor({state:'visible'});
+ await protectorPage.locator('#workspace').waitFor({state:'visible'});assert.match(await protectorPage.locator('.board-title').innerText(),/Ny kampanj$/);
  await protectorPage.locator('[data-page-nav="create"]').first().click();
  await protectorPage.locator('#open-generators').click();
  await protectorPage.locator('[data-generator-tab="adventure"]').click();

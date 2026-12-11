@@ -1,9 +1,11 @@
 import {PortalStore,PORTAL_KEY} from './portal-store.js';
 import {characterDefaults,characterFormMarkup,parseCharacter,bindCharacterSheet} from './character-sheet.js';
+import {defaultResourceName} from './resource-names.js';
 import {finishRest} from './character-rest.js';
 import {makeTransfer} from './character-transfer.js';
 import {downloadCharacter,showCharacterImport,showCharacterShare,showImportReview,sheetField,sheetArea,sheetPair,escapeHTML} from './character-ui.js';
 import {characterDeskCards} from './character-desk-model.js';
+import {attackValues} from './character-attacks.js';
 
 export const CHARACTER_DESK_KEY='aventyrsbordet-character-desk-v3';
 export const CHARACTER_DESK_VERSION='character-desk-v3';
@@ -60,12 +62,12 @@ function attackCards(character){
   const entries=character.attackEntries??[];
   if(!entries.length)return '<p class="field-help">Inga vapen valda ännu. Lägg till vapen under Redigera.</p>';
   return entries.map(attack=>{
-    const ability=Math.floor((Number(character[attack.ability]??10)-10)/2),bonus=ability+(attack.proficient?Number(character.proficiency??0):0)+Number(attack.attackAdjustment??0),damageBonus=(attack.addAbilityDamage?ability:0)+Number(attack.damageAdjustment??0),damage=(attack.twoHanded&&attack.versatileDamage?attack.versatileDamage:attack.damageDice)+(damageBonus?(damageBonus>0?'+':'')+damageBonus:'');
+    const values=attackValues(attack,character),bonus=values.attackBonus,damage=values.damageExpression;
     return `<article class="character-attack"><div><strong>${esc(attack.name)}</strong><small>${esc(attack.damageType||'')} · ${attack.normalRange?`${attack.normalRange}/${attack.longRange} fot`:attack.reach?`${attack.reach} fot räckvidd`:''}</small></div><div class="attack-roll-buttons"><button type="button" class="dice-link" data-roll="1d20${bonus>=0?'+':''}${bonus}" data-roll-label="${esc(attack.name)} · träff">Träff ${bonus>=0?'+':''}${bonus}</button><button type="button" class="dice-link" data-roll="${esc(damage)}" data-roll-label="${esc(attack.name)} · skada">Skada ${esc(damage)}</button></div></article>`;
   }).join('');
 }
 function deskDetails(character){
-  return `<div class="character-desk-detail"><section><h3>Ursprung</h3><p>${esc(character.backgroundName||character.backgroundId||'Ingen bakgrund vald')} · ${esc(character.backgroundFeat||'Ingen ursprungsfeat vald')}</p>${character.speciesTraits?`<p><strong>Artens egenskaper</strong><br>${esc(character.speciesTraits).replace(/\n/g,'<br>')}</p>`:''}</section><section><h3>Attacker</h3>${attackCards(character)}</section><section><h3>Förmågor</h3>${featureCards(character)}</section><section><h3>Resurser</h3>${resourceCards(character)}</section><section><h3>Inventarie</h3>${equipmentCards(character)}<form class="inventory-add" data-add-equipment><label>Nytt föremål<input name="equipment-name" required maxlength="200" placeholder="Exempel: Ransoner"></label><label>Grupp<select name="equipment-category">${['Utrustning','Mat','Kläder','Koger','Drycker','Verktyg','Magi','Övrigt'].map(value=>`<option>${value}</option>`).join('')}</select></label><label>Antal<input name="equipment-quantity" type="number" min="1" max="999999" value="1" required></label><button type="submit" class="secondary">＋ Lägg till föremål</button></form></section><section><h3>Börs</h3>${purseCards(character)}</section><section><h3>Besvärjelser</h3>${spellCards(character)}<p>Spell attack ${character.spellAttack>=0?'+':''}${character.spellAttack} · Save DC ${character.spellSaveDc||'—'}</p></section></div>`;
+  return `<div class="character-desk-detail"><section><h3>Ursprung</h3><p>${esc(character.backgroundName||character.backgroundId||'Ingen bakgrund vald')} · ${esc(character.backgroundFeat||'Ingen ursprungsfeat vald')}</p>${character.speciesTraits?`<p><strong>Artens egenskaper</strong><br>${esc(character.speciesTraits).replace(/\n/g,'<br>')}</p>`:''}</section><section><h3>Attacker</h3>${attackCards(character)}</section><section><h3>Förmågor</h3>${featureCards(character)}</section><section><h3>Resurser</h3>${resourceCards(character)}</section><section><h3>Inventarie</h3>${equipmentCards(character)}<form class="inventory-add" data-add-equipment><label>Nytt föremål<input name="equipment-name" maxlength="200" placeholder="Nytt föremål"></label><label>Grupp<select name="equipment-category">${['Utrustning','Mat','Kläder','Koger','Drycker','Verktyg','Magi','Övrigt'].map(value=>`<option>${value}</option>`).join('')}</select></label><label>Antal<input name="equipment-quantity" type="number" min="1" max="999999" value="1" required></label><button type="submit" class="secondary">＋ Lägg till föremål</button></form></section><section><h3>Börs</h3>${purseCards(character)}</section><section><h3>Besvärjelser</h3>${spellCards(character)}<p>Spell attack ${character.spellAttack>=0?'+':''}${character.spellAttack} · Save DC ${character.spellSaveDc||'—'}</p></section></div>`;
 }
 window.abCharacterDeskDetails=deskDetails;
 window.abCharacterDeskCardActions=entry=>{
@@ -95,7 +97,7 @@ async function shrinkPortrait(file){
   }finally{bitmap.close?.();}
 }
 function editor(character){
-  return `<form class="character-editor panel" id="character-edit-form"><div class="character-editor-head"><div class="eyebrow">${draft?'NY ROLLPERSON':'REDIGERA ROLLPERSON'}</div><h2>${esc(character.name||'En ny rollperson')}</h2><p>SRD 5.2.1 / D&amp;D 2024. XP styr nivå och automatiska värden. Klass, bakgrund och nivå låser upp färdighets- och egenskapsval. Klassförmågor, feats och effekter som saknar regeldata antecknas manuellt.</p></div><div class="fields">${characterPortraitField(character)}${characterFormMarkup(character,{field:sheetField,area:sheetArea,pair:sheetPair})}</div><p class="error" role="alert" id="character-editor-error">${esc(errorMessage)}</p><footer class="character-editor-footer"><span id="character-save-state" role="status">${dirty?'Sparar ändringar…':draft?'Sparas när du ändrar ett fält':'Sparad lokalt'}</span><div><button type="button" class="secondary" data-character-action="cancel">Tillbaka</button><button type="submit" class="primary">Öppna skrivbord</button></div></footer></form>`;
+  return `<form class="character-editor panel" id="character-edit-form"><div class="character-editor-head"><div class="eyebrow">${draft?'NY ROLLPERSON':'REDIGERA ROLLPERSON'}</div><h2>${esc(character.name||'En ny rollperson')}</h2><p>SRD 5.2.1 / D&amp;D 2024. Välj automatisk beräkning för regelbaserade värden eller manuell för homebrew och helt egna rollpersoner.</p></div><div class="fields"><label class="calculation-mode">Beräkning<select name="calculationMode"><option value="automatic" ${character.calculationMode==='automatic'?'selected':''}>Automatisk</option><option value="manual" ${character.calculationMode==='manual'?'selected':''}>Manuell</option></select><small>${character.calculationMode==='manual'?'Beräknade värden, färdigheter och räddningsslag kan anges fritt.':'Värden följer SRD-reglerna för XP, klass, bakgrund och utrustning.'}</small></label>${characterPortraitField(character)}${characterFormMarkup(character,{field:sheetField,area:sheetArea,pair:sheetPair})}</div><p class="error" role="alert" id="character-editor-error">${esc(errorMessage)}</p><footer class="character-editor-footer"><span id="character-save-state" role="status">${dirty?'Sparar ändringar…':draft?'Sparas när du ändrar ett fält':'Sparad lokalt'}</span><div><button type="button" class="secondary" data-character-action="cancel">Tillbaka</button><button type="submit" class="primary">Öppna skrivbord</button></div></footer></form>`;
 }
 function noCharacter(){
   return `<div class="character-welcome panel"><div class="eyebrow">${playerMode?'DIN PLATS VID BORDET':'SPELARGRUPPEN'}</div><h2>${playerMode?'Ta fram din rollperson.':'Lägg en rollperson på skrivbordet.'}</h2><p>${playerMode?'Importera länken från spelledaren eller skapa ditt blad. Du ser bara din egen karaktär i det här läget.':'Skapa en rollperson eller importera en sparad karaktär. Den visas sedan som ett kort på kanvasskrivbordet.'}</p><div class="actions"><button type="button" class="primary" data-character-action="new">Skapa rollperson</button><button type="button" class="secondary" data-character-action="import">Importera karaktär</button></div></div>`;
@@ -215,9 +217,9 @@ document.addEventListener('click',event=>{
 });
 document.addEventListener('submit',event=>{
   const form=event.target.closest('[data-add-equipment]');if(!form)return;event.preventDefault();
-  const data=new FormData(form),name=String(data.get('equipment-name')??'').trim(),quantity=Number(data.get('equipment-quantity')),category=String(data.get('equipment-category')??'Utrustning');
-  if(!name||!Number.isInteger(quantity)||quantity<1)return status('Ange ett föremål och ett antal som är minst 1.');
-  const c=structuredClone(active.character);c.equipmentEntries.push({id:crypto.randomUUID(),name,category,quantity,weight:0,notes:''});
+  const data=new FormData(form),typedName=String(data.get('equipment-name')??'').trim(),quantity=Number(data.get('equipment-quantity')),category=String(data.get('equipment-category')??'Utrustning');
+  if(!Number.isInteger(quantity)||quantity<1)return status('Ange ett antal som är minst 1.');
+  const c=structuredClone(active.character),name=typedName||defaultResourceName('equipment',c.equipmentEntries);c.equipmentEntries.push({id:crypto.randomUUID(),name,category,quantity,weight:0,notes:''});
   persistUpdated(c,`${name} lades till (${quantity} st).`).catch(error=>status(error.message));
 });
 document.querySelectorAll('[data-page-nav="players"]').forEach(button=>button.addEventListener('click',()=>{if(view==='player'){view='sl';render();}}));

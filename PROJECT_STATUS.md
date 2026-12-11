@@ -2,6 +2,24 @@
 
 Uppdaterad 10 december 2026.
 
+## Beräkningsläge för rollpersoner · 11 december 2026
+
+Rollpersonsformuläret har en väljare före porträttdelen för automatisk eller
+manuell beräkning. Automatläget använder fortsatt SRD 5.2.1 / D&D 2024.
+Manuellt läge stänger av regelhärledda värden och låter spelaren ange nivå,
+egenskaper, AC, HP, hastighet, Hit Dice, träningsbonus, magivärden, färdighets-
+och räddningsbonusar samt attack- och skadebonusar. Värdena sparas och återöppnas
+utan XP- eller klassberäkning. Ändring till automatläge återgår till XP och
+regeldata; basvärden från före manuell växling används igen när de finns.
+
+Karaktärsmodell är v8, progression v7, regeldata v9, formulär och attackmodul
+förblir separata. Delningsformatet höjs till v7 och validerar/uppgraderar v6-
+exporter till automatläge; lokalt omslagssparformat förblir v3. XP-radens
+sammanfattning ligger nu till höger om nivån. `npm test` passerar 289/289,
+`USE_SPARTICUZ=1 npm run test:portal` passerar med riktiga Chromium-flöden,
+inklusive växling, spara/återöppna av manuellt läge och XP-radens placering.
+`USE_SPARTICUZ=1 npm run test:gui` passerar också alla åtta GUI-flöden.
+
 ## Beslut och gemensam bas
 
 Användaren har uttryckligen beställt merge av nya GUI:t och borttagning av det
@@ -623,3 +641,28 @@ passerade igen på denna slutliga main. PR #7 är en äldre, separat portal-PR
 och innehåller inte det här arbetet. PR #17:s merge ändrade `dist` och startade
 automatiskt Pages-workflow #13; körningen avslutades med success. Ingen manuell
 Pages-publicering eller separat `workflow_dispatch` gjordes.
+
+## Skapa först, namnge när det passar · 11 december 2026
+
+Arbetet ligger på `codex/remove-name-blockers`, baserad på verifierad GitHub-main
+och lokal `origin/main` SHA `a0353147992b923de3f38e940b523fd266502c7f`.
+Skapa/Lägg till skapar nu direkt med redigerbara standardnamn. ID:n och länkar
+är oberoende av namn; tomma namn normaliseras vid sparning. Namnkrav togs bort
+från kampanjstart, strukturmeny, personformulär, scenens platslänk,
+skrivbordets materialknappar, anteckningar, inventarie, resurs-/förmåge-/besvärjelseposter,
+rollpersoner och valda feats. Generatorernas innehållsval, inventariekvantiteter,
+resursvärden och andra nödvändiga innehållsval valideras fortsatt.
+
+Gemensam namngivning finns i `dist/resource-names.js` v1. GUI är 1.10.0;
+character model v7, rules v9, records v5 och advancement v3. Separata generatorer
+i bruk är NPC 0.11.0, scenariotext V19 och PlaceEngine 0.3. Principen är dokumenterad
+i `AGENTS.md` och `GUI_CONTRACT.md`.
+
+`npm test` passerar 286/286. `USE_SPARTICUZ=1 npm run test:portal` passerar med
+Chromium: standardnamngiven kampanj, kampanjbyte/namnbyte, scen och länkad plats,
+ID-/länkintegritet, skrivbordsmedia och anteckningars sparning/återöppning samt
+portalflöden. `USE_SPARTICUZ=1 npm run test:gui` passerar generatorerna,
+äventyrssparning/återöppning, tärningsbrickan och formatet Beskyddaren.
+Ändringarna är lokalt committade. En fristående HTML-preview har byggts från
+leveranscommitten och öppnats/klicktestats i Chromium för kampanj-, kampanjbyte-
+och scenflöde utan namnkrav. Ingen push, merge eller Pages-publicering.
