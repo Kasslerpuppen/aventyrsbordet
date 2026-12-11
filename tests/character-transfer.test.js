@@ -51,6 +51,10 @@ test('manual homebrew values survive share transfer and legacy v6/v7 imports upg
   const current=await makeTransfer(hero()),legacyKeys=['id',...textFields,...Object.keys(numericFields),'portrait','attackEntries','resources','featureEntries','equipmentEntries','spellEntries','skillProficiencies','skillExpertise','classSkillProficiencies','backgroundSkillProficiencies','backgroundAbilityChoice','expertiseChoices','advancementChoices','baseAbilityScores','shieldEquipped'],legacyCharacter=Object.fromEntries(legacyKeys.map(key=>[key,current.character[key]])),legacyRevision=createHash('sha256').update(JSON.stringify(legacyKeys.map(key=>[key,legacyCharacter[key]]))).digest('hex');
   const upgraded=await validateTransfer({...current,version:6,revision:legacyRevision,baseRevision:legacyRevision,character:legacyCharacter});
   assert.equal(upgraded.version,8);assert.equal(upgraded.character.calculationMode,'automatic');assert.equal(upgraded.character.id,current.character.id);
+  const legacyV7Keys=['id',...textFields,...Object.keys(numericFields),'portrait','attackEntries','resources','featureEntries','equipmentEntries','spellEntries','skillProficiencies','skillExpertise','classSkillProficiencies','backgroundSkillProficiencies','backgroundAbilityChoice','expertiseChoices','advancementChoices','baseAbilityScores','shieldEquipped','calculationMode','manualSkillBonuses','manualSaveBonuses','automaticBaseAbilityScores'];
+  const legacyV7Character=Object.fromEntries(legacyV7Keys.map(key=>[key,current.character[key]])),legacyV7Revision=createHash('sha256').update(JSON.stringify(legacyV7Keys.map(key=>[key,legacyV7Character[key]]))).digest('hex');
+  const upgradedV7=await validateTransfer({...current,version:7,revision:legacyV7Revision,baseRevision:legacyV7Revision,character:legacyV7Character});
+  assert.equal(upgradedV7.version,8);assert.equal(upgradedV7.character.id,current.character.id);
 });
 test('DM to separate player storage, edit, reload and return retains the base version',async()=>{
   const dm=hero(),initial=await makeTransfer(dm),playerStorage=storage(),store=new PortalStore(playerStorage);await store.load();

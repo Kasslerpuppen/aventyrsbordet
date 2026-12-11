@@ -212,6 +212,8 @@
 #workspace .desk-detail>label input,#workspace .desk-detail>label textarea{box-sizing:border-box;width:100%;min-width:0;padding:9px 10px;border:1px solid var(--line);border-radius:8px;background:var(--card);color:var(--ink);font:inherit}
 #workspace .desk-detail>label input{min-height:40px}
 #workspace .desk-detail>label textarea{min-height:180px;resize:vertical;line-height:1.5}
+.desk-pin .desk-combat-map-preview{position:relative;display:block;width:100%;height:92px;margin:5px 0 3px;padding:0;border:1px solid var(--line);border-radius:8px;overflow:hidden;background-color:#f8f8f2;cursor:pointer}.desk-combat-map-preview:after{content:"";position:absolute;inset:0;z-index:1;pointer-events:none;background-image:linear-gradient(to right,#52634b42 1px,transparent 1px),linear-gradient(to bottom,#52634b42 1px,transparent 1px);background-size:16px 16px}.desk-combat-map-preview .combat-map-terrain{z-index:0}
+
 .npc-stat-block{margin:12px 0;padding:12px;border:1px solid var(--line);border-radius:10px;background:var(--soft);color:var(--ink)}
 .npc-stat-block>summary{cursor:pointer;color:var(--green);font-weight:750}
 .npc-stat-version{margin:8px 0;color:var(--muted);font-size:10px}

@@ -30,6 +30,18 @@ async function hash(canonical){
   const digest=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(canonical));
   return [...new Uint8Array(digest)].map(n=>n.toString(16).padStart(2,'0')).join('');
 }
+async function version7Revision(character){
+  const sheet=playerCharacter(character);
+  let sourceSpells=character.spellEntries??[];
+  if(typeof sourceSpells==='string'){try{sourceSpells=JSON.parse(sourceSpells)}catch{sourceSpells=[]}}
+  const hadAttackType=Array.isArray(sourceSpells)&&sourceSpells.some(spell=>spell&&Object.hasOwn(spell,'attackType'));
+  sheet.spellEntries=sheet.spellEntries.map(spell=>{
+    const {saveAbility,...withoutSaveAbility}=spell;
+    if(hadAttackType)return withoutSaveAbility;
+    const {attackType,...legacySpell}=withoutSaveAbility;return legacySpell;
+  });
+  return hash(JSON.stringify(previousV7Keys.map(key=>[key,sheet[key]])));
+}
 export async function makeTransfer(character,baseRevision){
   const clean=playerCharacter(character),revision=await characterRevision(clean);
   const value={format:TRANSFER_FORMAT,version:CHARACTER_TRANSFER_VERSION,ruleset:RULESET,revision,baseRevision:baseRevision===undefined?revision:baseRevision,exportedAt:new Date().toISOString(),character:clean};
@@ -46,7 +58,8 @@ export async function validateTransfer(value){
   const incomingKeys=value.version===6?legacyV6Keys:value.version===7?previousV7Keys:keys;
   for(const key of incomingKeys)if(!Object.hasOwn(input,key))fail('Karaktärsfilen är ofullständig: '+key+'.');
   const revisionKeys=value.version===6?legacyV6Keys:value.version===7?previousV7Keys:null;
-  if(revisionKeys&&await hash(JSON.stringify(revisionKeys.map(key=>[key,input[key]])))!==value.revision)fail('Karaktärsdata stämmer inte med versionen. Be om en ny export.');
+  if(value.version===6&&await hash(JSON.stringify(revisionKeys.map(key=>[key,input[key]])))!==value.revision)fail('Karaktärsdata stämmer inte med versionen. Be om en ny export.');
+  if(value.version===7&&await version7Revision(input)!==value.revision)fail('Karaktärsdata stämmer inte med versionen. Be om en ny export.');
   const numericKeys=Object.keys(numericFields);
   for(const key of numericKeys)if(typeof input[key]!=='number')fail('Karaktärsfilen innehåller ogiltiga tal.');
   const character=playerCharacter(input);

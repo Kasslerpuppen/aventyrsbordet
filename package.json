@@ -6,7 +6,8 @@
     "test": "node --test tests/*.test.js",
     "test:gui": "node scripts/gui-browser-check.mjs",
     "test:portal": "node tests/browser/character-portal.mjs",
-    "test:npc-statblocks": "node tests/browser/npc-statblocks.mjs"
+    "test:npc-statblocks": "node tests/browser/npc-statblocks.mjs",
+    "test:encounter-flow": "node tests/browser/encounter-flow.mjs"
   },
   "devDependencies": {
     "@playwright/test": "^1.65.2",
