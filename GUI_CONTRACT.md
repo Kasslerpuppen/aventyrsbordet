@@ -88,7 +88,12 @@ goliatens jätteförfader, mänsklig färdighet/Origin feat, aasimarens Celestia
 Revelation-form, samt artbundna färdighets-, cantrip-, spellcasting ability-,
 andningsform- och storleksval där reglerna ger dem. Valen sparas i ett separat,
 versionsmärkt species-modulformat och deras följder visas på formuläret och
-rollpersonens skrivbord. Relevanta följder räknas in i färdighetsträning,
+rollpersonens skrivbord. Alla regelhärledda artbesvärjelser visas som
+besvärjelsekort på spelarens skrivbord även när de inte finns bland spelarens
+egna redigerade besvärjelser. Korten är härledda och använder inte den sparade
+besvärjelsens förbrukningshantering. Fasta artbesvärjelser, som Aasimarens
+Light, visas även när arten saknar ett val på aktuell nivå. Relevanta följder
+räknas in i färdighetsträning,
 hastighet, storlek, dwarfens max HP, Alert/Tough från human Versatile-val,
 besvärjelsebonusar och nivåbundna artbesvärjelser. Fältet för artanteckningar är
 bara för egna tillägg; äldre artanteckningar bevaras. Anpassade arter kan fortsatt
