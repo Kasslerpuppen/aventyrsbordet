@@ -2,6 +2,32 @@
 
 Uppdaterad 11 december 2026.
 
+## Artval och rasbundna följder · 11 december 2026
+
+På `codex/elf-lineage-choices`, skapad från aktuell `main` och `origin/main`,
+båda `fe46f54d8353a9ccf6c0d59da814bd0ae837edef`. Granskningen fann att härkomst
+och rasförmågor i formuläret var fritext; samma mönster dolde fasta val för
+gnom, tiefling, drakfödd, goliat och människa samt aasimarens nivå 3-val.
+
+Nytt `character-species.js` v1 innehåller PHB 2024-artval separat från formulär,
+karaktärsmodell och progression. Alvlinje, gnomlinje, tiefling-arv, draktyp,
+goliatens jätteförfader och mänskliga skill/Origin feat-val visas i artstyrda
+listor. Spellcasting ability, utbytbar High Elf-cantrip, tiefling-storlek,
+drakföddens andningsform och aasimarens Celestial Revelation visas när de är
+relevanta. Val och nivåbundna artbesvärjelser sparas och visas även på
+rollpersonens skrivbord. Träning, hastighet, storlek, dwarfens extra HP samt
+Alert/Tough från human Versatile-val påverkar beräkningar. Regler som kräver
+fördel/nackdel, aktiva användningar eller val vid varje aktivering visas som
+tydliga egenskapsvillkor; de är inte simulerade i tärnings-/resurssystemet.
+Fältet för artanteckningar är nu bara för egna tillägg; äldre sparad text bevaras.
+
+Karaktärsmodell v9, progression v8, species v1, GUI 1.12.0 och delningsformat
+v8 (inläsning av v6/v7 stöds); lokalt sparformat förblir v3. Artvalens regressioner
+täcker listor, följder, XP-upplåsning och lokal sparning/återöppning. `npm test`
+passerar 297/297. Previewn är byggd från lokal commit men inte klicktestad; den
+automatiserade webbläsaren blockerar lokala `file://`-filer. Arbetet ska nu
+integreras till `main`.
+
 ## Genererade NPC-statblock · 11 december 2026
 
 Arbetet sker på `codex/npc-statblocks-default`, baserad på verifierad GitHub-
