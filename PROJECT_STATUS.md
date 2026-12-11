@@ -28,17 +28,39 @@ in i stridsledaren. `combat-session.js` är 1.1.0; GUI är 1.15.0. Ingen Volo’
 Guide-databas hittades lokalt och bokmaterial ingår inte. Äldre statusposter längre
 ned dokumenterar historiska lägen; de ersätter inte kontrakten ovan.
 
-Pages-workflow #19 misslyckades efter PR #25. Den publicerade sidan låg kvar på
-GUI 1.12.1 medan main hade GUI 1.14.0. Den aktuella main innehåller dessutom
-kompatibilitetsfixen för äldre delningsformat v8. Efter den här ändringens merge
-måste Pages köras och den publicerade appen verifieras.
+PR #25 etablerade stridskartor, stridsledning och monsterstöd. PR #26:s
+kompatibilitetsfix för äldre rollpersonsbesvärjelser och dess v8-importregressioner
+bevarades när PR #27 integrerades.
 
-Efter lokal integration med main `de3317c401f3fa20ca751f347da05792d4b65d62`
-passerar `npm test` 334/334. Chromium-proven `test:encounter-flow`, `test:portal`,
-`test:npc-statblocks` och `test:gui` passerar; `git diff --check` passerar. PR-
-merge och Pages-ompublicering/verifiering återstår. Användaren har uttryckligen
-godkänt push, merge till aktuell main och Pages-verifiering.
+Befintlig kartmodell v2, kartvy 1.4.0, editor 1.5.0, token-/rutnätsstöd,
+vatten- och vägglager samt tidigare stridsfunktionalitet är bevarade. Granskningen
+fann att nya Strid-poster alltid lades i rotens extra-lista och att äldre möten
+sparades utan skrivbordskoppling. Äventyr och scener visade inte sina stridskort.
+Stridssession v1.1.0 bevarar nu skrivbordets parent genom skapande, migration och
+återöppning; strider från äventyr/scener visas där och rotlistan används bara när
+striden saknar kontext. En dold stridsvy skapar inte en oavsiktlig rotstrid vid
+kampanjladdning. Kartor får automatiska redigerbara namn och sparas/visas på
+skrivbordet där de skapas.
 
+Det inbyggda registret hade 14 varelser men endast fyra fullständiga profiler,
+och mötesgeneratorn använde bara dessa fyra. Ny separat creature-statblocks.js
+1.0.0 innehåller fullständiga stridsprofiler för samtliga 14 SRD 5.2.1-varelser.
+creature-registry.js är 1.1.0, combat-profile.js 1.0.0 och
+encounter-engine.js 1.2.0. Profilerna bär källa, regelversion och modulversion
+in i stridsledaren. combat-session.js är 1.1.0; GUI är 1.15.0. Ingen Volo’s
+Guide-databas hittades lokalt och bokmaterial ingår inte. Äldre statusposter längre
+ned dokumenterar historiska lägen; de ersätter inte kontrakten ovan.
+
+PR #27 integrerades i main som merge-commit
+18057c2d1212d26a5219f24656b86e29276a5903. Efter lokal integration mot basen
+de3317c401f3fa20ca751f347da05792d4b65d62 passerar npm test 334/334.
+Chromium-proven test:encounter-flow, test:portal, test:npc-statblocks och
+test:gui passerar; git diff --check passerar.
+
+Pages-workflow #19 efter PR #25 misslyckades. Deploy-run #21 för PR #27:s merge
+slutfördes med success. Den publicerade sidan öppnades direkt och visade
+Äventyrsbordet på den kanoniska Pages-adressen. Inga ytterligare ändringar av
+stridsarbetet återstår.
 ## Artval och rasbundna följder · 11 december 2026
 
 På `codex/elf-lineage-choices`, skapad från aktuell `main` och `origin/main`,
