@@ -89,7 +89,7 @@ window.avbordGeneratorHost={
   adventure.generatedAdventure=typed;
   adventure.background={contract:'aventyrsbordet.adventure-background',version:'1.0.0',title:typed.bakgrund?.titel||a.title,realm:typed.rike?.namn||a.terrain,format:typed.generator?.format||'custom',text:backgroundText(typed.bakgrund,typed.generator?.format)};
   adventure.openingSceneId=openingScene.id;
-  campaignDraft.selected=adventure.id;saveCampaign();visitDesk('root');showToast('Äventyret lades till i kampanjen.');
+  campaignDraft.selected=adventure.id;saveCampaign();window.dispatchEvent(new CustomEvent('ab:adventure-generated',{detail:{adventureId:adventure.id}}));visitDesk('root');showToast('Äventyret lades till i kampanjen.');
  },
  addPerson(npc){const item=npcPersonItem(npc);campaignDraft.items.push(item);saveCampaign();selectItem(item.id);showPage('campaign');showToast('Personen lades till.');},
  addPlace(result){

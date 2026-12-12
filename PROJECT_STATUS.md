@@ -1,21 +1,26 @@
 # Projektstatus · Äventyrsbordet
 
-Lokal arbetsgren `codex/integrate-v20` från verifierad main `cc06988fecde558bb41598d024a70429a3901006`.
+Verifierad `main`: `455da020ff15032084ad204a8955ebdf9643464b`.
+Aktuell arbetsgren: `feat/adventure-cartographer` från verifierad `main`.
 
 ## Aktuellt läge
-- Produktentré: `dist/index.html`. GUI-kontrakt 1.31.0; kampanjbrygga 1.6.0, generatorpanel 1.2.0.
-- Kampanj-, äventyrs- och scenöversikter, redigerbara kort, bibliotek och spelarportal finns i det gemensamma GUI:t.
-- Aktiv textmotor: V20 (20.0.0), med fyra berättelseformat. NPC-generator 0.11.0, PlaceEngine 0.3 och befintlig namngenerator.
-- Äventyrskontrakt 2.0.0 med lässtöd för 1.0.0. Karaktärsmodell v10, progression v10, utrustning 1.2.0, poster v8; delningsformat v10, lokalt sparformat v5.
-- Stridsmotorn tillämpar känd skaderesistens, immunitet och sårbarhet. Stridsupplägg och spelomgångar är separerade. Oväntade möten har miljöanpassade scenkort; SRD-registret omfattar 322 varelser enligt dokumenterad leverans.
-- Publicerad adress: https://kasslerpuppen.github.io/aventyrsbordet/ (aktuell deploy ej kontrollerad här).
+- Produktentré: `dist/index.html`. GUI-kontrakt 1.33.5 under utveckling.
+- Aktiv textmotor V20; NPC-generator 0.11.0, PlaceEngine 0.3; äventyrskontrakt 2.0.0.
+- Kartografen använder separat kartmodell v3, vy, editor och grafikbibliotek.
+- De 40 SVG-bilderna från `map2.zip` bäddas in; gamla kartbilder är borttagna.
+- Editor visar bilder i kategorier, byter ortsikoner/bakgrund, avmarkerar på kartbakgrund och behåller öppna paneler.
+- Vattenikoner för platser styrs av strukturerad typ, inte ortsnamn eller beskrivning; svenska löptextord kan inte feltolkas som vattendrag. Gamla automatiska ortsikoner rättas när kartan öppnas; manuella val bevaras.
+- Pinch och storleksreglage skalar relativt kartytan; preview, editor och stor vy behåller samma proportioner.
+- Kartknappen på äventyrsskrivbordet skapar äventyrskarta direkt i kartografen; den skapar inte en textbaserad `Karta`-post.
+- Äventyrskort visar etiketten `Karta` och rubriken `<öppningsplats> · översiktskarta`.
+- Äventyrskartor skapas automatiskt, sparas per kampanj och visas på kampanjens/äventyrets skrivbord.
+- Syntax- och diffkontroller passerade; fristående HTML-preview är byggd. Webbläsarklicktest är inte tillgängligt i denna miljö.
+- Inget är mergat eller publicerat.
 
 ## Gällande beslut
-- `AGENTS.md` styr arbetsflöde och utvecklingsprinciper; `GUI_CONTRACT.md` styr gränssnittet.
-- Ingen namntvång vid resursskapande. Genererade NPC:er ska ha statblock som standard.
-- Generatorer, regeldata, modeller, UI och spar-/delningskontrakt hålls separerade.
+- `AGENTS.md` styr arbetsflödet; `GUI_CONTRACT.md` styr gränssnittet.
+- Bevara skrivbordskort, sidopaneler och visuellt språk.
+- Generatorer, modeller och spar-/delningskontrakt hålls separata och versionsmärkta.
 
-## Öppna frågor och nästa steg
-- Granska V20 i fristående preview inför eventuell integration. Chrome kunde inte starta i testmiljön.
-- Utrustningens beskrivande/aktiverade effekter simuleras inte automatiskt enligt GUI-kontraktet.
-- Fysisk iPad/Safari är inte verifierad i dokumenterade touchtester.
+## Nästa steg
+- Klicktesta previewn när webbläsarstöd finns. Integrera endast efter uttryckligt godkännande; verifiera `main` på nytt då.

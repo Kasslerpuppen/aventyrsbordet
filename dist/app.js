@@ -9,6 +9,7 @@ import './generator-ui.js';
 import './character-workspace.js';
 import './combat-page.js';
 import './combat-map-builder.js';
+import './adventure-map-builder.js';
 window.AventyrsbordetResourceNames={defaultResourceName};
 window.AventyrsbordetNPCStatBlockView={npcStatBlockMarkup};
 

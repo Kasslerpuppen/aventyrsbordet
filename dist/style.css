@@ -267,3 +267,53 @@ input[type="file"]::file-selector-button{font:inherit;cursor:pointer;margin-inli
 .desk-pin>.scene-overview-content{display:block}.scene-overview-content section+section{margin-top:16px}.scene-overview-content h3{margin:0 0 6px;font-size:12px;color:var(--muted)}
 .scene-overview-content p,.scene-overview-content blockquote{margin:0;white-space:pre-wrap;overflow-wrap:anywhere;font-size:14px;line-height:1.6}
 .scene-overview-content blockquote{padding:10px 12px;border-left:3px solid var(--rust);background:var(--soft)}
+
+/* Adventure maps use the existing desk card, inspector and modal visual language. */
+.adventure-map-card-preview{display:block;width:100%;margin:5px 0 3px;padding:0;border:1px solid var(--line);border-radius:9px;overflow:hidden;background:#e8dfc7;cursor:zoom-in}
+.adventure-map-artboard{position:relative;width:100%;aspect-ratio:813.17/444.41;overflow:hidden;background:#e7dfc7;isolation:isolate}
+.adventure-map-background{position:absolute;inset:0;width:100%;height:100%;object-fit:fill;user-select:none;pointer-events:none}
+.adventure-map-element{position:absolute;left:var(--map-x);top:var(--map-y);width:clamp(34px,var(--map-size),160px);transform:translate(-50%,-50%);transform-origin:center;z-index:2;display:grid;justify-items:center;gap:2px;cursor:default}
+.adventure-map-element>img{display:block;width:100%;height:auto;max-height:150px;object-fit:contain;filter:drop-shadow(0 1px 2px #503b2840);transform:rotate(var(--map-rotation))}
+.adventure-map-element.place>img{max-height:100px}
+.adventure-map-label{max-width:170px;padding:2px 6px;border:1px solid #6c573e55;border-radius:20px;background:#fff9e8e8;color:#403629;font:650 clamp(8px,.82vw,12px)/1.2 var(--display-font);text-align:center;overflow-wrap:anywhere;box-shadow:0 1px 4px #47352125}
+.adventure-map-element.person{width:36px;height:36px}
+.adventure-map-person-token{display:grid;place-items:center;width:34px;height:34px;border:2px solid #f6ecd4;border-radius:50%;background:#445b49;color:#fff9e8;font-size:12px;font-weight:800;box-shadow:0 2px 7px #30261775}
+.adventure-map-artboard.editable .adventure-map-element{cursor:grab;touch-action:none}
+.adventure-map-artboard.editable .adventure-map-element:focus,.adventure-map-artboard.editable .adventure-map-element.selected{outline:2px solid #b57837;outline-offset:3px;border-radius:4px;z-index:4}
+.adventure-map-artboard.preview .adventure-map-element{width:clamp(7px,var(--map-size),42px);gap:1px}
+.adventure-map-artboard.preview .adventure-map-element.person{width:16px;height:16px}
+.adventure-map-artboard.preview .adventure-map-element .adventure-map-person-token{width:15px;height:15px;border-width:1px;font-size:6px}
+.adventure-map-artboard.preview .adventure-map-label{max-width:68px;padding:1px 3px;font-size:6px;border-width:0}
+.adventure-map-inspector-preview{margin:12px 0;border:1px solid var(--line);border-radius:10px;overflow:hidden}
+.adventure-map-overlay{z-index:38;padding:16px}
+.adventure-map-shell{width:min(100%,1500px);max-height:calc(100dvh - 32px);overflow:auto;border:1px solid var(--line);border-radius:18px;background:var(--paper);color:var(--ink);box-shadow:0 28px 80px #10161066}
+.adventure-map-view-header{position:sticky;top:0;z-index:8;display:flex;align-items:center;justify-content:space-between;gap:16px;padding:12px 18px;border-bottom:1px solid var(--line);background:var(--paper)}
+.adventure-map-view-title{min-width:0;display:grid;gap:2px}.adventure-map-view-title>small{color:var(--muted);font-size:10px;font-weight:750;letter-spacing:.1em}.adventure-map-view-title h2{margin:0;font:650 21px/1.2 var(--display-font)}.adventure-map-heading-input{width:min(60vw,500px);padding:6px 9px;border:1px solid var(--line);border-radius:8px;background:var(--card);color:var(--ink);font:650 19px var(--display-font)}
+.adventure-map-view-actions{display:flex;align-items:center;gap:8px}.adventure-map-view-content{display:block;padding:14px}.adventure-map-view-content.editing{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:14px;align-items:start}
+.adventure-map-canvas-scroll{min-width:0;overflow:auto;border:1px solid #87795c66;border-radius:12px;background:#e7dfc7}.adventure-map-canvas{min-width:560px}.adventure-map-canvas .adventure-map-artboard{width:100%}
+.adventure-map-inspector{max-height:calc(100dvh - 120px);overflow:auto;padding:12px;border:1px solid var(--line);border-radius:12px;background:var(--card)}
+.adventure-map-editor-section{margin:0 0 16px}.adventure-map-editor-section>strong,.adventure-map-selected>strong{display:block;color:var(--ink);font-size:12px}.adventure-map-editor-section>small,.adventure-map-selected>small{display:block;margin:4px 0 8px;color:var(--muted);font-size:10px;line-height:1.45}
+.adventure-map-palette-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px}.adventure-map-palette-item{display:grid;align-content:center;justify-items:center;gap:3px;min-width:0;min-height:62px;padding:5px;border:1px solid var(--line);border-radius:8px;background:var(--soft);color:var(--ink);font:600 9px/1.2 var(--display-font);text-align:center;cursor:grab}.adventure-map-palette-item:hover{border-color:var(--green);background:var(--active)}.adventure-map-palette-item img{width:35px;height:34px;object-fit:contain}.adventure-map-palette-item .adventure-map-person-token{width:28px;height:28px;font-size:9px}.adventure-map-palette-item>span:last-child{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.adventure-map-no-people{grid-column:1/-1;margin:2px 0;color:var(--muted);font-size:10px;line-height:1.45}.adventure-map-title-field,.adventure-map-selected label{display:grid;gap:5px;margin:12px 0;color:var(--muted);font-size:10px;font-weight:650}.adventure-map-title-field input,.adventure-map-selected input{width:100%;min-width:0;padding:8px;border:1px solid var(--line);border-radius:7px;background:var(--paper);color:var(--ink);font:inherit}.adventure-map-selected{margin-top:13px;padding-top:12px;border-top:1px solid var(--line)}.adventure-map-selected .danger{width:100%}.adventure-map-status{display:block;min-height:1em;margin-top:8px;color:var(--muted);font-size:10px}
+@media(max-width:850px){.adventure-map-overlay{padding:7px}.adventure-map-shell{max-height:calc(100dvh - 14px)}.adventure-map-view-content.editing{grid-template-columns:1fr}.adventure-map-inspector{max-height:none;display:grid;grid-template-columns:1fr 1fr;gap:10px}.adventure-map-editor-section{margin:0}.adventure-map-title-field,.adventure-map-status,.adventure-map-selected{grid-column:1/-1}.adventure-map-canvas{min-width:480px}}
+@media(max-width:540px){.adventure-map-view-header{padding:10px}.adventure-map-view-actions{gap:4px}.adventure-map-view-actions button{padding:7px 9px}.adventure-map-view-content{padding:8px}.adventure-map-inspector{grid-template-columns:1fr}.adventure-map-editor-section,.adventure-map-title-field,.adventure-map-status,.adventure-map-selected{grid-column:1}.adventure-map-canvas{min-width:420px}.adventure-map-heading-input{max-width:48vw;font-size:16px}}
+/* Cartographer 2.0: new map2 artwork browser and touch scaling. */
+.adventure-map-element{width:clamp(26px,var(--map-size),160px)}
+.adventure-map-element.person{width:clamp(20px,var(--map-size),88px);height:auto;aspect-ratio:1}
+.adventure-map-element.person .adventure-map-person-token{width:100%;height:100%;font-size:clamp(9px,3vw,18px)}
+.adventure-map-artboard.editable{touch-action:none}
+.adventure-map-asset-category>summary,.adventure-map-editor-section>summary{display:flex;align-items:center;justify-content:space-between;gap:8px;cursor:pointer;list-style-position:inside}
+.adventure-map-editor-section>summary>small{margin:0}
+.adventure-map-asset-category[open]>summary{margin-bottom:5px}
+.adventure-map-palette-item.background-choice{background:#e8dfc7}
+.adventure-map-palette-item.background-choice img{width:100%;height:48px}
+.adventure-map-selected input[type=range]{accent-color:var(--green);padding:0}
+.adventure-map-selected output{float:right;color:var(--ink)}
+.adventure-map-artboard.preview .adventure-map-element.person{width:16px;height:16px}
+/* Keep symbol footprints proportional to the map at every display size. */
+.adventure-map-element{width:var(--map-size)}
+.adventure-map-element>img,.adventure-map-element.place>img{max-height:none}
+.adventure-map-element.person{width:var(--map-size);height:auto}
+.adventure-map-artboard.preview .adventure-map-element{width:var(--map-size)}
+.adventure-map-artboard.preview .adventure-map-element.person{width:var(--map-size);height:auto}
+.adventure-map-artboard.preview .adventure-map-element .adventure-map-person-token{width:100%;height:100%}
