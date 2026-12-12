@@ -1,7 +1,7 @@
 import {SRD_ARMOR} from './character-rules.js';
 
 // Effect vocabulary and SRD 5.2.1 item records stay independent of form/UI.
-export const CHARACTER_ITEMS_VERSION='character-items-v1.1.0';
+export const CHARACTER_ITEMS_VERSION='character-items-v1.2.0';
 export const CHARACTER_EFFECT_MODEL_VERSION='character-equipment-effects-v1.0.0';
 const source='https://media.dndbeyond.com/compendium-images/srd/5.2/SRD_CC_v5.2.1.pdf';
 const item=(id,name,slot,attune,effects,extra={})=>({id,name,slot,requiresAttunement:attune,effects,source,sourceVersion:'SRD 5.2.1',...extra});

@@ -1,4 +1,8 @@
 // Canonical GUI entry point. Do not restore the retired application renderer.
+import * as sceneOverview from './scene-overview.js';
+import * as libraryMaterials from './library-materials.js';
+import * as deskImages from './desk-image.js';
+import * as deskCardNames from './desk-card-name.js';
 import {defaultResourceName} from './resource-names.js';
 import {npcStatBlockMarkup} from './npc-statblock-view.js';
 import './generator-ui.js';
@@ -7,3 +11,9 @@ import './combat-page.js';
 import './combat-map-builder.js';
 window.AventyrsbordetResourceNames={defaultResourceName};
 window.AventyrsbordetNPCStatBlockView={npcStatBlockMarkup};
+
+window.abSceneOverview=sceneOverview;
+window.abLibraryMaterials=libraryMaterials;
+window.abDeskImages=deskImages;
+window.abDeskCardNames=deskCardNames;
+window.dispatchEvent(new CustomEvent('ab:desk-controls-ready'));

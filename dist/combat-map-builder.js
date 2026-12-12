@@ -1,7 +1,8 @@
+import {withoutLibraryMaterial} from './library-materials.js';
 import {COMBAT_MAP_TEMPLATE_VERSION,nearestWallCellAtPoint,normalizeCombatMapTemplate} from './combat-map-model.js';
 import {backgroundImageMarkup,terrainSvgMarkup} from './combat-map-view.js';
 
-export const COMBAT_MAP_BUILDER_VERSION='combat-map-builder-1.5.0';
+export const COMBAT_MAP_BUILDER_VERSION='combat-map-builder-1.6.0';
 const root=document.querySelector('#combat-map-builder-root');
 const overlay=document.querySelector('#combat-map-editor-view');
 const esc=value=>String(value??'').replace(/[&<>"']/g,char=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[char]));
@@ -90,14 +91,22 @@ function resizeDraft(field,value){
  draft.terrain=Object.fromEntries(Object.entries(draft.terrain).filter(([key])=>{const [x,y]=key.split(',').map(Number);return x<draft.width&&y<draft.height}));draft.walls=Object.fromEntries(Object.entries(draft.walls??{}).filter(([key])=>{const [x,y]=key.split(',').map(Number);return x<draft.width&&y<draft.height}));
  renderEditor();markDirty();
 }
+function deleteStoredMap(mapId){
+ const current=campaign(),map=mapsFor(current).find(map=>map.id===mapId);if(!current||!map)return;
+ if(!confirm(`Radera stridskartan ”${map.name}” från biblioteket? Redan startade strider behåller sina kartor.`))return;
+ const previous=copy(current);Object.assign(current,withoutLibraryMaterial(current,mapId,{kind:'combat-map'}));
+ if(host()?.saveCampaign?.()===false){Object.assign(current,previous);host()?.toast?.('Stridskartan kunde inte raderas.');return;}
+ if(draft?.id===mapId){selectedId=null;draft=null;dirty=false;overlay?.classList.remove('show');overlay?.setAttribute('aria-hidden','true');}
+ window.dispatchEvent(new CustomEvent('ab:combat-map-templates-change'));render();
+}
 function renderLibrary(){
  const tabs=document.querySelectorAll('[data-library-filter]'),grid=document.querySelector('#asset-grid');if(!grid)return;
  tabs.forEach(tab=>{tab.classList.toggle('active',tab.dataset.libraryFilter===libraryFilter);tab.setAttribute('aria-pressed',String(tab.dataset.libraryFilter===libraryFilter))});
  grid.querySelectorAll('[data-asset-kind]').forEach(tile=>{tile.hidden=libraryFilter!=='all'&&tile.dataset.assetKind!==libraryFilter});
  grid.querySelectorAll('.saved-combat-map').forEach(tile=>tile.remove());
  const maps=mapsFor();if(libraryFilter==='all'||libraryFilter==='combat-maps')for(const map of maps){
-  const tile=document.createElement('button');tile.type='button';tile.className='asset-tile saved-combat-map';tile.dataset.assetKind='combat-maps';tile.innerHTML=`<span class="asset-battlemap-preview" style="--map-cols:${map.width};--map-rows:${map.height};--map-cell-width:${100/map.width}%;--map-cell-height:${100/map.height}%">${backgroundImageMarkup(map)}${terrainSvgMarkup(map)}<span class="combat-map-grid"></span></span><strong>${esc(map.name)}</strong><small>Stridskarta · ${map.width} × ${map.height} rutor · ${map.gridFeet} fot</small>`;
-  tile.addEventListener('click',()=>{if(dirty&&!saveDraft())return;selectedId=map.id;isNewDraft=false;saveMode=false;draft=copy(map);draftOwnerId=campaign()?.id??null;dirty=false;openEditor();render();});grid.append(tile);
+  const tile=document.createElement('article');tile.className='asset-tile saved-combat-map';tile.dataset.assetKind='combat-maps';tile.dataset.libraryMapId=map.id;const open=document.createElement('button');open.type='button';open.className='asset-open';open.setAttribute('aria-label','Öppna stridskarta '+map.name);open.innerHTML=`<span class="asset-battlemap-preview" style="--map-cols:${map.width};--map-rows:${map.height};--map-cell-width:${100/map.width}%;--map-cell-height:${100/map.height}%">${backgroundImageMarkup(map)}${terrainSvgMarkup(map)}<span class="combat-map-grid"></span></span><strong>${esc(map.name)}</strong><small>Stridskarta · ${map.width} × ${map.height} rutor · ${map.gridFeet} fot</small>`;
+  open.addEventListener('click',()=>{if(dirty&&!saveDraft())return;selectedId=map.id;isNewDraft=false;saveMode=false;draft=copy(map);draftOwnerId=campaign()?.id??null;dirty=false;openEditor();render();});const remove=document.createElement('button');remove.type='button';remove.className='danger library-delete';remove.textContent='Radera';remove.setAttribute('aria-label','Radera '+map.name);remove.onclick=()=>deleteStoredMap(map.id);tile.append(open,remove);grid.append(tile);
  }
  let empty=grid.querySelector('[data-map-library-empty]');if(libraryFilter==='combat-maps'&&!maps.length){if(!empty){empty=document.createElement('p');empty.className='map-builder-empty';empty.dataset.mapLibraryEmpty='';grid.append(empty)}empty.textContent='Inga stridskartor sparade ännu. Skapa en under Skapa.';}else empty?.remove();
 }
@@ -109,7 +118,7 @@ root?.addEventListener('click',event=>{
   const nameInput=root.querySelector('[data-map-name]');if(nameInput&&draft)draft.name=nameInput.value.trim();
   if(saveDraft()){saveMode=false;render();if(attachToCombat)closeEditor();}return;
  }
- if(event.target.closest('[data-delete-map]')){const current=campaign();if(!current||!draft||current.id!==draftOwnerId)return;if(!confirm(`Radera stridskartan ”${draft.name}”?`))return;current.combatMaps=mapsFor(current).filter(map=>map.id!==draft.id);host()?.saveCampaign?.();window.dispatchEvent(new CustomEvent('ab:combat-map-templates-change'));selectedId=null;draft=null;dirty=false;render();}
+ if(event.target.closest('[data-delete-map]')){if(campaign()?.id===draftOwnerId&&draft)deleteStoredMap(draft.id);}
  if(event.target.closest('[data-clear-map]')){if(!draft)return;const hasPaint=Object.keys(draft.terrain??{}).length||Object.keys(draft.walls??{}).length;if(!hasPaint)return;if(!confirm('Radera alla väggar och vattenmarkeringar?'))return;draft.terrain={};draft.walls={};refreshGrid();}
  if(event.target.closest('[data-remove-map-background]')){if(!draft)return;draft.backgroundImage='';renderEditor();markDirty();}
 });

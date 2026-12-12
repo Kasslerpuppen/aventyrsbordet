@@ -1,5 +1,140 @@
 # Projektstatus · Äventyrsbordet
 
+## Översiktsredigering, scenlinjer och centrering · 12 december 2026
+
+Lokal gren `codex/overview-sidebar-edit` från `19099a5`, med main `65da49b`
+integrerad. GUI 1.30.0 tar bort självrefererande Öppna/Redigera från
+äventyrsöversiktens kort. Äventyrs- och scenöversikt öppnar sidopanel vid klick;
+där finns Redigera för rätt äventyr/scen. Scenöversikten kan även aktiveras med
+tangentbord och behåller sin knapplösa innehållsyta.
+
+Linjer går från scenöversikten till scenens framlagda innehållskort. Undanlagda
+eller raderade kort får inga kvarvarande linjer; dragning, zoom och textändring
+uppdaterar geometri. Kopplingarna härleds från visat innehåll och dubbellagras inte.
+Alla skrivbordsbyten centrerar innehållet, även återgång via historik och öppning
+från biblioteket. Formulär/listor börjar överst vid sidbyte. Mynt, anteckningar
+och andra uppdateringar i samma vy behåller utsnittet.
+
+Verifiering: 361 Node-tester; Chromium provar båda översikternas sidopaneler och
+redigeringsmål, scenlinjer före/efter radering/omladdning samt centrering med
+avlägset placerade kort. GUI, portal och kortvyer/touch inklusive mynt utan
+omfokusering provas också. Generatorer är oförändrade: NPC 0.11.0, textmotor V19
+och PlaceEngine 0.3. Modeller och spar-/delningsformat är oförändrade.
+Preview byggs från exakt lokal commit. Ingen push, main-merge eller publicering.
+
+## Scenens innehållsöversikt och korta knapptexter · 12 december 2026
+
+Användaren korrigerade föregående önskemål: inne i en scen ska dess eget spelstöd
+visas, inte äventyrets bakgrund. Lokal gren `codex/scene-content-overview` från
+`d3f5f59`; integrerad main är fortsatt `65da49b`. GUI 1.29.0 projicerar scenens
+fulla uppläsning, insatser, möjliga vägar, speltid, alternativ öppning/uppdrag,
+ledtrådar/spelledarstöd och utfall till en översikt utan knappar eller navigering.
+`scene-overview.js` 1.0.0 skiljer denna projektion/presentation från sparade
+scenfält. Ändringar i scenens anteckningskort uppdaterar översikten direkt.
+Ny översikt placeras utan att täcka redan sparade kort; befintliga positioner
+bevaras. Spar-/delningsformat och källdata är oförändrade.
+
+Nya kortknappar heter endast Öppna och Redigera, även på kampanjkort.
+Verifiering: 361 Node-tester; Chromium-flöden kontrollerar sceninnehåll,
+knapplöshet, frånvaro av äventyrets bakgrund, redigering och återöppning samt
+kortens knapptexter. Bild-/namnflöden, bibliotek, GUI, portal och kortvyer/touch
+provas också. Generatorerna är oförändrade: NPC 0.11.0, textmotor V19 och
+PlaceEngine 0.3. Preview byggs från exakt lokal commit. Ingen push, merge till
+main eller Pages-publicering är beställd.
+
+## Bibliotek, bildklick och scenöversikt · 12 december 2026
+
+Lokal gren `codex/library-scene-navigation` från granskad `da5a789`, med main
+`65da49b` som integrerad bas. GUI 1.28.0 delar filvalsknapparnas färger/ram med
+sekundärknappar. Klick på förhandsbild i kort eller sidopanel öppnar större
+bild; den extra förstora-knappen är borttagen. Öppna och Redigera ligger ihop
+på kampanj-, akt-, äventyrs- och scenkort samt äventyrsöversikten.
+
+Scenens skrivbord visar äventyrets bakgrundsöversikt, eller äventyrskortet om
+bakgrund saknas. Scenens eget kort filtreras bort även från gamla layoutplaceringar.
+Bibliotekets bilder, kartor och stridskartmallar kan raderas med bekräftelse.
+`library-materials.js` 1.0.0 städar scen-/layoutreferenser, bevarar orelaterade
+poster och sparade striders kartkopior. Karteditor 1.6.0 återanvänder logiken;
+vid sparfel återställs tidigare data. Spar-/delningsformat är oförändrade.
+
+Verifiering: 359 Node-tester; Chromium-flöden för scenöversikt/självplacering,
+redigering, bildförstoring, filknappens färg/ram samt radering/avbrytning,
+referensstädning och omladdning. Spelarportal, kortvyer/touch, bild-/namnflöden
+samt bred GUI-regression körs också. Generatorerna är oförändrade: NPC 0.11.0,
+scenariotext V19 och PlaceEngine 0.3. Preview byggs från exakt lokal commit;
+ingen push, merge till main eller Pages-publicering är beställd.
+
+## Kortnamn, bilduppladdning, öppna-knappar och ren start · 12 december 2026
+
+Lokal gren `codex/card-names-images-open` från granskad `5a68bd9`; verifierad
+main är fortsatt `65da49b`. Alla tidigare utrustnings-/HP- och kortvyerättningar
+är bevarade. GUI 1.27.0: stridsnamn redigeras direkt på kort, även hopfällt,
+med samma identitet och plan-/scenkoppling. Scen, äventyr och akt har öppna-knapp
+på kortet; kampanjkort har fortsatt Öppna kampanj.
+
+Bildkortets sidopanel har Ladda upp bild, förhandsvisning och större visning.
+Bildväljaren kan skapa ett bildkort utan namnkrav. `desk-image.js` och
+`desk-card-name.js` 1.0.0 separerar bildkontrakt/inläsning respektive namnbeteende.
+Inbäddade bilddata använder `aventyrsbordet.desk-image` v1 och sparas på posten;
+för stora/ogiltiga bilder och fullt lokalt lagringsutrymme visas som fel utan att
+ersätta tidigare bild. Bibliotek och scenens bildval visar faktiskt sparade poster.
+
+Den gamla exempelkampanjens statiska kort, sidopanel, kart-/scenöverlägg,
+exempelbibliotek, GUI-specialfall och äldre demo-inläsning är borttagna ur aktiv
+kod och start-HTML. Ingen exempeltext visas innan JavaScript startar. Sparade
+användarkampanjer bevaras; ingen rensning av användardata görs.
+
+Verifiering: 357/357 Node-tester; Chromium-flöden för namn/ID/länkar, öppna-knappar,
+uppladdning/komprimering/omladdning, ogiltig fil och lagringsfel samt start utan
+JavaScript. Kortvyer/anteckningar/touch, spelarportal och GUI-regression körs också.
+Generatorerna är oförändrade: NPC 0.11.0, scenariotext V19 och PlaceEngine 0.3.
+Preview byggs från exakt lokal leveranscommit. Ingen fjärruppladdning, merge till
+main eller Pages-publicering är beställd.
+
+## Kortvyer, anteckningar, stridsattacker och touch · 12 december 2026
+
+Lokal gren `codex/desk-cards-notes-combat` bygger vidare på `b80aec0` med
+utrustningens HP-rättningar och integrerad main `65da49b`. GUI 1.26.0 visar
+spelledaranteckningens inledande etikett som rubrik, hela texten på kortet och
+radlinjer med samma pitch som textens blocklayout. Direktredigering bevarar
+kopplingen till scenfältet. 125-teckensklippningen används inte för anteckningar.
+
+Plusmenyn öppnar befintligt material för att lägga fram kort; nya resurser skapas
+via en separat uttrycklig åtgärd i väljaren. Spelarens skrivbord kan ha flera
+inventarie- och magikort. `desk-card-views.js` lagrar kortreferenser/urval i
+layoutens `cardViews` v1, med eget namn och föremålsurval samt besvärjelsedropdown.
+Mängder och magi finns kvar på samma rollperson. Grundkort och äldre layouter
+bevaras. `desk-notes.js`, `purse-card-ui.js` och
+`combat-participant-actions.js` håller anteckningstolkning, tillfälliga börsreglage
+respektive attacknormalisering separata från GUI:t och rollpersonens sparmodell.
+
+Stridsnormalisering hämtar en saknad/tom deltagarattacklista från dess sparade
+statblock och känner igen träff-/skadefältens alternativa namn. Mynt- och
+inventarieändringar omfokuserar inte skrivbordet. Börsreglagen stängs när kortet
+avmarkeras, medan valt ändringsbelopp bevaras under användning.
+
+Verifiering: 354 Node-tester; Chromium-flöden för nya kort/anteckningar/attacker/
+touch, spelarportal, GUI och utrustning. Touchflödet provar 1024×768 med touch,
+inte en fysisk iPad/Safari. Gamla sparade och nygenererade strider provas; anteckningar
+provas med 1, 2, 7 och 30 rader, långa mjuka radbrytningar, tomrader och Enter.
+Generatorerna är oförändrade: NPC 0.11.0, textmotor V19, PlaceEngine 0.3 och
+repots namngenerator; inga nya generatorinbäddningar. Preview byggs från exakt
+lokal commit. Ingen push, merge till main eller Pages-publicering.
+
+Fjärruppladdning, PR och merge ska efter användarens godkännande göras via den
+befintliga GitHub-anslutningen; inte terminalens git push eller ny inloggning.
+GitHub-filer ska jämföras med lokalt testad kod före merge.
+
+## Utrustningsrättning uppdaterad mot ny main · 11 december 2026
+
+`codex/equipment-derived-hp` har integrerat verifierad `origin/main`
+`65da49b73f722159a8f8e5756e37a6b5262ab66a` lokalt. Nya stridsupplägg,
+separata spelomgångar, rollpersonsurval och mötesscener från PR #32 är bevarade,
+liksom CON/HP-, vilo-, initiativ- och visningsrättningarna i `1d46663`.
+Efter integration passerar `npm test` 351/351, `test:character-items` i Chromium
+samt diffkontroller. Preview byggs från integrationscommitten. Ingen push,
+merge till main eller Pages-publicering.
+
 ## Stridsflöden och scenbundna upplägg · 11 december 2026
 
 PR #32 integrerades i `main` som merge-commit
@@ -40,6 +175,22 @@ https://github.com/Kasslerpuppen/aventyrsbordet/actions/runs/48886927798
 Publicerad version: https://kasslerpuppen.github.io/aventyrsbordet/
 
 Uppdaterad 11 december 2026.
+
+## Utrustningens CON och härledda värden · 11 december 2026
+
+Lokal gren `codex/equipment-derived-hp` från aktuell main
+`9a930e930e62626758bfaa2674ac96651993703a`. Hälsans amulett och egna CON-effekter
+påverkar nu automatiskt max-HP på samtliga nivåer; avtagning återställer värdet.
+Formuläret bevarar redan förlorade HP vid ändringen. Grundegenskaper ändras inte.
+Granskningen rättade också effektiv CON vid kort vila, DEX och Luckstone vid
+initiativ, egenskapssiffror i formuläret och effektiv spell save DC i stridens
+besvärjelsebeskrivningar. Manuella HP/initiativ förblir manuella.
+
+Moduler: items 1.2.0, progression v10, rest 1.1.0; effekt-/spar-/delningsformat
+oförändrade. Generatorerna är oförändrade. `npm test` passerar 350/350 och
+Chromium-provet `test:character-items` passerar inklusive amulettens HP,
+attunement/avtagning samt befintlig rustning, sköld, vapen, sparning och strid.
+Fristående preview byggs från lokal commit. Ingen push, merge eller publicering.
 
 ## Magiska föremål och utrustningseffekter · 11 december 2026
 

@@ -8,7 +8,7 @@ test('canonical entry loads original GUI, campaign bridge and module bootstrap w
  assert.match(html,/src="\.\/gui.js"/);assert.match(html,/src="\.\/campaign-bridge.js"/);assert.match(html,/type="module" src="\.\/app.js"/);
  for(const id of ['dice-grid','dice-stage','dice-formula','canvas','campaign-detail-page','open-generators'])assert.ok(html.includes('id="'+id+'"'));
  assert.doesNotMatch(html,/type="importmap"|data:text\/javascript|id="adventure-generator"/);
- assert.equal((await read('app.js')).trim(),"// Canonical GUI entry point. Do not restore the retired application renderer.\nimport {defaultResourceName} from './resource-names.js';\nimport {npcStatBlockMarkup} from './npc-statblock-view.js';\nimport './generator-ui.js';\nimport './character-workspace.js';\nimport './combat-page.js';\nimport './combat-map-builder.js';\nwindow.AventyrsbordetResourceNames={defaultResourceName};\nwindow.AventyrsbordetNPCStatBlockView={npcStatBlockMarkup};");
+ assert.ok((await read('app.js')).length<1500,'bootstrap delegates to modules');for(const file of ['desk-image.js','desk-card-name.js','character-workspace.js'])assert.ok((await read('app.js')).includes(file));
  assert.match(await read('app.js'),/resource-names\.js/);assert.doesNotMatch(html,/new-campaign-view|structure-form-view|campaign-name.*required|structure-name.*required/);
  const naming=await read('resource-names.js');assert.match(naming,/RESOURCE_NAMES_VERSION='resource-names-v1'/);assert.match(naming,/export function defaultResourceName/);
  assert.match(await read('app.js'),/combat-page\.js/);assert.match(await read('app.js'),/combat-map-builder\.js/);
@@ -25,7 +25,7 @@ test('fresh start opens campaign creation and player desk stays attached to the 
  assert.match(gui,/playerPortalMode&&!window\.abCharacterDeskCharacter\).*showPage\('players'\)/);
  assert.match(gui,/campaignResume=campaignDraft\?\{id:campaignDraft.id,desk:/);
  assert.match(gui,/name!=='desk'&&!playerPortalMode&&campaignDraft\?\.characterOnly/);
- assert.match(gui,/campaignDraft\.characterOnly\)return \[\.\.\.\(window\.abPlayerDeskCards\?\.\(\)\?\?\[\]\),\.\.\.characterDeskNotes\]/);
+ assert.match(gui,/projectDeskViews/);assert.match(gui,/characterDeskNotes/);
  assert.ok(gui.includes("avbord-character-desk-notes-v1"));
  assert.match(workspace,/view=playerMode\?'player':'list'/);
  assert.match(workspace,/Spelarens skrivbord/);

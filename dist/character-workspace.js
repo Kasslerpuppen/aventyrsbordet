@@ -6,10 +6,16 @@ import {makeTransfer} from './character-transfer.js';
 import {downloadCharacter,showCharacterImport,showCharacterShare,showImportReview,sheetField,sheetArea,sheetPair,escapeHTML} from './character-ui.js';
 import {characterDeskCards} from './character-desk-model.js';
 import {attackValues} from './character-attacks.js';
+import * as purseUI from './purse-card-ui.js';
+import * as deskNotes from './desk-notes.js';
+import * as deskCardViews from './desk-card-views.js';
 import {speciesEffectsFor} from './character-species.js';
 
 export const CHARACTER_DESK_KEY='aventyrsbordet-character-desk-v3';
 export const CHARACTER_DESK_VERSION='character-desk-v3';
+window.abDeskCardViews=deskCardViews;
+window.abDeskNotes=deskNotes;
+window.abPurseUI=purseUI;purseUI.bindPurseDismissal(document);
 const root=document.querySelector('#characters-app');
 const saveAbilityNames={strength:'Styrka (STR)',dexterity:'Smidighet (DEX)',constitution:'Fysik (CON)',intelligence:'Intelligens (INT)',wisdom:'Visdom (WIS)',charisma:'Karisma (CHA)'};
 const playerMode=new URLSearchParams(location.search).get('view')==='player';
@@ -119,7 +125,7 @@ function render(){
   const list=playerMode||view==='list'?'':`<aside class="character-library"><div class="eyebrow">LOKALA ROLLPERSONER</div>${store.records.map(item=>`<button type="button" class="character-list-item ${item.character.id===active?.character.id?'active':''}" data-select-character="${esc(item.character.id)}"><strong>${esc(item.character.name)}</strong><small>${esc(item.character.className||'Klass ej angiven')} · nivå ${item.character.level}</small></button>`).join('')||'<p class="field-help">Inga sparade rollpersoner ännu.</p>'}</aside>`;
   const body=view==='list'?characterIndex():view==='welcome'?noCharacter():!character?noCharacter():view==='edit'||view==='sheet'?editor(character):compactCard(character);
   const heading=view==='list'?'Rollpersoner':character?.name||'Rollpersonens skrivbord',description=view==='list'?'Välj ett sparat blad för att fortsätta.':playerMode?'Din karaktär, samlad för spel.':'Samma rollperson som personkort, spelarskrivbord och redigerbart blad.';
-  root.innerHTML=`<header class="character-page-header"><div><div class="eyebrow">${playerMode?'SPELARSKRIVBORD':'ROLLPERSONER · SKYMNINGSLANDEN'}</div><h1>${esc(heading)}</h1><p>${esc(description)}</p></div>${character?topActions():''}</header><div class="character-page-layout ${view==='list'?'character-index-layout':''}">${list}<div class="character-page-content">${body}<p class="character-status" id="character-status" role="status">${esc(errorMessage|| (playerMode?'Sparas som en lokal kopia på den här enheten.':'Sparas lokalt i spelledarens bibliotek.'))}</p></div></div>`;
+  root.innerHTML=`<header class="character-page-header"><div><div class="eyebrow">${playerMode?'SPELARSKRIVBORD':'ROLLPERSONER'}</div><h1>${esc(heading)}</h1><p>${esc(description)}</p></div>${character?topActions():''}</header><div class="character-page-layout ${view==='list'?'character-index-layout':''}">${list}<div class="character-page-content">${body}<p class="character-status" id="character-status" role="status">${esc(errorMessage|| (playerMode?'Sparas som en lokal kopia på den här enheten.':'Sparas lokalt i spelledarens bibliotek.'))}</p></div></div>`;
   if(view==='edit'&&character){const form=root.querySelector('#character-edit-form');bindCharacterSheet(form,character,markCharacterDirty);const file=form.querySelector('[data-character-portrait]'),portrait=form.querySelector('[name="portrait"]'),portraitStatus=form.querySelector('[data-character-portrait-status]');file.onchange=async()=>{if(!file.files?.[0])return;portraitStatus.textContent='Bearbetar bilden…';try{portrait.value=await shrinkPortrait(file.files[0]);paintCharacterPortrait(form,portrait.value,character.name);portraitStatus.textContent='Bilden är skalad och sparas automatiskt.';markCharacterDirty();}catch(error){portraitStatus.textContent=error.message;}finally{file.value='';}};form.querySelector('[data-character-portrait-clear]').onclick=()=>{portrait.value='';paintCharacterPortrait(form,'');portraitStatus.textContent='Porträttet tas bort när ändringen sparas.';markCharacterDirty();};}
   if(playerMode){document.body.classList.add('player-mode');const user=document.querySelector('.user');if(user){user.textContent='SP';user.title='Spelare';}document.querySelector('[data-page-nav="players"]')?.classList.add('active');}
   else{document.body.classList.remove('player-mode');const user=document.querySelector('.user');if(user){user.textContent='SL';user.title='Spelledare';}}
@@ -152,7 +158,7 @@ async function flushCharacterEdits(){
 }
 async function persistUpdated(character,message){
   if(!active)throw Error('Spara rollpersonen innan du ändrar dess värden.');
-  await store.save(character,active.revision,active.baseRevision);active=store.get(character.id);dirty=false;render();status(message);
+  await store.save(character,active.revision,active.baseRevision);active=store.get(character.id);dirty=false;if(view==='player')publishedCharacter();else render();status(message);
 }
 function openNew(){active=null;draft={character:characterDefaults({id:crypto.randomUUID()}),revision:null,baseRevision:null};view='edit';errorMessage='';render();root.querySelector('[name="name"]')?.focus();}
 async function act(action,element){
@@ -213,7 +219,7 @@ root?.addEventListener('click',async event=>{
   const action=event.target.closest('[data-character-action]');if(action){act(action.dataset.characterAction,action).catch(error=>status(error.message));}
 });
 document.addEventListener('click',event=>{
-  const denomination=event.target.closest('[data-purse-select]');if(denomination){const source=denomination.closest('[data-purse-list]'),owner=source?.dataset.purseOwner||'player',selected=denomination.dataset.purseSelect;document.querySelectorAll('[data-purse-list]').forEach(list=>{if(list.dataset.purseOwner!==owner)return;list.querySelectorAll('[data-purse-select]').forEach(button=>{const active=button.dataset.purseSelect===selected;button.setAttribute('aria-pressed',String(active));button.closest('.purse-resource')?.querySelector('.purse-adjuster')?.toggleAttribute('hidden',!active)});});try{localStorage.setItem(`avbord-purse-currency-v1-${owner}`,selected)}catch{}return;}
+  const denomination=event.target.closest('[data-purse-select]');if(denomination){const source=denomination.closest('[data-purse-list]'),owner=source?.dataset.purseOwner||'player',selected=denomination.dataset.purseSelect;purseUI.select(owner,source?.dataset.purseCard??'panel',selected);document.querySelectorAll('[data-purse-list]').forEach(list=>{if(list.dataset.purseOwner!==owner)return;list.querySelectorAll('[data-purse-select]').forEach(button=>{const active=button.dataset.purseSelect===selected;button.setAttribute('aria-pressed',String(active));button.closest('.purse-resource')?.querySelector('.purse-adjuster')?.toggleAttribute('hidden',!active)});});try{localStorage.setItem(`avbord-purse-currency-v1-${owner}`,selected)}catch{}return;}
   const feature=event.target.closest('[data-use-feature]');if(feature){act('use-feature',feature).catch(error=>status(error.message));return;}
   const resource=event.target.closest('[data-use-resource]');if(resource){act('use-resource',resource).catch(error=>status(error.message));return;}
   const spell=event.target.closest('[data-use-spell]');if(spell){act('use-spell',spell).catch(error=>status(error.message));return;}

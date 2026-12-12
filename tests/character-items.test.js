@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import {characterDefaults,parseCharacter} from '../dist/character-model.js';
 import {effectiveCharacter,equipmentState,MAGIC_ITEM_CATALOG,ITEM_CATALOG_VERSION} from '../dist/character-items.js';
 import {attackValues,combatAttacksForCharacter} from '../dist/character-attacks.js';
-import {savingThrowValues,skillValues} from '../dist/character-progression.js';
+import {deriveCharacter,savingThrowValues,skillValues} from '../dist/character-progression.js';
 import {makeTransfer,parseTransferJSON,CHARACTER_TRANSFER_VERSION,CHARACTER_SAVE_VERSION} from '../dist/character-transfer.js';
 import {characterDeskCards} from '../dist/character-desk-model.js';
 
@@ -65,4 +65,33 @@ test('custom effects use the same validated schema and character transfer preser
  const character=parseCharacter({equipmentEntries:[gear('armor','armor-plus-2',{equipped:true,baseArmorId:'chain-mail'}),gear('ring','ring-protection',{equipped:true,attuned:true})]},hero());
  const transfer=await makeTransfer(character),reopened=await parseTransferJSON(JSON.stringify(transfer));assert.equal(transfer.version,CHARACTER_TRANSFER_VERSION);assert.equal(transfer.version,10);assert.equal(CHARACTER_SAVE_VERSION,5);assert.equal(reopened.character.equipmentEntries[0].catalogItemId,'armor-plus-2');assert.equal(effectiveCharacter(reopened.character).ac,19);assert.equal(reopened.character.equipmentEntries[1].attuned,true);
  const previousFormat=await parseTransferJSON(JSON.stringify({...transfer,version:9}));assert.equal(previousFormat.version,10);assert.equal(effectiveCharacter(previousFormat.character).ac,19,'v9 equipment transfers upgrade without losing active armor or effects');
+});
+
+
+test('Constitution equipment changes HP at every level, preserves wounds and reverses without stacking',()=>{
+ for(const experiencePoints of [0,6500,355000]){
+  const base=hero({experiencePoints}),amulet=gear('health','amulet-health',{equipped:true,attuned:true});
+  const worn=deriveCharacter({...base,hp:base.maxHp-3,equipmentEntries:[amulet]},{previous:{...base,hp:base.maxHp-3},preserveCurrentHp:true});
+  assert.equal(worn.maxHp,base.maxHp+2*base.level);
+  assert.equal(worn.hp,worn.maxHp-3);
+  assert.equal(worn.constitution,base.constitution,'base CON stays intact');
+  assert.equal(deriveCharacter(worn).maxHp,worn.maxHp,'recalculation never stacks HP');
+  const removed=deriveCharacter({...worn,equipmentEntries:[]},{previous:worn,preserveCurrentHp:true});
+  assert.equal(removed.maxHp,base.maxHp);assert.equal(removed.hp,base.maxHp-3);
+  for(const flags of [{equipped:false,attuned:true},{equipped:true,attuned:false}])assert.equal(hero({experiencePoints,equipmentEntries:[{...amulet,...flags}]}).maxHp,base.maxHp);
+ }
+ const strong=hero({baseAbilityScores:{strength:16,dexterity:18,constitution:20,intelligence:10,wisdom:10,charisma:10}});
+ assert.equal(deriveCharacter({...strong,equipmentEntries:[gear('health','amulet-health',{equipped:true,attuned:true})]}).maxHp,strong.maxHp);
+ const manual=hero({calculationMode:'manual',maxHp:47,initiative:8,equipmentEntries:[gear('health','amulet-health',{equipped:true,attuned:true})]});
+ assert.equal(manual.maxHp,47);assert.equal(manual.initiative,8);
+});
+
+test('Dexterity equipment and Luckstone affect initiative; effective Constitution affects short-rest healing',async()=>{
+ const dex=gear('dex','',{equipped:true,effects:[{type:'abilityBonus',ability:'dexterity',value:2}]}),luck=gear('luck','stone-good-luck',{equipped:true,attuned:true});
+ const base=hero(),equipped=hero({equipmentEntries:[dex,luck]});assert.equal(equipped.initiative,base.initiative+2);
+ const {finishRest}=await import('../dist/character-rest.js');
+ const worn=hero({equipmentEntries:[gear('health','amulet-health',{equipped:true,attuned:true})],hp:1});
+ const rested=finishRest(worn,'short',{hitDiceToSpend:1,random:()=>0}).character;
+ assert.equal(rested.hp,6,'a roll of 1 gains effective CON +4');
+ assert.equal(finishRest(worn,'long').character.hp,worn.maxHp);
 });
