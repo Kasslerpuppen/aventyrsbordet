@@ -1,4 +1,4 @@
-# Gemensamt GUI · 1.33.5
+# Gemensamt GUI · 1.33.6
 
 `dist/index.html` är den enda produktentrén. Alla nya vyer och förhandsversioner
 ska utgå från denna kod, aldrig från en äldre app.js eller separat skiss.
@@ -6,7 +6,7 @@ ska utgå från denna kod, aldrig från en äldre app.js eller separat skiss.
 ## Ansvar
 
 - `gui.js`: originalets GUI, kort, arbetsyta, tärningsbricka och kampanjredigering.
-- `campaign-bridge.js` 1.6.0: generatorresultat till GUI:ts kampanjposter.
+- `campaign-bridge.js` 1.7.0: generatorresultat till GUI:ts kampanjposter; publicerar `ab:adventure-generated` med äventyrets ID när ett äventyr sparas.
 - `generator-ui.js` 1.2.0: generatorpanel och händelser.
 - `npc-statblock-view.js` 1.0.0: separat presentation och redigering av NPC-statblock.
 - `generator-engine.js` 1.0.0: adapter till befintliga generatorer.
@@ -346,6 +346,8 @@ Den använder inte stridskartans rutnät eller stridsregler.
 innehåller redigerarens kategorier. Den tidigare grafikuppsättningen är borttagen.
 `adventure-map-view.js` ritar vald bakgrund, illustrationer och personmarkörer.
 `adventure-map-builder.js` 1.1.1 sköter skrivbordets kort, stor vy och sidopanel.
+Den lyssnar på `ab:adventure-generated` från kampanjbryggan för att skapa kartan
+utan att lägga till en textbaserad kartpost i äventyret.
 Grafikbiblioteket visar hela urvalet i kategorier; ortsikoner kan bytas direkt,
 och bakgrunden kan väljas i editorn. Kartdelar går att flytta och skala med två
 pekare; sidopanelens storlekskontroll finns som alternativ. Storleken är relativ till
