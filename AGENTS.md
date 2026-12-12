@@ -3,6 +3,7 @@
 Repo: `Kasslerpuppen/aventyrsbordet`, produktgren `main`.
 
 ## Kontext och resurshushållning
+- Använd i första hand publik Git (clone/fetch/ls-remote), publikt REST-API och terminalverktyg för all läsning från GitHub. Använd GitHub-kopplingen endast för autentiserade skrivoperationer eller när publik åtkomst inte fungerar; undvik upprepade anslutningsförsök.
 - Verifiera aktuell main-SHA. Läs `PROJECT_STATUS.md` och denna fil; läs relevanta delar av `GUI_CONTRACT.md` före UI-arbete. Använd relevant projektskill.
 - Läs endast berörd kod och nödvändiga utdrag. Låt verktyg filtrera diffar, söka kod och sammanfatta testloggar; spara fullständiga loggar utanför modellkontexten. Undvik upprepad inläsning och breda sökningar.
 - `PROJECT_STATUS.md` är en aktuell lägesbild, helst högst 60 rader: versioner, gällande beslut, pågående arbete, kända problem och nästa steg. Ersätt inaktuell text. Git-historiken är arkivet. `PROJECT_STATE.md` är endast en hänvisning.
