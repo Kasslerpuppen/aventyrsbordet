@@ -13,7 +13,7 @@ try{
  if(process.env.USE_SPARTICUZ){const {default:c}=await import('@sparticuz/chromium');options.executablePath=await c.executablePath();options.args=c.args;}
  browser=await chromium.launch({...options,headless:true});const page=await browser.newPage({viewport:{width:1440,height:1000}});page.setDefaultTimeout(10000);
  const errors=[];page.on('pageerror',e=>errors.push(e.message));
- await page.goto(`http://127.0.0.1:${server.address().port}/`);
+ await page.goto(process.env.GUI_PREVIEW_URL||`http://127.0.0.1:${server.address().port}/`);
  await page.locator('#workspace').waitFor({state:'visible'});assert.match(await page.locator('.board-title').innerText(),/Ny kampanj$/,'fresh start creates a default-named campaign directly');await page.locator('#boardScale[style*="padding"]').waitFor();
  assert.equal(await page.locator('[data-mode]').count(),0,'preparation and play mode controls are removed');
  assert.equal(await page.locator('.scene-banner').count(),0,'scene play banner is removed');
@@ -95,7 +95,7 @@ try{
  assert.ok(await page.evaluate(title=>JSON.parse(localStorage.getItem('avbord-ui-campaigns-v2')).some(c=>c.items.some(i=>i.name===title)),title));
  assert.equal(await page.locator('.desk-pin[data-kind="Äventyrsbakgrund"]').count(),0,'background is absent from campaign root');
  await page.locator('#desk-entry-'+adventure.id+' .desk-pick').click();
- await page.getByRole('button',{name:'Öppna äventyr',exact:true}).click();
+ await page.locator('.desk-detail.open').getByRole('button',{name:'Öppna äventyr',exact:true}).click();
  const background=page.locator('.desk-pin[data-kind="Äventyrsbakgrund"]');
  await background.waitFor();
  assert.equal(await background.locator('h3').innerText(),'Bakgrund');
@@ -121,7 +121,7 @@ try{
  await page.locator('#focus').click();
  for(let i=0;i<8;i++)await page.locator('[data-zoom="in"]').click();
  await openingPin.locator('.desk-pick').click();
- await page.getByRole('button',{name:'Öppna scen',exact:true}).click();
+ await page.locator('.desk-detail.open').getByRole('button',{name:'Öppna scen',exact:true}).click();
  await page.waitForFunction(()=>{const canvas=document.querySelector('#canvas'),pins=[...document.querySelectorAll('.desk-pin')].filter(pin=>!pin.hidden);if(!pins.length)return false;const c=canvas.getBoundingClientRect();return pins.every(pin=>{const r=pin.getBoundingClientRect();return r.left>=c.left-1&&r.top>=c.top-1&&r.right<=c.right+1&&r.bottom<=c.bottom+1})});
  await page.locator('.desk-nav').getByRole('button',{name:'← '+adventure.name}).click();
  const backgroundId=await background.getAttribute('data-entry');
@@ -134,15 +134,16 @@ try{
  assert.equal(await page.locator('.desk-detail p').filter({hasText:overview.slice(0,30)}).count(),1,'background details are not repeated in the side panel');
  await page.locator('.desk-detail .close').click();
  await page.locator('#focus').click();
- const dragOriginal=await openingPin.evaluate(el=>({left:el.offsetLeft,top:el.offsetTop})),boardRect=await page.locator('#board').evaluate(el=>{const r=el.getBoundingClientRect();return {left:r.left,top:r.top}}),dragHandle=await openingPin.locator('.desk-header small').boundingBox();
+ await page.locator('#canvas').evaluate(canvas=>new Promise(resolve=>{let previous='',stable=0;const frame=()=>{const current=[canvas.scrollLeft,canvas.scrollTop,document.querySelector('#zoom-level').textContent].join();stable=current===previous?stable+1:0;previous=current;if(stable>=8)resolve();else requestAnimationFrame(frame)};requestAnimationFrame(frame)}));
+ const dragOriginal=await openingPin.evaluate(el=>({left:el.offsetLeft,top:el.offsetTop})),boardRect=await page.locator('#board').evaluate(el=>{const r=el.getBoundingClientRect();return {left:r.left,top:r.top}}),dragHandle=await openingPin.locator(':scope > p').first().boundingBox();
  await page.mouse.move(dragHandle.x+dragHandle.width/2,dragHandle.y+dragHandle.height/2);await page.mouse.down();await page.mouse.move(boardRect.left-30,boardRect.top-30,{steps:10});await page.mouse.up();
  const movedOpening=await openingPin.evaluate(el=>({left:el.offsetLeft,top:el.offsetTop}));
  assert.ok(movedOpening.left<0&&movedOpening.top<0,`cards can move into the upper-left canvas gutter (left ${movedOpening.left}, top ${movedOpening.top}; screen ${JSON.stringify({boardRect,dragHandle})})`);
  await page.evaluate(({id,adventureId,position})=>{const pin=document.getElementById('desk-entry-'+id);pin.style.left=position.left+'px';pin.style.top=position.top+'px';const data=JSON.parse(localStorage.getItem('avbord-ui-campaigns-v2')),campaign=data.find(entry=>entry.items.some(item=>item.id===adventureId));campaign.layouts[adventureId].positions[id]=[position.left,position.top];localStorage.setItem('avbord-ui-campaigns-v2',JSON.stringify(data))},{id:opening.id,adventureId:adventure.id,position:dragOriginal});
  await page.screenshot({path:'/tmp/aventyrsbordet-generated-background.png'});
  await page.locator('[data-page-nav="campaigns"]').first().click();
- await page.locator('.created-campaign button').click();
- await page.locator('#desk-entry-'+adventure.id+' .desk-pick').click();await page.getByRole('button',{name:'Redigera äventyr',exact:true}).click();
+ await page.locator('.created-campaign').getByRole('button',{name:'Öppna',exact:true}).click();
+ await page.locator('#desk-entry-'+adventure.id+' .desk-pick').click();await page.locator('.desk-detail.open').getByRole('button',{name:'Redigera äventyr',exact:true}).click();
  await page.locator('#created-structure [data-item="'+adventure.id+'"] .tree-item').click();
  await page.getByRole('heading',{name:'Bakgrund',exact:true}).first().waitFor();
  assert.equal(await page.locator('.adventure-background-editor textarea').count(),1);

@@ -1,7 +1,8 @@
+import {effectiveCharacter} from './character-items.js';
 import {normalizeResources} from './character-rules.js';
 import {normalizeRecords} from './character-records.js';
 
-export const CHARACTER_REST_VERSION='character-rest-v1';
+export const CHARACTER_REST_VERSION='character-rest-v1.1.0';
 const clamp=(value,min,max)=>Math.min(max,Math.max(min,value));
 export function finishRest(character,kind,{hitDiceToSpend=0,random=Math.random}={}){
   if(kind!=='short'&&kind!=='long')throw Error('Välj kort eller lång vila.');
@@ -19,7 +20,7 @@ export function finishRest(character,kind,{hitDiceToSpend=0,random=Math.random}=
   if(kind==='short'){
     const count=Number(hitDiceToSpend);
     if(!Number.isInteger(count)||count<0||count>Number(next.hitDiceRemaining??0))throw Error('Antalet tärningar överstiger dina återstående Hit Dice.');
-    const die=Number(next.hitDieSize??8),constitution=Math.floor((Number(next.constitution??10)-10)/2);
+    const die=Number(next.hitDieSize??8),constitution=Math.floor((Number(effectiveCharacter(next).constitution??10)-10)/2);
     let regained=0;
     for(let i=0;i<count;i++)regained+=Math.max(0,1+Math.floor(random()*die)+constitution);
     const actual=Math.min(Math.max(0,regained),Math.max(0,Number(next.maxHp??0)-Number(next.hp??0)));

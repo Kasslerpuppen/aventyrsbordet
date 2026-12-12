@@ -1,4 +1,4 @@
-# Gemensamt GUI · 1.25.0
+# Gemensamt GUI · 1.30.0
 
 `dist/index.html` är den enda produktentrén. Alla nya vyer och förhandsversioner
 ska utgå från denna kod, aldrig från en äldre app.js eller separat skiss.
@@ -13,7 +13,7 @@ ska utgå från denna kod, aldrig från en äldre app.js eller separat skiss.
 - `app.js`: liten modulentré; ingen alternativ renderare. `resource-names.js` v1 samlar redigerbara standardnamn; namn är aldrig identitet eller sparvillkor.
 - `style.css`: originalets stilar, gemensamma för framtida vyer.
 - `character-workspace.js`: rollpersoner och spelarportal i det kanoniska GUI:t.
-- `character-model.js` v10, `character-rules.js` v9, `character-progression.js` v9,
+- `character-model.js` v10, `character-rules.js` v9, `character-progression.js` v10,
   `character-advancement.js` v3, `character-origin.js` v1, `character-records.js` v7
   och `character-sheet.js`: separat modell, SRD/PHB-regler, progression, ursprungsval,
   klassval, strukturerade poster och formulär. `character-desk-model.js` v6 projicerar samlat inventarie, börs,
@@ -22,7 +22,7 @@ ska utgå från denna kod, aldrig från en äldre app.js eller separat skiss.
   importkonflikter; `character-ui.js` kopplar in dessa flöden.
 - `character-species.js` v1 håller D&D 2024-artval och deras följder skilda från
   rollformulär och lagring. Delningsformat v10 och lokalt sparformat v5.
-- `character-items.js` v1.1.0 håller SRD 5.2.1-katalogen och den strukturerade
+- `character-items.js` v1.2.0 håller SRD 5.2.1-katalogen och den strukturerade
   effektmodellen (`character-equipment-effects-v1.0.0`) skilda från poster,
   beräkningar och UI. Ägande, utrustning och attunement är separata tillstånd;
   bara giltigt utrustade/attunerade effekter räknas. Grundvärden lagras orörda,
@@ -149,8 +149,8 @@ delad portal visar import-/skapaflödet i stället för en tom canvas.
 Kortens sidopaneler har användning/förbrukning, inventariekvantiteter och direkt
 tillägg av föremål. Besvärjelser kan kopplas till en spårad mana- eller
 besvärjelseplatsresurs. Kort och lång vila ligger i sidopanelens avsnitt Vila.
-Spelarens inventarie är ett kort med gruppväljare och justerbara mängder direkt
-på kortet; minskning i matgruppen använder posten (t.ex. äter en ranson).
+Spelarens inventarie kan visas i flera kort med oberoende gruppväljare och
+föremålsurval. Mängder justeras mot samma inventarieposter direkt på kortet; minskning i matgruppen använder posten (t.ex. äter en ranson).
 Redigeringsbladet visar inventarieposter i fullbredda kategorilistor; tomma grupper
 döljs och postdetaljer fälls ut vid behov. Varje lista har en lokal plusknapp och
 varje post en synlig X-knapp; ytterligare kategorilistor skapas från en hopfällbar
@@ -166,7 +166,9 @@ besvärjelse- och börskort har sina vanligaste spelåtgärder direkt på kortet
 Spelarens egna anteckningskort kan redigeras med markör direkt på kortytan.
 Kampanjväljaren öppnar kampanjens skrivbord. Tärningsbrickan nås från
 skrivbordets verktygsrad och attacker kan öppna den direkt. Undangömda kort kan
-läggas fram igen. Porträtt öppnas i stor vy från
+läggas fram igen. Skrivbordets plusmeny öppnar materialväljaren; nya resurser
+skapas via en uttrycklig skapa-åtgärd där. Anteckningskort på spelarens skrivbord
+kan fortfarande läggas till som nya tomma lappar. Porträtt öppnas i stor vy från
 personkortets sidopanel; klick på bilden öppnar bara sidopanelen.
 
 Källan är aventyrsbordet-gui-arbetsyta-working-tree(1).html (6 december 2026),
@@ -225,3 +227,105 @@ Detta är en gemensam GUI-bas, inte ett intyg att hela produkten är färdig.
 Originalets skissinnehåll och ännu ofärdiga funktioner måste granskas separat.
 De tre gamla tester som importerade den borttagna renderaren har ersatts av
 GUI-kontrakt och webbläsarprov. Motorns tester är kvar.
+
+Automatiskt max-HP och initiativ beräknas från utrustningens effektiva CON/DEX;
+Luckstone räknas vid initiativ. Kort vila använder effektiv CON. Grundegenskaper
+lagras utan föremålsbonusar. Manuellt max-HP och initiativ förblir manuella.
+
+## Kortvyer, anteckningar och touch · 1.26.0
+
+`desk-card-views.js` håller referenser till rollpersonens inventarie och magi i
+layoutens `cardViews` v1. Kortvyer har egna ID:n, rubriker och urval, men skapar
+inte kopior av föremål eller besvärjelser. Flera inventorykort kan visa olika
+föremål, och flera magikort väljer befintlig besvärjelse med dropdown. Även
+artbesvärjelser kan väljas. Att lägga undan eller ta bort en kortvy ändrar inte
+rollformuläret. Gamla layouter utan `cardViews` läses som tomma. Grundkort och
+befintliga undanlagda kort bevaras. Föremålsgruppens val sparas per kort.
+
+`desk-notes.js` 1.0.0 skiljer en inledande etikett, t.ex. Uppdrag, från resten av
+en genererad spelledaranteckning utan att förlora originaltexten. Kortet visar
+hela texten och kan redigeras direkt; scenfält och kort använder samma text.
+Gemensam blocklayout, radavstånd och linjebakgrund följer även mjuka radbrytningar,
+tomrader och långa anteckningar. Text klipps inte efter 125 tecken.
+
+`purse-card-ui.js` håller börsens öppna reglage och ändringsbelopp som tillfälligt
+UI-tillstånd. Pekning eller fokus utanför kortet stänger reglagen. Mynt- och
+inventarieändringar uppdaterar skrivbordet utan automatisk omfokusering.
+`combat-participant-actions.js` 1.0.0 återläser saknad deltagarattacklista från
+det sparade statblocket och normaliserar dess träff-/skadefält. Detta ändrar
+inte deltagarens HP, initiativ eller tillstånd. Stridens sparformat är oförändrat.
+
+## Kortnamn, bilder och ren uppstart · 1.27.0
+
+Stridsupplägg, stridstillfällen och sparade slumpmöten har ett direkt redigerbart
+namn på kortet, även hopfällt. `desk-card-name.js` 1.0.0 håller normalisering och
+redigeringsbeteende separata; Enter avslutar, Escape återställer och tomt namn
+får standardnamn. ID, parent och planlänkar förblir oförändrade.
+Scen-, äventyrs- och aktkort har en synlig öppna-knapp direkt på kortet;
+kampanjkort behåller Öppna kampanj. Rubrikklick öppnar fortfarande detaljer.
+
+Bildväljaren har en uttrycklig Ladda upp bild-åtgärd. Bildkortets sidopanel tar
+emot rasterbilder, visar förhandsvisning och erbjuder större visning.
+`desk-image.js` håller inläsning/komprimering och `aventyrsbordet.desk-image` v1
+separat från GUI och layout. Bilddata sparas inbäddade på kampanjens bildpost.
+Fel vid inläsning eller sparning lämnar tidigare bild kvar. Bibliotek och scenens
+bild-/kartval bygger på faktiskt sparade poster.
+
+Start-HTML innehåller inga förhandsifyllda exempel på kampanj, kort, bildbibliotek
+eller scen-/kartöverlägg. Den gamla statiska kortrenderaren, exempeldata,
+specialregler för exempel-ID:n och inläsning av en äldre demo-sparnyckel är
+borttagna. Inledande kontext är neutral tills verklig kampanj återöppnas.
+Användarens redan sparade kampanjer läses oförändrat.
+
+## Filval, bildklick, bibliotek och scenöversikt · 1.28.0
+
+Alla native filvalsknappar delar färg, bakgrund, kant och rundning med `.secondary`
+via `::file-selector-button`. Bildens förhandsvisning är en tillgänglig knapp
+på kortet och i sidopanelen; den öppnar större bild. Den separata knappen för
+större bild är borttagen.
+
+Bibliotekets bild-/kartposter och sparade stridskartor har Radera med bekräftelse.
+`library-materials.js` 1.0.0 rensar materialposten samt scen- och layoutreferenser
+utan att ändra orelaterade poster. Stridskartmallar kan tas bort medan redan
+sparade striders kartögonblicksbilder bevaras. Sparfel återställer tidigare data.
+Bibliotekets öppna- och raderaknappar är syskon, aldrig nästlade knappar.
+Karteditorn är 1.6.0 och använder samma raderingslogik.
+
+En scen visar äventyrets bakgrundskort som översikt, med äventyrskort som reserv
+om bakgrundstext saknas. Scenens eget kort visas aldrig på dess eget skrivbord,
+inte heller om äldre layout har en självplacering. Scenens redigeringsåtgärd
+finns i skrivbordsnavigeringen. Öppna och Redigera ligger bredvid varandra på
+kampanj-, akt-, äventyrs- och scenkort samt översiktens äventyrsmål.
+
+## Scenens innehållsöversikt · 1.29.0
+
+På scenens skrivbord ersätter `scene-overview.js` 1.0.0 den tidigare
+äventyrsöversikten med en läsbar projektion av scenens egna fält: läs högt,
+insatser, möjliga vägar, speltid, alternativ öppning/uppdrag, ledtrådar och
+spelledarstöd samt eventuellt utfall. All text visas utan klippning. Projektionen
+har inga knappar, ingen navigering eller detaljpanel vid klick. Den går att
+placera på canvasen; en ny översikt undviker redan sparade kortpositioner.
+Noteringsändringar uppdaterar innehållet direkt. Befintliga källdata och
+spar-/delningsformat ändras inte. Äldre självplaceringar och äventyrets gamla
+översikt visas inte inne i scenen.
+
+De nya navigationsknapparna på kampanj-, akt-, äventyrs- och scenkort visar
+bara Öppna och Redigera. Befintliga sidopaneler och skrivbordsnavigering behåller
+sina beskrivande texter.
+
+## Översiktspaneler, kopplingslinjer och centrering · 1.30.0
+
+Äventyrsöversikten har inga Öppna-/Redigera-knappar på kortet. Både äventyrs-
+och scenöversikt öppnar detaljer vid klick; sidopanelen har Redigera för rätt
+källpost och ingen självrefererande Öppna-åtgärd. Scenöversikten behåller sina
+fulla innehållssektioner och saknar synliga knappar på kortytan. Dess detaljer
+kan också öppnas via tangentbord.
+
+Scenöversikten förbinds med linjer till alla framlagda innehållskort i scenen.
+Linjerna beräknas från aktuella kortgränser och följer dragning, zoom, ändrad
+text, undanläggning och radering utan att sparas som dubbla innehållslänkar.
+
+Vid navigering till kampanj-, äventyrs-, scen- eller rollpersonsskrivbord ramas
+innehållet in automatiskt. Material som öppnas från biblioteket ramas också in.
+Vanliga sidbyten till formulär/listor börjar överst. Uppdateringar i samma vy,
+som mynt, inventariekvantiteter och anteckningar, ändrar inte utsnittet.

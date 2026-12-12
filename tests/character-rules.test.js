@@ -35,7 +35,7 @@ test('SRD 5.2.1 character rules include all nine species and twelve classes',()=
 });
 
 test('short rest spends Hit Dice, restores short-rest resources and preserves other state',()=>{
-  assert.equal(CHARACTER_REST_VERSION,'character-rest-v1');
+  assert.equal(CHARACTER_REST_VERSION,'character-rest-v1.1.0');
   const original={hp:4,maxHp:20,tempHp:2,constitution:14,hitDieSize:8,hitDiceRemaining:2,hitDiceTotal:2,exhaustion:2,deathSaves:'1 success',resources:[
     {id:'short',name:'Ki',current:0,maximum:2,recovery:'short'},
     {id:'long',name:'Spell slot',current:0,maximum:2,recovery:'long'},

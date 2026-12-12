@@ -8,7 +8,10 @@
     "test:portal": "node tests/browser/character-portal.mjs",
     "test:character-items": "node tests/browser/character-items.mjs",
     "test:npc-statblocks": "node tests/browser/npc-statblocks.mjs",
-    "test:encounter-flow": "node tests/browser/encounter-flow.mjs"
+    "test:encounter-flow": "node tests/browser/encounter-flow.mjs",
+    "test:desk-cards": "node tests/browser/desk-cards.mjs",
+    "test:card-controls": "node tests/browser/card-controls.mjs",
+    "test:library-scene": "node tests/browser/library-scene.mjs"
   },
   "devDependencies": {
     "@playwright/test": "^1.65.2",
