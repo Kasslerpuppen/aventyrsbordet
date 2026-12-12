@@ -1,26 +1,27 @@
 {
   "guiVersion": "1.31.0",
-  "bridgeVersion": "1.5.0",
-  "generatorAdapterVersion": "1.1.0",
+  "bridgeVersion": "1.6.0",
+  "generatorAdapterVersion": "1.2.0",
   "npcVersion": "0.11.0",
-  "scenarioTextVersion": 19,
+  "scenarioTextVersion": 20,
   "sha256": {
     "names.js": "8fc779854b121402421c939cd316ad66bb9150866a30b665b8a3be49c87b7700",
     "place-engine.js": "abbfa868587cc16336076699a1517e13a437e6ef145fd1ea69e961d35b68fae5",
     "npc-generator/npc-generator.js": "d1b72b7cc36b6d54eb797d9efe9157ebd7cb48fdcb77471ed534380beb3858d6",
-    "scenario-generator.js": "23bfbb038a20ae813550201d206da42b71225efe1f767fb8a34dc61df10adb65",
-    "scenario-content-v19.js": "75daad8fcc14dd2af4b6f53bc26096a7d0958c483a575b26ce56c7670c2c1693",
-    "scenario-journey-content.js": "cb05e26a8acd9df0eec3497b20012848273a2bc88e17bb8a622e82d6e687fffc",
+    "scenario-generator.js": "ccff35e5067af05079ba9bf7657d7675bf2bd48daaebe528e27836a49f57578e",
     "adventure-payload-schema-1.0.0.json": "20803b8001bc1029851a0bc9fcc06b7eb893fd11f99280ae79174f51dfed40d9",
-    "generator-ui.js": "0af477089feecb56310f1c696a27f5338944ec40d7bab160c2737ae23733d3ba",
-    "scenario-view.js": "5d912a9a9c886ace8688b6bbb61f8192d525edaadedf9f244ae1c5fa32d8b7ff",
+    "generator-ui.js": "6cb8731edfd6a3150a0949801043b46b294c0c8925d5804153c9ae14e25c743e",
+    "scenario-view.js": "06734901e0dd417e81bb51472790f19fa967368441f5a505059887e56826feaa",
     "app.js": "e3f8543857a624d2b422cc4133a833d2d4a3e4f66ceb8ce5f250a610d60ec7ab",
-    "campaign-bridge.js": "bae047625a06983b114a89134ba4c3e20fdfab8646b3448de6c66c36c52302bf",
+    "campaign-bridge.js": "a699bcd32d7a96aba7e95d6f3baa39de558404419be629c3727419971d2ddff2",
     "generator-engine.js": "3e67c22f568859128efbd56fa951c244e92ce78adaba216361e9b719f12a2dc0",
-    "gui.js": "ef3ee665a831dce5f83f7708bbda0d9ee38b90bd17e0f4c965307b52882c9317",
+    "gui.js": "4f7609694cf5c41670a64bc6b84db81fbccdc720eb348bb386432beb346b71ee",
     "model.js": "0787e5352f139f0d34ff16d6917dfc2feab21140d5976f8e9350ddb2fd550cb5",
     "npc-statblock-view.js": "9983c151b2dd27883b135f4ebe8c62b09cd7fb857bf71e2ae93e8d1607d83ac1",
     "npc-generator/dnd5e.js": "9014c790c3a5fb8f9cb799f22bf11a029393513d8404b457d5baa7b2c2f97b8e",
-    "style.css": "8e3511d153572725db42811a36b16e5ed9a4b6eff93e457be3cf14a180c1c438"
+    "style.css": "8e3511d153572725db42811a36b16e5ed9a4b6eff93e457be3cf14a180c1c438",
+    "scenario-content-v20.js": "e82c78fbbb1bc826f98328556282e229e8fd807a2ca954a33fda741a933271b2",
+    "scenario-engine-v20.js": "582fbbe54bb514e65ab26097ad4fc9b01e2dedfdf20c9ac59ee5b58301d043ad",
+    "scenario-contract.js": "efebd1515c5f9547f9b48b8094cb513b5416bf6be1f3940ecf64b91cffcda664"
   }
 }
