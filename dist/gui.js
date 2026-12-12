@@ -814,7 +814,11 @@ function renderEditor(){
   }
   if(item.type==='Scen'){renderScene(panel,item,parent);appendCampaignDelete(panel);return}
   const actions=document.createElement('div');actions.className='editor-actions';panel.append(actions);
-  if(item.type==='Äventyr')actions.append(button('＋ Lägg till scen',()=>requestItem('Scen'),'primary'));
+  if(item.type==='Äventyr'){
+    actions.append(button('＋ Lägg till scen',()=>requestItem('Scen'),'primary'));
+    const hasAdventureMap=(campaignDraft.adventureMaps??[]).some(map=>map.adventureId===item.id);
+    actions.append(button(hasAdventureMap?'＋ Skapa en karta till':'＋ Skapa äventyrskarta',()=>{visitDesk(item.id);window.dispatchEvent(new CustomEvent('ab:new-adventure-map',{detail:{adventureId:item.id}}))},'secondary'));
+  }
   if(item.type==='Akt')actions.append(button('＋ Lägg till äventyr',()=>requestItem('Äventyr'),'primary'));
   if(['Akt','Äventyr'].includes(item.type))actions.append(button('Radera '+item.type.toLowerCase(),()=>deleteItem(item.id),'danger'));
 
@@ -913,6 +917,18 @@ document.querySelector('#reset-theme').onclick=()=>{
 
 let deskId = 'root';
 const combatMapDeskCards=()=>((campaignDraft?.combatMaps??[]).map(map=>({id:'combat-map-'+map.id,type:'Stridskarta',name:map.name,mapTemplate:map,summary:`${map.width} × ${map.height} rutor · ${map.gridFeet} fot per ruta`,view:()=>{showPage('create');window.dispatchEvent(new CustomEvent('ab:edit-combat-map',{detail:{id:map.id}}))}})));
+function adventureMapCardTitle(map){
+  const adventure=campaignDraft?.items?.find(item=>item.id===map.adventureId&&item.type==='Äventyr');
+  const openingPlace=adventure?.generatedAdventure?.['öppning']?.plats;
+  let name=openingPlace?.name;
+  if(!name){
+    const openingScene=campaignDraft?.items?.find(item=>item.id===adventure?.openingSceneId)||campaignDraft?.items?.find(item=>item.type==='Scen'&&item.parent===map.adventureId&&item.scene?.openingScene);
+    const linkedPlace=(openingScene?.scene?.links??[]).map(id=>campaignDraft.items.find(item=>item.id===id&&item.type==='Plats')).find(Boolean);
+    name=linkedPlace?.name;
+  }
+  return name?`${name} · översiktskarta`:map.name;
+}
+const adventureMapDeskCards=()=>((campaignDraft?.adventureMaps??[]).map(map=>({id:'adventure-map-'+map.id,type:'Äventyrskarta',name:adventureMapCardTitle(map),parent:map.adventureId,adventureId:map.adventureId,adventureMap:map,summary:`${map.elements.filter(element=>element.type==='place').length} platser · ${map.elements.filter(element=>element.type==='person').length} personmarkörer`})));
 const pocket = document.createElement('dialog');
 pocket.className='material-pocket';
 document.body.append(pocket);
@@ -936,7 +952,7 @@ function catalog(){
   const backgrounds=campaignDraft.items.filter(i=>i.type==='Äventyr').map(backgroundCardFor).filter(Boolean);
   const sceneOverviews=campaignDraft.items.filter(item=>item.type==='Scen').map(item=>window.abSceneOverview?.sceneOverviewFor(item)).filter(Boolean);
   const gmNotes=campaignDraft.items.filter(i=>i.type==='Scen'&&String(i.scene?.notes??'').trim()).map(scene=>({id:'gm-notes-'+scene.id,type:'Spelledaranteckning',name:'Spelledaranteckningar',note:scene.scene.notes,parent:scene.id,sceneId:scene.id}));
-  return [...campaignDraft.items,...backgrounds,...sceneOverviews,...gmNotes,...combatMapDeskCards()];
+  return [...campaignDraft.items,...backgrounds,...sceneOverviews,...gmNotes,...combatMapDeskCards(),...adventureMapDeskCards()];
 }
 function material(){
   if(playerPortalMode||campaignDraft.characterOnly){const cards=window.abPlayerDeskCards?.()??[],views=window.abDeskCardViews?.projectDeskViews(cards,layout(),window.abCharacterDeskCharacter?.id)??[];return [...cards,...views,...(playerPortalMode?playerDeskState.notes:characterDeskNotes)];}
@@ -947,11 +963,12 @@ function material(){
     const overview=all.find(item=>item.type==='Scenöversikt'&&item.sceneId===owner.id);
     ids=[overview?.id,...data.links,...data.media.map(key=>all.some(card=>card.id===key)?key:'media-'+key),...all.filter(i=>['Strid','Stridsupplägg','Slumpmöte'].includes(i.type)&&i.parent===owner.id).map(i=>i.id)];
     if(String(data.notes??'').trim())ids.push('gm-notes-'+owner.id);
-  }else if(owner?.type==='Äventyr')ids=[all.find(i=>i.type==='Äventyrsbakgrund'&&i.adventureId===owner.id)?.id,...all.filter(i=>i.parent===owner.id&&['Scen','Strid','Stridsupplägg','Slumpmöte'].includes(i.type)).map(i=>i.id)].filter(Boolean);
+  }else if(owner?.type==='Äventyr')ids=[all.find(i=>i.type==='Äventyrsbakgrund'&&i.adventureId===owner.id)?.id,...all.filter(i=>i.parent===owner.id&&['Scen','Strid','Stridsupplägg','Slumpmöte','Äventyrskarta'].includes(i.type)).map(i=>i.id)].filter(Boolean);
   else{
     const adventures=all.filter(i=>i.type==='Äventyr'&&(!owner||i.parent===owner.id));
+    const adventureIds=new Set(adventures.map(adventure=>adventure.id));
     const nestedMapIds=new Set(Object.entries(campaignDraft.layouts??{}).filter(([id])=>id!=='root').flatMap(([,state])=>(state.extra??[])));
-    ids=[...adventures.map(adventure=>adventure.id),...all.filter(i=>['Strid','Stridsupplägg'].includes(i.type)&&i.parent===owner?.id).map(i=>i.id),...all.filter(i=>i.type==='Stridskarta'&&i.mapTemplate&&!nestedMapIds.has(i.id)).map(i=>i.id)];
+    ids=[...adventures.map(adventure=>adventure.id),...all.filter(i=>i.type==='Äventyrskarta'&&adventureIds.has(i.adventureId)).map(i=>i.id),...all.filter(i=>['Strid','Stridsupplägg'].includes(i.type)&&i.parent===owner?.id).map(i=>i.id),...all.filter(i=>i.type==='Stridskarta'&&i.mapTemplate&&!nestedMapIds.has(i.id)).map(i=>i.id)];
   }
   return [...new Set([...ids,...layout().extra])].map(id=>catalog().find(i=>i.id===id)).filter(entry=>entry&&!(owner?.type==='Scen'&&(entry.id===owner.id||entry.type==='Äventyrsbakgrund'&&entry.adventureId===owner.parent||entry.type==='Äventyr'&&entry.id===owner.parent)));
 }
@@ -964,6 +981,9 @@ function visitDesk(id){
   showPage('desk');drawDesk(true);
 }
 function editFromDesk(entry){
+  if(entry.type==='Äventyrskarta'){
+    deskPanel.classList.remove('open');window.dispatchEvent(new CustomEvent('ab:edit-adventure-map',{detail:{id:entry.adventureMap?.id}}));return;
+  }
   if(entry.type==='Strid'){
     deskPanel.classList.remove('open');showPage('battle');window.dispatchEvent(new CustomEvent('ab:open-combat-session',{detail:{id:entry.id}}));return;
   }
@@ -1139,6 +1159,7 @@ function deskSummary(entry){
   }
   if(entry.type==='Slumpmöte')return entry.encounter?.situation?.situation||'Sparat slumpmöte med deltagare och spelbara lösningar.';
   if(entry.type==='Stridskarta'&&entry.mapTemplate)return entry.summary||'';
+  if(entry.type==='Äventyrskarta')return entry.summary||'Karta över äventyrets platser.';
   if(entry.playerNote)return entry.note||'Skriv en egen anteckning.';
   if(entry.character)return entry.appearance||'Skapa eller importera din karaktär.';
   if(entry.type==='Äventyrsbakgrund')return backgroundParagraphs(entry)[0]||'';
@@ -1258,6 +1279,13 @@ function showDeskDetail(entry,{toggle=true}={}){
   deskPanel.append(header,name);if(entry.type!=='Äventyrsbakgrund'&&entry.type!=='Scenöversikt'&&entry.type!=='Spelledaranteckning'&&!entry.playerNote)deskPanel.append(copy);
   if(entry.type==='Bild'){
     deskPanel.append(imageCardFields(entry));
+  }else if(entry.type==='Äventyrskarta'&&entry.adventureMap){
+    const preview=document.createElement('div');preview.className='adventure-map-inspector-preview';preview.innerHTML=window.avbordAdventureMapView?.adventureMapPreviewMarkup?.(entry.adventureMap)??'';deskPanel.append(preview);
+    deskPanel.append(button('Öppna stor karta',()=>window.dispatchEvent(new CustomEvent('ab:open-adventure-map',{detail:{id:entry.adventureMap.id}})),'primary'));
+    deskPanel.append(button('Redigera karta',()=>window.dispatchEvent(new CustomEvent('ab:edit-adventure-map',{detail:{id:entry.adventureMap.id}})),'secondary'));
+  }else if(entry.type==='Äventyr'){
+    const existing=(campaignDraft.adventureMaps??[]).some(map=>map.adventureId===entry.id);
+    deskPanel.append(button(existing?'＋ Skapa en karta till':'＋ Skapa äventyrskarta',()=>{visitDesk(entry.id);window.dispatchEvent(new CustomEvent('ab:new-adventure-map',{detail:{adventureId:entry.id}}))},'primary'));
   }else if(entry.type==='Spelledaranteckning'){
     const scene=campaignDraft.items.find(i=>i.id===entry.sceneId);
     if(scene){
@@ -1308,7 +1336,7 @@ function customPin(entry,index){
   const gmNote=entry.type==='Spelledaranteckning',noteParts=gmNote?window.abDeskNotes?.splitDeskNote(entry.note):null,editableNote=gmNote||entry.type==='Anteckning'&&(entry.playerNote||campaignDraft.items.includes(entry));
   if(entry.type==='Äventyrsbakgrund')p.classList.add('adventure-background-card');
   const group=campaignDraft.items.find(i=>i.id===entry.parent);
-  const label=document.createElement('small');label.textContent=gmNote?'Anteckning':entry.type==='Äventyrsbakgrund'?['Bakgrund',entry.background?.realm].filter(Boolean).join(' · '):[entry.type,group?.name].filter(Boolean).join(' · ');
+  const label=document.createElement('small');label.textContent=gmNote?'Anteckning':entry.type==='Äventyrskarta'?'Karta':entry.type==='Äventyrsbakgrund'?['Bakgrund',entry.background?.realm].filter(Boolean).join(' · '):[entry.type,group?.name].filter(Boolean).join(' · ');
     const pick=button(noteParts?.title??(entry.type==='Äventyrsbakgrund'?entry.background?.title||entry.name:entry.name),()=>entry.type==='Bild'?showDeskDetail(entry):entry.view?entry.view():showDeskDetail(entry),'desk-pick');
   const summary=document.createElement('p');summary.textContent=(deskSummary(entry)).slice(0,125);
   const fold=button(layout().folds[entry.id]?'▾':'▴',()=>{layout().folds[entry.id]=!layout().folds[entry.id];saveCampaign();drawDesk()},'desk-fold');
@@ -1335,6 +1363,7 @@ function customPin(entry,index){
   }
   if(!isSceneOverview&&!layout().folds[entry.id]){
     if(entry.type==='Bild'&&window.abDeskImages?.validDeskImage(entry.image)){const preview=button('',()=>showDeskImage(entry),'desk-image-preview');preview.setAttribute('aria-label','Förstora bild '+entry.name);const img=document.createElement('img');img.src=entry.image.dataUrl;img.alt=entry.name;preview.append(img);p.insertBefore(preview,pick);}
+    if(entry.type==='Äventyrskarta'&&entry.adventureMap){const preview=button('',()=>window.dispatchEvent(new CustomEvent('ab:open-adventure-map',{detail:{id:entry.adventureMap.id}})),'adventure-map-card-preview');preview.title='Öppna stor karta';preview.setAttribute('aria-label','Öppna äventyrskartan '+entry.name);preview.innerHTML=window.avbordAdventureMapView?.adventureMapPreviewMarkup?.(entry.adventureMap)??'';p.insertBefore(preview,pick);}
     if(entry.type==='Person')p.insertBefore(portraitBox(entry),pick);
     if(editableNote){
       const title=document.createElement('h3');title.className='desk-note-title';title.contentEditable='true';title.setAttribute('role','textbox');title.setAttribute('aria-label','Anteckningens rubrik');title.dataset.placeholder='Rubrik';title.textContent=noteParts?.title??entry.name??'';title.oninput=()=>{entry.name=title.innerText;if(gmNote){noteParts.labelled=true;entry.note=window.abDeskNotes.joinDeskNote(title.innerText,copy.innerText);const scene=campaignDraft.items.find(item=>item.id===entry.sceneId);if(scene){(scene.scene??={}).notes=entry.note;refreshSceneOverview(scene.id);}}saveCampaign()};
@@ -1423,7 +1452,7 @@ function drawDesk(autoFrame=false){
     if(ending)for(const scene of (standalone.length?standalone:opening?[opening]:[]))connect(scene,ending);
   }
   let slot=0,previousGroup;
-  const groupOf=i=>i.type==='Äventyr'?(i.parent||'root'):'material';
+  const groupOf=i=>i.type==='Äventyr'?(i.parent||'root'):i.type==='Äventyrskarta'?(campaignDraft.items.find(adventure=>adventure.id===i.adventureId)?.parent||'root'):'material';
   const grouped=deskId==='root'?Array.from(new Set(visibleCards.map(groupOf))).flatMap(group=>visibleCards.filter(i=>groupOf(i)===group)):visibleCards;
   for(const entry of grouped){
     const group=groupOf(entry);
@@ -1470,7 +1499,11 @@ function drawDesk(autoFrame=false){
     const primary=owner?.type==='Äventyr'?'Scen':owner?.type==='Scen'?null:'Äventyr';
     if(primary)bar.append(button('＋ Lägg till '+primary.toLowerCase(),()=>openPocket(primary),''));
     bar.append(button('＋ Strid',()=>openPocket('Stridsupplägg'),'primary'));
-    for(const type of [...(primary?[]:['Scen']),'Person','Plats','Anteckning','Bild','Karta'])bar.append(button('＋ '+type,()=>openPocket(type),''));
+    for(const type of [...(primary?[]:['Scen']),'Person','Plats','Anteckning','Bild'])bar.append(button('＋ '+type,()=>openPocket(type),''));
+    if(owner?.type==='Äventyr'){
+      const hasAdventureMap=(campaignDraft.adventureMaps??[]).some(map=>map.adventureId===owner.id);
+      bar.append(button(hasAdventureMap?'＋ Skapa en karta till':'＋ Skapa äventyrskarta',()=>window.dispatchEvent(new CustomEvent('ab:new-adventure-map',{detail:{adventureId:owner.id}})),''));
+    }else bar.append(button('＋ Karta',()=>openPocket('Karta'),''));
   }
   contextActions.replaceChildren();
   if(owner){
@@ -1483,6 +1516,8 @@ function drawDesk(autoFrame=false){
 }
 window.addEventListener('ab:combat-map-view-ready',()=>{if(campaignDraft)drawDesk()});
 window.addEventListener('ab:combat-map-templates-change',()=>{if(campaignDraft&&!campaignDraft.characterOnly)drawDesk()});
+window.addEventListener('ab:adventure-map-view-ready',()=>{if(campaignDraft)drawDesk()});
+window.addEventListener('ab:adventure-maps-change',()=>{if(campaignDraft&&!campaignDraft.characterOnly)drawDesk()});
 try{campaignDraft=campaigns.find(c=>c.id===localStorage.getItem('avbord-last-desk-campaign'))||campaigns[0]||null}catch{campaignDraft=campaigns[0]||null}
 function rememberNav(replace=false){
   if(restoringNav)return;
@@ -1523,6 +1558,23 @@ restoringNav=false;rememberNav(true);
 syncCampaignContext();
 window.addEventListener('ab:character-change',()=>{if(!campaignDraft&&!playerPortalMode||playerPortalMode&&!window.abCharacterDeskCharacter)return;if(currentPage==='desk'){const openItem=deskPanel.classList.contains('open')?deskPanel.dataset.item:null;drawDesk(false);if(openItem){const entry=material().find(item=>item.id===openItem);if(entry)showDeskDetail(entry,{toggle:false});}}});
 window.avbordCombatHost={getCampaign:()=>playerPortalMode||campaignDraft?.characterOnly?null:campaignDraft,saveCampaign,showPage,returnToDesk:id=>visitDesk(id||'root'),openCampaigns:()=>showPage('campaigns'),openCharacters:()=>showPage('players'),getCharacters:()=>window.abCombatCharacters?.()??[],getCurrentSceneId:()=>deskItem()?.type==='Scen'?deskId:null,getCurrentDeskId:()=>deskItem()&&['Akt','Äventyr','Scen'].includes(deskItem().type)?deskId:null,defaultResourceName:(type,existing)=>resourceName(type,existing),saveEncounter:encounter=>window.avbordEncounterHost?.save(encounter),openDice:loadDiceFormula,toast:showToast};
+window.avbordAdventureMapHost={
+ getCampaign:()=>playerPortalMode||campaignDraft?.characterOnly?null:campaignDraft,
+ saveCampaign,
+ toast:showToast,
+ refreshDesk:()=>{if(currentPage==='desk'&&campaignDraft)drawDesk()},
+ attachAdventureMapToDesk(map){const layouts=campaignDraft.layouts??={},state=layouts[map.adventureId]??(layouts[map.adventureId]={hidden:[],extra:[],positions:{},folds:{}});state.extra??=[];const id='adventure-map-'+map.id;if(!state.extra.includes(id))state.extra.push(id)},
+ getAdventureData(adventureId){
+  const adventure=campaignDraft?.items?.find(item=>item.id===adventureId&&item.type==='Äventyr');if(!adventure)return null;
+  const scenes=campaignDraft.items.filter(item=>item.type==='Scen'&&item.parent===adventureId),placeIds=new Set(),personIds=new Set();
+  for(const scene of scenes)for(const id of scene.scene?.links??[]){const item=campaignDraft.items.find(candidate=>candidate.id===id);if(item?.type==='Plats')placeIds.add(id);if(item?.type==='Person')personIds.add(id)}
+  for(const place of [adventure.generatedAdventure?.['öppning']?.plats,...(adventure.generatedAdventure?.scener??[]).map(scene=>scene.plats)])if(place?.id)placeIds.add(place.id);
+  for(const scene of adventure.generatedAdventure?.scener??[])for(const id of scene.personIds??[])if(typeof id==='string')personIds.add(id);
+  const cast=campaignDraft.items.filter(item=>item.type==='Person'&&personIds.has(item.id));
+  const characters=(window.abCombatCharacters?.()??[]).map((character,index)=>({id:'character-'+String(character.id??character.characterId??index),name:character.name||'Rollperson',isCharacter:true}));
+  return {adventure,scenes,places:campaignDraft.items.filter(item=>item.type==='Plats'&&(placeIds.has(item.id)||item.parent===adventureId)),people:[...cast,...characters]};
+ }
+};
 window.avbordEncounterHost={toast:showToast,save(encounter){if(playerPortalMode||!campaignDraft||campaignDraft.characterOnly)throw Error('Öppna en kampanj för att spara mötet.');const parent=window.avbordCombatHost.getCurrentDeskId(),item={id:newId(),type:'Slumpmöte',parent,name:resourceName('Slumpmöte',campaignDraft.items.filter(entry=>entry.type==='Slumpmöte')),encounter:structuredClone(encounter)};campaignDraft.items.push(item);if(!parent){const layouts=campaignDraft.layouts??={};const rootDesk=layouts.root??(layouts.root={hidden:[],extra:[],positions:{},folds:{}});rootDesk.extra??=[];if(!rootDesk.extra.includes(item.id))rootDesk.extra.push(item.id);}saveCampaign();showToast('Slumpmötet sparades på skrivbordet.')}};
 if(playerPortalMode){document.body.classList.add('player-mode');window.abShowCharacterDesk();}
 

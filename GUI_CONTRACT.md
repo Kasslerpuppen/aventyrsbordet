@@ -1,4 +1,4 @@
-# Gemensamt GUI · 1.31.0
+# Gemensamt GUI · 1.33.5
 
 `dist/index.html` är den enda produktentrén. Alla nya vyer och förhandsversioner
 ska utgå från denna kod, aldrig från en äldre app.js eller separat skiss.
@@ -333,3 +333,36 @@ Vid navigering till kampanj-, äventyrs-, scen- eller rollpersonsskrivbord ramas
 innehållet in automatiskt. Material som öppnas från biblioteket ramas också in.
 Vanliga sidbyten till formulär/listor börjar överst. Uppdateringar i samma vy,
 som mynt, inventariekvantiteter och anteckningar, ändrar inte utsnittet.
+## Äventyrskartan · 3.0.0
+
+`adventure-map-model.js` äger kontraktet `aventyrsbordet.adventure-map` v3.
+Kampanjsparningar i v1 och v2 migreras när kartan öppnas. Kartan lagras separat per
+äventyr med slumpfrö, bakgrundsval och flyttbara delar med normaliserad position
+och storlek. Automatiska ortsikoner uppdateras efter strukturerad platstyp; ikoner
+som användaren själv valt markeras manuella och ändras inte vid återöppning.
+Den använder inte stridskartans rutnät eller stridsregler.
+
+`adventure-map-art.js` bäddar in samtliga 40 SVG-filer från `map2.zip` och
+innehåller redigerarens kategorier. Den tidigare grafikuppsättningen är borttagen.
+`adventure-map-view.js` ritar vald bakgrund, illustrationer och personmarkörer.
+`adventure-map-builder.js` 1.1.1 sköter skrivbordets kort, stor vy och sidopanel.
+Grafikbiblioteket visar hela urvalet i kategorier; ortsikoner kan bytas direkt,
+och bakgrunden kan väljas i editorn. Kartdelar går att flytta och skala med två
+pekare; sidopanelens storlekskontroll finns som alternativ. Storleken är relativ till
+kartytan, så symbolernas avstånd och fotavtryck är konsekventa i editor, stor vy och minivy.
+Tom kartbakgrund avmarkerar vald del och öppna grafikpaneler behålls efter redigering. Kartgeneratorn väljer
+ortsikoner från kategorin Orter. Vattenikoner för orter väljs enbart utifrån
+strukturerad platstyp; ortsnamn, beskrivningar och anteckningar klassificeras inte.
+
+När kampanjbryggan sparar ett genererat äventyr skapas automatiskt en första
+slumpad karta. Platser hämtas från dess scener och äventyrskontrakt. De läggs ut
+på den uppladdade SVG-bakgrunden med landskapsillustrationer. Kartan blir ett
+kort med minivy på kampanjens och äventyrets skrivbord.
+Kortets lilla etikett är `Karta`; dess rubrik använder öppningsscenens platsnamn följt
+av `översiktskarta`. Klick på minivyn öppnar stor vy. Verktygsradens kartknapp på äventyrs-skrivbordet
+skapar en äventyrskarta och går inte via den generiska textbaserade `Karta`-posten.
+Redigering låter spelledaren dra, namnge och radera kartdelar, lägga till
+illustrationer och återställa äventyrskopplade
+platser. Rollpersoner och spelledarpersoner kan läggas till som markörer. En
+ytterligare karta kan skapas från äventyrets sidovy. Kartor och ändringar sparas
+genom kampanjens befintliga lokala sparflöde.
