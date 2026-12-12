@@ -1,4 +1,4 @@
-// CampaignBridge 1.6.0 — generator output, including editable NPC statblocks, to GUI campaign items.
+// CampaignBridge 1.7.0 — generator output, including editable NPC statblocks, to GUI campaign items.
 
 function npcPersonItem(npc,{parent=null,generatedRole=''}={}){
  const item={...structuredClone(npc),id:newId(),type:'Person',parent,name:npc.name,tags:[...(npc.tags||[])],notes:npc.notes||'',

@@ -11,8 +11,11 @@ const bridge=readFileSync(new URL('../dist/campaign-bridge.js',import.meta.url),
 for(const format of ['protector','journey','protection','sidequest']){
   test('V20 generation, review and saved campaign cards: '+format,()=>{
     let id=0,saved;
+    const dispatched=[];
     const campaignDraft={items:[]};
-    const context={window:{},campaignDraft,structuredClone,newId:()=>String(++id),
+    const context={window:{dispatchEvent:event=>{dispatched.push(event);return true;}},
+      CustomEvent:class{constructor(type,init={}){this.type=type;this.detail=init.detail}},
+      campaignDraft,structuredClone,newId:()=>String(++id),
       parentFor:()=>null,saveCampaign:()=>{saved=JSON.stringify(campaignDraft)},
       visitDesk(){},showToast(){}};
     vm.runInNewContext(bridge,context);
@@ -24,6 +27,9 @@ for(const format of ['protector','journey','protection','sidequest']){
     context.window.avbordGeneratorHost.addAdventure(out);
     const {items}=JSON.parse(saved);
     const adventure=items.find(item=>item.type==='Äventyr');
+    assert.equal(dispatched.length,1);
+    assert.equal(dispatched[0].type,'ab:adventure-generated');
+    assert.equal(dispatched[0].detail.adventureId,adventure.id);
     const scenes=items.filter(item=>item.type==='Scen');
     assert.equal(scenes.length,p.scener.length);
     assert.equal(adventure.openingSceneId,scenes[0].id);
