@@ -69,6 +69,19 @@ test('damage consumes temporary HP first and HP changes can be undone',()=>{
   assert.throws(()=>adjustHitPoints(state,'missing',-1));
 });
 
+test('typed damage uses participant resistances, immunities and vulnerabilities',()=>{
+ let state=addParticipant(createCombat(),combatant('resistant',{tempHp:1,resistances:['fire']}));
+ state=applyDamage(state,'resistant',5,{damageType:'fire'});
+ assert.deepEqual([state.participants[0].hp,state.participants[0].tempHp],[11,0],'rounded resistance damage consumes temporary HP first');
+ state=undoHitPointChange(state);
+ state=addParticipant(state,combatant('immune',{immunities:['cold']}));
+ state=applyDamage(state,'immune',5,{damageType:'cold'});
+ assert.equal(state.participants.find(p=>p.id==='immune').hp,12);
+ state=addParticipant(state,combatant('vulnerable',{profile:{vulnerabilities:['thunder']}}));
+ state=applyDamage(state,'vulnerable',3,{damageType:'thunder'});
+ assert.equal(state.participants.find(p=>p.id==='vulnerable').hp,6);
+});
+
 test('turn progress, conditions and reactions remain explicit state',()=>{
   let state=addParticipant(createCombat(),combatant('hero'));
   state=setInitiative(state,'hero',10);

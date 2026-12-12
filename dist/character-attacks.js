@@ -59,7 +59,7 @@ export function combatAttacksForCharacter(character={}){
   const effective=effectiveCharacter(character),attacks=(character.attackEntries??[]).map(attack=>{const values=attackValues(attack,character);return {...attack,...values,hitBonus:values.attackBonus,damage:values.damageExpression,kind:'weapon'}});
   for(const spell of character.spellEntries??[]){
     const attackType=['attack','save','other'].includes(spell.attackType)?spell.attackType:'other',damageExpression=String(spell.damage??'').trim();
-    if(attackType==='attack'||attackType==='save'||damageExpression)attacks.push({id:spell.id,name:spell.name,...(attackType==='attack'?{hitBonus:Number(effective.speciesSpellAttack||effective.spellAttack)||0}:{}),damageExpression,range:spell.range,kind:'spell',attackType,saveAbility:spell.saveAbility??'',saveDc:Number(effective.speciesSpellSaveDc||effective.spellSaveDc)||0});
+    if(attackType==='attack'||attackType==='save'||damageExpression)attacks.push({id:spell.id,name:spell.name,...(attackType==='attack'?{hitBonus:Number(effective.speciesSpellAttack||effective.spellAttack)||0}:{}),damageExpression,damageType:spell.damageType??'',range:spell.range,kind:'spell',attackType,saveAbility:spell.saveAbility??'',saveDc:Number(effective.speciesSpellSaveDc||effective.spellSaveDc)||0});
   }
   return attacks;
 }

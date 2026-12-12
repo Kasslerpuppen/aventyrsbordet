@@ -1,4 +1,4 @@
-# Gemensamt GUI · 1.30.0
+# Gemensamt GUI · 1.31.0
 
 `dist/index.html` är den enda produktentrén. Alla nya vyer och förhandsversioner
 ska utgå från denna kod, aldrig från en äldre app.js eller separat skiss.
@@ -14,10 +14,11 @@ ska utgå från denna kod, aldrig från en äldre app.js eller separat skiss.
 - `style.css`: originalets stilar, gemensamma för framtida vyer.
 - `character-workspace.js`: rollpersoner och spelarportal i det kanoniska GUI:t.
 - `character-model.js` v10, `character-rules.js` v9, `character-progression.js` v10,
-  `character-advancement.js` v3, `character-origin.js` v1, `character-records.js` v7
+  `character-advancement.js` v3, `character-origin.js` v1, `character-records.js` v8
   och `character-sheet.js`: separat modell, SRD/PHB-regler, progression, ursprungsval,
   klassval, strukturerade poster och formulär. `character-desk-model.js` v6 projicerar samlat inventarie, börs,
-  besvärjelser, förmågor och resurser som kort.
+  besvärjelser, förmågor och resurser som kort. Besvärjelser kan ange skadetyp
+  separat från tärningsuttrycket så stridsmotorn kan tillämpa målets försvar.
   `portal-store.js` lokal lagring; `character-transfer.js` delning och
   importkonflikter; `character-ui.js` kopplar in dessa flöden.
 - `character-species.js` v1 håller D&D 2024-artval och deras följder skilda från
@@ -50,7 +51,10 @@ kategoriväljaren behåller övriga grupper som separata val. Den äldre fritext
 - `combat-model.js`, `combat-rules.js` och `combat-page.js` håller stridens
   deltagartillstånd, regler och hantering separata. Rollpersoners skadebesvärjelser
   använder träffslag eller målets räddningsslag enligt formulärvalet; striden
-  jämför träff med AC och visar utfallet.
+  jämför träff med AC och visar utfallet. En entydig skadetyp följer attacken
+  till stridsmotorn, som tillämpar målets resistens, immunitet eller sårbarhet
+  på bokförd skada. Utrustningens aktiva rollpersonsresistenser följer deltagaren;
+  blandade skadetyper behöver fortfarande bedömas separat.
 - `combat-plan.js` v1.0.0 sparar scriptade förberedelser som separata
   `aventyrsbordet.combat-plan`-poster av typen `Stridsupplägg`, med karta,
   deltagarprofiler och mötessituation. De hör till skrivbordet där de skapas.

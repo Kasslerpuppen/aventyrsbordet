@@ -1,4 +1,6 @@
 export const COMBAT_RULES_VERSION = 'srd-5.2.1-combat-1';
+const DAMAGE_TYPES=['acid','bludgeoning','cold','fire','force','lightning','necrotic','piercing','poison','psychic','radiant','slashing','thunder'];
+const PHYSICAL_DAMAGE_TYPES=['bludgeoning','piercing','slashing'];
 
 export const combatTurnSteps = Object.freeze([
   {id:'movement',title:'Rörelse',short:'Flytta upp till din hastighet. Rörelsen kan delas upp före och efter andra delar av turen.',done:'Rörelsen är avklarad.'},
@@ -45,4 +47,29 @@ export function criticalDamageFormula(formula){
   const match=String(formula??'').trim().match(/^(\d{1,2})d(\d{1,3})([+-]\d{1,3})?$/i);
   if(!match)return String(formula??'');
   return `${Number(match[1])*2}d${match[2]}${match[3]??''}`;
+}
+
+function matchingDamageTypes(entries){
+ const text=(Array.isArray(entries)?entries:[entries]).filter(Boolean).join(' ').toLocaleLowerCase('en-US');
+ return DAMAGE_TYPES.filter(type=>new RegExp(`\\b${type}\\b`,'i').test(text));
+}
+
+export function resolveDamage(amount,damageType,target,{magical=false,silvered=false}={}){
+ if(!Number.isInteger(amount)||amount<0)throw Error('Skadan måste vara ett positivt heltal.');
+ const types=matchingDamageTypes(damageType);
+ if(types.length!==1)return {amount,applied:amount,damageType:types,reason:types.length?'blandad skada':''};
+ const type=types[0],defenses=key=>[...(Array.isArray(target?.[key])?target[key]:[]),...(Array.isArray(target?.profile?.[key])?target.profile[key]:[])];
+ const applies=entries=>{
+  const text=entries.filter(Boolean).join(', ').toLocaleLowerCase('en-US');
+  if(!matchingDamageTypes(text).includes(type))return false;
+  if(magical&&PHYSICAL_DAMAGE_TYPES.includes(type)&&/non.?magical|non.?silver|not made with silvered|not made with adamantine/i.test(text))return false;
+  if(silvered&&/not made with silvered|non.?silver/i.test(text))return false;
+  return true;
+ };
+ if(applies(defenses('immunities')))return {amount,applied:0,damageType:types,reason:'immunitet'};
+ const resistant=applies(defenses('resistances')),vulnerable=applies(defenses('vulnerabilities'));
+ if(resistant&&vulnerable)return {amount,applied:amount,damageType:types,reason:'resistens och sårbarhet tar ut varandra'};
+ if(resistant)return {amount,applied:Math.floor(amount/2),damageType:types,reason:'resistens'};
+ if(vulnerable)return {amount,applied:amount*2,damageType:types,reason:'sårbarhet'};
+ return {amount,applied:amount,damageType:types,reason:''};
 }
