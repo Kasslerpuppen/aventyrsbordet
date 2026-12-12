@@ -6,8 +6,8 @@ ska utgå från denna kod, aldrig från en äldre app.js eller separat skiss.
 ## Ansvar
 
 - `gui.js`: originalets GUI, kort, arbetsyta, tärningsbricka och kampanjredigering.
-- `campaign-bridge.js` 1.5.0: generatorresultat till GUI:ts kampanjposter.
-- `generator-ui.js` 1.1.0: generatorpanel och händelser.
+- `campaign-bridge.js` 1.6.0: generatorresultat till GUI:ts kampanjposter.
+- `generator-ui.js` 1.2.0: generatorpanel och händelser.
 - `npc-statblock-view.js` 1.0.0: separat presentation och redigering av NPC-statblock.
 - `generator-engine.js` 1.0.0: adapter till befintliga generatorer.
 - `app.js`: liten modulentré; ingen alternativ renderare. `resource-names.js` v1 samlar redigerbara standardnamn; namn är aldrig identitet eller sparvillkor.
@@ -181,7 +181,7 @@ jämfördes med repot och var identiska. De återanvänds utan kopior eller impo
 Ingen produktkod ska använda base64-inbäddade motorer.
 
 NPC-generatorn är 0.11.0 enligt sitt package.json. Scenariots textmotor är
-multiformat V19; `PlaceEngine` är 0.3. Namn- och platsgeneratorerna har ännu ingen egen fastställd releaseversion;
+multiformat V20 (äventyrskontrakt 2.0.0, läser även 1.0.0); `PlaceEngine` är 0.3. Namn- och platsgeneratorerna har ännu ingen egen fastställd releaseversion;
 deras exakta innehåll låses med SHA-256 i `dist/gui-manifest.json`.
 Gissa inte versionsnummer. Namn finns även internt i NPC-paketet enligt dess kontrakt.
 GUI-kampanjernas befintliga sparnyckel är `avbord-ui-campaigns-v2`.
