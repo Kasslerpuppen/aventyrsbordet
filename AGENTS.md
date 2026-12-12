@@ -1,37 +1,22 @@
-# Webbversionen
+# Äventyrsbordet · arbetsinstruktion
 
-Repo: Kasslerpuppen/aventyrsbordet
-Gren: main
+Repo: `Kasslerpuppen/aventyrsbordet`, produktgren `main`.
 
-Starta med [projektstatus](PROJECT_STATUS.md). Uppdatera PROJECT_STATUS.md när läget ändras; ändra även AGENTS.md och GUI_CONTRACT.md när användaren uttryckligen ber att projektprinciper dokumenteras.
-PROJECT_STATE.md finns kvar som hänvisning för äldre länkar; den innehåller inte
-egen status.
+## Kontext och resurshushållning
+- Verifiera aktuell main-SHA. Läs `PROJECT_STATUS.md` och denna fil; läs relevanta delar av `GUI_CONTRACT.md` före UI-arbete. Använd relevant projektskill.
+- Läs endast berörd kod och nödvändiga utdrag. Låt verktyg filtrera diffar, söka kod och sammanfatta testloggar; spara fullständiga loggar utanför modellkontexten. Undvik upprepad inläsning och breda sökningar.
+- `PROJECT_STATUS.md` är en aktuell lägesbild, helst högst 60 rader: versioner, gällande beslut, pågående arbete, kända problem och nästa steg. Ersätt inaktuell text. Git-historiken är arkivet. `PROJECT_STATE.md` är endast en hänvisning.
 
-## Obligatorisk GUI-bas
+## Utveckling
+- Enda produktentré är `dist/index.html`. Bevara befintligt GUI, kort, tärningsbricka och nyare arbete; återställ inte gamla renderare. Uppdatera arbetsgrenen mot verifierad main före integration.
+- Håll generatorer, kampanjbrygga, karaktärsmodell, regeldata, formulär, lagring, delning och importkonflikter separerade och versionsmärkta. Testa berörda gränssnitt. Redovisa faktiskt använda versioner.
+- Skapa först, namnge senare: inga obligatoriska namndialoger eller namnvalidering för resursskapande. Använd redigerbara standardnamn från `dist/resource-names.js`; ID och länkar är oberoende av namn. Behåll obligatoriska sakval och mängder.
+- Genererade NPC:er ska ha statblock som standard i person-, äventyrs- och platsgeneratorerna. Återanvänd regelprofiler; bevara berättelseroll och profil i redigerbara personkort. Ingen default-opt-out.
+- Vid kodleverans: lokal commit med avsedda ändringar och fristående HTML-preview från exakt denna SHA. Ingen push, merge eller Pages-publicering utan uttryckligt godkännande. Dokumentationsändringar behöver ingen HTML-preview.
 
-Läs GUI_CONTRACT.md före allt UI-arbete. Enda produktentrén är dist/index.html
-på main. Originalets GUI och tärningsbricka ska bevaras; koppla in funktioner
-i detta GUI. Återställ inte den borttagna app-renderaren och bygg inte nya
-förhandsversioner från gamla grenar eller fristående HTML-kopior.
-Uppdatera arbetsgrenen mot aktuell main före fortsatt UI-integration.
-Håll generatorer, kampanjbrygga, karaktärsmodell, SRD-regler, formulär,
-lagring, delning och importkonflikter separerade. Redovisa använda versioner.
-
-## Skapa först, namnge när det passar
-
-Skapande får aldrig blockeras av ett namn. Skapa/Lägg till ska direkt skapa eller
-öppna kampanjer, akter, äventyr, scener, rollpersoner, personer, platser, kartor,
-bilder, anteckningar och andra resurser. Använd redigerbara standardnamn från
-`dist/resource-names.js` där en etikett behövs. ID och länkar ska vara oberoende
-av namn. Tomt namn vid senare sparning normaliseras till ett standardnamn; visa
-ingen obligatorisk namndialog, `required`-namnfält eller namnvalidering. Behåll
-obligatoriska innehållsval och mängder som behövs för resursen.
-
-## Genererade NPC:er och statblock
-
-Genererade NPC:er ska ha statblock som standard, oavsett om de skapas fristående,
-i ett äventyrs rollbesättning eller som personal på en plats. Återanvänd NPC-
-generatorns regelprofiler. Produktflöden får inte stänga av statblock med en
-default-opt-out. Bevara personens berättelseroll och profil när NPC:n blir ett
-personkort; reglerna ska sparas, kunna öppnas från kortet och redigeras där.
-Håll regeldata, generering och presentation i separata moduler.
+## Resurssnål integration av godkänt arbete
+1. Verifiera main och godkänd arbetscommit. Kontrollera ändrade filer, Git-träd och konflikter; gör inte om utvecklingen eller kodgranskningen.
+2. Bevara nyare arbete. Använd befintlig GitHub-anslutning för fjärruppladdning, PR och merge efter godkännande. Jämför fjärrträdet med lokalt testad kod.
+3. Kör relevanta regressioner med kompakt utdata på integrationsresultatet. Utöka endast vid konflikter, konkreta risker eller uttryckliga krav. Följ obligatoriska CI-kontroller.
+4. Uppdatera aktuell projektstatus och verifiera eventuell beställd publicering. Bygg inte ny preview för en ren integration om inget kräver det.
+5. Redovisa slutlig SHA, testresultat och avvikelser kort. Ändra inte orelaterade filer.
