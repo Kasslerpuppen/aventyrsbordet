@@ -18,6 +18,7 @@ test('combat page replaces the static modal and loads separate rule, model, and 
   const builder=await readFile(new URL('../dist/combat-map-builder.js',import.meta.url),'utf8');
   assert.match(builder,/COMBAT_MAP_BUILDER_VERSION/);assert.doesNotMatch(builder,/data-map-name[^>]*required/);assert.match(builder,/data-terrain-cell/);assert.match(builder,/data-library-filter/);assert.match(builder,/data-map-background-file/);
   const page=await readFile(new URL('../dist/combat-page.js',import.meta.url),'utf8');
+  assert.match(page,/resolveDamage\(damage,damageType,combatant/);assert.match(page,/damageType:attack\.damageType/);assert.match(page,/resistances:current\.resistances/);
   assert.match(page,/combat-map-model\.js/);assert.match(page,/combat-map-view\.js/);
   assert.match(page,/combat-session\.js/);assert.match(page,/ab:open-combat-session/);assert.match(page,/activeCombatSessionId/);
   assert.match(page,/data-open-combat-map/);assert.match(page,/data-map-token/);

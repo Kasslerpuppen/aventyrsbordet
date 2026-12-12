@@ -1,4 +1,4 @@
-// AdventureDeskGUI 1.30.0 — canonical GUI, from working-tree source.
+// AdventureDeskGUI 1.31.0 — canonical GUI, from working-tree source.
 
 const playerPortalMode=new URLSearchParams(location.search).get('view')==='player';
 const inspect=document.querySelector('#inspect'),toast=document.querySelector('#toast');
