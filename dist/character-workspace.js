@@ -1,3 +1,4 @@
+import {lootUI} from './loot-ui.js';
 import {PortalStore,PORTAL_KEY} from './portal-store.js';
 import {characterDefaults,characterFormMarkup,parseCharacter,bindCharacterSheet} from './character-sheet.js';
 import {defaultResourceName} from './resource-names.js';
@@ -158,9 +159,9 @@ async function flushCharacterEdits(){
   else await saveQueue;
   return !dirty;
 }
-async function persistUpdated(character,message){
+async function persistUpdated(character,message,loot){
   if(!active)throw Error('Spara rollpersonen innan du ändrar dess värden.');
-  await store.save(character,active.revision,active.baseRevision);active=store.get(character.id);dirty=false;publishedCharacter();if(view!=='player')render();status(message);
+  await store.save(character,active.revision,active.baseRevision,loot);active=store.get(character.id);dirty=false;publishedCharacter();if(view!=='player')render();status(message);
 }
 window.abUpdateCharacterWeaponArtwork=async(attackId,{weaponArtworkKey='',weaponImage=null}={})=>{
   if(dirty)await flushCharacterEdits();if(!active)throw Error('Spara rollpersonen innan du ändrar vapenbild.');
@@ -263,9 +264,23 @@ window.abShowPlayerWelcome=()=>{view='welcome';render();};
 window.addEventListener('beforeunload',event=>{if(dirty){event.preventDefault();event.returnValue='';}});
 window.addEventListener('storage',event=>{if(event.key===store.key||event.key===null)status('En annan flik har ändrat karaktärerna. Ladda om sidan innan du sparar.');});
 
+window.abLoot=lootUI({store,current:()=>active?.character,otherKey:playerMode?CHARACTER_DESK_KEY:PORTAL_KEY,
+ refresh:()=>window.abRefreshLoot?.(),save:async(character,desk)=>{
+  if(dirty||character.id!==active?.character.id)throw Error('Spara rollpersonen och försök igen.');
+  await persistUpdated(character,'Överföringen sparades.',desk);
+  window.abRefreshLoot?.();
+ }});
+function reviewGift(){
+ const hash=location.hash;
+ if(!hash.startsWith('#gift='))return;
+ history.replaceState(history.state,'',location.pathname+location.search);
+ try{window.abLoot.review(hash);}catch(e){window.alert(e.message);}
+}
+window.addEventListener('hashchange',reviewGift);
 try{await store.load();active=store.get(store.activeId)??store.records[0]??null;}catch(error){errorMessage=error.message;}
 publishedCharacter();
 if(playerMode){document.body.classList.add('player-mode');window.abShowCharacterDesk?.();}
+reviewGift();
 if(location.hash){
   const match=location.hash.match(/^#character=([A-Za-z0-9_-]+)$/);history.replaceState(history.state,'',location.pathname+location.search);
   if(match){try{const {decodeTransfer}=await import('./character-transfer.js');await showImportReview(await decodeTransfer(match[1]),options);}catch(error){errorMessage=error.message;}}
