@@ -1,31 +1,26 @@
 # Projektstatus · Äventyrsbordet
 
-Kartografen är integrerad i `main` via PR #36, mergecommit `9806d051083890e132ac6c20c413487189c0710a`.
+Verifierad main: `cdf0d9655a91b47bb2af58540519d8599214061c` (PR #38).
 Publik app: https://kasslerpuppen.github.io/aventyrsbordet/.
 
 ## Versioner
-- Gemensamt GUI 1.33.10; CampaignBridge 1.7.0.
-- Kartmodellkontrakt v3; kartbyggare 1.1.1.
-- Rollpersonsmodell v11; poster v9; föremålsmodell v1.3.0; effektmodell v1.1.0.
-- Standardvapen: SRD 5.2.1; egna extravapen: `aventyrsbordet-original-weapons-v1`.
-- Textmotor V20; NPC-generator 0.11.0; PlaceEngine 0.3; äventyrskontrakt 2.0.0.
+- Gemensamt GUI 1.37.2; CampaignBridge 1.7.0.
+- Kartmodell v3, kartbyggare 1.1.1; rollpersonsmodell v11, poster v9, föremål 1.3.0, effekter 1.1.0.
+- Standardvapen SRD 5.2.1; egna vapen `aventyrsbordet-original-weapons-v1`.
+- Lootgenerator `aventyrsbordet.loot.v1`; delningsformat `aventyrsbordet.gift.v1`; lokalt skrivbord `loot-desk-v1`.
 
 ## Aktuellt läge
-- Produktentré: `dist/index.html`; befintligt skrivbord, kort och paneler bevaras.
-- Kartografen är integrerad i main via PR #36. Publicerad app: https://kasslerpuppen.github.io/aventyrsbordet/.
-- Vapenstödet utvecklas på `feat/weapon-artwork-catalog` från verifierad main `c135a82a`.
-- Vapenkatalogen omfattar samtliga 38 standardposter från SRD 5.2.1 samt 23 originalprofiler för bifogade extravapen.
-- 56 bifogade SVG:er finns i vapengalleriet, grupperade närstrid/distans. Upload, skrivbordskort, blå standard, magiska färger, modifierare −3…+3 och färgad ruta utan bild är inkopplade.
-- Attackkort visar kopplad vapenbild som bred banner på skrivbordet och i sidopanelen. Bilden kan bytas ur galleriet eller ersättas med uppladdning.
-- Autoarrangerade skrivbordskort sparar sin startposition, så fällning av ett kort inte flyttar andra kort.
-- Vapenstödet är committat lokalt på arbetsgrenen; ännu inte integrerat eller publicerat.
-- Riktade regressioner för kortprojektion, vapenutrustning och GUI-kontrakt passerar 29/29.
-- Fristående HTML-preview byggs från aktuell commit. Klicktest är ej gjort: Chromium kunde inte starta eftersom `/usr/lib/chromium/chromium` saknas.
+- Produktentré `dist/index.html`; befintligt GUI, kort och paneler bevaras.
+- Vapenkatalogen har 38 SRD-vapen och 23 originalprofiler; 56 SVG-bilder finns i galleriet. Vapenkonsten ingår i main via PR #38.
+- Lootgeneratorn har fyra stridsnivåer, tre uppdragsstorlekar och sex arketyper per nivå. CR och antal motståndare styr nivå och innehåll.
+- Loot innehåller vardagsprylar, förbrukningsartiklar, mynt och vapen; högre nivåer kan ge modifierade eller magiska vapen.
+- SL kan redigera kistan, spara den som skrivbordsbehållare eller öppna den tillfälligt. Separata föremåls- och pengakort kan delas.
+- Spelare väljer själva inventarieposter. Överföring kräver avsändarens bekräftelse och mottagarens granskning; lokal kvittohindring skyddar mot återinlösen.
+- Delningslänksvyn har **Tillbaka till kistan**. Engångskistan har samma återväg; skickade kort kan raderas inifrån behållaren.
+- Dialoger, formulärfält, kontroller och kortlistor delar skrivbordets tema; innehållet rullar på små skärmar.
+- Ingen serversynk. Länkinnehavare kan lösa in lokalt; att radera ett kort återkallar inte länken.
+- 38/38 riktade regressioner passerar. Chromium klicktestar länkning av alla kort i en kista, återväg, radering och engångsöppning.
 
-## Gällande beslut
-- `AGENTS.md` styr arbetsflödet; `GUI_CONTRACT.md` styr gränssnittet.
-- Generatorer, modeller och händelsekontrakt hålls separata och versionsmärkta.
-- SRD 5.2.1-data attribueras enligt CC BY 4.0; egna extraprofiler är versionsmärkta.
-
-## Nästa steg
-- Integrering och publicering väntar uttryckligt godkännande.
+## Gällande beslut och nästa steg
+- `AGENTS.md` styr arbetsflödet; `GUI_CONTRACT.md` styr GUI:t. Generator, modell, delningsformat och GUI hålls separata.
+- Arbetsgrenen är lokal. Integrering och publicering väntar uttryckligt godkännande.

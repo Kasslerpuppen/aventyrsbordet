@@ -9,7 +9,7 @@ export function downloadCharacter(transfer){
   const url=URL.createObjectURL(new Blob([JSON.stringify(transfer)],{type:'application/json'}));
   const anchor=document.createElement('a');anchor.href=url;anchor.download='karaktar-'+transfer.character.id+'.json';anchor.click();setTimeout(()=>URL.revokeObjectURL(url),1000);
 }
-function dialog(title,body){
+export function dialog(title,body){
   const previous=document.activeElement,el=document.createElement('dialog'),titleId='character-dialog-'+crypto.randomUUID();el.className='character-dialog';
   el.innerHTML='<div class="modal-head"><h2 id="'+titleId+'">'+escapeHTML(title)+'</h2><button type="button" class="icon-btn" data-close aria-label="Stäng">×</button></div><div class="character-dialog-body">'+body+'<p class="error" role="alert" data-error></p></div>';
   el.setAttribute('aria-labelledby',titleId);

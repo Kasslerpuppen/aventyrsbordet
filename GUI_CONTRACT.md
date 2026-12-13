@@ -1,7 +1,30 @@
-# Gemensamt GUI · 1.33.10
+# Gemensamt GUI · 1.37.2
 
 `dist/index.html` är den enda produktentrén. Alla nya vyer och förhandsversioner
 ska utgå från denna kod, aldrig från en äldre app.js eller separat skiss.
+
+## Loot och överföringar · 1.34.0
+
+- Kampanjens lootdialog använder CR per motståndare, antal och tre storlekar för avslutade uppdrag. Slumpade arketyper kan ändras och redigeras före utläggning.
+- `loot-generator.js` levererar `aventyrsbordet.loot.v1`. `loot-ui.js` sparar separata föremålskort och ett pengakort; korten i en lootkista ligger i en skrivbordsbehållare.
+- `loot-transfer.js` använder `aventyrsbordet.gift.v1` för en föremålspost eller ett belopp. `loot-model.js` hanterar lokal avräkning, skickade kort och dubblettskydd. Ingen serversynk.
+- Spelare väljer själva inventarieposter som ska läggas fram. Avsändaren bekräftar innan mängden dras av; mottagaren granskar och accepterar till aktiv karaktär.
+
+### Loot efter strid och behållare · 1.35.0
+
+Avslutad strid öppnar lootvyn med motståndarnas medel-CR och antal förifyllda. Lootkistan sparas som en behållare på skrivbordet. Sidopanelen visar föremåls- och pengakorten och låter spelledaren lägga till eller radera kistan.
+
+### Tillfällig öppning och delningslänkar · 1.36.0
+
+**Spara på skrivbordet** skapar en behållare; **Öppna kista** hanterar loot tillfälligt. Bekräftad delning ersätter endast valt kort med ett **Skickat**-kort som innehåller länken. Radering återkallar inte länken.
+
+### Lootvariation och tillbaka till kistan · 1.37.0
+
+Varje stridsnivå och uppdragsstorlek erbjuder sex arketyper med varierade vardagsföremål, förbrukningsartiklar, mynt och vapen. Delningslänksvyn har **Tillbaka till kistan** för att öppna samma kista igen, så att flera kort kan delas efter varandra. Engångskistan har samma återväg.
+
+### Dialoger i samma tema · 1.37.2
+
+Rollpersons- och lootdialoger använder skrivbordets temabakgrund, panelkant, rubrik, hörnradie och skuggning. Formulärfält, kontroller och kortlistor följer samma färger, kanter och radavstånd. Innehållet rullar inuti dialogen på små skärmar.
 
 ## Ansvar
 
