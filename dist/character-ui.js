@@ -52,7 +52,7 @@ export function showCharacterImport(options){
   let busy=false;
   const review=async(input)=>{if(busy)return;busy=true;try{const incoming=await transferFromInput(input);await showImportReview(incoming,options);close();}catch(e){error(e.message);}finally{busy=false;}};
   el.querySelector('[data-import]').onsubmit=event=>{event.preventDefault();review(el.querySelector('[name="source"]').value);};
-  el.querySelector('[data-file]').onchange=async event=>{const file=event.target.files[0];event.target.value='';if(!file)return;try{if(file.size>MAX_TRANSFER_BYTES)throw Error('Karaktärsfilen är för stor (max 300 kB).');await review(await file.text());}catch(e){error(e.message);}};
+  el.querySelector('[data-file]').onchange=async event=>{const file=event.target.files[0];event.target.value='';if(!file)return;try{if(file.size>MAX_TRANSFER_BYTES)throw Error('Karaktärsfilen är för stor (max 1,5 MB).');await review(await file.text());}catch(e){error(e.message);}};
 }
 export async function showImportReview(incoming,{getCurrent,getRecord,onApply}){
   const found=getCurrent(incoming.character.id),current=found?structuredClone(found):null;

@@ -1,5 +1,8 @@
 import {weapons,weaponById,WEAPON_CATALOG_VERSION,damageTypeLabel} from './weapon-catalog.js';
 import {effectiveCharacter,equipmentAttackBonuses} from './character-items.js';
+import {homebrewWeapons,homebrewWeaponById,HOMEBREW_WEAPON_CATALOG_VERSION} from './weapon-homebrew.js';
+import {validDeskImage} from './desk-image.js';
+import {WEAPON_ARTWORKS} from './weapon-artwork.js';
 
 const abilityNames={strength:'Styrka',dexterity:'Smidighet',constitution:'Fysik',intelligence:'Intelligens',wisdom:'Visdom',charisma:'Karisma'};
 const damageTypes=['bludgeoning','piercing','slashing','acid','cold','fire','force','lightning','necrotic','poison','psychic','radiant','thunder'];
@@ -11,12 +14,12 @@ const rollFormulaPattern=/^(\d{1,2}d\d{1,3}|\d{1,3})([+-]\d{1,3})?$/i;
 
 export function normalizeAttack(raw={}){
   if(!raw||typeof raw!=='object'||Array.isArray(raw))throw Error('En attackpost är ogiltig.');
-  const weapon=weaponById(raw.weaponId),source=raw.source==='srd'&&weapon?'srd':'custom';
+  const standard=weaponById(raw.weaponId),homebrew=homebrewWeaponById(raw.weaponId),weapon=standard??homebrew,source=standard&&raw.source==='srd'?'srd':homebrew&&raw.source==='homebrew'?'homebrew':'custom';
   const fallback=weapon??{};
   for(const key of ['manualAttackBonus','manualDamageBonus'])if(raw[key]!=null&&(!Number.isInteger(Number(raw[key]))||Number(raw[key])<-999||Number(raw[key])>999))throw Error('En manuell attackbonus måste vara ett heltal mellan −999 och 999.');
   const result={
-    id:typeof raw.id==='string'&&raw.id?raw.id:crypto.randomUUID(),source,weaponId:source==='srd'?fallback.id:'',
-    catalogVersion:source==='srd'?WEAPON_CATALOG_VERSION:'',name:String(raw.name??fallback.name??'Egen attack').slice(0,140),
+    id:typeof raw.id==='string'&&raw.id?raw.id:crypto.randomUUID(),source,weaponId:source==='srd'||source==='homebrew'?fallback.id:'',
+    catalogVersion:source==='srd'?WEAPON_CATALOG_VERSION:source==='homebrew'?HOMEBREW_WEAPON_CATALOG_VERSION:'',name:String(raw.name??fallback.name??'Egen attack').slice(0,140),
     manualAttackBonus:Number.isInteger(Number(raw.manualAttackBonus))&&raw.manualAttackBonus!==null?Number(raw.manualAttackBonus):null,
     manualDamageBonus:Number.isInteger(Number(raw.manualDamageBonus))&&raw.manualDamageBonus!==null?Number(raw.manualDamageBonus):null,
     ability:abilityNames[raw.ability]?raw.ability:'strength',proficient:raw.proficient===true,
@@ -25,7 +28,7 @@ export function normalizeAttack(raw={}){
     addAbilityDamage:raw.addAbilityDamage!==false,damageAdjustment:Number.isInteger(Number(raw.damageAdjustment))?Number(raw.damageAdjustment):0,
     reach:Number.isInteger(Number(raw.reach))?Number(raw.reach):(fallback.reach??5),normalRange:Number.isInteger(Number(raw.normalRange))?Number(raw.normalRange):(fallback.normalRange??0),longRange:Number.isInteger(Number(raw.longRange))?Number(raw.longRange):(fallback.longRange??0),
     properties:Array.isArray(raw.properties)?raw.properties.filter(value=>typeof value==='string').slice(0,12):[...(fallback.properties??[])],mastery:String(raw.mastery??fallback.mastery??'').slice(0,40),ammunition:String(raw.ammunition??fallback.ammunition??'').slice(0,40),
-    versatileDamage:String(raw.versatileDamage??fallback.versatileDamage??''),twoHanded:raw.twoHanded===true,notes:String(raw.notes??'').slice(0,2000)
+    versatileDamage:String(raw.versatileDamage??fallback.versatileDamage??''),twoHanded:raw.twoHanded===true,weaponArtworkKey:WEAPON_ARTWORKS.some(item=>item.key===raw.weaponArtworkKey)?raw.weaponArtworkKey:'',weaponImage:validDeskImage(raw.weaponImage)&&raw.weaponImage.dataUrl.length<=120000?raw.weaponImage:null,notes:String(raw.notes??'').slice(0,2000)
   };
   if(!/^(\d{1,2}d\d{1,3}|\d{1,3})$/i.test(result.damageDice)||Number(result.damageDice.match(/d(\d+)/i)?.[1]??100)<2)throw Error('Ange vapenskada som t.ex. 1d8 eller 2d6.');
   if(result.versatileDamage&&!/^\d{1,2}d\d{1,3}$/i.test(result.versatileDamage))throw Error('Ange mångsidig skada som t.ex. 1d10.');
@@ -40,9 +43,9 @@ export function normalizeAttacks(raw){
   return list.map(normalizeAttack);
 }
 export function createWeaponAttack(weaponId,character={}){
-  const weapon=weaponById(weaponId);if(!weapon)throw Error('Välj ett vapen ur listan.');
+  const standard=weaponById(weaponId),weapon=standard??homebrewWeaponById(weaponId);if(!weapon)throw Error('Välj ett vapen ur listan.');
   const ability=weapon.properties.includes('Finesse')&&Number(character.dexterity??10)>Number(character.strength??10)?'dexterity':weapon.type==='ranged'?'dexterity':'strength';
-  return normalizeAttack({id:crypto.randomUUID(),source:'srd',weaponId,name:weapon.name,ability,damageDice:weapon.damage,damageType:weapon.damageType,reach:weapon.reach??0,normalRange:weapon.normalRange??0,longRange:weapon.longRange??0,properties:weapon.properties,mastery:weapon.mastery,ammunition:weapon.ammunition,versatileDamage:weapon.versatileDamage??''});
+  return normalizeAttack({id:crypto.randomUUID(),source:standard?'srd':'homebrew',weaponId,name:weapon.name,ability,damageDice:weapon.damage,damageType:weapon.damageType,reach:weapon.reach??0,normalRange:weapon.normalRange??0,longRange:weapon.longRange??0,properties:weapon.properties,mastery:weapon.mastery,ammunition:weapon.ammunition,versatileDamage:weapon.versatileDamage??''});
 }
 export function createCustomAttack(){return normalizeAttack({id:crypto.randomUUID(),source:'custom',name:'',damageDice:'1d4',damageType:'bludgeoning',reach:5,addAbilityDamage:true});}
 export function attackValues(attack,character={}){
@@ -76,16 +79,16 @@ export function rollAttackDice(expression){
 const select=(label,index,key,value,options)=>`<label>${label}<select data-attack-index="${index}" data-attack-key="${key}">${options.map(([v,n])=>`<option value="${esc(v)}"${String(v)===String(value)?' selected':''}>${esc(n)}</option>`).join('')}</select></label>`;
 const number=(label,index,key,value,min=-999,max=999)=>`<label>${label}<input type="number" data-attack-index="${index}" data-attack-key="${key}" value="${value}" min="${min}" max="${max}"></label>`;
 const check=(label,index,key,value)=>`<label class="attack-check"><input type="checkbox" data-attack-index="${index}" data-attack-key="${key}"${value?' checked':''}>${label}</label>`;
-const weaponOptions=()=>'<option value="">Välj vapen …</option>'+['Enkelt','Krigs'].map(category=>`<optgroup label="${category}">${weapons.filter(weapon=>weapon.category===category).map(weapon=>`<option value="${weapon.id}">${esc(weapon.name)} · ${weapon.damage}</option>`).join('')}</optgroup>`).join('');
+const weaponOptions=()=>'<option value="">Välj vapen …</option>'+[['Närstrid · enkla',weapons.filter(w=>w.category==='Enkelt'&&w.type==='melee')],['Närstrid · krigsvapen',weapons.filter(w=>w.category==='Krigs'&&w.type==='melee')],['Distans · enkla',weapons.filter(w=>w.category==='Enkelt'&&w.type==='ranged')],['Distans · krigsvapen',weapons.filter(w=>w.category==='Krigs'&&w.type==='ranged')],['Äventyrsbordet · närstrid',homebrewWeapons.filter(w=>w.type==='melee')],['Äventyrsbordet · distans',homebrewWeapons.filter(w=>w.type==='ranged')]].map(([label,group])=>`<optgroup label="${label}">${group.map(weapon=>`<option value="${weapon.id}">${esc(weapon.name)} · ${weapon.damage}</option>`).join('')}</optgroup>`).join('');
 
 export function attackEditorMarkup(attacks,character){
   const rows=attacks.map((attack,index)=>{
     const values=attackValues(attack,character),props=[...(attack.properties??[]),...(attack.ammunition?['Ammunition · '+(ammunitionNames[attack.ammunition]??attack.ammunition)]:[]),...(attack.mastery?[attack.mastery+' · mastery']:[])];
     const damage=values.damageExpression+' '+damageTypeLabel(attack.damageType);
     const summary=`<div class="attack-summary"><div><strong>${esc(attack.name||'Egen attack')}</strong><small>${signed(values.attackBonus)} träff · ${esc(damage)} · ${esc(values.range)}</small></div><div class="attack-rolls"><button type="button" class="btn small ghost" data-roll-kind="hit" data-attack-index="${index}">Slå träff</button><button type="button" class="btn small ghost" data-roll-kind="damage" data-attack-index="${index}">Slå skada</button></div></div>`;
-    const source=attack.source==='srd'?'<span class="badge dim">SRD-vapen</span>':'<span class="badge gold">Egen</span>';
+    const source=attack.source==='srd'?'<span class="badge dim">SRD 5.2.1</span>':attack.source==='homebrew'?'<span class="badge gold">Äventyrsbordet · egen data</span>':'<span class="badge gold">Egen attack</span>';
     const details=`<details class="attack-details"><summary>Detaljer ${props.length?'<span>'+esc(props.join(' · '))+'</span>':''}</summary><div class="attack-fields">`+
-      (attack.source==='srd'?`<label>Vapen<select data-attack-index="${index}" data-attack-key="weaponId">${weaponOptions().replace(`value="${attack.weaponId}"`,`value="${attack.weaponId}" selected`)}</select></label>`:`<label>Attackens namn<input data-attack-index="${index}" data-attack-key="name" value="${esc(attack.name)}" maxlength="140"></label><label>Skada · tärning eller fast värde<input data-attack-index="${index}" data-attack-key="damageDice" value="${esc(attack.damageDice)}" placeholder="1d8" pattern="([0-9]{1,2}d[0-9]{1,3}|[0-9]{1,3})"></label><label>Skadetyp<select data-attack-index="${index}" data-attack-key="damageType">${damageTypes.map(type=>`<option value="${type}"${type===attack.damageType?' selected':''}>${esc(damageTypeLabel(type))}</option>`).join('')}</select></label>`)+
+      (attack.source==='srd'||attack.source==='homebrew'?`<label>Vapen<select data-attack-index="${index}" data-attack-key="weaponId">${weaponOptions().replace(`value="${attack.weaponId}"`,`value="${attack.weaponId}" selected`)}</select></label>`:`<label>Attackens namn<input data-attack-index="${index}" data-attack-key="name" value="${esc(attack.name)}" maxlength="140"></label><label>Skada · tärning eller fast värde<input data-attack-index="${index}" data-attack-key="damageDice" value="${esc(attack.damageDice)}" placeholder="1d8" pattern="([0-9]{1,2}d[0-9]{1,3}|[0-9]{1,3})"></label><label>Skadetyp<select data-attack-index="${index}" data-attack-key="damageType">${damageTypes.map(type=>`<option value="${type}"${type===attack.damageType?' selected':''}>${esc(damageTypeLabel(type))}</option>`).join('')}</select></label>`)+
       (character.calculationMode==='manual'?number('Manuell träffbonus',index,'manualAttackBonus',attack.manualAttackBonus??0,-999,999)+number('Manuell skadebonus',index,'manualDamageBonus',attack.manualDamageBonus??0,-999,999):select('Förmåga',index,'ability',attack.ability,Object.entries(abilityNames))+check('Lägg till träningsbonus',index,'proficient',attack.proficient)+number('Övrig träffbonus',index,'attackAdjustment',attack.attackAdjustment,-99,99)+check('Lägg till egenskapsbonus på skada',index,'addAbilityDamage',attack.addAbilityDamage)+number('Övrig skadebonus',index,'damageAdjustment',attack.damageAdjustment,-999,999))+
       (attack.versatileDamage?check('Använd med två händer · '+attack.versatileDamage,index,'twoHanded',attack.twoHanded):'')+
       (attack.source==='custom'?number('Räckvidd i fot',index,'reach',attack.reach,0,999)+number('Normal räckvidd i fot',index,'normalRange',attack.normalRange,0,99999)+number('Lång räckvidd i fot',index,'longRange',attack.longRange,0,99999):'')+

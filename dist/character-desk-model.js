@@ -2,7 +2,7 @@
 import {speciesEffectsFor} from './character-species.js';
 import {effectiveCharacter} from './character-items.js';
 import {attackValues} from './character-attacks.js';
-export const CHARACTER_DESK_CARDS_VERSION='character-desk-cards-v6';
+export const CHARACTER_DESK_CARDS_VERSION='character-desk-cards-v7';
 
 export function characterDeskCards(character){
   if(!character)return [];
@@ -13,9 +13,9 @@ export function characterDeskCards(character){
     appearance:`${character.hp}/${character.maxHp} HP · AC ${effective.ac} · ${effective.effective.speed} fot · initiativ ${character.initiative>=0?'+':''}${character.initiative}${effective.effective.resistances.length?` · resistens: ${effective.effective.resistances.join(', ')}`:''}`,
     tags:['Rollperson']
   }];
-  for(const attack of character.attackEntries??[]){const values=attackValues(attack,character);cards.push({
+  for(const attack of character.attackEntries??[]){const values=attackValues(attack,character),linked=(character.equipmentEntries??[]).filter(item=>item.linkedAttackId===attack.id),weaponItem=linked.find(item=>item.weaponId===attack.weaponId)??linked.find(item=>item.weaponId),modifier=weaponItem?.weaponModifier||values.equipmentAttackBonus||0;cards.push({
     id:`attack-${character.id}-${attack.id}`,type:'Attack',playerCard:true,name:attack.name,
-    attack:{...attack,...values},summary:`${values.attackBonus>=0?'+':''}${values.attackBonus} träff · ${values.damageExpression}${attack.damageType?` ${attack.damageType}`:''} · ${values.range}${values.equipmentSources.length?` · ${values.equipmentSources.map(item=>item.itemName).join(', ')}`:''}`
+    attack:{...attack,...values,weaponArtworkKey:attack.weaponArtworkKey||weaponItem?.weaponArtworkKey||'',weaponImage:attack.weaponImage??weaponItem?.weaponImage??null,weaponModifier:Math.max(-3,Math.min(3,Number(modifier)||0)),weaponMagic:attack.weaponMagic===true||weaponItem?.weaponMagic===true||Number(modifier)!==0},summary:`${values.attackBonus>=0?'+':''}${values.attackBonus} träff · ${values.damageExpression}${attack.damageType?` ${attack.damageType}`:''} · ${values.range}${values.equipmentSources.length?` · ${values.equipmentSources.map(item=>item.itemName).join(', ')}`:''}`
   });}
   const inventory=character.equipmentEntries??[];
   if(inventory.length)cards.push({

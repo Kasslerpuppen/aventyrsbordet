@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import {characterDefaults,parseCharacter} from '../dist/character-model.js';
 import {recordEditorMarkup,normalizeRecords} from '../dist/character-records.js';
 import {combatAttacksForCharacter} from '../dist/character-attacks.js';
+import {WEAPON_ARTWORKS} from '../dist/weapon-artwork.js';
 
 test('features, equipment and spells stay structured across parse, save and reopen',()=>{
  const input={name:'Åsa',resources:JSON.stringify([{id:'mana',name:'Mana',current:4,maximum:4,recovery:'long'}]),featureEntries:JSON.stringify([{id:'arcane',name:'Arkan återhämtning',detail:'Återfå nivåer.',uses:1,maximum:1,recovery:'long'}]),equipmentEntries:JSON.stringify([{id:'sword',name:'Långsvärd',quantity:1,weight:3,notes:'Mångsidig'}]),spellEntries:JSON.stringify([{id:'light',name:'Ljus',level:0,prepared:true,range:'Beröring',notes:'V,S',resourceId:''},{id:'bolt',name:'Magisk stråle',level:1,damage:'2d6',damageType:'fire',resourceId:'mana'}])};
@@ -18,6 +19,11 @@ test('features, equipment and spells stay structured across parse, save and reop
  assert.equal(reopened.spellEntries[0].attackType,'other','legacy spell records default to non-attack');
  assert.equal(combatAttacksForCharacter(reopened).find(attack=>attack.name==='Magisk stråle').damageType,'fire');
  assert.match(spellForm,/Besvärjelseattack/);assert.match(spellForm,/data-record-key="attackType"/);
+});
+test('weapon editor exposes categorized SRD and original catalogs plus every supplied artwork',()=>{
+ const html=recordEditorMarkup('equipment',[{id:'sword',name:'Långsvärd',category:'Utrustning',equipmentSlot:'weapon',weaponId:'longsword'}]);assert.match(html,/Enkla · närstrid/);assert.match(html,/Krigs · distans/);assert.match(html,/Äventyrsbordet · närstrid/);assert.match(html,/SRD-attribution/);
+ for(const artwork of WEAPON_ARTWORKS)assert.ok(html.includes(`value="${artwork.key}"`),artwork.key);
+ assert.match(html,/data-weapon-image/);assert.match(html,/Vapenförstärkning/);
 });
 test('structured rows default blank names and still validate counts, recovery labels and duplicate IDs',()=>{
  const nameless=normalizeRecords('features',[{id:'draft',name:' ',uses:0,maximum:0,recovery:'manual'}]);assert.equal(nameless[0].name,'Ny förmåga');assert.equal(nameless[0].id,'draft');

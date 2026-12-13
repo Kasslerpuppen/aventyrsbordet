@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import {characterDefaults,parseCharacter,characterFormMarkup,numericFields,textFields} from '../dist/character-sheet.js';
 import {normalizeAttack,createWeaponAttack,attackValues,rollAttackDice} from '../dist/character-attacks.js';
 import {weapons,WEAPON_CATALOG_VERSION} from '../dist/weapon-catalog.js';
+import {homebrewWeapons,HOMEBREW_WEAPON_CATALOG_VERSION} from '../dist/weapon-homebrew.js';
 import {createInitialState,validateState} from '../dist/model.js';
 test('expanded sheet survives workspace export and reopen',()=>{
   const state=createInitialState(),old=characterDefaults({id:state.players[0].id});
@@ -34,6 +35,10 @@ test('SRD weapon catalog produces structured attacks with computed hit and damag
   const dagger=createWeaponAttack('dagger',{strength:12,dexterity:16});assert.equal(dagger.ability,'dexterity');assert.equal(attackValues(dagger,{dexterity:16}).range,'5 fot · kast 20/60 fot');
   assert.equal(createWeaponAttack('longbow',{}).ammunition,'Arrow');
   const result=rollAttackDice('1d8+3');assert.equal(result.dice.length,1);assert.ok(result.dice[0]>=1&&result.dice[0]<=8);assert.equal(result.total,result.dice[0]+3);
+});
+test('illustrated weapons outside the SRD use their own versioned profiles',()=>{
+  assert.equal(homebrewWeapons.length,23);assert.equal(HOMEBREW_WEAPON_CATALOG_VERSION,'aventyrsbordet-original-weapons-v1');
+  const attack=createWeaponAttack('bastard-sword',{strength:16});assert.equal(attack.source,'homebrew');assert.equal(attack.catalogVersion,HOMEBREW_WEAPON_CATALOG_VERSION);assert.equal(attack.damageDice,'1d10');assert.equal(attack.versatileDamage,'1d12');
 });
 test('manual calculation mode uses entered attack and damage bonuses without applying ability or proficiency math',()=>{
   const attack={...createWeaponAttack('longsword',{strength:18,proficiency:4}),manualAttackBonus:13,manualDamageBonus:6};

@@ -516,6 +516,23 @@ function detailText(host,label,value){
   if(!value)return;
   const h=document.createElement('h4'),p=document.createElement('p');h.textContent=label;renderFormulaText(p,String(value));p.style.whiteSpace='pre-line';host.append(h,p);
 }
+function weaponArtColor(attack){const modifier=Math.max(-3,Math.min(3,Number(attack.weaponModifier)||0));return modifier===0?(attack.weaponMagic?'#a16ad1':'#6bc8ea'):({1:'#42bfa5',2:'#8068d9',3:'#e0b644','-1':'#d99a45','-2':'#cf5c52','-3':'#8c3555'}[modifier]);}
+function weaponArtElement(entry,large=false){
+  const attack=entry.attack??{},api=window.AventyrsbordetWeapons;if(!attack.weaponId)return null;
+  const color=weaponArtColor(attack),src=attack.weaponImage?.dataUrl||(api?.artworkUrl?.(attack.weaponArtworkKey||api.defaultArt?.[attack.weaponId],color)||''),wrap=document.createElement('div');wrap.className='desk-weapon-art'+(large?' desk-weapon-art-large':'');wrap.style.setProperty('--weapon-color',color);wrap.setAttribute('aria-label',`${entry.name} · ${attack.weaponArtworkKey||api?.defaultArt?.[attack.weaponId]?'vapenbild':'ingen bild'}`);
+  if(src){const image=document.createElement('img');image.src=src;image.alt='';image.setAttribute('aria-hidden','true');wrap.append(image);}else{const square=document.createElement('span');square.title='Vapen utan bild';square.setAttribute('aria-hidden','true');wrap.append(square);}
+  const modifier=Math.max(-3,Math.min(3,Number(attack.weaponModifier)||0));if(modifier||attack.weaponMagic){const badge=document.createElement('small');badge.textContent=modifier?`${modifier>0?'+':''}${modifier}`:'✦';badge.title=modifier?`Vapenförstärkning ${modifier>0?'+':''}${modifier}`:'Magiskt vapen';wrap.append(badge);}return wrap;
+}
+function weaponArtworkControls(entry){
+  const attack=entry.attack??{},api=window.AventyrsbordetWeapons;if(!attack.weaponId||!window.abUpdateCharacterWeaponArtwork||!api?.artworks)return null;
+  const esc=value=>String(value??'').replace(/[&<>"']/g,char=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[char])),section=document.createElement('section');section.className='desk-weapon-art-controls';
+  const heading=document.createElement('h3');heading.textContent='Vapenbild';const label=document.createElement('label');label.textContent='Byt bild';const select=document.createElement('select');select.setAttribute('aria-label','Välj vapenbild');select.innerHTML='<option value="">Standardbild för vapnet</option>'+[['Närstridsbilder',api.artworks.filter(a=>!/bow|crossbow|sling|repeater/i.test(a.label))],['Distansbilder',api.artworks.filter(a=>/bow|crossbow|sling|repeater/i.test(a.label))]].map(([group,items])=>`<optgroup label="${group}">${items.map(item=>`<option value="${esc(item.key)}">${esc(item.label)}</option>`).join('')}</optgroup>`).join('');select.value=attack.weaponArtworkKey??'';label.append(select);
+  const upload=document.createElement('label');upload.textContent='Ladda upp bild';const file=document.createElement('input');file.type='file';file.accept='image/png,image/jpeg,image/webp,image/gif,image/avif';upload.append(file);
+  const status=document.createElement('small');status.setAttribute('role','status');const update=async data=>{select.disabled=true;file.disabled=true;status.textContent='Sparar bild…';try{await window.abUpdateCharacterWeaponArtwork(attack.id,data);status.textContent='Vapenbilden sparades.';}catch(error){status.textContent=error.message;}finally{select.disabled=false;file.disabled=false;}};
+  select.addEventListener('change',()=>update({weaponArtworkKey:select.value,weaponImage:null}));file.addEventListener('change',async()=>{const imageFile=file.files?.[0];file.value='';if(!imageFile)return;try{const image=await window.abDeskImages.importWeaponImage(imageFile);await update({weaponArtworkKey:'',weaponImage:image});}catch(error){status.textContent=error.message;}});
+  const reset=document.createElement('button');reset.type='button';reset.className='secondary';reset.textContent='Återställ standardbild';reset.addEventListener('click',()=>{select.value='';update({weaponArtworkKey:'',weaponImage:null});});
+  section.append(heading,label,upload,reset,status);return section;
+}
 function cardDetail(host,entry){
   host.append(badgeRow(entry));
   if(entry.playerCard){
@@ -523,6 +540,7 @@ function cardDetail(host,entry){
     if(entry.type==='Attack'&&c){
       const ability=Math.floor((Number(c[entry.attack.ability]??10)-10)/2),bonus=ability+(entry.attack.proficient?Number(c.proficiency??0):0)+Number(entry.attack.attackAdjustment??0),damageBonus=(entry.attack.addAbilityDamage?ability:0)+Number(entry.attack.damageAdjustment??0),damage=(entry.attack.twoHanded&&entry.attack.versatileDamage?entry.attack.versatileDamage:entry.attack.damageDice)+(damageBonus?(damageBonus>0?'+':'')+damageBonus:'');
       detailText(host,'Attack bonus',`${bonus>=0?'+':''}${bonus}`);detailText(host,'Skada och räckvidd',`${damage} ${entry.attack.damageType||''} · ${entry.attack.normalRange?`${entry.attack.normalRange}/${entry.attack.longRange} fot`:entry.attack.reach?`${entry.attack.reach} fot räckvidd`:'närstrid'}`);
+      const artControls=weaponArtworkControls(entry);if(artControls)host.append(artControls);
       const hit=button(`Slå träff ${bonus>=0?'+':''}${bonus}`,()=>{},'dice-link');hit.dataset.roll=`1d20${bonus>=0?'+':''}${bonus}`;hit.dataset.rollLabel=entry.name+' · träff';
       const hurt=button(`Slå skada ${damage}`,()=>{},'dice-link');hurt.dataset.roll=damage;hurt.dataset.rollLabel=entry.name+' · skada';host.append(hit,hurt);
     }else if(entry.type==='Inventory'){detailText(host,'Poster',String(entry.entries?.length??0));detailText(host,'Grupper',[...new Set((entry.entries??[]).map(item=>item.category||'Utrustning'))].join(', '));}
@@ -1219,6 +1237,12 @@ function inventoryPin(entry){
       const edible=/mat|food|ration|provian|förnödenhet/i.test((item.category||'')+' '+item.name),drink=/dryck|drink/i.test(item.category||''),decrease=edible?'Ät en':drink?'Drick en':'Minska';
       const row=document.createElement('div');row.className='inventory-pin-row';
       const name=document.createElement('strong');name.textContent=item.name;
+      if(item.weaponId||item.equipmentSlot==='weapon'){
+        const api=window.AventyrsbordetWeapons,modifier=Math.max(-3,Math.min(3,Number(item.weaponModifier)||0)),color=modifier===0?(item.weaponMagic?'#a16ad1':'#6bc8ea'):({1:'#42bfa5',2:'#8068d9',3:'#e0b644','-1':'#d99a45','-2':'#cf5c52','-3':'#8c3555'}[modifier]);
+        const src=item.weaponImage?.dataUrl||(api?.artworkUrl?.(item.weaponArtworkKey||api.defaultArt?.[item.weaponId],color)||'');
+        const art=document.createElement(src?'img':'span');art.className='inventory-weapon-art';art.setAttribute('aria-hidden','true');art.style.setProperty('--weapon-color',color);if(src){art.src=src;art.alt='';}else art.title='Vapen utan bild';
+        const label=document.createElement('span');label.className='inventory-weapon-visual';label.append(art);if(modifier){const badge=document.createElement('small');badge.textContent=modifier>0?`+${modifier}`:`${modifier}`;badge.style.setProperty('--weapon-color',color);label.append(badge);}else if(item.weaponMagic){const badge=document.createElement('small');badge.textContent='✦';badge.title='Magiskt';badge.style.setProperty('--weapon-color',color);label.append(badge);}row.append(label);
+      }
       const controls=document.createElement('div');controls.className='inventory-stepper';controls.setAttribute('role','group');controls.setAttribute('aria-label','Antal '+item.name);
       const dec=document.createElement('button');dec.type='button';dec.textContent='−';dec.dataset.inventoryDec=item.id;dec.disabled=item.quantity<=0;dec.setAttribute('aria-label',`${decrease} ${item.name}`);dec.title=drink?'Drick en':edible?'Ät en':'Minska med en';
       const count=document.createElement('output');count.textContent=item.quantity;count.setAttribute('aria-label','Antal');
@@ -1276,7 +1300,7 @@ function showDeskDetail(entry,{toggle=true}={}){
   const copy=document.createElement('p');copy.textContent=deskSummary(entry);
   const parent=campaignDraft.items.find(i=>i.id===entry.parent);
   if(parent)header.firstChild.textContent=entry.type+' · '+parent.name;
-  deskPanel.append(header,name);if(entry.type!=='Äventyrsbakgrund'&&entry.type!=='Scenöversikt'&&entry.type!=='Spelledaranteckning'&&!entry.playerNote)deskPanel.append(copy);
+  deskPanel.append(header,name);if(entry.type==='Attack'){const art=weaponArtElement(entry,true);if(art)deskPanel.append(art);}if(entry.type!=='Äventyrsbakgrund'&&entry.type!=='Scenöversikt'&&entry.type!=='Spelledaranteckning'&&!entry.playerNote)deskPanel.append(copy);
   if(entry.type==='Bild'){
     deskPanel.append(imageCardFields(entry));
   }else if(entry.type==='Äventyrskarta'&&entry.adventureMap){
@@ -1359,7 +1383,11 @@ function customPin(entry,index){
     }
     head.append(label,fold,put);p.append(head);
     if(entry.type==='Stridskarta'&&entry.mapTemplate){const preview=button('',()=>entry.view?.(),'desk-combat-map-preview');preview.title='Öppna karteditorn';preview.setAttribute('aria-label','Öppna stridskartan '+entry.name);preview.style.setProperty('--map-cols',entry.mapTemplate.width);preview.style.setProperty('--map-rows',entry.mapTemplate.height);preview.style.setProperty('--map-cell-width',100/entry.mapTemplate.width+'%');preview.style.setProperty('--map-cell-height',100/entry.mapTemplate.height+'%');const view=window.avbordCombatMapView,background=view?.backgroundImageMarkup?.(entry.mapTemplate)??'',terrain=view?.terrainSvgMarkup?.(entry.mapTemplate)??'';preview.innerHTML=background+terrain+'<span class="combat-map-grid"></span>';p.append(preview)}
-    if(!editableNote)p.append(combatName??pick);
+    if(!editableNote){
+      if(entry.playerCard&&entry.type==='Attack'){
+        const art=weaponArtElement(entry);if(art){art.classList.add('desk-weapon-art-card');p.append(art);}p.append(combatName??pick);
+      }else p.append(combatName??pick);
+    }
   }
   if(!isSceneOverview&&!layout().folds[entry.id]){
     if(entry.type==='Bild'&&window.abDeskImages?.validDeskImage(entry.image)){const preview=button('',()=>showDeskImage(entry),'desk-image-preview');preview.setAttribute('aria-label','Förstora bild '+entry.name);const img=document.createElement('img');img.src=entry.image.dataUrl;img.alt=entry.name;preview.append(img);p.insertBefore(preview,pick);}
@@ -1472,17 +1500,18 @@ function drawDesk(autoFrame=false){
     }
     sceneOverview.style.left=left+'px';sceneOverview.style.top=top+'px';layout().positions[sceneOverview.dataset.entry]=[left,top];saveCampaign();
   }
-  let rowTop=sceneOverview?.offsetTop??140,rowHeight=0,previousRow=-1,bottom=760;
+  let rowTop=sceneOverview?.offsetTop??140,rowHeight=0,previousRow=-1,bottom=760,autoPositionsChanged=false;
   for(const pin of pins){
     const row=Math.floor(Number(pin.dataset.slot)/3);
     if(row!==previousRow){
       if(previousRow>=0)rowTop+=rowHeight+24;
       previousRow=row;rowHeight=0;
     }
-    if(!layout().positions[pin.dataset.entry])pin.style.top=rowTop+'px';
+    if(!layout().positions[pin.dataset.entry]){pin.style.top=rowTop+'px';layout().positions[pin.dataset.entry]=[pin.offsetLeft,pin.offsetTop];autoPositionsChanged=true;}
     rowHeight=Math.max(rowHeight,pin.offsetHeight);
     bottom=Math.max(bottom,pin.offsetTop+pin.offsetHeight+50);
   }
+  if(autoPositionsChanged)saveCampaign();
   board.style.minHeight=bottom+'px';
   baseW=Math.max(850,board.clientWidth,canvas.clientWidth/zoom);
   baseH=Math.max(760,canvas.clientHeight/zoom,bottom);

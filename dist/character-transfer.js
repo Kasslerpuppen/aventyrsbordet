@@ -5,7 +5,7 @@ import {CHARACTER_ITEMS_VERSION,CHARACTER_EFFECT_MODEL_VERSION,ITEM_CATALOG_VERS
 
 export const TRANSFER_FORMAT='aventyrsbordet-character';
 export const RULESET='srd-5.2.1';
-export const MAX_TRANSFER_BYTES=300_000;
+export const MAX_TRANSFER_BYTES=1_500_000;
 export const MAX_LINK_LENGTH=6000;
 const keys=['id',...textFields,...Object.keys(numericFields),'portrait','attackEntries','resources','featureEntries','equipmentEntries','spellEntries','skillProficiencies','skillExpertise','classSkillProficiencies','backgroundSkillProficiencies','backgroundAbilityChoice','speciesChoices','expertiseChoices','advancementChoices','baseAbilityScores','shieldEquipped','calculationMode','manualSkillBonuses','manualSaveBonuses','automaticBaseAbilityScores'];
 const legacyV6Keys=keys.filter(key=>!['calculationMode','manualSkillBonuses','manualSaveBonuses','automaticBaseAbilityScores','speciesChoices'].includes(key));
@@ -57,7 +57,7 @@ async function version8Revision(character){
 export async function makeTransfer(character,baseRevision){
   const clean=playerCharacter(character),revision=await characterRevision(clean);
   const value={format:TRANSFER_FORMAT,version:CHARACTER_TRANSFER_VERSION,ruleset:RULESET,revision,baseRevision:baseRevision===undefined?revision:baseRevision,exportedAt:new Date().toISOString(),character:clean};
-  if(new TextEncoder().encode(JSON.stringify(value)).length>MAX_TRANSFER_BYTES)fail('Karaktärsfilen är för stor (max 300 kB). Korta ner textfälten.');
+  if(new TextEncoder().encode(JSON.stringify(value)).length>MAX_TRANSFER_BYTES)fail('Karaktärsfilen är för stor (max 1,5 MB). Korta ner textfälten.');
   return value;
 }
 export async function validateTransfer(value){
@@ -84,19 +84,19 @@ export async function validateTransfer(value){
   return {format:TRANSFER_FORMAT,version:CHARACTER_TRANSFER_VERSION,ruleset:RULESET,revision,baseRevision:value.baseRevision,exportedAt:value.exportedAt,character};
 }
 export async function parseTransferJSON(text){
-  if(typeof text!=='string'||new TextEncoder().encode(text).length>MAX_TRANSFER_BYTES)fail('Karaktärsfilen är för stor (max 300 kB).');
+  if(typeof text!=='string'||new TextEncoder().encode(text).length>MAX_TRANSFER_BYTES)fail('Karaktärsfilen är för stor (max 1,5 MB).');
   let value;try{value=JSON.parse(text);}catch{fail('Karaktärsfilen kunde inte läsas som JSON.');}
   return validateTransfer(value);
 }
 async function readLimited(stream){
   const reader=stream.getReader(),chunks=[];let size=0;
-  try{while(true){const {done,value}=await reader.read();if(done)break;size+=value.length;if(size>MAX_TRANSFER_BYTES){await reader.cancel();fail('Karaktärsdata är för stora (max 300 kB).');}chunks.push(value);}}
+  try{while(true){const {done,value}=await reader.read();if(done)break;size+=value.length;if(size>MAX_TRANSFER_BYTES){await reader.cancel();fail('Karaktärsdata är för stora (max 1,5 MB).');}chunks.push(value);}}
   finally{reader.releaseLock();}
   const bytes=new Uint8Array(size);let offset=0;for(const chunk of chunks){bytes.set(chunk,offset);offset+=chunk.length;}return bytes;
 }
 export async function encodeTransfer(value){
   const transfer=await validateTransfer(value),json=JSON.stringify(transfer);
-  if(new TextEncoder().encode(json).length>MAX_TRANSFER_BYTES)fail('Karaktärsfilen är för stor (max 300 kB).');
+  if(new TextEncoder().encode(json).length>MAX_TRANSFER_BYTES)fail('Karaktärsfilen är för stor (max 1,5 MB).');
   if(typeof CompressionStream==='undefined')fail('Den här webbläsaren kan inte skapa komprimerade länkar. Använd JSON-filen.');
   const compressed=await readLimited(new Blob([json]).stream().pipeThrough(new CompressionStream('gzip')));
   let binary='';for(const byte of compressed)binary+=String.fromCharCode(byte);

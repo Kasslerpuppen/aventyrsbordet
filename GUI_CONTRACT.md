@@ -1,4 +1,4 @@
-# Gemensamt GUI · 1.33.6
+# Gemensamt GUI · 1.33.10
 
 `dist/index.html` är den enda produktentrén. Alla nya vyer och förhandsversioner
 ska utgå från denna kod, aldrig från en äldre app.js eller separat skiss.
@@ -6,6 +6,7 @@ ska utgå från denna kod, aldrig från en äldre app.js eller separat skiss.
 ## Ansvar
 
 - `gui.js`: originalets GUI, kort, arbetsyta, tärningsbricka och kampanjredigering.
+  Autoarrangerade skrivbordskort sparar sin startposition så att fällning inte flyttar andra kort.
 - `campaign-bridge.js` 1.7.0: generatorresultat till GUI:ts kampanjposter; publicerar `ab:adventure-generated` med äventyrets ID när ett äventyr sparas.
 - `generator-ui.js` 1.2.0: generatorpanel och händelser.
 - `npc-statblock-view.js` 1.0.0: separat presentation och redigering av NPC-statblock.
@@ -16,15 +17,15 @@ ska utgå från denna kod, aldrig från en äldre app.js eller separat skiss.
 - `character-model.js` v10, `character-rules.js` v9, `character-progression.js` v10,
   `character-advancement.js` v3, `character-origin.js` v1, `character-records.js` v8
   och `character-sheet.js`: separat modell, SRD/PHB-regler, progression, ursprungsval,
-  klassval, strukturerade poster och formulär. `character-desk-model.js` v6 projicerar samlat inventarie, börs,
+  klassval, strukturerade poster och formulär. `character-desk-model.js` v7 projicerar samlat inventarie, börs,
   besvärjelser, förmågor och resurser som kort. Besvärjelser kan ange skadetyp
   separat från tärningsuttrycket så stridsmotorn kan tillämpa målets försvar.
   `portal-store.js` lokal lagring; `character-transfer.js` delning och
   importkonflikter; `character-ui.js` kopplar in dessa flöden.
 - `character-species.js` v1 håller D&D 2024-artval och deras följder skilda från
   rollformulär och lagring. Delningsformat v10 och lokalt sparformat v5.
-- `character-items.js` v1.2.0 håller SRD 5.2.1-katalogen och den strukturerade
-  effektmodellen (`character-equipment-effects-v1.0.0`) skilda från poster,
+- `character-items.js` v1.3.0 håller SRD 5.2.1-katalogen och den strukturerade
+  effektmodellen (`character-equipment-effects-v1.1.0`) skilda från poster,
   beräkningar och UI. Ägande, utrustning och attunement är separata tillstånd;
   bara giltigt utrustade/attunerade effekter räknas. Grundvärden lagras orörda,
   och effektiva AC-, egenskaps-, räddnings-, färdighets-, fart-, resistens- och
@@ -32,6 +33,14 @@ ska utgå från denna kod, aldrig från en äldre app.js eller separat skiss.
   Samma namngivna effekt staplas inte med sig själv; olika namngivna effekter
   kombineras. Beskrivande förmågor och effekter som kräver aktivering hanteras
   inte automatiskt.
+- `weapon-catalog.js` vSRD 5.2.1 innehåller standardvapnens öppna data; `weapon-homebrew.js`
+  v1 innehåller egna profiler för illustrerade extravapen. `weapon-artwork.js` bäddar in
+  de 56 användarbifogade SVG-bilderna. Utrustningsredigering grupperar vapnen efter
+  närstrid/distans, låter spelaren välja galleri- eller uppladdad bild, och stöder blå
+  standard, magisk färg samt modifierare −3…+3. Vapen utan illustration visas som en
+  färgad ruta. Bilder följer karaktären genom lokal lagring och JSON-delning. Attackkort
+  visar kopplad vapenbild som en bred banner med attacknamn och värden under. Bilden
+  kan bytas ur galleriet eller ersättas med en uppladdad bild i sidopanelen.
 - Utrustningsredigering visar kompakta fullbreddsrader med namn, antal och direkt
   `Bärs`/`Används i strid`-kontroll. Detaljer och strukturerade effekter fälls ut per
   post; tomma kategorier döljs. Egna poster får kategori i ett gemensamt tilläggsfält,

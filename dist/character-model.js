@@ -8,7 +8,7 @@ import {withDefaultResourceName} from './resource-names.js';
 import {normalizeSpeciesChoices,speciesEffectsFor} from './character-species.js';
 import {equipmentState} from './character-items.js';
 
-export const CHARACTER_MODEL_VERSION='character-model-v10';
+export const CHARACTER_MODEL_VERSION='character-model-v11';
 export const numericFields={level:[1,999,1],experiencePoints:[0,999999999,0],ac:[0,999,10],initiative:[-999,999,0],hp:[0,999999,10],maxHp:[1,999999,10],tempHp:[0,999999,0],speed:[0,9999,30],proficiency:[0,999,2],hitDiceTotal:[0,999,1],hitDiceRemaining:[0,999,1],hitDieSize:[1,100,8],exhaustion:[0,999,0],spellAttack:[-999,999,0],spellSaveDc:[0,999,0],spellPointsCurrent:[0,999999,0],spellPointsMax:[0,999999,0],strength:[1,999,10],dexterity:[1,999,10],constitution:[1,999,10],intelligence:[1,999,10],wisdom:[1,999,10],charisma:[1,999,10],cp:[0,999999999,0],sp:[0,999999999,0],ep:[0,999999999,0],gp:[0,999999999,0],pp:[0,999999999,0]};
 export const textFields=['name','player','ancestry','lineage','size','className','subclass','spellcastingAbility','armorId','backgroundId','backgroundName','backgroundFeat','speciesTraits','background','skills','features','languages','defenses','attacks','spells','spellSlots','equipment','inventory','notes','hitDice','deathSaves'];
 const choiceFields=['backgroundAbilityChoice','advancementChoices','classSkillProficiencies','backgroundSkillProficiencies','expertiseChoices','speciesChoices'];
