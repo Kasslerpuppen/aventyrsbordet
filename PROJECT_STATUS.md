@@ -1,6 +1,6 @@
 # Projektstatus · Äventyrsbordet
 
-Verifierad main: `cdf0d9655a91b47bb2af58540519d8599214061c` (PR #38).
+Verifierad main före statusuppdatering: `64a13492897e46876de1fb08591882539f072b10` (lootflöde via PR #39).
 Publik app: https://kasslerpuppen.github.io/aventyrsbordet/.
 
 ## Versioner
@@ -23,4 +23,4 @@ Publik app: https://kasslerpuppen.github.io/aventyrsbordet/.
 
 ## Gällande beslut och nästa steg
 - `AGENTS.md` styr arbetsflödet; `GUI_CONTRACT.md` styr GUI:t. Generator, modell, delningsformat och GUI hålls separata.
-- Arbetsgrenen är lokal. Integrering och publicering väntar uttryckligt godkännande.
+- Lootflödet är integrerat via PR #39. GitHub Pages arbetsflöde #32 slutfördes utan fel 2026-12-13.
