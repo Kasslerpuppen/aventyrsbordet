@@ -2,6 +2,8 @@
 import * as sceneOverview from './scene-overview.js';
 import * as libraryMaterials from './library-materials.js';
 import * as deskImages from './desk-image.js';
+import {WEAPON_ARTWORKS,DEFAULT_WEAPON_ART,weaponArtworkUrl} from './weapon-artwork.js';
+import {weapons} from './weapon-catalog.js';
 import * as deskCardNames from './desk-card-name.js';
 import {defaultResourceName} from './resource-names.js';
 import {npcStatBlockMarkup} from './npc-statblock-view.js';
@@ -16,5 +18,6 @@ window.AventyrsbordetNPCStatBlockView={npcStatBlockMarkup};
 window.abSceneOverview=sceneOverview;
 window.abLibraryMaterials=libraryMaterials;
 window.abDeskImages=deskImages;
+window.AventyrsbordetWeapons={artworks:WEAPON_ARTWORKS,defaultArt:DEFAULT_WEAPON_ART,artworkUrl:weaponArtworkUrl,byId:Object.fromEntries(weapons.map(item=>[item.id,item]))};
 window.abDeskCardNames=deskCardNames;
 window.dispatchEvent(new CustomEvent('ab:desk-controls-ready'));

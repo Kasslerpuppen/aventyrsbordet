@@ -2,7 +2,8 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {characterDefaults,parseCharacter} from '../dist/character-model.js';
 import {effectiveCharacter,equipmentState,MAGIC_ITEM_CATALOG,ITEM_CATALOG_VERSION} from '../dist/character-items.js';
-import {attackValues,combatAttacksForCharacter} from '../dist/character-attacks.js';
+import {attackValues,combatAttacksForCharacter,createWeaponAttack} from '../dist/character-attacks.js';
+import {normalizeEquipmentEntries} from '../dist/character-items.js';
 import {deriveCharacter,savingThrowValues,skillValues} from '../dist/character-progression.js';
 import {makeTransfer,parseTransferJSON,CHARACTER_TRANSFER_VERSION,CHARACTER_SAVE_VERSION} from '../dist/character-transfer.js';
 import {characterDeskCards} from '../dist/character-desk-model.js';
@@ -31,6 +32,13 @@ test('tracked armor and shields control automatic AC while legacy fields remain 
  assert.equal(effectiveCharacter({...legacyShield,equipmentEntries:[{...shield,equipped:true}]}).ac,18,'wearing the tracked shield adds its AC exactly once');
 });
 
+test('weapon art data, magic colors and modifier bonuses persist with linked equipment',()=>{
+ const attack=createWeaponAttack('bastard-sword',{strength:16}),image={contract:'aventyrsbordet.desk-image',version:1,dataUrl:'data:image/jpeg;base64,AAAA',width:1,height:1};
+ const item=normalizeEquipmentEntries([{id:'bastard',name:'Bastardsvärd',category:'Utrustning',equipmentSlot:'weapon',weaponId:'bastard-sword',weaponModifier:2,weaponMagic:true,weaponArtworkKey:'bastard-sword',weaponImage:image,equipped:true,linkedAttackId:attack.id}])[0];
+ const character=hero({attackEntries:[attack],equipmentEntries:[item]});const values=attackValues(attack,character);
+ assert.equal(values.attackBonus,5);assert.equal(values.equipmentDamageBonus,2);assert.equal(item.weaponImage.dataUrl,image.dataUrl);assert.equal(item.source,'Äventyrsbordet');
+ const reopened=parseCharacter({equipmentEntries:JSON.stringify([item]),attackEntries:JSON.stringify([attack])},character);assert.equal(reopened.equipmentEntries[0].weaponImage.dataUrl,image.dataUrl);assert.equal(attackValues(reopened.attackEntries[0],reopened).equipmentDamageBonus,2);
+});
 test('weapon effects apply only to the linked equipped weapon and are removed without stale bonuses',()=>{
  const attack=hero().attackEntries[0],entry=gear('weapon','weapon-plus-1',{equipped:true,linkedAttackId:attack.id});
  const character=hero({equipmentEntries:[entry]});const values=attackValues(attack,character);assert.equal(values.attackBonus,6);assert.equal(values.damageExpression,'1d8+4');assert.equal(values.equipmentAttackBonus,1);assert.deepEqual(values.equipmentSources.map(source=>source.itemName),['Vapen +1','Vapen +1']);

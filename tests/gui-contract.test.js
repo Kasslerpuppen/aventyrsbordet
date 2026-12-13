@@ -39,6 +39,11 @@ test('fresh start opens campaign creation and player desk stays attached to the 
  assert.match(gui,/window\.addEventListener\('pointerup',endTouch,true\).*window\.addEventListener\('pointercancel',endTouch,true\)/,'touch tracking is cleared even when a gesture ends outside the canvas');
  assert.match(gui,/window\.addEventListener\('blur',resetTouchGesture\)/,'switching away from the tab clears stale gesture state');
 });
+test('automatically arranged card positions are saved so folding one card cannot shift another',async()=>{
+ const gui=await read('gui.js');
+ assert.match(gui,/if\(!layout\(\)\.positions\[pin\.dataset\.entry\]\)\{pin\.style\.top=rowTop\+'px';layout\(\)\.positions\[pin\.dataset\.entry\]=\[pin\.offsetLeft,pin\.offsetTop\];autoPositionsChanged=true;\}/);
+ assert.match(gui,/if\(autoPositionsChanged\)saveCampaign\(\);/);
+});
 test('generator adapter uses the shared modules and verified dependency revisions',async()=>{
  const manifest=JSON.parse(await read('gui-manifest.json'));
  for(const [file,hash]of Object.entries(manifest.sha256))assert.equal(createHash('sha256').update(await read(file)).digest('hex'),hash,file+' changed: update manifest after review');

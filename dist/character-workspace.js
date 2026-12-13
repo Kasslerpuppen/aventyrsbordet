@@ -10,6 +10,8 @@ import * as purseUI from './purse-card-ui.js';
 import * as deskNotes from './desk-notes.js';
 import * as deskCardViews from './desk-card-views.js';
 import {speciesEffectsFor} from './character-species.js';
+import {WEAPON_ARTWORKS} from './weapon-artwork.js';
+import {validDeskImage} from './desk-image.js';
 
 export const CHARACTER_DESK_KEY='aventyrsbordet-character-desk-v3';
 export const CHARACTER_DESK_VERSION='character-desk-v3';
@@ -158,8 +160,16 @@ async function flushCharacterEdits(){
 }
 async function persistUpdated(character,message){
   if(!active)throw Error('Spara rollpersonen innan du ändrar dess värden.');
-  await store.save(character,active.revision,active.baseRevision);active=store.get(character.id);dirty=false;if(view==='player')publishedCharacter();else render();status(message);
+  await store.save(character,active.revision,active.baseRevision);active=store.get(character.id);dirty=false;publishedCharacter();if(view!=='player')render();status(message);
 }
+window.abUpdateCharacterWeaponArtwork=async(attackId,{weaponArtworkKey='',weaponImage=null}={})=>{
+  if(dirty)await flushCharacterEdits();if(!active)throw Error('Spara rollpersonen innan du ändrar vapenbild.');
+  if(weaponArtworkKey&&!WEAPON_ARTWORKS.some(item=>item.key===weaponArtworkKey))throw Error('Vapenbilden kunde inte väljas.');
+  if(weaponImage&&(!validDeskImage(weaponImage)||weaponImage.dataUrl.length>120000))throw Error('Vapenbilden är ogiltig eller för stor.');
+  const character=structuredClone(active.character),attack=character.attackEntries.find(item=>item.id===attackId);if(!attack)throw Error('Attacken finns inte längre.');
+  const weapon=character.equipmentEntries.find(item=>item.equipmentSlot==='weapon'&&item.linkedAttackId===attackId&&item.weaponId),target=weapon??attack;
+  target.weaponArtworkKey=weaponArtworkKey;target.weaponImage=weaponImage;await persistUpdated(character,'Vapenbilden sparades.');
+};
 function openNew(){active=null;draft={character:characterDefaults({id:crypto.randomUUID()}),revision:null,baseRevision:null};view='edit';errorMessage='';render();root.querySelector('[name="name"]')?.focus();}
 async function act(action,element){
   if(action==='new'){openNew();return;}
