@@ -1,21 +1,22 @@
 # Projektstatus · Äventyrsbordet
 
-Verifierad main med Optimal-porten från PR #41: `e0dd38b08ad173ed120a435120189bab60b025a6`. Arbetsgrenen är `work/ryttare-i-natten`; den gamla lokala arbetskopian är orörd.
+Verifierad main: `e8d9bf71f55a0ace98b9454bba469487d0e4518d` (Ryttare i natten via PR #42; Optimal-porten via PR #41).
+Publik app: https://kasslerpuppen.github.io/aventyrsbordet/.
 
-## Aktuellt arbete
+## Aktuellt läge
 
 - Produktentré: `dist/index.html`. GUI, sparning, delning och import från verifierad main är bevarade.
 - `Ryttare i natten` finns som tre spelbara orsaksplaner: A, B och C. Paket B:s gisslan, kontrollofficer och nyckel samt paket C:s ras, vinterförråd och klövjesadel skiljer sig i text, aktörer, belägg och handlingar.
 - Formatnamnet visas som `Optimal` utan versionsbeteckning.
 - Ingen motorkod, Journey-fix, Ryttare i natten-relaterad datalagring eller delningskod har ändrats.
 
-## Kontroller
+## Kontroller och publicering
 
-- `node --test tests/*.test.js`: 380 passerade.
-- Separat Chromium-flöde: A, B och C genererade via appens generator, sparade i kampanjen och återöppnade efter omladdning; tre scener och korrekt orsaksnyckel bevarades.
-- Befintligt GUI-röktest: kampanj, äventyr, person och plats skapades. Rökningen stannade sedan på den kända Journey-baslinjen: `scripts/gui-browser-check.mjs:72` förväntar sig alternativöppningens `read`, men fältet saknas i den sparade öppningsscenen.
+- `npm test`: 380/380 passerade på den lokala integrationsekvivalenta arbetskopian.
+- Chromium-flöde: A, B och C genererade via appens generator, sparade i kampanjen och återöppnade efter omladdning; tre scener och korrekt orsaksnyckel bevarades.
+- Pages-arbetsflöde #34 lyckades för main-commit `e8d9bf71f55a0ace98b9454bba469487d0e4518d`.
+- Live-appen öppnades efter publiceringen. Generatorn visar formatet `Optimal` och historien `Ryttare i natten`.
 
-## Nästa steg
+## Känd baslinje
 
-- Ingen Journey-ändring ingår i denna gren.
-- Skapa en fristående HTML-preview efter lokal commit. Ingen push, merge eller publicering.
+Det befintliga GUI-röktestet skapar kampanj, äventyr, person och plats, och stannar sedan på Journey-baslinjefelet: `scripts/gui-browser-check.mjs:72` förväntar sig alternativöppningens `read`, som saknas i den sparade öppningsscenen. Ingen Journey-ändring ingår.
