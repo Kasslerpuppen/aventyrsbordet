@@ -69,7 +69,7 @@ window.avbordGeneratorHost={
   for(const source of a.scenes){const typedScene=a.scenario?.scener?.find(item=>item.id===source.id),resolvedTitle=resolve(source.title),resolvedRead=resolve(source.read),openingSource=isOpening(source),endingSource=isEnding(source),handling=typedScene?.handling||source.text,scene={id:newId(),type:'Scen',name:resolvedTitle,parent:adventure.id,note:'',scene:{opening:resolvedRead,stakes:resolve(typedScene?.misslyckande||a.stakes),notes:generatedSceneNotes(source.clue,source.challenge,remainingSceneContext(handling,typedScene?.situation,typedScene?.framgang,typedScene?.misslyckande)),outcome:'',paths:editablePaths(handling),links:[],media:[],...(openingSource?{openingScene:true,alternativeOpening:{read:openingRead,assignment:resolve(opening.uppdrag),placeId:openingPlaceId||''}}:{}),...(endingSource?{endingScene:true}:{})}};
    if(typedScene?.memory)scene.scene.historyKey=source.key;
    if(typedScene?.fields){
-    delete scene.scene.alternativeOpening;
+    if(a.generatedScenario?.format!=='journey')delete scene.scene.alternativeOpening;
     const notes=typedScene.fields.filter(f=>!typedScene.trials||f.id!=='success-consequences').filter(f=>!(a.generatedScenario?.optimal&&f.id==='quest'&&typedScene.fields.some(x=>x.id==='gm-situation'&&x.text===f.text))).filter(f=>!['possible-paths','failure-consequences',...(a.generatedScenario?.optimal?[]:['waiting-consequences'])].includes(f.id)).map(f=>f.label+': '+f.text);
     if(openingSource&&a.scenario.spelstod)notes.push(a.scenario.spelstod);
     if((endingSource||source===a.scenes.at(-1))&&summary){

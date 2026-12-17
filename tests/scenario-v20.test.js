@@ -33,6 +33,10 @@ for(const format of ['protector','journey','protection','sidequest']){
     const scenes=items.filter(item=>item.type==='Scen');
     assert.equal(scenes.length,p.scener.length);
     assert.equal(adventure.openingSceneId,scenes[0].id);
+    if(format==='journey'){
+      assert.equal(scenes[0].scene.alternativeOpening.read,p['öppning']['läs högt']);
+      assert.equal(scenes[0].scene.alternativeOpening.assignment,p['öppning'].uppdrag);
+    }
     for(const part of p.bakgrund.delar)assert.ok(adventure.background.text.includes(part.text));
     p.scener.forEach((source,i)=>{
       const card=scenes[i].scene,stored=adventure.generatedAdventure.scener[i];
