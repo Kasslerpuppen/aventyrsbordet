@@ -1,0 +1,34 @@
+# Optimal 0.4.1 – det stora berättelsebiblioteket, revision 2
+
+Bas: `b33996122557e2a35bae8bbb89f922f2f494d0bb` (godkänd biblioteksbredd i Optimal 0.4.0). Detta är fortsatt utvecklingsuppdrag 004, ingen ny familj eller experimentmotor. Totalt 20 grundhistorier i åtta familjer; sju äldre L2c-historier och tretton aktiva O04-historier.
+
+## Versionsgräns och val
+
+- `O04~library1~<id>~<seed>~<tidigare tio axlar>` behåller 0.4.0:s katalog, komposition, data och avkodning. Äldre O01/O02/O03-vägar kvarstår.
+- `O04~library2~<id>~<seed>~<layout>~<person>~<entrance>~<middle>~<finale>~<tone>~<length>~<item>~<portrait>~<motif>~<cause>` väljer revision 2. `cause` är `a`, `b` eller `c`. Product-entry använder `selectActive` för nya frön; `select` finns kvar för API-anropare som vill reproducera library1.
+- Omval **Orsak och konflikt** byter ett sammanhängande semantiskt paket, inklusive bakgrund, motstånd, personer, resurser, belägg, lokala handlingsvägar och avgörandets konkreta innehåll. Övriga kodaxlar behålls. Omvalen för de tre scenerna är oberoende; motiv återkommer i alla tre scenerna utan att ändra sakförhållandena. Redskap är funktionellt omval, inte bara namn. Person och plats har fortfarande egna kompatibilitetsval. Inga godtyckliga korsningar av orsakens beroende delar utlovas.
+- En lagrad kod är en referens till ett fryst katalogögonblick. När innehållet ändras efter denna leverans krävs ny revisionsnyckel; ändra inte library1 eller library2 i efterhand.
+
+## Gemensam komposition, deklarativa paket
+
+`content/revision2/index.js` registrerar en uppsättning med tre planer per ID. `a` är den etablerade orsaken med ny litterär presentation; `b` och `c` är lokalt författade relationella alternativ. `helpers.js` är enbart författarhjälp. `catalog.js` fryser och validerar innehåll, `world.js` binder verkliga produktkort, `compile.js` kompilerar handlingsfunktioner, `realize.js` komponerar text, `optimal02/actions.js` evaluerar. Inga nya berättelsespecifika grenar i dessa gemensamma moduler. Familjernas etablerade slutoperationer och exklusivitetsregler är kvar. V20 öppning, mitt och särskilt markerat slut är fria spelbara förslag, inte ett automatiskt händelseförlopp.
+
+Varje aktiv plan författas med fyra semantiska relationer inom sin familj, lokala scener, egna tillgängliga handlingar och avgränsade följder, fysiskt tillträde, två funktionella redskap, sakuppgifter och motiv. Välj mellan en eller flera handlingsposter per scen, minst familjens båda slutoperationer i avgörandet. Nuvarande 39 planer har 6–9 poster och 12–18 strategier, inte en fixerad sjupostmall. `presentation.foreground` anger de personer som framträder i spelmaterialet; en plats kan undersökas utan en närvarande expert. `presentation.access` skiljer fri plats från tillståndsberoende ingång. De tekniska rollerna contact/expert/authority finns kvar för resurs-, beläggs- och platsbindning, samt äldre V20-kompatibilitet. Lägg till lokala företrädare med `extraActors` vid behov. De får verkliga NPC-regelkort; ett explicit samtyckeskrav binder aktörens mandat och kräver en faktisk observation. Skapa inte ett monsterkort genom att ge en mytisk varelse ett slumpat mänskligt statblock. Stenfar har röst, egen vilja och specifika samtyckesvillkor; särskilt jättestatblock återstår.
+
+`S` beskriver tre lokala huvuden och en gemensam lokalt skriven händelsekropp, inte tre olika följder av samma val. `echoes.js` har tre motivbågar per plan, var och en med en lokal detalj för varje scen. Motivet läses samman med den valda ingången och den lokala handlingen. Författaren kan använda fullständiga egna `reads` när det passar bättre. Den nya kompositionen låter scenens kärna och avgörande landa efter de valda miljödetaljerna. I GM-stödet hålls dold sanning, indicier, faktisk verifiering och utförd handling skilda. Slutscenens beläggsväg kan användas även utan lyckad mittscen. Färd kräver faktisk last och rutt; förbund skiljer löften från leveranser; samtycke, lager och skyddad reserv kontrolleras. Se även `optimal04-contract.md`.
+
+## Lägg till en ny historia inom en etablerad familj
+
+1. Välj familjens kontrakt i `contracts.js`. Skriv ett unikt lokalt paket enligt `content/*.js` och registrera det i `content/index.js`. Ändra inte gamla paket. Basen fungerar som identitet och en komplett plan.
+2. Skriv en ny deklarativ variantuppsättning i `content/revision2/` och registrera i `revision2/index.js`. Ange `a`-presentation med lokala bakgrundsstycken, scenaktörer och tillträde; skriv två fullständiga sammanhängande lokala relationella paket med `P`, `S`, `A`, `N`, `I` och vid behov `K`. `b,c` får ersätta de semantiskt beroende delarna, inte byta berättelse-ID. Lägg till tre motivbågar per plan, två redskap, tre tonval, lokala scenformer och berättelsens konsekvenser. Inga berättelsespecifika exekveringsgrenar behövs.
+3. Använd verkliga mandat för resurs- och kunskapsägare, verklig last och färdleder i journey, verkliga skilda åtaganden i alliance. Knyt ett extra aktörssamtycke till den scen där aktören kan agera. Belägg ska vara prövbara från både huvud- och reservväg när det behövs. Bevara skillnad mellan skyddad resurs, disponibel resurs och ett löfte.
+4. Uppdatera GUI-manifestets kontrollsummor för ändrade moduler. Kör `npm test`, `node scripts/optimal04-revision2-audit.mjs <qa-dir>` och relevanta arkivjämförelser. Skapa inte en ny kompilator. Testet `All eight family contracts can register a revised data-only story` injicerar nya fixture-ID:n från data i samtliga åtta familjer, genererar tre planer för varje, och kontrollerar att ogiltiga paket avvisas. Dessa är kontraktsprov, inte ytterligare författade historier eller nya familjer i produkten.
+
+## Verifiering
+
+- `npm test`: 409 testfall.
+- `node scripts/optimal04-revision2-audit.mjs <qa-dir>`: 108 stratifierade fall per plan, 4 212 totalt. 39 jämförelsefall har exakt samma seed och övriga val inom varje grundhistoria; 21 O03-referenser. Struktursignaturer tar bort prosa och namn, men inkluderar funktioner, resurser, kunskapskriterier, rutter, åtaganden och observationer. Antalet signaturer är inte antalet litterärt självständiga historier.
+- `node scripts/optimal04-library1-fingerprint.mjs`: 468 frysta O04/library1-fall, jämför med leveransens library1-before.txt. Övriga arkivskript för O02/L1/L2/L2b/L2c är bevarade.
+- `python tests/browser/optimal04-revision2-preview.py <html> --report <json> --screenshot <png>`: verkligt Chromium-DOM-test av HTML med testadapter för minneslagring. `--direct` prövar verklig filorigin. Avgränsningen är viktig: minnesadapter bevisar inte localStorage efter omladdning på en verklig origin.
+
+Detta är en lokal produktleverans; inget har pushats, mergats eller publicerats. Redaktionella bedömningar och kvarstående begränsningar finns i `docs/optimal04-revision2-quality.md` och leveransens handoff.

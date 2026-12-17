@@ -1,8 +1,12 @@
-import {buildScenario,scenarioFormats,scenarioRealms,scenarioStories,scenarioStoryLabel,scenarioLengths} from './scenario-generator.js';
+import {buildScenario,scenarioFormats as legacyFormats,scenarioRealms,scenarioStories as legacyStories,scenarioStoryLabel,scenarioLengths} from './scenario-generator.js';
 import {generateNPC as createNPC,professionNames} from './npc-generator/index.js';
 import {generateName,nameBatch,nameStyles,nameForms,placeNameKinds} from './names.js';
 import {PlaceEngine} from './place-engine.js';
 import {generatePlaceStaff} from './place-staff.js';
+import {generateDesiredAdventure} from './optimal-intent.js';
+import {generateOptimal04,optimalStories} from './optimal04/product-entry.js';
+const scenarioFormats=Object.freeze({...legacyFormats,optimal:{label:'Optimal 1.1'}});
+const scenarioStories=Object.freeze([...legacyStories,...optimalStories]);
 
 const id=()=>crypto.randomUUID();
 const now=()=>new Date().toISOString();
@@ -28,6 +32,8 @@ function makeScenarioPerson(options={}) {
 }
 
 export function generateAdventure(options={}) {
+  if(options.format==='optimal'&&options.mode==='intent'&&!/^O0[2345]~/i.test(String(options.seed??'').trim()))return generateDesiredAdventure(options);
+  if(options.format==='optimal'||/^O0[2345]~/i.test(String(options.seed??'').trim()))return generateOptimal04(options);
   return buildScenario(options,{makeId:id,timestamp:now,
     makePerson:makeScenarioPerson,
     makePlace:makeScenarioPlace,
