@@ -5,7 +5,7 @@ import {PlaceEngine} from './place-engine.js';
 import {generatePlaceStaff} from './place-staff.js';
 import {generateDesiredAdventure} from './optimal-intent.js';
 import {generateOptimal04,optimalStories} from './optimal04/product-entry.js';
-const scenarioFormats=Object.freeze({...legacyFormats,optimal:{label:'Optimal 1.1'}});
+const scenarioFormats=Object.freeze({...legacyFormats,optimal:{label:'Optimal'}});
 const scenarioStories=Object.freeze([...legacyStories,...optimalStories]);
 
 const id=()=>crypto.randomUUID();
