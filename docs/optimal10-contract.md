@@ -1,0 +1,28 @@
+# Optimal 1.0 – produkt- och innehållskontrakt
+
+Bas: godkänd Optimal 0.4.1, `a95391747b81cbf1684921d7c77ea891132dcb75`. Utgå från denna historik, inte en antagen fjärr-main. Ingen publicering. Innehållsidentiteter: 20 historier, åtta familjer, 39 O04-planer.
+
+## Spelönskemål
+
+`dist/optimal-intent.js` är en resolver över existerande deklarativa planer. Den skapar ingen ny litterär motor. `compatiblePlans(request)` filtrerar på alla krav samtidigt. `intentFacets(request)` beräknar för varje fält värden som finns när just det fältet är öppet; övriga krav respekteras. `chooseIntentCode(request)` väljer deterministiskt en berättelse bland matchande berättelser, sedan en matchande plan. `generateDesiredAdventure` använder befintlig produktprojektion. Den kombinerade kandidatlistan innehåller 544 tidigare L2c-grundvarianter och 39 library3-planer, inte 583 grundhistorier. Den valda profilen är ett författat innehållslöfte, inte ett simulerat mätvärde på stämning. `mode:'intent'` aktiverar denna väg i `generateAdventure`; tidigare programanrop och kodöppning behålls.
+
+Omfattning är i nuläget exakt ett äventyr med tre fria scener. Episk skala beskriver vilka som berörs, inte antalet spelmöten. Insats beskriver vad som står på spel. Detaljnivån påverkar text, inte skala eller antal scener. Miljö och rike är olika begrepp. En miljö är en möjlig primär fysisk miljö enligt planens författade profil; miljövalet flyttar inte historien godtyckligt mellan riken. Stämning påverkar planurval och möjlig ton. En plan kan stödja flera speltyper och stämningar. Ingen automatisk kampanjbåge eller förväntad speltid i timmar utlovas. Akter, äventyr och scener kan organiseras manuellt i den befintliga kampanjen.
+
+## Versioner, komposition och kontrakt
+
+- Nya aktiva O04-koder har `O04~library3~<id>~<seed>~<layout>~<person>~<entrance>~<middle>~<finale>~<tone>~<length>~<item>~<portrait>~<motif>~<cause>`. `cause` är a/b/c. `library1`, `library2`, O03 L2c och övriga arkiv kan öppnas oförändrade. Sju etablerade grundhistorier fortsätter på sin godkända L2c-kodväg. `library3` fryser förädlingen; ytterligare textrevision måste få ny katalognyckel.
+- `content/revision3/index.js` skapar ett validerat separat katalogögonblick från revision2 med lokalt skrivna öppningar/inbjudningar, motiviska SL-ledtrådar, korrektur och platsgestaltning. `editorial.js`, `sites.js` och `preferences.js` är innehållsbanker. Gemensam `realize.js` komponerar den lokala texten. `functional-geography.js` och `optimal03/places.js` använder valfri lokaliseringsdata utan att ändra tillträdesvillkor, kostnader, topologi, mandat eller kontroller. Ingen berättelse-ID-gren i den gemensamma kompilatorn. Världen binds fortfarande genom PlaceEngine, NPC-generatorn och funktionella föremål. V20 och produktens scenario 2.0.0 bevaras; dubbletten quest/gm-situation döljs i läsvyn men finns kvar i JSON-kontraktet.
+- Planen och berättelsens sakförhållanden ändras inte vid litterär detaljjustering. Orsakspaket är sammanhållna; andra tillåtna omval använder befintliga axlar. Om ett omval ändrar spelprofil visas den aktuella profilen. Ett frö väljer på nytt bland aktuella önskemål; en full kod har företräde. V20:s fria scener och avgörande är förslag; de antar inte att andra scener lyckats.
+
+## Sparning och referenser
+
+`campaign-bridge.js` skapar ett äventyr, tre scener, person- och platskort samt beständiga berättelseföremål som `Anteckning` med `storyItem` (för kompatibilitet med befintliga korttyper). Sparade `meta.bindings` pekar på de nya kort-ID:n; `sourceItemId` bevarar proveniens. Föremålets `ownerCardId`, personers `storyRelations.targetCardId` och sceners `links` pekar på verkliga kampanjkort. Platskortet bevarar geografi, affordances och dold fakta. Föremålskorten kan redigeras och länkas till scener; originalplanens funktionsdata visas som ursprungligt underlag. Fristående person- och platsgeneratorer finns kvar. Vid nekad äventyrssparning återställs insättningen i minnet och preview behålls.
+
+Redigering ändrar den sparade spelversionen, inte den frysta generatorns källa eller kod. Koden reproducerar grundmaterialet, inte senare manuella ändringar. Inga automatiska omkompileringar av ändrade kort och ingen simulerad kampanjpersistens mellan olika äventyr. En raderad kortreferens tas bort från aktiva scenlänkar; den historiska planens proveniens är fortsatt historisk. Spelarvyn visar bara valda uppläsningsfält, inte en säkerhetsgräns för en person med tillgång till hela HTML/SL-data. Komplett JSON-export är SL-material, inte spelardelning.
+
+## Författarflöde
+
+1. Följ `optimal04-revision2-contract.md` för familj, komplett semantisk grundplan, två alternativa lokala kausalplaner, aktörsmandat, belägg, föremål, scenformer och motiv. Validera med befintlig katalog.
+2. Registrera nya lokala data i revision3 och skriv `experienceProfiles[id][cause]` för samtliga tre planer. Lägg till den nya historien i produktkatalogen och skriv verklig lokal plats-/scenprosa. Använd inga nya etiketter som motorn inte kan leverera. Återanvänd samma utvärdering och komposition.
+3. Behåll arkivkatalogerna, ge innehållsändringar en ny versionsnyckel, kontrollera manifestet. `tests/optimal10.test.js` visar datadrivna kontraktsprov inom samtliga åtta etablerade familjer; det är inte åtta extra publicerade berättelser.
+4. Kör `npm test`, `node scripts/optimal10-audit.mjs <qa-dir>`, arkivskripten och `python tests/browser/optimal10-preview.py <html> --report <json> --screenshot <png>`. `--direct` prövar verklig filorigin. Bedöm ett stratifierat urval som litteratur; räkna inte testfall som kvalitetsbetyg.

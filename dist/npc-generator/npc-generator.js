@@ -375,9 +375,10 @@ export function generateNPC(options={}) {
   const goal = choose([job.goal, ...(job.goalVariants ?? [])]);
   const secretOptions = options.secrets ?? job.secrets ?? defaultSecrets;
   const ancestry=options.ancestry||choose(commonAncestries);
-  const name=generateName({style:options.nameStyle??styleForAncestry(ancestry),form:options.nameForm??'Blandat',pick:choose,exclude:options.excludeNames??[]}).name;
+  const name=generateName({style:options.nameStyle??styleForAncestry(ancestry),form:options.nameForm??'Blandat',pick:choose,exclude:options.excludeNames??[],fixedName:options.fixedName??null}).name;
   const npc={id:options.id??uid(),name,ancestry,profession:job.name,...(job.id!=null?{professionId:job.id}:{}),tags:[...job.tags],appearance:choose(looks),voice:style.voice,manner:style.manner,goal:'Vill '+goal+'.',pressure:style.pressure,secret:choose(secretOptions),notes:'',memories:[],reactions:[],archived:false,...(options.work?{placeId:options.work.placeId,workplace:options.work.workplace,workplaceType:options.work.workplaceType,workplaceSize:options.work.workplaceSize,setting:options.work.setting,roleLabel:options.work.roleLabel,duties:[...options.work.duties]}:{})};
-  npc.line=choose(dialogueOptions(style));
+  if(options.functional){const f=structuredClone(options.functional);if(typeof f.station!=='string'||!Array.isArray(f.mandates)||!Array.isArray(f.knowledge)||!Array.isArray(f.goals)||!f.goals.length||!Array.isArray(f.relations)||!f.loyalty||!f.limits||f.mandates.some(m=>!m.resource||!Array.isArray(m.verbs)||!m.verbs.length)||f.knowledge.some(k=>!k.kind||!k.place||!Array.isArray(k.references)||!k.references.length))throw Error('Ogiltig funktionell personroll');npc.functional=f;}
+  npc.line=options.line??choose(dialogueOptions(style));
   npc.appearance+=' '+choose(clothes);
   if(choose([false,false,false,false,true]))npc.appearance+=' '+choose(accessories);
   return options.statBlock===false?npc:withDnd5eProfile(npc,options.statBlock,options.seed??npc.id);

@@ -84,3 +84,28 @@ export function generateMagicItem(options={},history=[],pick=items=>items[Math.f
 }
 export function validMagicItem(item,campaignIds=[]){return !!item&&typeof item.id==='string'&&/^[A-Za-z0-9_-]{1,180}$/.test(item.id)&&!!itemProfile(item.profileId)&&(itemProfile(item.profileId).category==='Weapon'?allowedWeapons(itemProfile(item.profileId)).some(w=>w.id===item.weaponId):item.weaponId===null)&&['appearance','history','notes','createdAt'].every(k=>typeof item[k]==='string')&&Number.isFinite(Date.parse(item.createdAt))&&(item.campaignId===null||campaignIds.includes(item.campaignId));}
 export function itemDisplayName(item){const p=itemProfile(item.profileId),w=weapons.find(w=>w.id===item.weaponId);return p.name+(w?' · '+w.name:'');}
+
+// Bounded story-purpose items used by Optimal. Keep this separate from the
+// official SRD magic-item catalogue and preserve the main branch's selection rules.
+const effectKeys={'provide-evidence':'fact','send-signal':'channel','enable-method':'method','break-seal':'seal','transfer-resource':'resource','transport-target':'target'};
+const functionalProfiles=Object.freeze([
+ {id:'ledger',effect:'provide-evidence',name:'Räknebok',appearance:'En bok med numrerade blad och skrivna mått.',history:'Har använts vid oberoende räkning.',limits:'Uppgifterna måste jämföras med ett självständigt belägg.'},
+ {id:'measurement',effect:'provide-evidence',name:'Provtavla',appearance:'En märkt tavla för lägen, tider och mätvärden.',history:'Har använts vid jämförbara lokala prov.',limits:'Samma fall och samma kontrollerade villkor krävs.'},
+ {id:'signal-kit',effect:'send-signal',name:'Teckenboken och dess markörer',appearance:'Två åtskilda markörer och en skriftlig teckenförklaring.',history:'Har införts för att ersätta osäkra muntliga besked.',limits:'Både sändare och mottagare måste förstå och kvittera tecknet.'},
+ {id:'method-tool',effect:'enable-method',name:'Märkta provredskap',appearance:'Inpassade redskap med märkta kontrollpunkter.',history:'Har tagits fram för ett avgränsat försök.',limits:'Redskapet måste passa den prövade metoden. Det löser inte uppgiften på egen hand.'},
+ {id:'seal-key',effect:'break-seal',name:'Sigillnyckel',appearance:'En nyckel med ett inristat sigilltecken.',history:'Smidd för ett särskilt sigill.',limits:'Verkar endast på det angivna sigillet; äventyrsegen funktion, inte officiell regelprofil.'},
+ {id:'transport-cargo',effect:'transport-target',name:'Färdens last',appearance:'En identifierbar last.',history:'Anförtrodd för en avgränsad färd.',limits:'Identitet, tillstånd och skick ska kontrolleras; föremålet bevisar inte att en transport har skett.'},
+ {id:'transfer-token',effect:'transfer-resource',name:'Överlåtelsebevis',appearance:'En numrerad bricka med plats för ägarens märke.',history:'Används för att bokföra godkända överlåtelser.',limits:'Ägaren måste samtycka och resursen måste finnas. Beviset skapar inga varor.'}
+]);
+export function generateStoryItem({slot,name,owner,appearance,history,limits,effects,price=null,function:purpose}={}){
+ const item={slot,name,kind:'story',owner,appearance,history,limits,effects:structuredClone(effects??[]),price,function:purpose};
+ if(!validStoryItem(item))throw Error('Ogiltigt berättelseföremål: verklig funktion, ursprung, begränsning och ägare krävs.');return item;
+}
+export function generateFunctionalItem(options={},pick=xs=>xs[Math.floor(Math.random()*xs.length)]){
+ const require=options.require??options.effects??[];if(!Array.isArray(require)||!require.length||require.some(q=>!Object.hasOwn(effectKeys,q.type)||typeof q[effectKeys[q.type]]!=='string'||!q[effectKeys[q.type]].trim()))throw Error('Ogiltigt funktionellt föremålskrav');
+ const pool=functionalProfiles.filter(p=>(!options.functionalProfile||options.functionalProfile===p.id)&&require.every(q=>q.type===p.effect));if(!pool.length)throw Error('Ingen föremålsprofil uppfyller kraven');const profile=pick(pool);
+ const effects=require.map(q=>({type:profile.effect,[effectKeys[profile.effect]]:q[effectKeys[profile.effect]]}));
+ if(options.effects&&!options.effects.every(q=>effects.some(e=>e.type===q.type&&Object.keys(q).every(k=>e[k]===q[k]))))throw Error('Föremålets angivna funktion motsäger kraven');
+ const item=generateStoryItem({...profile,...options,effects,function:options.function??profile.effect});return {...item,functionalProfile:profile.id};
+}
+export function validStoryItem(i){return !!i&&i.kind==='story'&&!i.record&&['slot','name','owner','appearance','history','limits','function'].every(k=>typeof i[k]==='string'&&i[k].trim())&&Array.isArray(i.effects)&&i.effects.length>0&&i.effects.every(e=>Object.hasOwn(effectKeys,e.type)&&typeof e[effectKeys[e.type]]==='string'&&e[effectKeys[e.type]].trim())&&(!i.functionalProfile||functionalProfiles.some(p=>p.id===i.functionalProfile&&i.effects.every(e=>e.type===p.effect)));}
