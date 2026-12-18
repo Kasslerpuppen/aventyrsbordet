@@ -1,12 +1,48 @@
-# Handoff – Optimal 1.0, utvecklingsuppdrag 005
+# Handoff · fortsättning till punkt 5
 
-Godkänd bas 0.4.1 `a95391747b81cbf1684921d7c77ea891132dcb75`. Den tidigare ZIP:ens SHA256-kontroll har passerat, och bundlen klonats från den exakta commiten. Hela biblioteket kvar. Lokal versionsgren `optimal-1.0`.
+## Fryst referens
 
-- **Teknisk acceptans av 0.4.1:** baslinje 409/409, sju jämförda arkivmatriser totalt 12 752 oförändrade fall (5 × 2 176, 468, 1 404). Git-historik, frysta koder och kontrollsummor i leveransen. Ingen tyst migrering.
-- **Produktvision:** normalt formulär med spelönskemål, avancerade val separat. 583 deklarativa kandidatprofiler. Inkompatibla val blockeras med förklaring. Omfattning ett äventyr med tre fria scener; skala, insats och textlängd är separata. Manuell kampanjorganisation bevarad. Automatisk fleräventyrskampanj är inte implementerad och erbjuds inte.
-- **Integration:** faktiskt genererade personer med regelkort och relationer, lokala platser/geografi, beständiga berättelseföremål, tre länkade scenkort, redigering, spelarläsning och text/JSON-export. Sparning med rollback vid nekad lagring. Koden reproducerar generatorns ursprung; senare manuella ändringar är sparad spelversion. Inget live-omkompilerat världstillstånd efter kortredigering eller automatisk kampanjpersistens mellan olika äventyr.
-- **Deklarativ utbyggbarhet:** data-only kontraktsprov inom åtta familjer. Samma kompilator och världsgeneratorer; ny lokal innehållsrevision, ingen ny litterär motor. Se kontrakt och användarguide.
-- **Kvalitetsinsats:** hela biblioteket representerat i urvalet; 39 nya planfall, 21 L2c-fall. 117 lokala platsbeskrivningar och sceniska SL-detaljer, riktade öppningsinbjudningar, korrektur och borttagen exakt dubblett i läsvy. 9,5/10 är inte uppnått/styrkt, se redaktionell rapport för självständig bedömning.
-- **QA:** 414/414 slutregressioner, 4 212 aktiva matrisfall, 63 072 strategier med genomförande och misslyckande, 8 100 beläggsprov, 468 alternativa scenordningar, 702 omval. Chromium DOM-test av komplett HTML; lagringsadapter testas, verklig filorigin blockeras av `ERR_BLOCKED_BY_ADMINISTRATOR`. Direkt filöppning och native lagring efter omladdning ej verifierade. Inga säkerhetsinställningar ändrade. Resultat och körbara testskript i leveransen.
+- Motorrevision på `main`: `6bb32e6bbcb3b0b2fe6d3249fe32c0defe928195`.
+- PR: https://github.com/Kasslerpuppen/aventyrsbordet/pull/45
+- Publicerad app: https://kasslerpuppen.github.io/aventyrsbordet/
+- Pages körning #35: godkänd.
 
-**Status:** leverans av 1.0.0-produktkandidat, inte en påstådd full kvalitetsacceptans. Redaktionella förbättringar kvarstår och native persistens är en blockerad kontroll. Ingen push, merge eller publicering. `VERSION.txt` i leveransen anger slutcommit och exakt träd; `SHA256SUMS.txt` binder leveransfilerna. Git-bundle/patch kan integreras först efter godkännande.
+GitHub-trädet är identiskt med den lokalt verifierade källrevisionen `0130ea2b0feb88a574becdcd89fb5292927b076b` (träd-SHA `7541585ff4ae71be780a73ff5fd324f2a64274b2)). Den lokala Git-transporten kunde inte verifiera proxycertifikatkedjan. Därför skapades den identiska kodsnapshoten med GitHub Git Data API; commitmetadata och SHA skiljer sig. Den mergade revisionen ovan är den kanoniska referensen på `main`.
+
+## Punkt 4 · godkänd
+
+Alla aktiva axlar, inklusive längd, startar i automatiskt urval. Manuella värden bevaras. Befintliga kompatibilitetsregler gäller. Låsta värden bevaras vid omval. Samma seed och axelvärden ger reproducerbart innehåll. Användargränssnittet visar svenska etiketter och behåller interna axel-ID:n.
+
+Ingen ändring gjordes i manuskrav, innehållspaket eller berättelsekontrakt. Rike/geografi och det kända Journey-felet är oförändrade.
+
+## 1 000 ordinarie genereringar
+
+Körningen använde produktens vanliga formulärväg med standardvärden för automatval.
+
+| Axel | Fördelning |
+|---|---|
+| Platsens utformning | Smal lokal väg 495 · Bred arbetsväg 505 |
+| Kontaktperson | Mandatbärare 500 · Vägvisare 500 |
+| Öppningsform | Händelse 292 · Möte 359 · Val 349 |
+| Mittform | Händelse 342 · Tvist 338 · Demonstration 320 |
+| Avgörande | Tröskel 308 · Anspråk 322 · Löfte 370 |
+| Stämning | Vardaglig 343 · Dyster 345 · Storslagen 312 |
+| Uppläsningslängd | Kort 348 · Lång 309 · Blandad 343 |
+| Föremål | Första 514 · Andra 486 |
+| Porträtt | Första 494 · Andra 506 |
+| Motiv | Omsorg 334 · Plikt 334 · Arv 332 |
+| Orsak | A 304 · B 343 · C 353 |
+
+Resultat: 989 unika axelvektorer, 1 000 olika realiserade äventyr; inga kompatibilitets- eller scenbindningsfel.
+
+## Verifiering
+
+- Automatisk regression: 392/392 godkända.
+- Live Pages: ordinarie generering med automatval, manuellt orsakval, kort och lång uppläsning, axellåsning och omval passerade.
+- Sparning, omladdning och återöppning av ett genererat äventyr med tre scener passerade.
+- Pages-utlösningen efter merge slutfördes framgångsrikt.
+- Repositoriet har Pages-arbetsflöde men inget PR-testarbetsflöde.
+
+## Överlämning
+
+Punkt 5 är att lägga till två dramaturgiskt olika manus som innehåll. Behåll kärnmotorn fryst vid motorrevisionen ovan. Stanna om acceptanstester visar ett behov av motorkod, kontraktsändring eller ändring av befintligt manus.

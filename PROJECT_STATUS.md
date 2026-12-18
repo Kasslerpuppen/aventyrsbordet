@@ -1,17 +1,22 @@
 # Projektstatus · Äventyrsbordet
 
-## Punkt 4 · avgränsad komplettering
+Publicerad app: https://kasslerpuppen.github.io/aventyrsbordet/
 
-Utgår från verifierad motorbas `772990acc306a0dd8b1759b4338b629b55821404`. Kompletteringen är lokalt testad och inväntar nytt frysningsbeslut. Ingen push, merge eller publicering.
+## Punkt 4 · slutförd och fryst
 
-- Alla aktiva valaxlar, även uppläsningslängd och orsak, startar i automatiskt urval. Manuella val skickas vidare oförändrade.
-- Automatisk urvalslogik är fröbaserad och reproducerbar. Befintliga kompatibilitetsregler och låsningar används.
-- Användarval har svenska etiketter; interna axel-ID:n är oförändrade.
-- Manus, innehållspaket, berättelsekontrakt, rike/geografi och Journey är orörda.
+Motorreferens på `main`: `6bb32e6bbcb3b0b2fe6d3249fe32c0defe928195` (PR #45, https://github.com/Kasslerpuppen/aventyrsbordet/pull/45). Denna commit publicerades och verifierades. Den har samma Git-träd som den lokalt godkända källrevisionen `0130ea2b0feb88a574becdcd89fb5292927b076b`.
+
+Alla aktiva valaxlar, även uppläsningslängd och orsak, startar i automatiskt urval. Manuella val respekteras, låsningar bevaras vid omval, kompatibilitetsreglerna används och användarens etiketter är svenska. Interna axel-ID:n är oförändrade.
+
+Manus, innehållspaket och berättelsekontrakt ändrades inte för att passa motorn. Rike, geografi och det kända Journey-felet lämnades orörda.
 
 ## Verifiering
 
-- 1 000 genereringar via ordinarie produktväg: 989 unika axelvektorer, samtliga alternativ valda; inga kompatibilitets- eller scenbindningsfel.
-- Full regression: 392/392 tester.
-- Chromium-klicktest av fristående preview över lokal HTTP: automatiskt och manuellt urval, kort/lång uppläsning, axelomval, låsning, sparning, omladdning och återöppning passerade utan webbläsarfel.
-- Previewn byggs om från den slutliga lokala revisionen efter commit.
+- 1 000 genereringar via ordinarie produktväg gav 989 unika axelvektorer och 1 000 olika realiserade äventyr. Fördelningen per axel finns i `docs/optimal10-handoff.md`.
+- Full automatisk regression: 392/392 godkända.
+- Publicerade GitHub Pages-körningen #35: godkänd.
+- Live Chromium-klicktest: ordinarie nygenerering, manuellt orsakval, kort och lång uppläsning, axellåsning och omval, sparning, omladdning och återöppning passerade.
+
+## Nästa steg · punkt 5
+
+Prova två dramaturgiskt olika manus som innehåll, utan ändringar i kärnmotorn. Använd den frysta motorreferensen ovan.
