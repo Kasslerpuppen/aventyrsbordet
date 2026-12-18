@@ -16,6 +16,12 @@ export function bindWorld(p,o,graph){
   used.push(root.name);places.push({slot,name:root.name,kind:'Äventyrsplats',description:root.description,use:root.use,geography:root.geography,hiddenFacts:root.hiddenFacts,affordances:root.affordances,placeContext:{type:root.type,setting:root.setting,size:root.size,population:root.population,businesses:[]},businesses:[]});
   const place=places.at(-1),literary=literaryPlace(place,local);place.literary=literary;place.description=literary.stable;
  }
+ for(const spec of p.supportingPlaces??[]){
+  const functional={id:spec.slot,domain:spec.domain,variant:variant,requirements:[{kind:'independent-entrances'}]},root=PlaceEngine.create(seed+'|'+spec.slot,{type:'site',size:2,setting:setting.setting,nameStyle:setting.nameStyle,nameKind:'Ort',fixedName:spec.name,use:spec.use??spec.name,functional,excludeNames:used.slice(),pick:picker(seed+'|place|'+spec.slot)}).root;
+  used.push(root.name);
+  const place={slot:spec.slot,name:root.name,kind:'Äventyrsplats',description:[spec.description,root.description].filter(Boolean).join('\n\n'),use:spec.use??root.use,geography:root.geography,hiddenFacts:root.hiddenFacts,affordances:root.affordances,placeContext:{type:root.type,setting:root.setting,size:root.size,population:root.population,businesses:[],supporting:true},businesses:[]};
+  place.literary=literaryPlace(place);places.push(place);
+ }
  const opening=p.stock?{...p.stock,kind:'stock',transferable:true}:{label:'tillträde till den lokala verksamheten',unit:'tillstånd',available:1,minimum:0,maximum:1,kind:'authorization',transferable:false};
  const resources=[{id:'opening.stock',place:'opening',owner:p.stock?'steward':'contact',...opening},{id:'middle.stock',place:'middle',owner:'expert',label:'tillgång till arbetsplatsen',unit:'tillstånd',available:1,minimum:0,maximum:1,transferable:false,kind:'authorization'},{id:'finale.access',place:'finale',owner:'authority',label:'tillträde till avgörandets plats',unit:'tillstånd',available:1,minimum:0,maximum:1,transferable:false,kind:'authorization'}];
  const permit=(resource,verbs=['permit'])=>({resource,verbs});

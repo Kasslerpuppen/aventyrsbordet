@@ -90,7 +90,7 @@ function sequel(scenes,m,name,dilemma){
 }
 export function composeEdition(r,scope){
  const out=projectProduct(r,{mode:r.selection.length}),a=out.adventure,p=a.scenario,m=a.generatedScenario.optimal;
- const side=scope==='side',campaign=scope==='campaign',k=m.plan.knowledge,c=r.source.ctx;
+ const side=scope==='side',campaign=scope==='campaign',k=m.plan.knowledge;
  const [goal,question]=direction(m);reviseCast(out,m);
  const name=slot=>out.npcs.find(n=>n.id===m.bindings[slot])?.name??'de berörda';
  const opening=goal;
@@ -175,7 +175,7 @@ export function composeEdition(r,scope){
  }
  const overview=[
  ['Orsaken · bara för spelledaren',side?first(start.situation):a.secret],
- ['Det spelarna märker vid '+start.plats.name,known[m.story]||visible[origin(m.story)]?.['abc'.indexOf(m.selection.cause)]||c.T.clock],
+ ['Det spelarna märker vid '+start.plats.name,known[m.story]||visible[origin(m.story)]?.['abc'.indexOf(m.selection.cause)]||start['läs högt'].split(/(?<=[.!?])\s/)[0]],
  ['Gruppens ansvar',opening],
 
 

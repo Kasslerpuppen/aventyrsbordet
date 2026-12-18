@@ -17,6 +17,8 @@ Varje aktiv plan författas med fyra semantiska relationer inom sin familj, loka
 
 `S` beskriver tre lokala huvuden och en gemensam lokalt skriven händelsekropp, inte tre olika följder av samma val. `echoes.js` har tre motivbågar per plan, var och en med en lokal detalj för varje scen. Motivet läses samman med den valda ingången och den lokala handlingen. Författaren kan använda fullständiga egna `reads` när det passar bättre. Den nya kompositionen låter scenens kärna och avgörande landa efter de valda miljödetaljerna. I GM-stödet hålls dold sanning, indicier, faktisk verifiering och utförd handling skilda. Slutscenens beläggsväg kan användas även utan lyckad mittscen. Färd kräver faktisk last och rutt; förbund skiljer löften från leveranser; samtycke, lager och skyddad reserv kontrolleras. Se även `optimal04-contract.md`.
 
+Kompletta, fristående scenformer kan anges som `scene.forms[selector]`, med formens egna plats, situation, ledtrådar, väntan, aktörsbindningar och `actions`. Den gemensamma kompilatorn använder den valda handlingsbunten före generering; det finns inget berättelsespecifikt urval i motorn. En form som anger `readsByLength: {short, long}` äger hela sin uppläsning: den gemensamma realiseraren väljer kort eller lång text (blandlängd väljer lång öppning/final och kort mitt) utan att lägga till andra motiv-, ton- eller atmosfärsrader. Befintliga scener utan fältet behåller den tidigare kompositionen. Kontrollera resultatet både före och efter V20-projektionen.
+
 ## Lägg till en ny historia inom en etablerad familj
 
 1. Välj familjens kontrakt i `contracts.js`. Skriv ett unikt lokalt paket enligt `content/*.js` och registrera det i `content/index.js`. Ändra inte gamla paket. Basen fungerar som identitet och en komplett plan.
