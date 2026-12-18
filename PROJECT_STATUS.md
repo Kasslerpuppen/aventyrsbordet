@@ -30,6 +30,6 @@ friläggning av stadsdelar från platsvalet och placering av personer/platser p�
 rotskrivbordet. Typnamn dubbleras inte; skrivbordet visar platsbeskrivningen och
 behåller personalen grupperad per verksamhet. Riktade Node-regressioner täcker
 detta och låsta Optimal-val. Webbläsarklicktest blockerat (`listen EPERM`, fil-URL
-blockerad). PR #47 är öppen från `fix/slumpning-plats-person` mot `main`.
-Ingen merge eller publicering har gjorts. Den lokala källmappen kommer från ZIP
-och saknar Git-metadata.
+blockerad). PR #47 mergades till `main` i `5f0baa6bfa063cbb873f0f01e9a266535c6bd494`.
+Ingen publicering har gjorts. Källmappen hämtades först som ZIP utan Git-metadata;
+grenen och PR:n skapades via GitHub-anslutningen från verifierad `main`.
