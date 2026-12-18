@@ -11,8 +11,8 @@ const scenarioStories=Object.freeze([...legacyStories,...optimalStories]);
 
 const id=()=>crypto.randomUUID();
 const now=()=>new Date().toISOString();
-const placeTypes=['village','city','district','inn','shop','smith','farm','fish','mine','bakery','warehouse'];
-const placeTypeLabels={village:'By',city:'Stad',district:'Stadsdel',inn:'Värdshus',shop:'Handelsbod',smith:'Smedja',farm:'Gård',fish:'Fiskbod',mine:'Gruvförråd',bakery:'Bageri',warehouse:'Magasin'};
+const placeTypes=['village','city','inn','shop','smith','farm','fish','mine','bakery','warehouse'];
+const placeTypeLabels={village:'By',city:'Stad',district:'Stadsdel',inn:'Värdshus',shop:'Handelsbod',smith:'Smedja',farm:'Gård',fish:'Fiskbod',mine:'Gruvförråd',bakery:'Bageri',warehouse:'Magasin',well:'Brunn',home:'Bostadskvarter'};
 const settings=[['farm','Jordbruk'],['trade','Handel'],['coast','Kust'],['mine','Gruvbygd']];
 
 function makeScenarioPlace(options,recent=[]) {
@@ -42,7 +42,20 @@ export function generateAdventure(options={}) {
 }
 
 export function generatePerson(options={}) {
-  return createNPC(options);
+  const seed=options.seed?.trim();
+  return createNPC({...options,seed:seed||undefined});
+}
+
+const settlementAreas={farm:'jordbruksbygden',trade:'handelsbygden',coast:'kustbygden',mine:'gruvbygden'};
+function settlementDescription(root,engine){
+  const area=settlementAreas[root.setting]??'trakten';
+  if(root.population){
+    const subdivisions=engine.children(root).length;
+    const unit=root.type==='city'?'stadsdelar':'verksamheter';
+    return `${placeTypeLabels[root.type]??root.type} i ${area} med ${new Intl.NumberFormat('sv-SE').format(root.population)} invånare och ${subdivisions} ${unit}.`;
+  }
+  const services=engine.operations(root)?.services??[];
+  return `${placeTypeLabels[root.type]??root.type} i ${area}.${services.length?` Verksamheten erbjuder ${services.join(', ')}.`:''}`;
 }
 
 export function generateSettlement(options={}) {
@@ -56,7 +69,7 @@ export function generateSettlement(options={}) {
   const children=engine.children(root).flatMap(place=>place.type==='district'
     ?[{...place,operations:null,links:[],staff:[]},...engine.children(place).map(child=>({...child,district:place.name,operations:engine.operations(child),links:engine.links(child),staff:engine.staff(child)}))]
     :[{...place,operations:engine.operations(place),links:engine.links(place),staff:engine.staff(place)}]);
-  return {id:id(),seed,root:{...root,operations:engine.operations(root),links:engine.links(root),staff:engine.staff(root)},children,economy:engine.economy(root),createdAt:now()};
+  return {id:id(),seed,root:{...root,description:root.description||settlementDescription(root,engine),operations:engine.operations(root),links:engine.links(root),staff:engine.staff(root)},children,economy:engine.economy(root),createdAt:now()};
 }
 
 export {scenarioFormats,scenarioRealms,scenarioStories,scenarioStoryLabel,scenarioLengths,professionNames,nameStyles,nameForms,placeNameKinds,placeTypeLabels,settings,nameBatch,optimalAxes,optimalActiveAxes,rerollOptimal,rerollOptimalWithLocks};

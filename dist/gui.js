@@ -571,15 +571,16 @@ function cardDetail(host,entry){
   }
   if(entry.type==='Plats'){
     const place=entry.placeData??{},businesses=place.businesses??place.placeContext?.businesses??[];
-    const staff=[...(place.staff??[]),...businesses.flatMap(business=>business.staff??[])];
-    if(staff.length){
-      const section=document.createElement('section'),heading=document.createElement('h4');heading.textContent='Personal och statblock';section.append(heading);
-      for(const person of staff){
-        const card=campaignDraft.items.find(item=>item.id===person.personCardId);
-        if(card)section.append(button(`${card.generatedRole||person.roleLabel||'Personal'} · ${card.name}`,()=>showDeskDetail(card),'secondary'));
-      }
+    detailText(host,'Beskrivning',place.description||entry.note);
+    const typeLabels={village:'By',city:'Stad',district:'Stadsdel',inn:'Värdshus',shop:'Handelsbod',smith:'Smedja',farm:'Gård',fish:'Fiskbod',mine:'Gruvförråd',bakery:'Bageri',warehouse:'Magasin',well:'Brunn',home:'Bostadskvarter'};
+    const headingFor=business=>{const name=String(business.name??'').trim(),label=typeLabels[business.type]??'';return name===label?name:[name,label].filter(Boolean).join(' · ')};
+    const appendStaffGroup=(title,people)=>{
+      const section=document.createElement('section'),heading=document.createElement('h4');heading.textContent=title;section.append(heading);
+      for(const person of people??[]){const card=campaignDraft.items.find(item=>item.id===person.personCardId);if(card)section.append(button(`${card.generatedRole||person.roleLabel||'Personal'} · ${card.name}`,()=>showDeskDetail(card),'secondary'))}
       if(section.children.length>1)host.append(section);
-    }
+    };
+    if(place.staff?.length)appendStaffGroup(`${entry.name} · personal`,place.staff);
+    for(const business of businesses)if(business.staff?.length)appendStaffGroup(headingFor(business),business.staff);
   }
   if(entry.type==='Scen'){
     const scene=sceneData(entry);
@@ -1309,7 +1310,7 @@ function showDeskDetail(entry,{toggle=true}={}){
   const copy=document.createElement('p');copy.textContent=deskSummary(entry);
   const parent=campaignDraft.items.find(i=>i.id===entry.parent);
   if(parent)header.firstChild.textContent=entry.type+' · '+parent.name;
-  deskPanel.append(header,name);if(entry.type==='Attack'){const art=weaponArtElement(entry,true);if(art)deskPanel.append(art);}if(entry.type!=='Äventyrsbakgrund'&&entry.type!=='Scenöversikt'&&entry.type!=='Spelledaranteckning'&&!entry.playerNote)deskPanel.append(copy);
+  deskPanel.append(header,name);if(entry.type==='Attack'){const art=weaponArtElement(entry,true);if(art)deskPanel.append(art);}if(entry.type!=='Äventyrsbakgrund'&&entry.type!=='Scenöversikt'&&entry.type!=='Spelledaranteckning'&&entry.type!=='Plats'&&!entry.playerNote)deskPanel.append(copy);
   if(entry.type==='Bild'){
     deskPanel.append(imageCardFields(entry));
   }else if(entry.type==='Äventyrskarta'&&entry.adventureMap){

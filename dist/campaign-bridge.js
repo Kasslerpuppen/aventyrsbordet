@@ -15,6 +15,15 @@ function placeStaffCards(staff,parentId){
   return {...structuredClone(npc),personCardId:person.id};
  });
 }
+function addToRootDesk(item){
+ const layouts=campaignDraft.layouts??={};
+ const root=layouts.root??=(layouts.root={hidden:[],extra:[],positions:{},folds:{}});
+ root.hidden=(root.hidden??[]).filter(id=>id!==item.id);
+ root.extra??=[];
+ if(!root.extra.includes(item.id))root.extra.push(item.id);
+ visitDesk('root');
+ showDeskDetail(item,{toggle:false});
+}
 
 function generatedSceneNotes(clue,situation,context=''){
  return [[clue,'Ledtråd'],[situation,'Att spela på'],[context,'Scenstöd']].filter(([text])=>String(text??'').trim()).map(([text,label])=>label+': '+text).join('\n\n');
@@ -97,13 +106,13 @@ window.avbordGeneratorHost={
   adventure.openingSceneId=openingScene.id;
   campaignDraft.selected=adventure.id;if(saveCampaign()===false){campaignDraft.items.splice(initialCount);campaignDraft.selected=initialSelected;throw Error('Kunde inte spara äventyret. Lagringen kan vara full eller blockerad. Förhandsvisningen finns kvar; exportera materialet.')}window.dispatchEvent(new CustomEvent('ab:adventure-generated',{detail:{adventureId:adventure.id}}));visitDesk('root');showToast('Äventyret lades till i kampanjen.');
  },
- addPerson(npc){const item=npcPersonItem(npc);campaignDraft.items.push(item);saveCampaign();selectItem(item.id);showPage('campaign');showToast('Personen lades till.');},
+ addPerson(npc){const item=npcPersonItem(npc);campaignDraft.items.push(item);addToRootDesk(item);showToast('Personen lades till på skrivbordet.');},
  addPlace(result){
   const p=result.root,item={id:newId(),type:'Plats',parent:null,name:p.name,note:p.description||'',placeData:{kind:p.type,description:p.description,use:p.operations?.services?.join(', '),population:p.population,businesses:[],staff:[]}};
   campaignDraft.items.push(item);
   item.placeData.staff=placeStaffCards(p.staff,item.id);
   item.placeData.businesses=result.children.map(c=>({name:c.name,type:c.type,operations:c.operations,links:c.links,staff:placeStaffCards(c.staff,item.id)}));
-  saveCampaign();selectItem(item.id);showToast('Platsen lades till.');
+  addToRootDesk(item);showToast('Platsen lades till på skrivbordet.');
  }
 };
 
