@@ -11,6 +11,16 @@ export const newStories=Object.freeze(Object.values(activeBooks).map(({a:p})=>Ob
 export const optimalStories=Object.freeze([...archivedStories,...newStories]);
 export const decodeOptimal=code=>/^O05~/i.test(code)?{...decodeOptimal(unpack(code).base),scope:unpack(code).scope}:/^O04~/i.test(code)?optimal04.decode(code):archived.decode(code);
 export const rerollOptimal=(code,axis,value)=>/^O05~/i.test(code)?'O05~'+unpack(code).scope+'~'+rerollOptimal(unpack(code).base,axis,value):/^O04~/i.test(code)?optimal04.reroll(code,axis,value):archived.reroll(code,axis,value);
+export function rerollOptimalWithLocks(code,seed,lockedAxes=[]){
+ const wrapped=/^O05~/i.test(code)?unpack(code):null,base=wrapped?.base??code;
+ invariant(/^O04~/i.test(base),'Låsbaserat omval kräver en aktiv O04-kod.');
+ invariant(typeof seed==='string'&&seed.trim(),'Låsbaserat omval kräver ett seed.');
+ const d=optimal04.decode(base),allowed=[...Object.keys(optimal04.axes),'cause'];
+ invariant(Array.isArray(lockedAxes)&&lockedAxes.every(k=>allowed.includes(k)),'Okänd låsaxel.');
+ const locked=Object.fromEntries([...new Set(lockedAxes)].map(k=>[k,d[k]]));
+ const next=optimal04.selectPolished({story:d.story,seed:seed.trim(),...locked});
+ return wrapped?'O05~'+wrapped.scope+'~'+next:next;
+}
 export function generateOptimal04(options={}){
  const raw=String(options.seed??'').trim(),explicit=Boolean(raw),seed=raw||globalThis.crypto.randomUUID(),requested=options.story?.startsWith('optimal-')?options.story:null,realm=options.realm&&options.realm!=='Slumpa'?options.realm:null,experience=options.experience&&options.experience!=='Slumpa'?options.experience:null;
  if(/^O05~/i.test(raw)){

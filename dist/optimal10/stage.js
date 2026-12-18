@@ -48,7 +48,9 @@ const initial=t=>t.split(/(?<=[.!?])\s/)[0];
 export const origin=id=>origins[id]||id;
 export function direction(m){
  const id=m.story,idx='abc'.indexOf(m.selection.cause);
- const pair=conflicts[origin(id)][idx]||conflicts[origin(id)][0];
+ const authored=conflicts[origin(id)]?.[idx]||conflicts[origin(id)]?.[0];
+ const firstStrategy=m.plan?.strategies?.find(s=>s.id?.startsWith('opening-')&&s.id.endsWith('/main'))||m.plan?.strategies?.[0];
+ const pair=authored||[firstStrategy?.label||'Hjälp de berörda att hantera situationen.', 'Vad vill de berörda själva avgöra innan ni går vidare?'];
  if(origins[id])return [id==='nasta-vinter'?['Håll värmen i huset utan att räkna samma ved två gånger.','Hitta plats för de båda kvinnorna och barnet.','Stoppa rivningen tills de sjuka fått någonstans att ta vägen.'][idx]:pair[0],id==='nasta-vinter'?['Vem fryser om veden tar slut ett år för tidigt?','Vilken av två gäster med samma namn får sova här?','Hur får barnen sin skola utan att de sjuka förlorar sitt hem?'][idx]:['Var ska pråmarna ligga när isen kommer?','Vem tar emot familjerna om bara en hamn svarar?','Hur betalar ni roddarna om väktarna får behålla sin lön?'][idx]];
  return [stage[id]?.[3]||pair[0],pair[1]];
 }

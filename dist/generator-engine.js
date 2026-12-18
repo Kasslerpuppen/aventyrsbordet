@@ -4,7 +4,8 @@ import {generateName,nameBatch,nameStyles,nameForms,placeNameKinds} from './name
 import {PlaceEngine} from './place-engine.js';
 import {generatePlaceStaff} from './place-staff.js';
 import {generateDesiredAdventure} from './optimal-intent.js';
-import {generateOptimal04,optimalStories} from './optimal04/product-entry.js';
+import {generateOptimal04,optimalStories,rerollOptimal,rerollOptimalWithLocks} from './optimal04/product-entry.js';
+import {axes as optimalAxes,activeAxes as optimalActiveAxes} from './optimal04/api.js';
 const scenarioFormats=Object.freeze({...legacyFormats,optimal:{label:'Optimal'}});
 const scenarioStories=Object.freeze([...legacyStories,...optimalStories]);
 
@@ -58,4 +59,4 @@ export function generateSettlement(options={}) {
   return {id:id(),seed,root:{...root,operations:engine.operations(root),links:engine.links(root),staff:engine.staff(root)},children,economy:engine.economy(root),createdAt:now()};
 }
 
-export {scenarioFormats,scenarioRealms,scenarioStories,scenarioStoryLabel,scenarioLengths,professionNames,nameStyles,nameForms,placeNameKinds,placeTypeLabels,settings,nameBatch};
+export {scenarioFormats,scenarioRealms,scenarioStories,scenarioStoryLabel,scenarioLengths,professionNames,nameStyles,nameForms,placeNameKinds,placeTypeLabels,settings,nameBatch,optimalAxes,optimalActiveAxes,rerollOptimal,rerollOptimalWithLocks};
