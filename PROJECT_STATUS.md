@@ -20,3 +20,16 @@ Manus, innehållspaket och berättelsekontrakt ändrades inte för att passa mot
 ## Nästa steg · punkt 5
 
 Prova två dramaturgiskt olika manus som innehåll, utan ändringar i kärnmotorn. Använd den frysta motorreferensen ovan.
+
+## Separat generatorfix från ZIP
+
+Källan hämtades som GitHub ZIP från exakt `0e6bee61553c9891415f14a74317231eae9cdc72`;
+ZIP:en saknar Git-metadata. Arbetsfilerna finns lokalt i `source-0e6bee6/`.
+Fixen åtgärdar tomt personfrö, svenska plats-/verksamhetsetiketter, beskrivning,
+friläggning av stadsdelar från platsvalet och placering av personer/platser på
+rotskrivbordet. Typnamn dubbleras inte; skrivbordet visar platsbeskrivningen och
+behåller personalen grupperad per verksamhet. Riktade Node-regressioner täcker
+detta och låsta Optimal-val. Webbläsarklicktest blockerat (`listen EPERM`, fil-URL
+blockerad). PR #47 är öppen från `fix/slumpning-plats-person` mot `main`.
+Ingen merge eller publicering har gjorts. Den lokala källmappen kommer från ZIP
+och saknar Git-metadata.

@@ -400,3 +400,14 @@ illustrationer och återställa äventyrskopplade
 platser. Rollpersoner och spelledarpersoner kan läggas till som markörer. En
 ytterligare karta kan skapas från äventyrets sidovy. Kartor och ändringar sparas
 genom kampanjens befintliga lokala sparflöde.
+
+## Fristående person- och platsgenerator
+
+Personer och platser som sparas från generatorn läggs på kampanjens rotskrivbord
+och öppnas där. Tomt personfrö betyder ny slumpning; ett uttryckligt frö ger
+fortsatt reproducerbara resultat. Platsväljaren visar bara orter och verksamheter
+som kan skapas fristående. Stadsdelar skapas internt för städer och visas med
+svenska etiketter. Platsförhandsvisningen visar en svensk beskrivning av platsen.
+Typnamn visas bara en gång när platsens namn redan är samma som den svenska typen.
+På skrivbordet behålls personalen grupperad per verksamhet, och den generella
+platsbeskrivningen visas i detaljvyn.
