@@ -230,7 +230,10 @@ function protector(){
     function makeJourneyScene(scene, part, index) {
       const role = index === 0 ? "opening" : index === 5 ? "finale" : "middle";
       const { long, version } = journeyContent.sceneArchetypes[index];
-      const readAloud = chooseJourneyReadAloud(scene, index, version);
+      const selectedReadAloud = chooseJourneyReadAloud(scene, index, version);
+      const readAloud = long
+        ? selectedReadAloud
+        : selectedReadAloud.split(/(?<=[.!?])\s+/).slice(0, index === 0 ? 3 : 2).join(" ");
       const action = scene.action.replace(/[.!?…]+$/, "") + ".";
       const outcome = version === 0
         ? [["Om de lyckas", scene.success], ["Om de misslyckas", scene.failure]]

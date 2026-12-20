@@ -30,6 +30,6 @@ export const slots=Object.freeze(['opening','middle','finale']);
 // Data-only convenience for the authored modules: no choice, rendering or
 // execution here. Each action supplies a local observation and bounded result.
 export const action=(operation,way,check,success,failure,extra={})=>({operation,way,check,success,failure,...extra});
-export const scene=(title,place,domain,reads,situation,clues,waiting,actions,atmosphere)=>({title,place,domain,reads,situation,clues,waiting,actions,atmosphere});
-export const actor=(role,goal,line,loyalty,limits)=>({role,goal,line,loyalty,limits});
+export const scene=(title,place,domain,reads,situation,clues,waiting,actions,atmosphere,extra={})=>({title,place,domain,reads,situation,clues,waiting,actions,atmosphere,...extra});
+export const actor=(role,goal,line,loyalty,limits,extra={})=>({role,goal,line,loyalty,limits,...extra});
 export const implement=(name,appearance,history,limits,operation,way,check,success,failure)=>({name,appearance,history,limits,action:action(operation,way,check,success,failure)});

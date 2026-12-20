@@ -44,6 +44,14 @@ test('automatically arranged card positions are saved so folding one card cannot
  assert.match(gui,/if\(!layout\(\)\.positions\[pin\.dataset\.entry\]\)\{pin\.style\.top=rowTop\+'px';layout\(\)\.positions\[pin\.dataset\.entry\]=\[pin\.offsetLeft,pin\.offsetTop\];autoPositionsChanged=true;\}/);
  assert.match(gui,/if\(autoPositionsChanged\)saveCampaign\(\);/);
 });
+test('Optimal campaign layout measures card geometry and reuses the scene presentation',async()=>{
+ const gui=await read('gui.js');
+ assert.match(gui,/maxWidth=Math\.max\(225,\.\.\.pins\.map\(pin=>pin\.offsetWidth/);
+ assert.match(gui,/maxHeight=Math\.max\(165,\.\.\.pins\.map\(pin=>pin\.offsetHeight/);
+ assert.match(gui,/const collides=\(candidate,other\)=>/);
+ assert.match(gui,/if\(owner\?\.type==='Äventyr'\)placeAdventureFlow\(owner,cards\);\s*repairDeskPositions\(pins\);/);
+ assert.match(gui,/const overview=window\.abSceneOverview\?\.sceneOverviewFor\(entry\);\s*if\(overview\)host\.append\(window\.abSceneOverview\.sceneOverviewBody\(overview\)\);/);
+});
 test('generator adapter uses the shared modules and verified dependency revisions',async()=>{
  const manifest=JSON.parse(await read('gui-manifest.json'));
  for(const [file,hash]of Object.entries(manifest.sha256))assert.equal(createHash('sha256').update(await read(file)).digest('hex'),hash,file+' changed: update manifest after review');

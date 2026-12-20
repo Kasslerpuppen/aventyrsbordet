@@ -2,6 +2,14 @@
 
 Publicerad app: https://kasslerpuppen.github.io/aventyrsbordet/
 
+## Punkt 6 · leveransgren under granskning
+
+- Integrerad från verifierat leveransträd `8fd2344d6c2962db30135c2814fa253115cc9d73` ovanpå `main` `1adc150a645726f8b779aa09ae47b62ed13a3cdf`; det ursprungliga commitobjektet `0ea7727…` saknas på GitHub.
+- Bevarad `tests/generator-workflow.test.js` och senare generatorändringarna; manifestets 18 checksummevärden matchar filerna.
+- Färsk regression: 421/421 npm-test, 39/39 separat V20-regression; separat P0–P2-acceptanssvit 68/68.
+- Browserkontroll av denna branch blockerad av saknad Chromium-installation och URL-policy; ingen browserpass har redovisats.
+- Ingen merge eller Pages-publicering.
+
 ## Punkt 4 · slutförd och fryst
 
 Motorreferens på `main`: `6bb32e6bbcb3b0b2fe6d3249fe32c0defe928195` (PR #45, https://github.com/Kasslerpuppen/aventyrsbordet/pull/45). Denna commit publicerades och verifierades. Den har samma Git-träd som den lokalt godkända källrevisionen `0130ea2b0feb88a574becdcd89fb5292927b076b`.

@@ -42,6 +42,11 @@ function remainingSceneContext(handling,situation,success,failure){
   .replace(/\s*[.!?…]+\s*/g,' ').replace(/\s+/g,' ').trim();
  return text;
 }
+function optimalSituationForDesk(typedScene,source,peopleByKey){
+ const field=typedScene?.fields?.find(item=>item.id==='gm-situation'),raw=field?.text??typedScene?.situation??'';
+ const names=(source?.npcSlots??[]).map(key=>peopleByKey?.[key]?.name).filter(Boolean);
+ return String(raw).split(/\n\s*\n/).map(block=>block.trim()).filter(block=>block&&!names.some(name=>block.includes(name))).join('\n\n');
+}
 function backgroundText(data,format){
  const parts=data?.delar??[];
  const groups=format==='protector'?[[0],[1],[2,3],[4]]:parts.map((_,index)=>[index]);
@@ -77,6 +82,7 @@ window.avbordGeneratorHost={
   if(!hasOpeningScene){openingScene={id:newId(),type:'Scen',name:'Öppningsscen · '+a.title,parent:adventure.id,note:'',scene:{opening:openingRead,stakes:resolve(a.stakes),notes:resolve(opening.uppdrag)?'Uppdrag: '+resolve(opening.uppdrag):'',outcome:'',paths:'',links:openingPlaceId?[openingPlaceId]:[],media:[],openingScene:true}};campaignDraft.items.push(openingScene)}
   for(const source of a.scenes){const typedScene=a.scenario?.scener?.find(item=>item.id===source.id),resolvedTitle=resolve(source.title),resolvedRead=resolve(source.read),openingSource=isOpening(source),endingSource=isEnding(source),handling=typedScene?.handling||source.text,localStakes=a.generatedScenario?.optimal?typedScene?.fields?.find(f=>f.id==='stakes')?.text:null,scene={id:newId(),type:'Scen',name:resolvedTitle,parent:adventure.id,note:'',scene:{opening:resolvedRead,stakes:resolve(localStakes||typedScene?.misslyckande||a.stakes),notes:generatedSceneNotes(source.clue,source.challenge,remainingSceneContext(handling,typedScene?.situation,typedScene?.framgang,typedScene?.misslyckande)),outcome:'',paths:editablePaths(handling),links:[],media:[],...(openingSource?{openingScene:true,alternativeOpening:{read:openingRead,assignment:resolve(opening.uppdrag),placeId:openingPlaceId||''}}:{}),...(endingSource?{endingScene:true}:{})}};
    if(typedScene?.memory)scene.scene.historyKey=source.key;
+   if(a.generatedScenario?.optimal){scene.scene.optimalSceneId=source.id;scene.scene.optimalPresentationVersion=2;}
    if(typedScene?.fields){
     delete scene.scene.alternativeOpening;
     const notes=typedScene.fields.filter(f=>!typedScene.trials||f.id!=='success-consequences').filter(f=>!(a.generatedScenario?.optimal&&f.id==='quest'&&typedScene.fields.some(x=>x.id==='gm-situation'&&x.text===f.text))).filter(f=>f.id!=='possible-paths'&&(a.generatedScenario?.optimal||!['failure-consequences','waiting-consequences'].includes(f.id))).map(f=>f.label+': '+f.text);
@@ -87,8 +93,11 @@ window.avbordGeneratorHost={
      if(summary.fortsattning)notes.push('Fortsättning: '+summary.fortsattning);
     }
     scene.scene.notes=notes.join('\n\n');
+    if(a.generatedScenario?.optimal)scene.scene.notes=optimalSituationForDesk(typedScene,source,peopleByKey);
     scene.scene.paths=typedScene.handling;
    }
+   if(typedScene?.actions?.length)scene.scene.actions=structuredClone(typedScene.actions);
+   if(typedScene?.afterplays?.length)scene.scene.afterplays=structuredClone(typedScene.afterplays);
    if(typedScene?.trials){scene.scene.trialSource=typedScene.id;scene.scene.trialCount=typedScene.trials.filter(t=>!t.methodFor).length;scene.scene.stakes=typedScene.testNote||typedScene.fields?.[1]?.text||scene.scene.stakes}
    const placeId=idMap.get(source.placeId);if(placeId)scene.scene.links.push(placeId);for(const key of source.npcSlots||[]){const person=peopleByKey[key];if(person&&!scene.scene.links.includes(person.id))scene.scene.links.push(person.id)}const meta=a.generatedScenario?.optimal,role=typedScene?.role??(openingSource?'opening':endingSource?'finale':'middle'),refs=meta?.literary?.scenes?.find(x=>x.slot===role)?.refs??[];for(const card of storyItems){const key=card.storyItem.slot,fallback=key==='cargo'?role!=='middle':key==='reserve'?role==='finale':role==='middle';if(refs.includes(key)||(!refs.length&&fallback))scene.scene.links.push(card.id)}campaignDraft.items.push(scene);if(openingSource)openingScene=scene}
   const typed=structuredClone(a.scenario);
