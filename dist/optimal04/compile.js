@@ -1,8 +1,8 @@
 import {functions,families,slots,relationEnds} from './contracts.js';
-import {paths,invariant} from '../optimal02/world.js';
+import {paths,invariant,genitive} from '../optimal02/world.js';
 import {strategySignature} from '../optimal02/actions.js';
 export function graphFor(p){const family=families[p.family],nodes={goal:{type:'goal',label:p.goal},contact:{type:'person',label:p.actors.contact.role},expert:{type:'person',label:p.actors.expert.role},authority:{type:'authority',label:p.actors.authority.role},affected:{type:'group',label:p.actors.contact.loyalty},situation:{type:'situation',label:p.premise},stake:{type:'stake',label:p.stakes},decision:{type:'decision',label:p.scenes[2].situation},mechanism:{type:'private-fact',label:p.secret},evidence:{type:p.knowledge?'evidence':'local-condition',label:p.knowledge?.fact??p.scenes[1].clues},destination:{type:'place',label:p.scenes[2].place},resource:{type:p.stock?'stock':'local-means',label:p.stock?.label??p.implements.map(x=>x.name).join(' eller ')}};const pairs=relationEnds[p.family];const edges=Object.fromEntries(family.relations.map((kind,i)=>[kind,{kind,from:pairs[i][0],to:pairs[i][1],label:p.relations[i]}]));return {nodes,edges};}
-export function bindText(text,w){const b=Object.fromEntries([...w.people,...w.places,...w.items].map(x=>[x.slot,x.name]));return text.replace(/\{\{([a-z]+)\}\}/g,(_,k)=>{invariant(b[k],'Saknad bindning '+k);return b[k];});}
+export function bindText(text,w){const b=Object.fromEntries([...w.people,...w.places,...w.items].map(x=>[x.slot,x.name]));return text.replace(/\{\{([a-z]+)\}\}(s)?/g,(_,k,possessive)=>{invariant(b[k],'Saknad bindning '+k);return possessive?genitive(b[k]):b[k];});}
 const req=(kind,args={})=>({kind,...args});
 export function compile(p,w,o,code){
  const graph=w.relations,actions=[],strategies=[],bind=t=>bindText(t,w),im=p.implements[o.item==='first'?0:1],method=p.id+'-'+o.item;

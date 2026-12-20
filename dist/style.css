@@ -139,6 +139,7 @@
 
 
 .desk-pin .desk-stakes,.scene .readaloud{margin:9px 0 7px 4px;padding-inline-start:10px;border-inline-start:2px solid var(--rust);font:italic 14px/1.45 Georgia,serif;color:var(--ink)}
+.desk-pin .desk-scene-place{margin:7px 0 2px;color:var(--muted);font-size:11px;font-weight:650}.desk-pin .desk-scene-readaloud{margin:7px 0 9px;padding:8px 10px;border-inline-start:2px solid var(--rust);background:var(--soft);white-space:pre-wrap;overflow-wrap:anywhere;font:14px/1.55 var(--body-font);color:var(--ink)}
 .desk-pin.desk-compact{padding:4px 7px 4px 12px}
 .desk-compact .compact-caption{flex:1;min-width:0}
 .desk-compact .compact-caption small{display:block;font-size:10px;font-weight:650;letter-spacing:.07em;text-transform:uppercase}
@@ -267,6 +268,17 @@ input[type="file"]::file-selector-button{font:inherit;cursor:pointer;margin-inli
 .desk-pin>.scene-overview-content{display:block}.scene-overview-content section+section{margin-top:16px}.scene-overview-content h3{margin:0 0 6px;font-size:12px;color:var(--muted)}
 .scene-overview-content p,.scene-overview-content blockquote{margin:0;white-space:pre-wrap;overflow-wrap:anywhere;font-size:14px;line-height:1.6}
 .scene-overview-content blockquote{padding:10px 12px;border-left:3px solid var(--rust);background:var(--soft)}
+.optimal-action-card,.optimal-afterplay-card,.scene-action-card,.scene-afterplay-card{margin:9px 0;border:1px solid var(--line);border-radius:9px;background:var(--card);overflow:hidden}
+.optimal-action-card>summary,.optimal-afterplay-card>summary,.scene-action-card>summary,.scene-afterplay-card>summary{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 11px;color:var(--ink);font-weight:750;cursor:pointer;list-style-position:inside}
+.optimal-action-card>summary small{color:var(--muted);font-size:10px;font-weight:600;text-transform:none}
+.optimal-action-body,.optimal-afterplay-body,.scene-action-card-body,.scene-afterplay-card-body{padding:0 11px 11px}
+.optimal-action-body p,.optimal-afterplay-body p,.scene-action-card-body p,.scene-afterplay-card-body p{margin:7px 0}
+.optimal-action-condition{margin-top:8px}.optimal-action-condition ul{margin:5px 0 8px;padding-left:19px}.optimal-action-condition li{margin:3px 0;line-height:1.45}
+.optimal-action-checks{color:var(--muted);font-size:11px}
+.optimal-action-route{margin:8px 0;border-top:1px solid var(--line);padding-top:7px}.optimal-action-route>summary,.scene-action-routes>summary{cursor:pointer;color:var(--green);font-weight:700;font-size:12px}.optimal-action-route p{font-size:12px;line-height:1.5}.optimal-action-outcomes{margin-top:9px;padding-top:7px;border-top:1px solid var(--line)}
+.optimal-action-outcomes p:first-child{color:var(--green)}.optimal-action-outcomes p:last-child{color:#8e2f32}
+.optimal-afterplays{margin-top:16px}.optimal-afterplay-body small,.scene-afterplay-card-body small{display:block;color:var(--muted);font-size:10px;line-height:1.45}
+.scene-action-card-body,.scene-afterplay-card-body{padding-top:8px}.scene-action-routes{margin-top:8px}.scene-action-routes p{font-size:12px}
 
 /* Adventure maps use the existing desk card, inspector and modal visual language. */
 .adventure-map-card-preview{display:block;width:100%;margin:5px 0 3px;padding:0;border:1px solid var(--line);border-radius:9px;overflow:hidden;background:#e8dfc7;cursor:zoom-in}

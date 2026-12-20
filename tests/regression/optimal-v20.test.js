@@ -95,12 +95,15 @@ for(const cause of causes){
    assert.notEqual(stakes,field(s,'failure-consequences'));
   });
  });
- test('R12 '+prefix+' bakslaget bevaras i rätt spelledarstöd efter sparning',()=>{
+ test('R12 '+prefix+' situationen står i spelledaranteckningen och konsekvenserna i handlingskorten',()=>{
   const saved=savedCards(out);
   p.scener.forEach((s,i)=>{
-   const notes=sceneOverviewFor(saved.scenes[i]).sections.find(f=>f.title==='Ledtrådar och spelledarstöd')?.text??'';
-   assert.ok(notes.includes(field(s,'failure-consequences')),'Bakslaget saknas i SL-stöd: '+s.title);
-   assert.ok(notes.includes(field(s,'waiting-consequences')),'Väntan saknas i SL-stöd: '+s.title);
+   const card=saved.scenes[i],notes=sceneOverviewFor(card).sections.find(f=>f.title==='Ledtrådar och spelledarstöd')?.text??'';
+   assert.ok(notes.includes(field(s,'gm-situation').split('\n\n')[0]),'Situationen saknas i SL-stöd: '+s.title);
+   assert.doesNotMatch(notes,/^(?:Ledtråd:|Möjliga vägar|Följder vid|Uppdrag:|Belöning:|Fortsättning:)/m,'SL-stödet innehåller en duplicerad presentationssektion: '+s.title);
+   const actions=sceneOverviewFor(card).actions??[];
+   assert.equal(actions.length,s.actions.length,'Handlingarna saknas i scenöversikten: '+s.title);
+   assert.ok(actions.every(action=>action.success&&action.failure),'Handlingarnas konsekvenser saknas i scenöversikten: '+s.title);
   });
  });
  test('R17/R18 '+prefix+' kontroll: reproducerbar kod, fält och länkar',()=>{
