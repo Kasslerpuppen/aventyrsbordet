@@ -21,7 +21,7 @@
     "npc-generator/dnd5e.js": "9014c790c3a5fb8f9cb799f22bf11a029393513d8404b457d5baa7b2c2f97b8e",
     "style.css": "06bb54dae44e93ba50b90ecaa2747f4260ea0aae6bf42ce1b5442592a33c7a9b",
     "scenario-content-v20.js": "e82c78fbbb1bc826f98328556282e229e8fd807a2ca954a33fda741a933271b2",
-    "scenario-engine-v20.js": "582fbbe54bb514e65ab26097ad4fc9b01e2dedfdf20c9ac59ee5b58301d043ad",
+    "scenario-engine-v20.js": "bd88507c350cd965336c8d5b9d11016cd5a05f5a2ff84d881beb7da88a677fa1",
     "scenario-contract.js": "efebd1515c5f9547f9b48b8094cb513b5416bf6be1f3940ecf64b91cffcda664"
   }
 }
