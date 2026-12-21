@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {catalog} from '../dist/optimal04/content/index.js';
+import {createCatalog} from '../dist/optimal04/catalog.js';
 import {optimal04} from '../dist/optimal04/api.js';
 import {projectProduct} from '../dist/optimal02/projection.js';
 
@@ -17,7 +18,12 @@ function assertNoBrokenRefs(projected){
 
 test('föremålsfritt O04-paket behåller kunskapsstöd och platsens spelbara struktur genom spara/öppna',()=>{
  const code=optimal04.select(selection,catalog),base=catalog[story];
- const noItemsCatalog={...catalog,[story]:{...base,stock:null,implements:[],knowledge:{...base.knowledge,materials:false}}};
+ const noItemsPack={...base,id:'test-huvudstad-utan-redskap',stock:null,implements:[],knowledge:{...base.knowledge,materials:false}};
+ delete noItemsPack.itemReveals;
+ const registered=createCatalog([...Object.values(catalog),noItemsPack]);
+ assert.ok(registered[noItemsPack.id],'föremålsfritt paket registreras via den vanliga katalogvalideringen');
+ assert.throws(()=>createCatalog([...Object.values(catalog),{...noItemsPack,id:'test-huvudstad-ett-redskap',implements:[base.implements[0]]}]),/antingen inga redskap eller två/,'ett ensamt redskap får inte registreras');
+ const noItemsCatalog={...registered,[story]:registered[noItemsPack.id]};
  const result=optimal04.generate(code,noItemsCatalog),projected=projectProduct(result,{makeId:(()=>{let id=0;return ()=>`saved-${++id}`})(),timestamp:()=> '2026-01-01T00:00:00.000Z'});
  const {world,plan,render}=result;
  assert.deepEqual(world.items,[]);
