@@ -9,6 +9,8 @@ const extraStations={edrik:'middle',elin:'opening',tomas:'finale'};
 const byCause=Object.fromEntries(['A','B','C'].map(cause=>[cause,manuscriptForms.filter(form=>form.code[0]===cause)]));
 
 function placeLabel(text){return text.split(';')[0].replace(/\s*\(DEL \d[^)]*\)\.?$/,'').trim();}
+function actorGoal(text){return String(text).replace(/^\s*Vill\s+/i,'').replace(/[.!?\s]+$/,'').trim();}
+function localClues(text){return String(text).replace(/\s*Se DEL 6 för samlad kunskap och belägg\.?/gi,'').trim()||'Inga särskilda ledtrådar är angivna för den här scenformen.';}
 function domainFor(text){
  const t=text.toLocaleLowerCase('sv');
  if(/ränna|vattenverk|damm|lucka|fåra|sluss/.test(t))return 'sluice';
@@ -53,7 +55,7 @@ function buildForm(source,p,index){
   placeUse:source.place,
   placeNameKind:'Ort',
   situation:source.situation,
-  clues:[source.clues,...p.knowledge.map(k=>`${k.question} ${k.fields['Belägg och åtkomstväg']??''}`)].filter(Boolean).join(' '),
+  clues:localClues(source.clues),
   waiting:source.waiting||source.situation,
   readsByLength:{short:source.short,long:source.long},
   reads:[source.short,source.long,`${source.short} ${source.situation}`],
@@ -77,12 +79,13 @@ function knowledgeFor(p){
   against:collect('Verkliga motbelägg')+' '+collect('Slutsatsgräns vid otillräckligt eller motsägande fynd'),
   reserve:collect('Verkliga motbelägg')+' '+collect('Slutsatsgräns vid otillräckligt eller motsägande fynd'),
   proposal:collect('Vilka handlingar ett styrkt fynd möjliggör eller gör säkrare'),
+  sceneClues:false,
   materials:false
  };
 }
 function buildPack(cause){
  const source=manuscriptSource[cause],allForms=byCause[cause];
- const extraActors=Object.entries(source.actors).filter(([slot])=>!mainSlots.includes(slot)).map(([slot,info])=>({slot,station:extraStations[slot],profession:info.role,...info}));
+ const extraActors=Object.entries(source.actors).filter(([slot])=>!mainSlots.includes(slot)).map(([slot,info])=>({...info,slot,station:extraStations[slot],profession:info.role,goal:actorGoal(info.goal)}));
  const fullSource={...source,extraActors};
  const slots=mainSlots.map(slot=>[slot,source.actors[slot]]);
  const scenes=['opening','middle','finale'].map((stage,index)=>{
@@ -101,7 +104,7 @@ function buildPack(cause){
   reward:source.core['Belöning och möjlig fortsättning'],
   continuation:source.afterplays.map(afterplay=>afterplay.consequences).join(' '),
   relations:source.relations,
-  actors:Object.fromEntries(slots.map(([slot,info])=>[slot,actor(info.role,info.goal,info.line,info.loyalty,info.limits,{profession:info.role})])),
+  actors:Object.fromEntries(slots.map(([slot,info])=>[slot,actor(info.role,actorGoal(info.goal),info.line,info.loyalty,info.limits,{profession:info.role})])),
   extraActors,
   scenes,
   implements:[],

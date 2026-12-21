@@ -1,6 +1,9 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import {createHash} from 'node:crypto';
 import {generateOptimal04} from '../dist/optimal04/product-entry.js';
+import {optimal04} from '../dist/optimal04/api.js';
+import {bindText} from '../dist/optimal04/compile.js';
 import {activeBooks,registry} from '../dist/optimal10/shelf.js';
 import {deBrutnaEdarnasTidVariants} from '../dist/optimal04/content/revision2/de-brutna-edarnas-tid.js';
 
@@ -21,6 +24,25 @@ test('De brutna edarnas tid går via äventyrskatalogen med tre separata orsaksv
   assert.ok(adventure.scenario.scener.every(scene=>scene.actions?.length>=2));
   assert.ok(adventure.scenario.scener.every(scene=>scene.fields.some(field=>field.id==='possible-paths')&&scene.fields.some(field=>field.id==='clues')));
   assert.ok(adventure.generatedScenario.optimal.plan.knowledge.length>0,'kunskapsstödet ska ingå i den sparade planen');
+  assert.ok(['setup','support','against','reserve','proposal'].every(key=>adventure.generatedScenario.optimal.plan.knowledge[0][key]?.length>0));
+  const decoded=optimal04.decode(adventure.generatedScenario.optimal.code);
+  const core=optimal04.generate(adventure.generatedScenario.optimal.code);
+  const selectedForms=[decoded.entrance,decoded.middle,decoded.finale];
+  const pack=activeBooks['de-brutna-edarnas-tid'][cause];
+  for(const [sceneIndex,formKey] of selectedForms.entries()){
+   const actual=adventure.scenario.scener[sceneIndex].fields.find(field=>field.id==='clues').text;
+   assert.equal(actual,bindText(pack.scenes[sceneIndex].forms[formKey].clues,core.world));
+   assert.doesNotMatch(actual,/Se DEL\s*6/i);
+   assert.doesNotMatch(actual,/Vad rollpersonerna försöker fastställa|Stöd:|Motbelägg:/);
+  }
+  const expectedBackground=pack.presentation.background.map(text=>bindText(text,core.world));
+  assert.deepEqual(adventure.scenario.bakgrund.delar.map(part=>part.text),expectedBackground);
+  assert.equal(adventure.scenario.bakgrund.delar.length,pack.presentation.background.length);
+  assert.ok(adventure.cast.every(person=>person.need.startsWith('Vill ')&&!person.need.startsWith('Vill Vill ')&&!person.need.includes('..')));
+  const support=adventure.scenario.scener[1].fields.find(field=>field.id==='gm-situation')?.text;
+  assert.ok(support?.includes('Samlat kunskapsstöd:')&&support.includes('Slutsatsgräns:')&&support.includes('Motbelägg:'));
+  assert.ok(!adventure.scenario.scener[0].fields.find(field=>field.id==='gm-situation')?.text.includes('Samlat kunskapsstöd:'));
+  assert.ok(!adventure.scenario.scener[2].fields.find(field=>field.id==='gm-situation')?.text.includes('Samlat kunskapsstöd:'));
   if(cause==='a'){
    const edshouse=deBrutnaEdarnasTidVariants[index].scenes.find(scene=>Object.values(scene.forms).some(form=>form.place.includes('Edshusets sal')));
    assert.ok(edshouse,'A ska behålla edshuset som scenplats');
@@ -31,4 +53,23 @@ test('De brutna edarnas tid går via äventyrskatalogen med tre separata orsaksv
   assert.deepEqual(reopened.scenario.scener.map(scene=>scene['läs högt']),saved.scenario.scener.map(scene=>scene['läs högt']));
   assert.equal(reopened.generatedScenario.optimal.code,saved.generatedScenario.optimal.code);
  }
+});
+
+test('A5 visar sina egna ledtrådar utan A4:s fogledtråd',()=>{
+ const out=generateOptimal04({format:'optimal',story,cause:'a',seed:'de-brutna-a5-preview',entrance:'event',middle:'dispute',finale:'pledge'});
+ const middle=out.adventure.scenario.scener[1];
+ const clues=middle.fields.find(field=>field.id==='clues').text;
+ const pack=activeBooks['de-brutna-edarnas-tid'].a;
+ assert.equal(middle.title,pack.scenes[1].forms.dispute.title);
+ assert.match(clues,/Utsädesmärkena/);
+ assert.doesNotMatch(clues,/öppna fogen/i);
+ assert.doesNotMatch(clues,/Se DEL\s*6/i);
+});
+
+test('Under snön behåller samma kod sina tidigare ledtrådar',()=>{
+ const code='O04~library3~under-snon~same-code-under-snon-check~court~guide~event~dispute~pledge~human~long~second~first~duty~a';
+ const out=generateOptimal04({format:'optimal',seed:code});
+ const clues=out.adventure.scenario.scener[1].fields.find(field=>field.id==='clues').text;
+ assert.equal(out.adventure.generatedScenario.optimal.code,code);
+ assert.equal(createHash('sha256').update(clues).digest('hex'),'f8390591a427b402c53bd2ca3b87de9adff6f52e1a638e033be1d42e32099763');
 });
