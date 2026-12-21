@@ -10,7 +10,8 @@ const byCause=Object.fromEntries(['A','B','C'].map(cause=>[cause,manuscriptForms
 
 function placeLabel(text){return text.split(';')[0].replace(/\s*\(DEL \d[^)]*\)\.?$/,'').trim();}
 function actorGoal(text){return String(text).replace(/^\s*Vill\s+/i,'').replace(/[.!?\s]+$/,'').trim();}
-function localClues(text){return String(text).replace(/\s*Se DEL 6 för samlad kunskap och belägg\.?/gi,'').trim()||'Inga särskilda ledtrådar är angivna för den här scenformen.';}
+function cleanInternalDel(text){return String(text??'').replace(/\s*\((?:Se\s+)?DEL\s+\d+(?:\.\d+)?[^)]*\)/gi,'').replace(/\s*;\s*se\s+DEL\s+\d+(?:\.\d+)?(?:,\s*[^.!?]+)?\.?/gi,'').replace(/\s*Se\s+DEL\s+\d+(?:\.\d+)?\s*:\s*(?:\*\*[^*]+\*\*(?:\s*(?:och|eller)\s*)?)+\.?/gi,'').replace(/\s*Se\s+DEL\s+\d+(?:\.\d+)?\s+för samlad kunskap och belägg\.?/gi,'').trim();}
+function localClues(text){return cleanInternalDel(text)||'Inga särskilda ledtrådar är angivna för den här scenformen.';}
 function domainFor(text){
  const t=text.toLocaleLowerCase('sv');
  if(/ränna|vattenverk|damm|lucka|fåra|sluss/.test(t))return 'sluice';
@@ -37,10 +38,10 @@ function actionFor(form,path,index,p){
  const supportedSlots=(p.extraActors??[]).filter(extra=>extraStations[extra.slot]===form.stage&&path.text.includes(`{{${extra.slot}}}`)).map(extra=>extra.slot);
  return action(
   operationFor(form,path,index),
-  path.text,
-  path.check||form.clues||form.situation,
-  path.success||form.situation,
-  path.failure||form.waiting,
+  cleanInternalDel(path.text),
+  cleanInternalDel(path.check||form.clues||form.situation),
+  cleanInternalDel(path.success||form.situation),
+  cleanInternalDel(path.failure||form.waiting),
   supportedSlots.length?{consent:supportedSlots}:{}
  );
 }
@@ -52,7 +53,7 @@ function buildForm(source,p,index){
   place:placeLabel(source.place),
   domain:domainFor(source.place),
   placeType:'site',
-  placeUse:source.place,
+  placeUse:cleanInternalDel(source.place),
   placeNameKind:'Ort',
   situation:source.situation,
   clues:localClues(source.clues),
@@ -71,6 +72,16 @@ function knowledgeFor(p){
  const criteria=[criteriaText.replace(/^1\)\s*/,'').split(/\s+2\)\s*/)[0],criteriaText.split(/\s+2\)\s*/)[1]??'Oberoende iakttagelser från berörda personer stämmer överens.'];
  const collect=label=>p.knowledge.map(k=>`${k.question} ${k.fields[label]??''}`).join(' ');
  return {
+  display:p.knowledge.map(k=>({
+   question:k.question,
+   scope:cleanInternalDel(k.fields['Vad rollpersonerna försöker fastställa']),
+   evidence:cleanInternalDel(k.fields['Belägg och åtkomstväg']),
+   criteria:cleanInternalDel(k.fields['Två oberoende kriterier som prövas']),
+   support:cleanInternalDel(k.fields['Vad som stöder påståendet']),
+   against:cleanInternalDel(k.fields['Verkliga motbelägg']),
+   limit:cleanInternalDel(k.fields['Slutsatsgräns vid otillräckligt eller motsägande fynd']),
+   consequences:cleanInternalDel(k.fields['Vilka handlingar ett styrkt fynd möjliggör eller gör säkrare'])
+  })),
   name:`Kunskapsunderlag: ${p.title}`,
   fact:p.core['Dold sanning/verklig orsak'],
   criteria,
@@ -94,7 +105,7 @@ function buildPack(cause){
   const base=built[0],forms=Object.fromEntries(formKeys[stage].map((key,i)=>[key,built[i]]));
   return {...base,forms};
  });
- const afterplays=source.afterplays.map((afterplay,i)=>({id:`${cause.toLowerCase()}-afterplay-${i+1}`,title:afterplay.title,condition:afterplay.condition,guidance:afterplay.guidance,consequences:afterplay.consequences,slot:'finale'}));
+ const afterplays=source.afterplays.map((afterplay,i)=>({id:`${cause.toLowerCase()}-afterplay-${i+1}`,title:afterplay.title,condition:cleanInternalDel(afterplay.condition),guidance:cleanInternalDel(afterplay.guidance),consequences:cleanInternalDel(afterplay.consequences),slot:'finale'}));
  return {
   id,family:'order',realm:'heartlands',title:'De brutna edarnas tid',
   premise:source.core['Aktuell premiss och kris'],
