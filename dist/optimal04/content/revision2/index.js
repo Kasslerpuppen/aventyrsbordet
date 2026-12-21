@@ -8,6 +8,7 @@ import {journey} from './journey.js';
 import {alliance} from './alliance.js';
 import {discovery} from './discovery.js';
 import {ryttare} from './ryttare.js';
+import {deBrutnaEdarnasTidVariants} from './de-brutna-edarnas-tid.js';
 import {huvudstad} from './huvudstad.js';
 import {underSnonVariants} from './under-snon.js';
 import {echoes} from './echoes.js';

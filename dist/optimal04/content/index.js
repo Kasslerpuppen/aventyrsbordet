@@ -6,4 +6,5 @@ import {alliance} from './alliance.js';
 import {discovery} from './discovery.js';
 import {createCatalog} from '../catalog.js';
 import {underSnonBase} from './revision2/under-snon.js';
-export const catalog=createCatalog([...established,...order,...past,...journey,...alliance,...discovery,underSnonBase]);
+import {deBrutnaEdarnasTidBase} from './revision2/de-brutna-edarnas-tid.js';
+export const catalog=createCatalog([...established,...order,...past,...journey,...alliance,...discovery,underSnonBase,deBrutnaEdarnasTidBase]);
