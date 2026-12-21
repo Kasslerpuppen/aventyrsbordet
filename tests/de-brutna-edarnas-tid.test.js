@@ -41,7 +41,7 @@ test('De brutna edarnas tid går via äventyrskatalogen med tre separata orsaksv
   assert.deepEqual(adventure.scenario.bakgrund.delar.map(part=>part.text),expectedBackground);
   assert.equal(adventure.scenario.bakgrund.delar.length,pack.presentation.background.length);
   assert.ok(adventure.cast.every(person=>person.need.startsWith('Vill ')&&!person.need.startsWith('Vill Vill ')&&!person.need.includes('..')));
-  const support=adventure.scenario.scener[1].fields.find(field=>field.id==='gm-situation')?.text;
+  const support=adventure.scenario.spelstod;
   assert.ok(support?.includes('Samlat kunskapsstöd för spelledaren:')&&support.includes('Slutsatsgräns:')&&support.includes('Motbelägg:'));
   assert.doesNotMatch(support,/\bDEL\s*\d/i);
   for(const [questionIndex,question] of pack.knowledge.display.entries()){
@@ -49,8 +49,9 @@ test('De brutna edarnas tid går via äventyrskatalogen med tre separata orsaksv
    assert.equal(support.split(label).length-1,1);
    for(const key of ['scope','evidence','criteria','support','against','limit','consequences'])if(question[key])assert.ok(support.includes(bindText(question[key],core.world)),`${questionIndex}:${key} ska vara läsbart stöd`);
   }
-  assert.ok(!adventure.scenario.scener[0].fields.find(field=>field.id==='gm-situation')?.text.includes('Samlat kunskapsstöd för spelledaren:'));
-  assert.ok(!adventure.scenario.scener[2].fields.find(field=>field.id==='gm-situation')?.text.includes('Samlat kunskapsstöd för spelledaren:'));
+  assert.ok(adventure.scenario.scener.every(scene=>!scene.fields.some(field=>field.text?.includes('Samlat kunskapsstöd för spelledaren:'))));
+  assert.ok(adventure.scenario.scener.every(scene=>!scenarioFieldsMarkup(scene,text=>String(text)).includes('Kunskapsfråga')));
+  assert.ok(adventure.scenario.scener.every(scene=>!scene.fields.some(field=>field.text?.includes('Om uppgifterna inte styrkts tidigare:'))));
   if(cause==='a'){
    const edshouse=deBrutnaEdarnasTidVariants[index].scenes.find(scene=>Object.values(scene.forms).some(form=>form.place.includes('Edshusets sal')));
    assert.ok(edshouse,'A ska behålla edshuset som scenplats');
@@ -73,8 +74,20 @@ test('A5 visar sina egna ledtrådar utan A4:s fogledtråd',()=>{
  assert.match(clues,/Utsädesmärkena/);
  assert.doesNotMatch(clues,/öppna fogen/i);
  assert.doesNotMatch(clues,/Se DEL\s*6/i);
- assert.match(view,/Samlat kunskapsstöd för spelledaren/);
+ assert.doesNotMatch(view,/Samlat kunskapsstöd för spelledaren/);
+ assert.match(out.adventure.scenario.spelstod,/Samlat kunskapsstöd för spelledaren/);
  assert.doesNotMatch(view,/\bDEL\s*\d/i);
+});
+
+test('en annan vald scenform behåller lokalt stöd och paketstödet på äventyrsnivå',()=>{
+ const out=generateOptimal04({format:'optimal',story,cause:'b',seed:'de-brutna-b-alternative-form',entrance:'event',middle:'incident',finale:'pledge'});
+ const middle=out.adventure.scenario.scener[1],view=scenarioFieldsMarkup(middle,text=>String(text));
+ assert.equal(middle.title,activeBooks['de-brutna-edarnas-tid'].b.scenes[1].forms.incident.title);
+ assert.ok(middle.fields.find(field=>field.id==='clues')?.text.length>0);
+ assert.doesNotMatch(view,/Samlat kunskapsstöd för spelledaren|Kunskapsfråga/);
+ assert.match(out.adventure.scenario.spelstod,/Kunskapsfråga 1:/);
+ assert.match(out.adventure.scenario.spelstod,/Belägg:/);
+ assert.match(out.adventure.scenario.spelstod,/Slutsatsgräns:/);
 });
 
 test('Under snön behåller samma kod sina tidigare ledtrådar',()=>{
