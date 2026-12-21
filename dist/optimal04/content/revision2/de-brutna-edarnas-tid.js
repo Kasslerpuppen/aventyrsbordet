@@ -8,7 +8,7 @@ const formKeys={opening:['event','encounter','choice'],middle:['incident','dispu
 const extraStations={edrik:'middle',elin:'opening',tomas:'finale'};
 const byCause=Object.fromEntries(['A','B','C'].map(cause=>[cause,manuscriptForms.filter(form=>form.code[0]===cause)]));
 
-function placeLabel(text){return text.split(';')[0].replace(/\s*\(DEL \d[^)]*\)\.?$/,'').trim();}
+function placeLabel(text){return cleanInternalDel(text.split(';')[0].replace(/\s*\(DEL \d[^)]*\)\.?$/,'').trim());}
 function actorGoal(text){return String(text).replace(/^\s*Vill\s+/i,'').replace(/[.!?\s]+$/,'').trim();}
 function cleanInternalDel(text){return String(text??'').replace(/\s*\((?:Se\s+)?DEL\s+\d+(?:\.\d+)?[^)]*\)/gi,'').replace(/\s*;\s*se\s+DEL\s+\d+(?:\.\d+)?(?:,\s*[^.!?]+)?\.?/gi,'').replace(/\s*Se\s+DEL\s+\d+(?:\.\d+)?\s*:\s*(?:\*\*[^*]+\*\*(?:\s*(?:och|eller)\s*)?)+\.?/gi,'').replace(/\s*Se\s+DEL\s+\d+(?:\.\d+)?\s+för samlad kunskap och belägg\.?/gi,'').trim();}
 function localClues(text){return cleanInternalDel(text)||'Inga särskilda ledtrådar är angivna för den här scenformen.';}
