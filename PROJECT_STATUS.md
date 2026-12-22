@@ -2,6 +2,13 @@
 
 Publicerad app: https://kasslerpuppen.github.io/aventyrsbordet/
 
+## Lokal motorgren · föremålsfria Optimal-paket
+
+- `fix/optimal-paket-utan-metodforemal` bygger på verifierad `main` `3263d3506103e04a516510199f4062509a968e8b`.
+- Paket kan välja `implements: []` och `knowledge.materials: false`; lokalt kunskapsstöd och platsens handlingar finns kvar utan `implement`, `record` eller `reserve`-kort.
+- Befintliga paket utan dessa opt-out-val behåller sina metod- och beläggskort. Inget äventyrsinnehåll ändrades.
+- Riktad generator-, projektion-, sparnings- och äldre-kodregression: 78/78 godkänd. Ingen publicering eller merge.
+
 ## Punkt 6 · leveransgren under granskning
 
 - Integrerad från verifierat leveransträd `8fd2344d6c2962db30135c2814fa253115cc9d73` ovanpå `main` `1adc150a645726f8b779aa09ae47b62ed13a3cdf`; det ursprungliga commitobjektet `0ea7727…` saknas på GitHub.

@@ -44,8 +44,8 @@ function remainingSceneContext(handling,situation,success,failure){
 }
 function optimalSituationForDesk(typedScene,source,peopleByKey){
  const field=typedScene?.fields?.find(item=>item.id==='gm-situation'),raw=field?.text??typedScene?.situation??'';
- const names=(source?.npcSlots??[]).map(key=>peopleByKey?.[key]?.name).filter(Boolean);
- return String(raw).split(/\n\s*\n/).map(block=>block.trim()).filter(block=>block&&!names.some(name=>block.includes(name))).join('\n\n');
+ const clue=typedScene?.fields?.find(item=>item.id==='clues')?.text??'';
+ return generatedSceneNotes(clue,raw);
 }
 function backgroundText(data,format){
  const parts=data?.delar??[];
