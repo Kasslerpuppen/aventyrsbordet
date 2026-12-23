@@ -6,7 +6,8 @@ Publicerad app: https://kasslerpuppen.github.io/aventyrsbordet/
 
 - Manusversion (SHA-256 `88ce0ec6…bf0b12a`) har A/B/C inlagda i Optimal 0.4.1 library2; 27 former, DEL 5-vägar, DEL 6-stöd, föremål, variationer och 10 efterspel.
 - Riktad innehålls-/intent-/sparmodelltestning passerar; hela testsviten gav 436/438. Två kvarstående fel: GUI-manifestets gamla `generator-ui.js`-hash och ett P5 sparanteckningsassert för ett annat manus.
-- Väntan syns i generatorn och serialiserat äventyr, men kampanjbryggan utelämnar den från det återöppnade scenkortet. Behöver bridge-kontraktsbeställning; ingen push, merge eller publicering.
+- PR #52 mergad till `main` i `5f514d23ef506c4a9fef72d9b7e010b4281e1b92`; GitHub Pages-körning #40 godkänd och liveappen verifierad.
+- Väntan syns i generatorn och serialiserat äventyr, men saknas på återöppnat scenkort. Bryggan lämnades orörd enligt önskemål; scenkortets UI-sparning blir senare uppdrag.
 
 ## Lokal motorgren · föremålsfria Optimal-paket
 
