@@ -4,7 +4,7 @@ Publicerad app: https://kasslerpuppen.github.io/aventyrsbordet/
 
 ## Produktbas
 
-- Aktuell `main`: `fa965809cc72cd95a541ce05f1981948535bd1e5`; PR #58 är mergad och Pages-körning #44 lyckades.
+- Aktuell `main`: `0b5cb4d4224dd2de3c4a670d805cf8bfa99cfd9f`; PR #59 är mergad och Pages-körning #45 lyckades.
 - Aktuell Optimal-motor: `0.4.1`; enda produktentré är `dist/index.html`.
 - Karteditor: 58 SVG-illustrationer, datamodell v4; senaste `main` tar bort den oavsiktliga bakgrundsplattan från Sjö 3.
 
@@ -14,13 +14,11 @@ Publicerad app: https://kasslerpuppen.github.io/aventyrsbordet/
 - Implementerar A/B/C, 27 scenformer, DEL 5-vägar, scenlokal ledtråd/väntan, DEL 6, personer, platser och efterspel.
 - DEL 0 stannar i generatorunderlaget och visas inte. Bakgrundskortet använder valt pakets DEL 1.5; A/B/C skiljer sig.
 - DEL 7:s enda `record` kan inte mappas enligt katalogkontraktet, som kräver noll eller två implement per paket. Ingen text flyttas och inget föremål dupliceras.
-- Buggfixgren `codex/fix-six-known-regressions` från aktuell `main`. P5/R12 noter får inte dubbla den yttre ledtrådsrubriken; A7-payload binder platshållare rekursivt; GUI-manifestets föråldrade SHA-värden är uppdaterade.
-- De sex kända testerna reproducerades på `main` och passerar efter fix. Full Node-regression: 481/481 godkända.
+- PR #59 från `codex/fix-six-known-regressions` fixar de sex kända regressionerna: P5/R12-noter får inte dubbla den yttre ledtrådsrubriken, A7-payload binder platshållare rekursivt och GUI-manifestets SHA-värden är uppdaterade.
 - Äventyrets `note` saknades i skrivbordets kortprojektion; privata anteckningar visas nu och redigeras på äventyrsskrivbordet. GUI 1.37.3.
-- Regressionen för äventyrsanteckningen lades till i `tests/browser/desk-cards.mjs`; browserkörning väntar på Playwright, som saknas i miljön och inte kan installeras här (`npm` saknas). Node-regression efter GUI-ändringen: 481/481 godkända.
-- Ingen push, merge eller Pages-publicering av buggfixgrenen.
+- Full Node-regression på integrerad kod: 481/481 godkända. Browserregression för äventyrsanteckningen är tillagd men kunde inte köras lokalt eftersom Playwright och npm saknades.
+- Pages-publiceringen från `main` lyckades i körning #45.
 
 ## Nästa steg
 
-- Gör slutgranskning och bygg preview från slutlig branch-SHA.
-- Vänta med push, PR/merge och publicering tills användaren uttryckligen godkänner det.
+- Nästa steg: kör browserregressionen för äventyrsanteckningen i en miljö med Playwright.
