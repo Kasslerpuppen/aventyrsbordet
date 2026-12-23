@@ -2,6 +2,12 @@
 
 Publicerad app: https://kasslerpuppen.github.io/aventyrsbordet/
 
+## Karteditor · nytt illustrationsbibliotek
+
+- Äventyrskartan använder 58 SVG-filer från kartarkivet, grupperade i Bakgrund, Orter, Terräng, Vatten, Broar och Symboler. Bakgrunden är uppdaterad från `kartdelar_bakgrund.svg`; visningsnamnen numreras inom motivfamilj. Bro 1 och Bro 2 är mörkare. Äventyrskartans datamodell är v4.
+- Vald illustration får svag skugga i redigeringsläget. Flyttade kartdelar hamnar överst utan att klickmarkering ändrar lagerordning.
+- Ändringen är i PR och ännu inte publicerad.
+
 ## Punkt 5 · Riket som offrades
 
 - Manusversion (SHA-256 `88ce0ec6…bf0b12a`) har A/B/C inlagda i Optimal 0.4.1 library2; 27 former, DEL 5-vägar, DEL 6-stöd, föremål, variationer och 10 efterspel.

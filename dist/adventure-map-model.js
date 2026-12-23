@@ -1,14 +1,14 @@
 import {ADVENTURE_MAP_ASSETS} from './adventure-map-art.js';
 
 export const ADVENTURE_MAP_CONTRACT='aventyrsbordet.adventure-map';
-export const ADVENTURE_MAP_VERSION=3;
+export const ADVENTURE_MAP_VERSION=4;
 const ASSET_KEYS=new Set(ADVENTURE_MAP_ASSETS.map(asset=>asset.key));
-const ASSETS_BY_CATEGORY=Object.fromEntries(['settlements','terrain','water','ornaments','symbols'].map(category=>[category,ADVENTURE_MAP_ASSETS.filter(asset=>asset.category===category)]));
+const ASSETS_BY_CATEGORY=Object.fromEntries(['settlements','terrain','water','bridges','symbols'].map(category=>[category,ADVENTURE_MAP_ASSETS.filter(asset=>asset.category===category)]));
 const elementTypes=new Set(['place','decoration','person']);
 const validId=value=>typeof value==='string'&&value.length>0&&value.length<=160;
 const clamp=(value,min,max)=>Math.max(min,Math.min(max,value));
 const id=()=>globalThis.crypto?.randomUUID?.()??`map-part-${Date.now().toString(36)}-${Math.random().toString(36).slice(2,9)}`;
-const safeAsset=(key,fallback='ornament-02')=>ASSET_KEYS.has(key)?key:(ASSET_KEYS.has(fallback)?fallback:ADVENTURE_MAP_ASSETS[0].key);
+const safeAsset=(key,fallback='bro-53')=>ASSET_KEYS.has(key)?key:(ASSET_KEYS.has(fallback)?fallback:ADVENTURE_MAP_ASSETS[0].key);
 const pick=(category,seed='')=>{const assets=ASSETS_BY_CATEGORY[category]??[];if(!assets.length)return ADVENTURE_MAP_ASSETS[0].key;let hash=0;for(const char of String(seed))hash=(Math.imul(hash,31)+char.charCodeAt(0))|0;return assets[(hash>>>0)%assets.length].key};
 const WATER_KINDS=new Set(['flod','river','stream','vattendrag','watercourse','alv','a','back','sjo','lake','hav','sea','ocean','water']);
 const FOREST_KINDS=new Set(['skog','forest','woodland','woods','lund','vildmark']);
@@ -27,20 +27,20 @@ function legacyArtKey(element,map){
   if(old==='mountains')return pick('terrain','berg');
   return pick('settlements',element.id??element.label);
  }
- const aliases={forest:'skog',mountains:'berg',water:'sjo-22',river:'flod-20',riverAlt:'flod-17',compass:'kompass'};
+ const aliases={forest:'skog-41',mountains:'berg-31',water:'sjo-05',river:'flod-01',riverAlt:'flod-03',compass:'kompassros-29'};
  if(aliases[old])return safeAsset(aliases[old]);
- const match=old.match(/^ornament(\d+)$/);if(match)return safeAsset(`ornament-${match[1].padStart(2,'0')}`,'ornament-02');
+ const match=old.match(/^ornament(\d+)$/);if(match)return safeAsset('bro-53');
  return safeAsset(old);
 }
 
 export function normalizeAdventureMap(value){
- if(!value||value.contract!==ADVENTURE_MAP_CONTRACT||![1,2,ADVENTURE_MAP_VERSION].includes(value.version)||!validId(value.id)||!validId(value.adventureId)||!Array.isArray(value.elements))throw Error('Äventyrskartan har ett format som inte stöds.');
+ if(!value||value.contract!==ADVENTURE_MAP_CONTRACT||![1,2,3,ADVENTURE_MAP_VERSION].includes(value.version)||!validId(value.id)||!validId(value.adventureId)||!Array.isArray(value.elements))throw Error('Äventyrskartan har ett format som inte stöds.');
  const elements=value.elements.slice(0,200).flatMap(element=>{
   if(!element||!validId(element.id)||!elementTypes.has(element.type))return [];
   const x=Number(element.x),y=Number(element.y),size=Number(element.size),rotation=Number(element.rotation??0);
   if(![x,y,size,rotation].every(Number.isFinite))return [];
   const artKey=value.version===1?legacyArtKey(element,value):safeAsset(element.artKey);
-  return [{id:element.id,type:element.type,sourceId:validId(element.sourceId)?element.sourceId:null,label:String(element.label??'').slice(0,100),artKey,artKeyManual:value.version===ADVENTURE_MAP_VERSION&&element.artKeyManual===true,x:clamp(x,0,100),y:clamp(y,0,100),size:clamp(size,2,36),rotation:clamp(rotation,-180,180)}];
+  return [{id:element.id,type:element.type,sourceId:validId(element.sourceId)?element.sourceId:null,label:String(element.label??'').slice(0,100),artKey,artKeyManual:value.version>=3&&element.artKeyManual===true,x:clamp(x,0,100),y:clamp(y,0,100),size:clamp(size,2,36),rotation:clamp(rotation,-180,180)}];
  });
  return {contract:ADVENTURE_MAP_CONTRACT,version:ADVENTURE_MAP_VERSION,id:value.id,adventureId:value.adventureId,name:String(value.name??'Äventyrskarta').trim().slice(0,100)||'Äventyrskarta',seed:String(value.seed??'').slice(0,120),backgroundArtKey:value.version===1?'bakgrund':safeAsset(value.backgroundArtKey,'bakgrund'),elements};
 }
@@ -62,7 +62,7 @@ function placeArt(place){
 }
 
 function decorArt(kind,random,index){
- const category=kind==='forest'||kind==='mountains'?'terrain':kind==='river'||kind==='water'?'water':kind==='symbol'?'symbols':'ornaments';
+ const category=kind==='forest'||kind==='mountains'?'terrain':kind==='river'||kind==='water'?'water':kind==='symbol'?'symbols':'bridges';
  const choices=ASSETS_BY_CATEGORY[category]??[];return choices[Math.floor(random()*Math.max(1,choices.length))]?.key??ADVENTURE_MAP_ASSETS[index%ADVENTURE_MAP_ASSETS.length].key;
 }
 
@@ -85,7 +85,7 @@ export function createAdventureMap({adventure,scenes=[],places=[],seed=globalThi
   if(used.some(point=>Math.hypot(point.x-x,point.y-y)<9))return;
   add({type:'decoration',sourceId:null,label:'',artKey:decorArt(kind,random,index),x,y,size:8+random()*9,rotation:(random()-.5)*20});
  });
- add({type:'decoration',sourceId:null,label:'Norr',artKey:'kompass',x:91,y:15,size:10,rotation:0});
+ add({type:'decoration',sourceId:null,label:'Norr',artKey:'kompassros-29',x:91,y:15,size:10,rotation:0});
  return normalizeAdventureMap(base);
 }
 
@@ -100,14 +100,16 @@ export function refreshAdventureMapPlaceArt(map,places=[]){
  return {map:current,changed};
 }
 
-export function createAdventureMapElement({type='decoration',label='',artKey='ornament-02',sourceId=null,x=50,y=50,size=12,rotation=0}={}){
+export function createAdventureMapElement({type='decoration',label='',artKey='bro-53',sourceId=null,x=50,y=50,size=12,rotation=0}={}){
  return {id:id(),type,sourceId,label,artKey:safeAsset(artKey),artKeyManual:false,x,y,size,rotation};
 }
 
 export function moveAdventureMapElement(map,id,x,y){
  const current=normalizeAdventureMap(map),element=current.elements.find(part=>part.id===id);
  if(!element)throw Error('Kartdelen finns inte.');
- element.x=clamp(Number(x),0,100);element.y=clamp(Number(y),0,100);
+ const nextX=clamp(Number(x),0,100),nextY=clamp(Number(y),0,100),moved=element.x!==nextX||element.y!==nextY;
+ element.x=nextX;element.y=nextY;
+ if(moved){current.elements.splice(current.elements.indexOf(element),1);current.elements.push(element)}
  return current;
 }
 export function resizeAdventureMapElement(map,id,size){
