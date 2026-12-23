@@ -4,9 +4,15 @@ Publicerad app: https://kasslerpuppen.github.io/aventyrsbordet/
 
 ## Produktbas
 
-- Aktuell `main`: `0b5cb4d4224dd2de3c4a670d805cf8bfa99cfd9f`; PR #59 är mergad och Pages-körning #45 lyckades.
+- PR #61 är mergad i `main` (`375e4de226c9d32e17ab36efbcb2f9ecab4f9f70`); Pages-publiceringen körs.
 - Aktuell Optimal-motor: `0.4.1`; enda produktentré är `dist/index.html`.
 - Karteditor: 58 SVG-illustrationer, datamodell v4; senaste `main` tar bort den oavsiktliga bakgrundsplattan från Sjö 3.
+
+## Fristående platsgenerator
+
+- Värdshus och handelsbodar har seedade exteriör-/interiörbeskrivningar; värdshus får meny, nattpris och rumskapacitet. Handelsbodar får butikstyp, lång varulista och lagersaldo. Handelsbodstyp visas bara när handelsbod är vald.
+- Namn byggs av ett stort förledsbibliotek och butikstypens passande mellan-/slutled; svenska sammansättningar och genitivformer är hanterade. De 80 senaste namnen undviks per öppen generatorsession.
+- Värdshuspriserna följer överenskommen D&D 2024 SRD-bas; handelsbodarnas varupriser är spelbara riktvärden.
 
 ## Punkt 5 · De sista arvtagarna
 
