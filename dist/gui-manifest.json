@@ -1,27 +1,28 @@
 {
-  "guiVersion": "1.37.3",
-  "bridgeVersion": "1.7.1",
+  "guiVersion": "1.37.2",
+  "bridgeVersion": "1.7.0",
   "generatorAdapterVersion": "1.2.0",
   "npcVersion": "0.11.0",
   "scenarioTextVersion": 20,
   "sha256": {
-    "names.js": "aa2df03a363b0d46633e404e825d3802546c427485f9eaec0be62d16c19470ae",
+    "names.js": "561c61f93fd29bfc0d4286dd8c6c1a55f4f147bf700dd62161018436440af6ae",
     "place-engine.js": "0b065e7a5a8b494f798894af14d429bc16ae4424745af9e6ac8709122c0f6643",
     "npc-generator/npc-generator.js": "a62027127a0b20b00a9daaeaa51ba005606682c10cf6a5aa26d12a3058a2d529",
     "scenario-generator.js": "ccff35e5067af05079ba9bf7657d7675bf2bd48daaebe528e27836a49f57578e",
     "adventure-payload-schema-1.0.0.json": "20803b8001bc1029851a0bc9fcc06b7eb893fd11f99280ae79174f51dfed40d9",
-    "generator-ui.js": "82c9a8aae2fcafdd5905bf3dc291eae879da1e9bd4f9e5d712d595f134998888",
-    "scenario-view.js": "ade8a28429580c10d0d2dba2dabc7690b9d2d78c92f6cc8ef99c134d726bcc08",
+    "generator-ui.js": "95543bb4b4aa91c0a910dd6f5438f09a43589cf1d3a8fa766615197003f2a956",
+    "scenario-view.js": "b27193242b9a39a8c708bc3717a4a41f170098d12696fca0676a4e4877252fd4",
     "app.js": "e63d5a37a73ddcacb3466503a2565b5b16fd46cc4e9d16e9fab1e2f652f5ac88",
-    "campaign-bridge.js": "3b1c2b47bb4a1279cd4fe33f08b141225e9c3f398a71d1921e74ddcd509008e3",
-    "generator-engine.js": "fe7648c363d3984d168b79ec934cc3f8577f5364f5eb86e36c44a21370140db6",
-    "gui.js": "d5e59101acf326c0a271d5503726776f2f04a088d976be0907dc68448719a998",
+    "campaign-bridge.js": "481bc6a2080c460c0a50469013efe2f0b3b7e4284bf36268faea171a27d4d669",
+    "generator-engine.js": "3f4c1ca475e007e4afd0f72869ed7d214541cbe78763fe13b6ce9017ee3931ca",
+    "gui.js": "388ddcd6dc8ab109b36fc8ba540f0f149a168d44eab477090c366e7501a7976d",
     "model.js": "0787e5352f139f0d34ff16d6917dfc2feab21140d5976f8e9350ddb2fd550cb5",
     "npc-statblock-view.js": "9983c151b2dd27883b135f4ebe8c62b09cd7fb857bf71e2ae93e8d1607d83ac1",
     "npc-generator/dnd5e.js": "9014c790c3a5fb8f9cb799f22bf11a029393513d8404b457d5baa7b2c2f97b8e",
-    "style.css": "8dc56af2522c8f7a3f0e81e45be9532be03548db365fce45dcd383d0a0ab96cd",
+    "style.css": "ed5779d4f8e2b448b9b625f2f967f10fe121d6febeec758d6d5836ff2915c4c1",
     "scenario-content-v20.js": "e82c78fbbb1bc826f98328556282e229e8fd807a2ca954a33fda741a933271b2",
     "scenario-engine-v20.js": "bd88507c350cd965336c8d5b9d11016cd5a05f5a2ff84d881beb7da88a677fa1",
-    "scenario-contract.js": "efebd1515c5f9547f9b48b8094cb513b5416bf6be1f3940ecf64b91cffcda664"
+    "scenario-contract.js": "efebd1515c5f9547f9b48b8094cb513b5416bf6be1f3940ecf64b91cffcda664",
+    "place-business-content.js": "dcfb4b70d5f8de646a7f05fa2f43d810db8507134156aa2a7573d549dd0a267c"
   }
 }

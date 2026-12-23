@@ -19,8 +19,8 @@ export const npcAncestries=Object.keys(ancestryStyles).filter(x=>!['Halvorc','De
 export const styleForAncestry=ancestry=>ancestryStyles[ancestry]??'human';
 export const nameForms=['Blandat','Efternamn','Tillmäle','Bara förnamn'];
 export const placeNameKinds=['Ort','Värdshus','Affär','Skog','Ruin','Berg','Vatten'];
-const placeStarts=words('Al|Ask|Björk|Bred|Brun|Dagg|Djup|Ek|Falk|Frost|Gran|Grå|Hassel|Hav|Hjort|Järn|Korp|Kvarn|Lind|Ljus|Malm|Myr|Mån|Norr|Rönn|Salt|Skiffer|Sol|Sten|Storm|Säv|Söder|Tistel|Torn|Vass|Vide|Vind|Vinter|Älv|Öster');
-const placeEnds={Ort:words('by|dal|fors|hamn|hed|hult|köping|lund|mark|näs|ryd|stad|torp|vad|vik|ås'),Skog:words('dungen|gläntan|lunden|marken|skogen|snåret'),Ruin:words('borgen|fästet|gården|hallen|tornet|valvet'),Berg:words('berget|branten|fjället|höjden|klippan|åsen'),Vatten:words('bäcken|fjärden|forsen|källan|sjön|strömmen')};
+const placeStarts=words('Al|Ask|Björk|Bred|Brun|Dagg|Djup|Ek|Falk|Frost|Gran|Grå|Hassel|Hav|Hjort|Järn|Korp|Kvarn|Lind|Ljus|Malm|Myr|Mån|Norr|Rönn|Salt|Skiffer|Sol|Sten|Storm|Säv|Söder|Tistel|Torn|Vass|Vide|Vind|Vinter|Älv|Öster|Backe|Berg|Blom|Brok|Eld|Fager|Fjärd|Glänt|Gyllen|Hög|Klock|Knut|Kust|Lång|Moss|Näck|Rav|Röd|Silver|Skogs|Sunnan|Sval|Tjärn|Ull|Väster|Vår|Åker|Äng|Övre');
+const placeEnds={Ort:words('by|dal|fors|hamn|hed|hult|köping|lund|mark|näs|ryd|stad|torp|vad|vik|ås|bro|backe|berg|bäck|gård|gränd|kulle|kärr|lid|mo|myr|sund|äng|ö'),Skog:words('dungen|gläntan|lunden|marken|skogen|snåret'),Ruin:words('borgen|fästet|gården|hallen|tornet|valvet'),Berg:words('berget|branten|fjället|höjden|klippan|åsen'),Vatten:words('bäcken|fjärden|forsen|källan|sjön|strömmen')};
 const placeTraditionEnds={
   elf:{Ort:'lian|riel|ael|eth',Värdshus:'lau|mel|riel|neth',Affär:'viel|del|ain|loth',Skog:'las|lorn|thel|wen',Ruin:'driel|eth|lior|vain',Berg:'ael|thar|viel|ien',Vatten:'sil|lune|rien|uin'},
   dwarf:{Ort:'dur|garh|rik|runn',Värdshus:'brokk|drom|gar|morr',Affär:'barak|drak|grimm|karn',Skog:'dahl|grun|lakk|rund',Ruin:'dek|grak|thum|var',Berg:'durn|kald|tharn|varg',Vatten:'bar|grom|keld|runn'},
@@ -39,8 +39,8 @@ export function generateName({style='human',form='Blandat',kind='person',placeKi
     if(kind==='place'){
       const endings=placeTraditionEnds[style]?.[placeKind];
       if(endings)name=capital(join(draw(profile.starts,attempt),draw(words(endings),Math.floor(attempt/3))));
-      else if(placeKind==='Värdshus')name=draw(words('Den stilla|Den svarta|Den röda|Den sista|Den gyllene|Den blå|Den sjungande|Den haltande|Den vilande|Den gröna|Den glada|Den vandrande'),attempt)+' '+draw(words('hägern|hjorten|gäddan|kitteln|korpen|lyktan|räven|svanen|tunneln|vesslan|vargen|tranan|getabocken'),attempt);
-      else if(placeKind==='Affär')name=draw(words('Bärnsten &|Koppar &|Läder &|Nål &|Rep &|Salt &|Skruv &|Vax &|Järn &|Ljus &|Lins &|Kryddor &'),attempt)+' '+draw(words('linne|järn|silver|sten|glas|garn|böcker|tjära|silke|stål|såpa|skinn|papper'),attempt);
+      else if(placeKind==='Värdshus')name=draw(words('Den stilla|Den svarta|Den röda|Den sista|Den gyllene|Den blå|Den sjungande|Den haltande|Den vilande|Den gröna|Den glada|Den vandrande|Den gamla|Den öppna|Den sena|Den vänliga|Den rostiga|Den nyvakna|Den skeva|Den tysta|Den trogna|Den frusna|Den varma|Den nyfikna|Den långväga|Den mätta'),attempt)+' '+draw(words('hägern|hjorten|gäddan|kitteln|korpen|lyktan|räven|svanen|tunneln|vesslan|vargen|tranan|getabocken|björnen|bocken|draken|ekan|flöjten|grytan|hunden|hästen|klockan|kråkan|måsen|ugglan|valen|vandraren'),attempt);
+      else if(placeKind==='Affär')name=draw(words('Bärnsten &|Koppar &|Läder &|Nål &|Rep &|Salt &|Skruv &|Vax &|Järn &|Ljus &|Lins &|Kryddor &|Blandvaror &|Vardagsvaror &|Vandringsvaror &|Gård &|Kust &|Smått &|Korg &|Hantverk &|Kartor &|Skriv &|Kärl &|Korn &|Trä &|Frö &|Färg &|Lås &|Kopp &|Packning &'),attempt)+' '+draw(words('linne|järn|silver|sten|glas|garn|böcker|tjära|silke|stål|såpa|skinn|papper|verktyg|facklor|salvor|kartor|kryddor|kärl|rep|spännen|ljus|frön|färg|läder|säckar|spikar|nötter|trävaror|burkar|krokar|snören'),attempt);
       else name=join(draw(placeStarts,attempt),draw(placeEnds[placeKind],Math.floor(attempt/3)));
     }else{
       const first=draw(profile.starts,attempt),short=pick(Array.from({length:40},(_,i)=>i))===0;
