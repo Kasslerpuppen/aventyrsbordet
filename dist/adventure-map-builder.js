@@ -2,13 +2,13 @@ import {addAdventureMapElement,createAdventureMap,moveAdventureMapElement,normal
 import {ADVENTURE_MAP_ART,ADVENTURE_MAP_ASSETS,ADVENTURE_MAP_CATEGORIES} from './adventure-map-art.js';
 import {adventureMapMarkup} from './adventure-map-view.js';
 
-export const ADVENTURE_MAP_BUILDER_VERSION='adventure-map-builder-1.1.1';
+export const ADVENTURE_MAP_BUILDER_VERSION='adventure-map-builder-1.2.0';
 const overlay=document.querySelector('#adventure-map-view'),root=overlay?.querySelector('[data-adventure-map-root]');
 const host=()=>window.avbordAdventureMapHost;
 const esc=value=>String(value??'').replace(/[&<>"']/g,char=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[char]));
 let mapId=null,editMode=false,selectedElementId=null,drag=null,pinch=null;
 const pointers=new Map();
-const categoryOrder=['background','settlements','terrain','water','ornaments','symbols'];
+const categoryOrder=['background','settlements','terrain','water','bridges','symbols'];
 const openPanels=new Set(['settlements']);
 
 function campaign(){return host()?.getCampaign?.()??null}
@@ -32,7 +32,7 @@ function open(id,editing=false){
 }
 function close(){overlay?.classList.remove('show');overlay?.setAttribute('aria-hidden','true');mapId=null;editMode=false;drag=null;pinch=null;pointers.clear();host()?.refreshDesk?.()}
 
-function addToMap({type='decoration',label='',artKey='ornament-02',sourceId=null,x=50,y=50}={}){
+function addToMap({type='decoration',label='',artKey='bro-53',sourceId=null,x=50,y=50}={}){
  const map=currentMap();if(!map)return;
  const next=addAdventureMapElement(map,{type,label,artKey,sourceId,x,y,size:type==='person'?6:type==='place'?13:11,rotation:0});
  selectedElementId=next.elements.at(-1)?.id??null;
@@ -46,12 +46,12 @@ function addMenuMarkup(map){
  const onMap=new Set(map.elements.map(element=>element.sourceId).filter(Boolean));
  const sections=categoryOrder.map(category=>{
   const assets=ADVENTURE_MAP_ASSETS.filter(asset=>asset.category===category);
-  const help=category==='background'?'Välj vilken av bakgrunderna kartan ska använda.':category==='settlements'?'Välj en ikon för en vald ort, eller lägg till en ny plats.':category==='water'?'Välj en ikon för vald kartdel, eller lägg till vatten på kartan.':'Klicka för att lägga till, eller dra illustrationen till kartan.';
+  const help=category==='background'?'Välj vilken bakgrund kartan ska använda.':category==='settlements'?'Välj en ikon för en vald ort, eller lägg till en ny plats.':category==='water'?'Välj en ikon för vald kartdel, eller lägg till vatten på kartan.':category==='bridges'?'Välj en broillustration för kartan.':category==='symbols'?'Välj en symbol för kartan.':'Klicka för att lägga till, eller dra illustrationen till kartan.';
   return `<details class="adventure-map-editor-section adventure-map-asset-category" data-map-panel="${category}" ${openPanels.has(category)?'open':''}><summary><strong>${esc(ADVENTURE_MAP_CATEGORIES[category])}</strong><small>${assets.length} illustrationer</small></summary><small>${help}</small><div class="adventure-map-palette-grid">${assets.map(asset=>assetButton(asset,{background:category==='background'})).join('')}</div></details>`;
  }).join('');
- const places=(context.places??[]).filter(place=>!onMap.has(place.id)).map(place=>`<button type="button" class="adventure-map-palette-item" draggable="true" data-map-add-type="place" data-map-add-art="by-40" data-map-add-source="${esc(place.id)}" data-map-add-label="${esc(place.name)}"><img src="${ADVENTURE_MAP_ART['by-40']}" alt=""><span>${esc(place.name)}</span></button>`).join('');
+ const places=(context.places??[]).filter(place=>!onMap.has(place.id)).map(place=>`<button type="button" class="adventure-map-palette-item" draggable="true" data-map-add-type="place" data-map-add-art="by-18" data-map-add-source="${esc(place.id)}" data-map-add-label="${esc(place.name)}"><img src="${ADVENTURE_MAP_ART['by-18']}" alt=""><span>${esc(place.name)}</span></button>`).join('');
  const people=(context.people??[]).filter(person=>!onMap.has(person.id)).map(person=>`<button type="button" class="adventure-map-palette-item person-choice" draggable="true" data-map-add-type="person" data-map-add-source="${esc(person.id)}" data-map-add-label="${esc(person.name)}"><span class="adventure-map-person-token">${esc(String(person.name??'?').split(/\s+/).slice(0,2).map(part=>part[0]??'').join('').toLocaleUpperCase('sv-SE'))}</span><span>${esc(person.name)}</span></button>`).join('');
- return `<div class="adventure-map-palette"><div class="adventure-map-editor-section"><strong>Grafikbibliotek</strong><small>All grafik från map2.zip finns här. Välj en ort först för att byta dess ikon.</small></div>${sections}<details class="adventure-map-editor-section" data-map-panel="places" ${openPanels.has('places')?'open':''}><summary><strong>Platser från äventyret</strong><small>${places?context.places.filter(place=>!onMap.has(place.id)).length:0} att lägga till</small></summary><small>Återställ platser som har tagits bort från kartan.</small><div class="adventure-map-palette-grid">${places||'<p class="adventure-map-no-people">Alla äventyrets platser visas redan på kartan.</p>'}</div></details><details class="adventure-map-editor-section" data-map-panel="people" ${openPanels.has('people')?'open':''}><summary><strong>Personer och rollpersoner</strong><small>${people?context.people.filter(person=>!onMap.has(person.id)).length:0} att lägga till</small></summary><small>Valfria markörer från äventyret och karaktärsbiblioteket.</small><div class="adventure-map-palette-grid">${people||'<p class="adventure-map-no-people">Alla tillgängliga personer är redan på kartan.</p>'}</div></details><small class="adventure-map-status" data-adventure-map-status role="status" aria-live="polite">Ändringar sparas direkt.</small></div>`;
+ return `<div class="adventure-map-palette"><div class="adventure-map-editor-section"><strong>Grafikbibliotek</strong><small>Kartbiblioteket innehåller 58 illustrationer. Välj en ort först för att byta dess ikon.</small></div>${sections}<details class="adventure-map-editor-section" data-map-panel="places" ${openPanels.has('places')?'open':''}><summary><strong>Platser från äventyret</strong><small>${places?context.places.filter(place=>!onMap.has(place.id)).length:0} att lägga till</small></summary><small>Återställ platser som har tagits bort från kartan.</small><div class="adventure-map-palette-grid">${places||'<p class="adventure-map-no-people">Alla äventyrets platser visas redan på kartan.</p>'}</div></details><details class="adventure-map-editor-section" data-map-panel="people" ${openPanels.has('people')?'open':''}><summary><strong>Personer och rollpersoner</strong><small>${people?context.people.filter(person=>!onMap.has(person.id)).length:0} att lägga till</small></summary><small>Valfria markörer från äventyret och karaktärsbiblioteket.</small><div class="adventure-map-palette-grid">${people||'<p class="adventure-map-no-people">Alla tillgängliga personer är redan på kartan.</p>'}</div></details><small class="adventure-map-status" data-adventure-map-status role="status" aria-live="polite">Ändringar sparas direkt.</small></div>`;
 }
 
 function render(){
@@ -74,11 +74,11 @@ function render(){
   if(selected){const next=setAdventureMapElementArt(currentMap(),selected.id,key);if(save(next)){status(selected.type==='place'?'Ortsikonen har bytts.':'Illustrationen har bytts.');render()}return}
   const asset=ADVENTURE_MAP_ASSETS.find(item=>item.key===key);if(asset?.category==='settlements')addToMap({type:'place',label:'Ny plats',artKey:key});else addToMap({type:'decoration',label:'',artKey:key});
  }));
- root.querySelectorAll('[data-map-asset]').forEach(button=>button.addEventListener('dragstart',event=>{const asset=ADVENTURE_MAP_ASSETS.find(item=>item.key===button.dataset.mapAsset);event.dataTransfer?.setData('text/plain',JSON.stringify({type:asset?.category==='settlements'?'place':'decoration',artKey:asset?.key??'ornament-02',label:asset?.category==='settlements'?'Ny plats':''}));if(event.dataTransfer)event.dataTransfer.effectAllowed='copy'}));
+ root.querySelectorAll('[data-map-asset]').forEach(button=>button.addEventListener('dragstart',event=>{const asset=ADVENTURE_MAP_ASSETS.find(item=>item.key===button.dataset.mapAsset);event.dataTransfer?.setData('text/plain',JSON.stringify({type:asset?.category==='settlements'?'place':'decoration',artKey:asset?.key??'bro-53',label:asset?.category==='settlements'?'Ny plats':''}));if(event.dataTransfer)event.dataTransfer.effectAllowed='copy'}));
  root.querySelectorAll('[data-map-background-art]').forEach(button=>button.addEventListener('click',()=>{const next=setAdventureMapBackground(currentMap(),button.dataset.mapBackgroundArt);if(save(next)){status('Kartbakgrunden har bytts.');render()}}));
  root.querySelectorAll('[data-map-add-type]').forEach(button=>{
   button.addEventListener('click',()=>addFromPalette(button,50,50));
-  button.addEventListener('dragstart',event=>{event.dataTransfer?.setData('text/plain',JSON.stringify({type:button.dataset.mapAddType,artKey:button.dataset.mapAddArt||'ornament-02',sourceId:button.dataset.mapAddSource||null,label:button.dataset.mapAddLabel||button.querySelector('span:last-child')?.textContent||''}));if(event.dataTransfer)event.dataTransfer.effectAllowed='copy'});
+  button.addEventListener('dragstart',event=>{event.dataTransfer?.setData('text/plain',JSON.stringify({type:button.dataset.mapAddType,artKey:button.dataset.mapAddArt||'bro-53',sourceId:button.dataset.mapAddSource||null,label:button.dataset.mapAddLabel||button.querySelector('span:last-child')?.textContent||''}));if(event.dataTransfer)event.dataTransfer.effectAllowed='copy'});
  });
  if(!editMode||!board)return;
  board.addEventListener('pointerdown',event=>{
@@ -108,8 +108,8 @@ function render(){
 }
 function pointerDistance(ids= [...pointers.keys()]){const [a,b]=ids.map(pointerId=>pointers.get(pointerId));return a&&b?Math.hypot(a.x-b.x,a.y-b.y):0}
 function addFromPalette(source,x,y){
- if(source instanceof HTMLElement)source={type:source.dataset.mapAddType,artKey:source.dataset.mapAddArt||'ornament-02',sourceId:source.dataset.mapAddSource||null,label:source.dataset.mapAddLabel||source.querySelector('span:last-child')?.textContent||''};
- addToMap({type:source.type==='person'?'person':source.type==='place'?'place':'decoration',label:source.label??(source.type==='place'?'Ny plats':''),artKey:source.artKey??'by-40',sourceId:source.sourceId??null,x,y});
+ if(source instanceof HTMLElement)source={type:source.dataset.mapAddType,artKey:source.dataset.mapAddArt||'bro-53',sourceId:source.dataset.mapAddSource||null,label:source.dataset.mapAddLabel||source.querySelector('span:last-child')?.textContent||''};
+ addToMap({type:source.type==='person'?'person':source.type==='place'?'place':'decoration',label:source.label??(source.type==='place'?'Ny plats':''),artKey:source.artKey??'by-18',sourceId:source.sourceId??null,x,y});
 }
 function create(adventureId,{openEditor=true}={}){
  const data=host()?.getAdventureData?.(adventureId);if(!data?.adventure)return;

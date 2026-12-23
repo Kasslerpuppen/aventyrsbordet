@@ -284,14 +284,15 @@ input[type="file"]::file-selector-button{font:inherit;cursor:pointer;margin-inli
 .adventure-map-card-preview{display:block;width:100%;margin:5px 0 3px;padding:0;border:1px solid var(--line);border-radius:9px;overflow:hidden;background:#e8dfc7;cursor:zoom-in}
 .adventure-map-artboard{position:relative;width:100%;aspect-ratio:813.17/444.41;overflow:hidden;background:#e7dfc7;isolation:isolate}
 .adventure-map-background{position:absolute;inset:0;width:100%;height:100%;object-fit:fill;user-select:none;pointer-events:none}
-.adventure-map-element{position:absolute;left:var(--map-x);top:var(--map-y);width:clamp(34px,var(--map-size),160px);transform:translate(-50%,-50%);transform-origin:center;z-index:2;display:grid;justify-items:center;gap:2px;cursor:default}
-.adventure-map-element>img{display:block;width:100%;height:auto;max-height:150px;object-fit:contain;filter:drop-shadow(0 1px 2px #503b2840);transform:rotate(var(--map-rotation))}
+.adventure-map-element{position:absolute;left:var(--map-x);top:var(--map-y);width:clamp(34px,var(--map-size),160px);transform:translate(-50%,-50%);transform-origin:center;z-index:var(--map-layer,2);display:grid;justify-items:center;gap:2px;cursor:default}
+.adventure-map-element>img{display:block;width:100%;height:auto;max-height:150px;object-fit:contain;transform:rotate(var(--map-rotation))}
+.adventure-map-artboard.editable .adventure-map-element.selected>img{filter:drop-shadow(0 1px 2px #503b2840)}
 .adventure-map-element.place>img{max-height:100px}
 .adventure-map-label{max-width:170px;padding:2px 6px;border:1px solid #6c573e55;border-radius:20px;background:#fff9e8e8;color:#403629;font:650 clamp(8px,.82vw,12px)/1.2 var(--display-font);text-align:center;overflow-wrap:anywhere;box-shadow:0 1px 4px #47352125}
 .adventure-map-element.person{width:36px;height:36px}
 .adventure-map-person-token{display:grid;place-items:center;width:34px;height:34px;border:2px solid #f6ecd4;border-radius:50%;background:#445b49;color:#fff9e8;font-size:12px;font-weight:800;box-shadow:0 2px 7px #30261775}
 .adventure-map-artboard.editable .adventure-map-element{cursor:grab;touch-action:none}
-.adventure-map-artboard.editable .adventure-map-element:focus,.adventure-map-artboard.editable .adventure-map-element.selected{outline:2px solid #b57837;outline-offset:3px;border-radius:4px;z-index:4}
+.adventure-map-artboard.editable .adventure-map-element:focus,.adventure-map-artboard.editable .adventure-map-element.selected{outline:2px solid #b57837;outline-offset:3px;border-radius:4px;z-index:calc(var(--map-layer,2) + 1000)}
 .adventure-map-artboard.preview .adventure-map-element{width:clamp(7px,var(--map-size),42px);gap:1px}
 .adventure-map-artboard.preview .adventure-map-element.person{width:16px;height:16px}
 .adventure-map-artboard.preview .adventure-map-element .adventure-map-person-token{width:15px;height:15px;border-width:1px;font-size:6px}

@@ -365,25 +365,31 @@ Vid navigering till kampanj-, äventyrs-, scen- eller rollpersonsskrivbord ramas
 innehållet in automatiskt. Material som öppnas från biblioteket ramas också in.
 Vanliga sidbyten till formulär/listor börjar överst. Uppdateringar i samma vy,
 som mynt, inventariekvantiteter och anteckningar, ändrar inte utsnittet.
-## Äventyrskartan · 3.0.0
+## Äventyrskartan · 4.0.0
 
-`adventure-map-model.js` äger kontraktet `aventyrsbordet.adventure-map` v3.
-Kampanjsparningar i v1 och v2 migreras när kartan öppnas. Kartan lagras separat per
+`adventure-map-model.js` äger kontraktet `aventyrsbordet.adventure-map` v4.
+Kampanjsparningar i v1, v2 och v3 normaliseras när kartan öppnas. Kartan lagras separat per
 äventyr med slumpfrö, bakgrundsval och flyttbara delar med normaliserad position
 och storlek. Automatiska ortsikoner uppdateras efter strukturerad platstyp; ikoner
 som användaren själv valt markeras manuella och ändras inte vid återöppning.
 Den använder inte stridskartans rutnät eller stridsregler.
 
-`adventure-map-art.js` bäddar in samtliga 40 SVG-filer från `map2.zip` och
-innehåller redigerarens kategorier. Den tidigare grafikuppsättningen är borttagen.
+`adventure-map-art.js` v4 bäddar in de 58 SVG-filerna från kartarkivet. Bakgrunden
+kommer från `kartdelar_bakgrund.svg`; kategorierna är Bakgrund, Orter, Terräng,
+Vatten, Broar och Symboler.
+Visningsnamn numreras i stigande ordning inom varje motivfamilj. Bro 1 och Bro 2
+är mörkare än de övriga broillustrationerna. Den tidigare grafikuppsättningen och
+dess bildnycklar är borttagna; äldre bildnycklar normaliseras till det nya bibliotekets standardbild.
 `adventure-map-view.js` ritar vald bakgrund, illustrationer och personmarkörer.
-`adventure-map-builder.js` 1.1.1 sköter skrivbordets kort, stor vy och sidopanel.
+`adventure-map-builder.js` 1.2.0 sköter skrivbordets kort, stor vy och sidopanel.
 Den lyssnar på `ab:adventure-generated` från kampanjbryggan för att skapa kartan
 utan att lägga till en textbaserad kartpost i äventyret.
 Grafikbiblioteket visar hela urvalet i kategorier; ortsikoner kan bytas direkt,
 och bakgrunden kan väljas i editorn. Kartdelar går att flytta och skala med två
 pekare; sidopanelens storlekskontroll finns som alternativ. Storleken är relativ till
 kartytan, så symbolernas avstånd och fotavtryck är konsekventa i editor, stor vy och minivy.
+En svag skugga markerar vald illustration i redigeringsläget. En kartdel som flyttas
+får högsta lagerordningen; enbart markering ändrar inte lagerordningen.
 Tom kartbakgrund avmarkerar vald del och öppna grafikpaneler behålls efter redigering. Kartgeneratorn väljer
 ortsikoner från kategorin Orter. Vattenikoner för orter väljs enbart utifrån
 strukturerad platstyp; ortsnamn, beskrivningar och anteckningar klassificeras inte.
