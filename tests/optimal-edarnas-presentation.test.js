@@ -167,7 +167,8 @@ test('A5 Utsädet clue remains in the generator and saved scene notes',()=>{
  assert.equal(middle.fields.find(field=>field.id==='clues')?.text,expected);
  const saved=saveAndReload(out),adventure=saved.items.find(item=>item.type==='Äventyr');
  const scene=saved.items.find(item=>item.type==='Scen'&&item.parent===adventure.id&&item.scene?.optimalSceneId===adventure.generatedAdventure.scener[1].id);
- assert.ok(scene.scene.notes.includes('Ledtråd: '+expected));
+ assert.ok(scene.scene.notes.includes(expected));
+ assert.doesNotMatch(scene.scene.notes,/^Ledtråd:/m,'kortets yttre rubrik täcker redan ledtrådssektionen');
  assert.ok(scene.scene.notes.includes('Att spela på:'));
  assert.doesNotMatch(scene.scene.notes,/Samlat kunskapsstöd|Kunskapsfråga 1/);
 });

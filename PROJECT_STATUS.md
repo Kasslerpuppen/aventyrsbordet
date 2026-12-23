@@ -4,7 +4,7 @@ Publicerad app: https://kasslerpuppen.github.io/aventyrsbordet/
 
 ## Produktbas
 
-- Verifierad fjärr-`main` före denna arbetsbranch: `b2428f910137ad00b5b8d864fa6bd68f37b073d2`.
+- Aktuell `main`: `fa965809cc72cd95a541ce05f1981948535bd1e5`; PR #58 är mergad och Pages-körning #44 lyckades.
 - Aktuell Optimal-motor: `0.4.1`; enda produktentré är `dist/index.html`.
 - Karteditor: 58 SVG-illustrationer, datamodell v4; senaste `main` tar bort den oavsiktliga bakgrundsplattan från Sjö 3.
 
@@ -14,11 +14,13 @@ Publicerad app: https://kasslerpuppen.github.io/aventyrsbordet/
 - Implementerar A/B/C, 27 scenformer, DEL 5-vägar, scenlokal ledtråd/väntan, DEL 6, personer, platser och efterspel.
 - DEL 0 stannar i generatorunderlaget och visas inte. Bakgrundskortet använder valt pakets DEL 1.5; A/B/C skiljer sig.
 - DEL 7:s enda `record` kan inte mappas enligt katalogkontraktet, som kräver noll eller två implement per paket. Ingen text flyttas och inget föremål dupliceras.
-- Riktat prov efter rebase: 4/4 godkända. Full Node-svit: 475/481; alla sex fel reproduceras på aktuell `main` (adapterrevision, P5 sparat scenkort, A7 tokenassert samt R12 A/B/C).
-- Ingen push, merge eller Pages-publicering har gjorts.
+- Buggfixgren `codex/fix-six-known-regressions` från aktuell `main`. P5/R12 noter får inte dubbla den yttre ledtrådsrubriken; A7-payload binder platshållare rekursivt; GUI-manifestets föråldrade SHA-värden är uppdaterade.
+- De sex kända testerna reproducerades på `main` och passerar efter fix. Full Node-regression: 481/481 godkända.
+- Äventyrets `note` saknades i skrivbordets kortprojektion; privata anteckningar visas nu och redigeras på äventyrsskrivbordet. GUI 1.37.3.
+- Regressionen för äventyrsanteckningen lades till i `tests/browser/desk-cards.mjs`; browserkörning väntar på Playwright, som saknas i miljön och inte kan installeras här (`npm` saknas). Node-regression efter GUI-ändringen: 481/481 godkända.
+- Ingen push, merge eller Pages-publicering av buggfixgrenen.
 
 ## Nästa steg
 
-- Regressioner och diffkontroll mot aktuell `main` är klara.
-- Preview ska byggas från slutlig branch-SHA.
+- Gör slutgranskning och bygg preview från slutlig branch-SHA.
 - Vänta med push, PR/merge och publicering tills användaren uttryckligen godkänner det.

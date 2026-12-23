@@ -53,7 +53,8 @@ test('A5 local clue and GM situation survive scene save; adventure knowledge sta
  assert.ok(reopenedScene);
  const persistedClue=adventure.generatedAdventure.scener[1].fields.find(field=>field.id==='clues')?.text;
  assert.equal(persistedClue,clue,'the saved typed adventure retains A5 local clue after reload');
- assert.ok(reopenedScene.scene.notes.includes('Ledtråd: '+clue));
+ assert.ok(reopenedScene.scene.notes.includes(clue));
+ assert.doesNotMatch(reopenedScene.scene.notes,/^Ledtråd:/m,'kortets yttre rubrik täcker redan ledtrådssektionen');
  assert.match(reopenedScene.scene.notes,/Att spela på:/);
  assert.doesNotMatch(reopenedScene.scene.notes,/Samlat kunskapsstöd|Kunskapsfråga 1/);
  assert.equal(scenes[2].scene.notes.includes('Ledtråd:'),false,'a final without a clue block must not gain placeholder clue text');
@@ -70,7 +71,7 @@ test('Under snön keeps its local clue and GM situation in the saved scene after
  const old=generateOptimal04({format:'optimal',seed:'O04~library3~under-snon~bridge-roundtrip-control~court~guide~event~dispute~pledge~human~long~second~first~duty~a'});
  const oldCampaign=saveAndReload(old),oldAdventure=oldCampaign.items.find(item=>item.type==='Äventyr'),oldTyped=oldAdventure.generatedAdventure.scener[1],oldScene=oldCampaign.items.find(item=>item.type==='Scen'&&item.parent===oldAdventure.id&&item.scene?.optimalSceneId===oldTyped.id);
  const oldClue=oldTyped.fields.find(field=>field.id==='clues')?.text,oldGm=oldTyped.fields.find(field=>field.id==='gm-situation')?.text;
- assert.ok(oldScene);assert.ok(oldClue);assert.ok(oldGm);assert.ok(oldScene.scene.notes.includes('Ledtråd: '+oldClue));assert.ok(oldScene.scene.notes.includes('Att spela på: '+oldGm));
+ assert.ok(oldScene);assert.ok(oldClue);assert.ok(oldGm);assert.ok(oldScene.scene.notes.includes(oldClue));assert.doesNotMatch(oldScene.scene.notes,/^Ledtråd:/m,'kortets yttre rubrik täcker redan ledtrådssektionen');assert.ok(oldScene.scene.notes.includes('Att spela på: '+oldGm));
 });
 
 test('Under snön retains the same clue for the same generator code',()=>{

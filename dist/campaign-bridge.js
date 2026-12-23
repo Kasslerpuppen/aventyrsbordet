@@ -1,4 +1,4 @@
-// CampaignBridge 1.7.0 — generator output, including editable NPC statblocks, to GUI campaign items.
+// CampaignBridge 1.7.1 — generator output, including editable NPC statblocks, to GUI campaign items.
 
 function npcPersonItem(npc,{parent=null,generatedRole=''}={}){
  const item={...structuredClone(npc),id:newId(),type:'Person',parent,name:npc.name,tags:[...(npc.tags||[])],notes:npc.notes||'',
@@ -42,10 +42,10 @@ function remainingSceneContext(handling,situation,success,failure){
   .replace(/\s*[.!?…]+\s*/g,' ').replace(/\s+/g,' ').trim();
  return text;
 }
-function optimalSituationForDesk(typedScene,source,peopleByKey){
+function optimalSituationForDesk(typedScene){
  const field=typedScene?.fields?.find(item=>item.id==='gm-situation'),raw=field?.text??typedScene?.situation??'';
  const clue=typedScene?.fields?.find(item=>item.id==='clues')?.text??'';
- return generatedSceneNotes(clue,raw);
+ return [clue,raw&&'Att spela på: '+raw].filter(text=>String(text??'').trim()).join('\n\n');
 }
 function backgroundText(data,format){
  const parts=data?.delar??[];
@@ -93,7 +93,7 @@ window.avbordGeneratorHost={
      if(summary.fortsattning)notes.push('Fortsättning: '+summary.fortsattning);
     }
     scene.scene.notes=notes.join('\n\n');
-    if(a.generatedScenario?.optimal)scene.scene.notes=optimalSituationForDesk(typedScene,source,peopleByKey);
+    if(a.generatedScenario?.optimal)scene.scene.notes=optimalSituationForDesk(typedScene);
     scene.scene.paths=typedScene.handling;
    }
    if(typedScene?.actions?.length)scene.scene.actions=structuredClone(typedScene.actions);
