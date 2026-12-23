@@ -7,4 +7,5 @@ import {discovery} from './discovery.js';
 import {createCatalog} from '../catalog.js';
 import {underSnonBase} from './revision2/under-snon.js';
 import {deBrutnaEdarnasBase} from './revision2/de-brutna-edarnas-tid.js';
-export const catalog=createCatalog([...established,...order,...past,...journey,...alliance,...discovery,underSnonBase,deBrutnaEdarnasBase]);
+import {riketBase} from './revision2/riket-som-offrades.js';
+export const catalog=createCatalog([...established,...order,...past,...journey,...alliance,...discovery,underSnonBase,deBrutnaEdarnasBase,riketBase]);
