@@ -7,6 +7,7 @@ Publicerad app: https://kasslerpuppen.github.io/aventyrsbordet/
 - Äventyrskartan använder 58 SVG-filer från kartarkivet, grupperade i Bakgrund, Orter, Terräng, Vatten, Broar och Symboler. Bakgrunden är uppdaterad från `kartdelar_bakgrund.svg`; visningsnamnen numreras inom motivfamilj. Bro 1 och Bro 2 är mörkare. Äventyrskartans datamodell är v4.
 - Vald illustration får svag skugga i redigeringsläget. Flyttade kartdelar hamnar överst utan att klickmarkering ändrar lagerordning.
 - PR #54 merged to `main` as `d8d99b771898a0d5228038c5f5ea279a8506ddf7`; the live Pages app serves adventure map art v4.
+- PR #55 removed the accidental background plate from Sjö 3.
 
 ## Punkt 5 · Riket som offrades
 
