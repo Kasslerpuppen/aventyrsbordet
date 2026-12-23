@@ -34,6 +34,7 @@ Rollpersons- och lootdialoger använder skrivbordets temabakgrund, panelkant, ru
 - `generator-ui.js` 1.2.0: generatorpanel och händelser.
 - `npc-statblock-view.js` 1.0.0: separat presentation och redigering av NPC-statblock.
 - `generator-engine.js` 1.0.0: adapter till befintliga generatorer.
+- `place-business-content.js` 1.6.0: separata, seedade miljö-, meny-, rum- och lagerprofiler för fristående värdshus och handelsbodar. Rum och meny utgår från D&D 2024 SRD; handelsbodarnas exempelpriser är lokala riktvärden. Butiksnamn byggs av ett stort förledsbibliotek, butikstypens material-/handelsled och kompatibla slutled. Beskrivande led separeras där svenskan kräver det, som `handsmidda spjut` och `härdat pansar`; sammansättningar fogas ihop, som `hantverksspjut` och `järnsmidessköld`. Adjektiviska `Den/Det`-förled står i genitiv, till exempel `Den hemlighetsfullas`. Generatorn undviker de 80 senast genererade platsnamnen i den öppna sessionen.
 - `app.js`: liten modulentré; ingen alternativ renderare. `resource-names.js` v1 samlar redigerbara standardnamn; namn är aldrig identitet eller sparvillkor.
 - `style.css`: originalets stilar, gemensamma för framtida vyer.
 - `character-workspace.js`: rollpersoner och spelarportal i det kanoniska GUI:t.

@@ -3,6 +3,7 @@ import {generateNPC as createNPC,professionNames} from './npc-generator/index.js
 import {generateName,nameBatch,nameStyles,nameForms,placeNameKinds} from './names.js';
 import {PlaceEngine} from './place-engine.js';
 import {generatePlaceStaff} from './place-staff.js';
+import {generatePlaceBusinessContent} from './place-business-content.js';
 import {generateDesiredAdventure} from './optimal-intent.js';
 import {generateOptimal04,optimalStories,rerollOptimal,rerollOptimalWithLocks} from './optimal04/product-entry.js';
 import {axes as optimalAxes,activeAxes as optimalActiveAxes} from './optimal04/api.js';
@@ -64,12 +65,14 @@ export function generateSettlement(options={}) {
   const size=Number(options.size)||2;
   const setting=settings.some(([key])=>key===options.setting)?options.setting:'farm';
   const nameKind=type==='inn'?'Värdshus':type==='shop'?'Affär':'Ort';
-  const engine=PlaceEngine.create(seed,{type,size,setting,nameKind,nameStyle:options.nameStyle??'human',excludeNames:options.excludeNames??[]},generatePlaceStaff);
+  const businessContent=type==='inn'||type==='shop'?generatePlaceBusinessContent({seed,type,size,shopKind:options.shopKind,excludeNames:options.excludeNames??[]}):null;
+  const engine=PlaceEngine.create(seed,{type,size,setting,nameKind,nameStyle:options.nameStyle??'human',fixedName:businessContent?.name??null,excludeNames:options.excludeNames??[]},generatePlaceStaff);
   const root=engine.root;
+  const description=[root.description||settlementDescription(root,engine),...(businessContent?.parts??[]).map(part=>`${part.heading}: ${part.text}`)].join('\n');
   const children=engine.children(root).flatMap(place=>place.type==='district'
     ?[{...place,operations:null,links:[],staff:[]},...engine.children(place).map(child=>({...child,district:place.name,operations:engine.operations(child),links:engine.links(child),staff:engine.staff(child)}))]
     :[{...place,operations:engine.operations(place),links:engine.links(place),staff:engine.staff(place)}]);
-  return {id:id(),seed,root:{...root,description:root.description||settlementDescription(root,engine),operations:engine.operations(root),links:engine.links(root),staff:engine.staff(root)},children,economy:engine.economy(root),createdAt:now()};
+  return {id:id(),seed,root:{...root,description,...(businessContent?{businessContent}:{}),operations:engine.operations(root),links:engine.links(root),staff:engine.staff(root)},children,economy:engine.economy(root),createdAt:now()};
 }
 
 export {scenarioFormats,scenarioRealms,scenarioStories,scenarioStoryLabel,scenarioLengths,professionNames,nameStyles,nameForms,placeNameKinds,placeTypeLabels,settings,nameBatch,optimalAxes,optimalActiveAxes,rerollOptimal,rerollOptimalWithLocks};
