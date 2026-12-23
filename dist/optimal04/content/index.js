@@ -8,4 +8,5 @@ import {createCatalog} from '../catalog.js';
 import {underSnonBase} from './revision2/under-snon.js';
 import {deBrutnaEdarnasBase} from './revision2/de-brutna-edarnas-tid.js';
 import {riketBase} from './revision2/riket-som-offrades.js';
-export const catalog=createCatalog([...established,...order,...past,...journey,...alliance,...discovery,underSnonBase,deBrutnaEdarnasBase,riketBase]);
+import {deSistaArvtagarnaBase} from './revision2/de-sista-arvtagarna.js';
+export const catalog=createCatalog([...established,...order,...past,...journey,...alliance,...discovery,underSnonBase,deBrutnaEdarnasBase,riketBase,deSistaArvtagarnaBase]);
