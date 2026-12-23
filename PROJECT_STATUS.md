@@ -16,6 +16,8 @@ Publicerad app: https://kasslerpuppen.github.io/aventyrsbordet/
 - DEL 7:s enda `record` kan inte mappas enligt katalogkontraktet, som kräver noll eller två implement per paket. Ingen text flyttas och inget föremål dupliceras.
 - Buggfixgren `codex/fix-six-known-regressions` från aktuell `main`. P5/R12 noter får inte dubbla den yttre ledtrådsrubriken; A7-payload binder platshållare rekursivt; GUI-manifestets föråldrade SHA-värden är uppdaterade.
 - De sex kända testerna reproducerades på `main` och passerar efter fix. Full Node-regression: 481/481 godkända.
+- Äventyrets `note` saknades i skrivbordets kortprojektion; privata anteckningar visas nu och redigeras på äventyrsskrivbordet. GUI 1.37.3.
+- Regressionen för äventyrsanteckningen lades till i `tests/browser/desk-cards.mjs`; browserkörning väntar på Playwright, som saknas i miljön och inte kan installeras här (`npm` saknas). Node-regression efter GUI-ändringen: 481/481 godkända.
 - Ingen push, merge eller Pages-publicering av buggfixgrenen.
 
 ## Nästa steg

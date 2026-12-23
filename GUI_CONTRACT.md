@@ -1,4 +1,4 @@
-# Gemensamt GUI · 1.37.2
+# Gemensamt GUI · 1.37.3
 
 `dist/index.html` är den enda produktentrén. Alla nya vyer och förhandsversioner
 ska utgå från denna kod, aldrig från en äldre app.js eller separat skiss.
@@ -344,6 +344,10 @@ placera på canvasen; en ny översikt undviker redan sparade kortpositioner.
 Noteringsändringar uppdaterar innehållet direkt. Befintliga källdata och
 spar-/delningsformat ändras inte. Äldre självplaceringar och äventyrets gamla
 översikt visas inte inne i scenen.
+
+Äventyrets privata spelledaranteckning visas som ett eget redigerbart kort på
+äventyrsskrivbordet när den innehåller text. Kortet sparar direkt till
+`Äventyr.note`; scenanteckningar ligger kvar på respektive scen.
 
 De nya navigationsknapparna på kampanj-, akt-, äventyrs- och scenkort visar
 bara Öppna och Redigera. Befintliga sidopaneler och skrivbordsnavigering behåller
