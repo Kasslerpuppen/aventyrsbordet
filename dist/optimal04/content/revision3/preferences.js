@@ -11,6 +11,11 @@ export const experienceProfiles={
   b:profile(tags('city','underground'),'regional',tags('lives','freedom','community','realm'),tags(urgent,grave,uncanny),tags(rescue,inv,neg,coord,dil)),
   c:profile(tags('city','river','underground'),'regional',tags('lives','livelihood','community','realm'),tags(urgent,grave,uncanny),tags(rescue,inv,neg,coord,dil))
  },
+ 'de-sista-arvtagarna':{
+  a:profile(tags('countryside','mountain'),'regional',tags('lives','home','community','livelihood'),tags(urgent,grave,hope),tags(rescue,inv,neg,coord,dil)),
+  b:profile(tags('river','countryside','mountain'),'regional',tags('lives','home','community','livelihood'),tags(urgent,grave,hope),tags(rescue,inv,neg,coord,dil)),
+  c:profile(tags('mountain','countryside'),'regional',tags('lives','home','community','freedom'),tags(urgent,grave,hope),tags(rescue,neg,coord,dil))
+ },
  rotvandrarna:{a:profile(tags('forest'),'regional',tags('lives','home','community'),tags(urgent,grave,hope),tags(rescue,neg,coord,dil)),b:profile(tags('forest'),'regional',tags('lives','home','livelihood','community'),tags(urgent,grave,hope),tags(rescue,inv,neg,coord,dil)),c:profile(tags('forest','countryside'),'regional',tags('home','livelihood','community'),tags(urgent,hope),tags(rescue,neg,coord,dil))},
  brojatten:{a:profile(tags('mountain','river','winter'),'regional',tags('lives','freedom','community','livelihood'),tags(urgent,grave),tags(rescue,inv,dil,coord)),b:profile(tags('mountain','river'),'regional',tags('freedom','lives','community'),tags(urgent,grave,uncanny),tags(rescue,inv,neg,dil)),c:profile(tags('mountain','river'),'regional',tags('freedom','lives','community'),tags(urgent,grave,hope),tags(rescue,neg,coord,dil))},
  tennskulden:{a:profile(tags('city','mountain'),'local',tags('freedom','livelihood','community'),tags(urgent,uncanny),tags(inv,rescue,coord,dil)),b:profile(tags('city','mountain'),'local',tags('freedom','livelihood'),tags(grave,uncanny),tags(inv,rescue,coord,dil)),c:profile(tags('city','mountain'),'local',tags('freedom','livelihood','community'),tags(urgent,uncanny),tags(inv,rescue,coord,dil))},
