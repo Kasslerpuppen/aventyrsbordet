@@ -17,12 +17,12 @@ Publicerad app: https://kasslerpuppen.github.io/aventyrsbordet/
 ## Punkt 5 · De sista arvtagarna v2
 
 - Källhärledning, fryst kontrakt, värden, förprov och slutprov finns i `docs/optimal12/`.
-- V2 körs som separat Optimal 1.2-generator genom ordinarie `dist/index.html`; den äldre berättelserevisionen i Optimal 0.4 har egen identitet och kod.
-- A/B/C × sex riken: 18 celler; båda trådarna har två val. V2:s fristående previewfilter visar endast synopsisrevision v2.
-- Riktad v2-/GUI-kontraktsvit: 9/9. Full Node-regression på integrationsgrenen: 446/446. Browserprovet blockerades av saknat Playwright.
-- Lokal integrationsgren `integrate/de-sista-arvtagarna-v2` bygger på verifierad fjärr-`main` `c40fb43c22f253f4c9b2aabac95ee620b2c06026`.
-- `pages.yml` deployar automatiskt vid push till `main` när `dist/**` ändras; Pages-publicering är godkänd tillsammans med merge.
+- V2 körs som separat Optimal 1.2-generator genom ordinarie `dist/index.html`; tidigare berättelserevisioner har egna identiteter och generatorsträngar.
+- A/B/C × sex riken: 18 celler; båda trådvalen i varje cell. V2:s fristående previewfilter visar endast synopsisrevision v2.
+- PR #63 mergad till `main` i `9289f0120c421ce052069542ac728e2049272852`. PR-trädet och det lokalt testade trädet har samma tree-SHA `0a2337ceeb0dec577c1750c4d475b030e1c5344e`.
+- Riktad produkt-/GUI-kontraktsvit: 9/9. Full Node-regression: 446/446. Browserprovet blockerades lokalt av saknat Playwright.
+- GitHub Pages-körning #48 byggde och deployade framgångsrikt.
 
 ## Nästa steg
 
-- Nästa steg: öppna PR, verifiera fjärrträdet och CI, merga och bekräfta Pages-körningen.
+- Separat städningsförslag: utred gamla motoradaptrar och berättelserevisioner i varsin PR med aktiva produktvägsprov samt ett uttryckligt prov som avvisar borttagna generatorsträngar.
