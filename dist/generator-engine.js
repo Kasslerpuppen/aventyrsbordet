@@ -5,10 +5,35 @@ import {PlaceEngine} from './place-engine.js';
 import {generatePlaceStaff} from './place-staff.js';
 import {generatePlaceBusinessContent} from './place-business-content.js';
 import {generateDesiredAdventure} from './optimal-intent.js';
+import {invariant,picker} from './optimal02/world.js';
 import {generateOptimal04,optimalStories,rerollOptimal,rerollOptimalWithLocks} from './optimal04/product-entry.js';
+import {generateOptimal12,optimal12Stories,optimal12Axes,rerollOptimal12,rerollOptimal12WithLocks} from './optimal12/product-entry.js';
 import {axes as optimalAxes,activeAxes as optimalActiveAxes} from './optimal04/api.js';
 const scenarioFormats=Object.freeze({...legacyFormats,optimal:{label:'Optimal'}});
-const scenarioStories=Object.freeze([...legacyStories,...optimalStories]);
+const scenarioStories=Object.freeze([...legacyStories,...optimal12Stories,...optimalStories]);
+
+const optimal12Code=/^O12~/i;
+const matchesRealm=(story,realm)=>!realm||realm==='Slumpa'||(story.realms??[story.realm]).includes(realm);
+const rerollSelectedOptimal=(code,axis,value)=>optimal12Code.test(code)?rerollOptimal12(code,axis,value):rerollOptimal(code,axis,value);
+const rerollSelectedOptimalWithLocks=(code,seed,locks)=>optimal12Code.test(code)?rerollOptimal12WithLocks(code,seed,locks):rerollOptimalWithLocks(code,seed,locks);
+function generateProductOptimal(options={}){
+ const raw=String(options.seed??'').trim();
+ if(optimal12Code.test(raw))return generateOptimal12(options,{makePlace:makeScenarioPlace});
+ if(raw&&/^O0[2345]~/i.test(raw))return generateOptimal04(options);
+ if(options.mode==='intent')return generateDesiredAdventure(options);
+ const request=options.story,seed=raw||id();
+ const pool=[...optimal12Stories,...optimalStories].filter(s=>(!request||request==='Slumpa'||s.id===request)&&matchesRealm(s,options.realm)&&(!options.cause||!s.causes||s.causes.some(([cause])=>cause===String(options.cause).toLowerCase())));
+ invariant(pool.length,'Ingen Optimal-berättelse passar det valda riket och grundhistorien.');
+ const chosen=picker(seed+'|product-story')(pool);
+ if(chosen.edition==='1.2.0'){
+  const out=generateOptimal12({...options,story:chosen.id,seed},{makePlace:makeScenarioPlace});
+  out.adventure.generatedScenario.seedExplicit=!!raw;
+  return out;
+ }
+ const out=generateOptimal04({...options,story:chosen.id,seed});
+ out.adventure.generatedScenario.seedExplicit=!!raw;
+ return out;
+}
 
 const id=()=>crypto.randomUUID();
 const now=()=>new Date().toISOString();
@@ -34,12 +59,16 @@ function makeScenarioPerson(options={}) {
 }
 
 export function generateAdventure(options={}) {
-  if(options.format==='optimal'&&options.mode==='intent'&&!/^O0[2345]~/i.test(String(options.seed??'').trim()))return generateDesiredAdventure(options);
-  if(options.format==='optimal'||/^O0[2345]~/i.test(String(options.seed??'').trim()))return generateOptimal04(options);
+  if(options.format==='optimal'||/^O0[2345]~/i.test(String(options.seed??'').trim())||optimal12Code.test(String(options.seed??'').trim()))return generateProductOptimal(options);
   return buildScenario(options,{makeId:id,timestamp:now,
     makePerson:makeScenarioPerson,
     makePlace:makeScenarioPlace,
     makeName:generateName});
+}
+
+export function serializeAdventure(out) {
+  const {adventure,npcs,places,items=[]}=out;
+  return JSON.stringify({adventure,npcs,places,items},null,2)+'\n';
 }
 
 export function generatePerson(options={}) {
@@ -75,4 +104,4 @@ export function generateSettlement(options={}) {
   return {id:id(),seed,root:{...root,description,...(businessContent?{businessContent}:{}),operations:engine.operations(root),links:engine.links(root),staff:engine.staff(root)},children,economy:engine.economy(root),createdAt:now()};
 }
 
-export {scenarioFormats,scenarioRealms,scenarioStories,scenarioStoryLabel,scenarioLengths,professionNames,nameStyles,nameForms,placeNameKinds,placeTypeLabels,settings,nameBatch,optimalAxes,optimalActiveAxes,rerollOptimal,rerollOptimalWithLocks};
+export {scenarioFormats,scenarioRealms,scenarioStories,scenarioStoryLabel,scenarioLengths,professionNames,nameStyles,nameForms,placeNameKinds,placeTypeLabels,settings,nameBatch,optimalAxes,optimalActiveAxes,optimal12Axes,rerollSelectedOptimal as rerollOptimal,rerollSelectedOptimalWithLocks as rerollOptimalWithLocks};

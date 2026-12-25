@@ -1,0 +1,26 @@
+{
+  "id": "da-fk-arvmarken-03",
+  "kontraktsversion": "DA-FK@2.0.0-v2",
+  "första_signal": "Vid gränsstenen har någon skurit bort den gamla härkomstsymbolen; färska spjutspår går därifrån mot byn.",
+  "startläge": "Arvsrätten ger ätten Vargmark rätt att kalla in byarnas vakter och ta vinterförråd från marken. Byborna lyder än så länge, men vakterna väntar på bekräftelse inför nästa mobilisering.",
+  "skiften": [
+    {"utlösare":"Rollpersonerna visar att gränsstenen flyttats eller får en trovärdig vittnesberättelse om flytten.","nytt_läge":"Rättens omfattning bestrids; Vargmark kan inte längre säkert kalla in vakterna utan att riskera att de vägrar."},
+    {"utlösare":"Rollpersonerna får byarnas företrädare att ta ställning öppet, eller låter nästa vaktuppbåd ske utan att ingripa.","nytt_läge":"Byarna samordnar sig och håller inne förråd och manskap, eller så befäster Vargmark sin mobilisering med vakternas medverkan."}
+  ],
+  "spelplatser": [
+    {"plats":"Gränsstenen vid vadstället","handlingar_per_läge":{"start":"Jämför ristningar och spår, bevaka stenen eller återställ symbolen; den som gör det offentligt utmanar Vargmarks anspråk.","bestridd_rätt":"Låt en lokal edskunnig pröva vittnesmål vid stenen eller flytta markeringen igen för att vinna tid; båda handlingarna kan få vakterna att välja sida."}},
+    {"plats":"Byarnas spannmålsmagasin","handlingar_per_läge":{"start":"Förhandla om förråd, säkra en vaktlista eller gömma säckar innan uppbådet.","samordnade_byar":"Öppna magasinet för byarnas gemensamma råd eller överlämna det till Vargmarks utsända; valet avgör vem som får mat nog att hålla folk samlade."}}
+  ],
+  "ingripanden": [
+    {"handling":"Lägga fram bevis för att gränsstenen flyttats.","krav":"En jämförelse av ristningarna eller en person som själv såg flytten.","effekt":"Vargmarks rätt att kalla in vakter och ta förråd blir offentligt bestridd.","kunskapskälla_eller_vittne":"Den gamla ristningen under mossan, eller stenhuggaren som lagade stenen i våras."},
+    {"handling":"Få byarna att hålla inne manskap och förråd tills rätten prövats.","krav":"Minst två byföreträdare måste lova öppet stöd och någon måste ordna vakthållning vid magasinet.","effekt":"Vargmark förlorar omedelbar tillgång till byarnas vakter och vinterförråd; byarna får förhandlingsmakt över markens bruk.","kunskapskälla_eller_vittne":"Byarnas gemensamma uppbådslista, bevittnad av magasinets nyckelbärare."}
+  ],
+  "följd_av_väntan":"Om rollpersonerna väntar till nästa gryning lämnar ett vaktuppbåd byn med förråd, och bybor som motsätter sig uttaget riskerar att gripas.",
+  "bakslag_och_reservväg":"Om vittnet skräms bort eller beviset förstörs kan rollpersonerna fortfarande säkra en ed inför byarnas råd genom att låta stenhuggaren och två bybor undersöka stenen tillsammans.",
+  "slutvillkor":"Äventyret når sitt slut när nästa vaktuppbåd antingen lämnar magasinet under Vargmarks befäl eller stoppas av ett öppet beslut från byarnas råd.",
+  "slututfall": [
+    {"utfall":"Vargmark får stöd för sin rätt.","resultat":"Ätten behåller rätten att mobilisera byvakterna och ta förråd; byarna får en utlovad gränsprövning senare."},
+    {"utfall":"Byarna vinner rådighet över marken.","resultat":"Vaktuppbåd och uttag kräver byarnas gemensamma godkännande; Vargmark måste förhandla om varje mobilisering."}
+  ],
+  "världsföljd":"Byarnas beslut ändrar vem som kan samla väpnad makt i gränslandet och vem som får bruka dess åkrar."
+}
