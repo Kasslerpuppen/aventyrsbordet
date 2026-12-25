@@ -1,0 +1,5 @@
+# Fryst skrivversion · hem-och-skydd · DA-FK@2.0.0-v2
+
+Skriv ett självständigt spelbart värde för en berättarfunktion där rollpersonerna påverkar människors omedelbara säkerhet, tillgång till skydd och/eller faktiska bosättning. De ska möta en observerbar första signal, ett läge som förändras enligt tydliga utlösare, minst två platser där läget ändrar vad de kan göra, en konkret följd av väntan, ett bakslag med spelbar reservväg och ett avgörande där deras val och läget förändrar människors säkerhet eller hem. Ange krav, verkan, tillgänglig kunskap och vittnen för varje ingripande. Funktionens mekanism och platser är fria.
+
+Svarsformat: stabilt värde-ID, kontraktsversion; första signal; startläge och tillståndsskiften; varje spelplats med observerbart läge, möjliga ingripanden, krav, förändring och kunskapskälla; följd av väntan; bakslag och reservväg; slutvillkor; två tydligt olika slututfall; en mening om följden i världen. Alla beslut ska vara spelbara. Formella råd/förhandlingar får vara villkor eller väg, men avgörandet ska påverka människor och deras skydd eller hem. Håll dig till funktionen. Skriv inte fält som hör till en annan funktion.

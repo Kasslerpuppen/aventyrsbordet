@@ -1,0 +1,155 @@
+{
+  "storyId": "de-sista-arvtagarna",
+  "contractVersion": "DA-FK@2.0.0-v2",
+  "source": "user-supplied synopsis in this conversation",
+  "realmRegistryRevision": "checkout 3edf4e821319b79592ab9daca8ece61eed980fe3; dist/scenario-generator.js scenarioRealms",
+  "causes": [
+    "A",
+    "B",
+    "C"
+  ],
+  "realms": [
+    "south",
+    "north",
+    "heartlands",
+    "elves",
+    "orcs",
+    "dwarves"
+  ],
+  "defaultValues": {
+    "dynastiskt-ansprak": "BF-ARV-07",
+    "hem-och-skydd": "DA-FK-FLYKTVÄG-02"
+  },
+  "alternatives": {
+    "dynastiskt-ansprak": "FK-HARV-07",
+    "hem-och-skydd": "DA-FK-HEM-OLIKA-01"
+  },
+  "cells": [
+    {
+      "id": "A-south",
+      "cause": "A",
+      "realm": "south",
+      "status": "kompatibel efter gestaltning",
+      "gestaltning": "hamnråd prövar upplåten mark och skyddad kaj; rättsmarkering på Vassbron blir rådets öppna villkor. Arméns framryckning är den enda inkommande fysiska faran; tidsförskjutningar får inte införa en ny kris."
+    },
+    {
+      "id": "A-north",
+      "cause": "A",
+      "realm": "north",
+      "status": "kompatibel efter gestaltning",
+      "gestaltning": "ting och gårdskretsar samtycker till skydd och brukslott; byarnas talan ersätter inte ledarens beslut. Arméns framryckning är den enda inkommande fysiska faran; tidsförskjutningar får inte införa en ny kris."
+    },
+    {
+      "id": "A-heartlands",
+      "cause": "A",
+      "realm": "heartlands",
+      "status": "kompatibel efter gestaltning",
+      "gestaltning": "stadga kan ge temporär bostad, inte grannmark; märkning och bosättning hålls skilda. Arméns framryckning är den enda inkommande fysiska faran; tidsförskjutningar får inte införa en ny kris."
+    },
+    {
+      "id": "A-elves",
+      "cause": "A",
+      "realm": "elves",
+      "status": "kompatibel efter gestaltning",
+      "gestaltning": "säsongsråd hör nuvarande brukare innan skydd/mark upplåts. Arméns framryckning är den enda inkommande fysiska faran; tidsförskjutningar får inte införa en ny kris."
+    },
+    {
+      "id": "A-orcs",
+      "cause": "A",
+      "realm": "orcs",
+      "status": "kompatibel efter gestaltning",
+      "gestaltning": "skyddsed binder bara dem som uttryckligen avlägger den; uppbåd kräver faktiskt samtycke. Arméns framryckning är den enda inkommande fysiska faran; tidsförskjutningar får inte införa en ny kris."
+    },
+    {
+      "id": "A-dwarves",
+      "cause": "A",
+      "realm": "dwarves",
+      "status": "kompatibel efter gestaltning",
+      "gestaltning": "hallens sigill öppnar gångar men ytbosättning kräver separat vatten- och markrätt. Arméns framryckning är den enda inkommande fysiska faran; tidsförskjutningar får inte införa en ny kris."
+    },
+    {
+      "id": "B-south",
+      "cause": "B",
+      "realm": "south",
+      "status": "kompatibel efter gestaltning",
+      "gestaltning": "hamnregister styrker bruk och vittnen; rådet skiljer bevisfråga från invaderarens militära påtryckning. Arméns framryckning är den enda inkommande fysiska faran; tidsförskjutningar får inte införa en ny kris."
+    },
+    {
+      "id": "B-north",
+      "cause": "B",
+      "realm": "north",
+      "status": "kompatibel efter gestaltning",
+      "gestaltning": "tingets edsvittnen prövar offentliga märkningar; brukslotten kräver berörda gårdars ja. Arméns framryckning är den enda inkommande fysiska faran; tidsförskjutningar får inte införa en ny kris."
+    },
+    {
+      "id": "B-heartlands",
+      "cause": "B",
+      "realm": "heartlands",
+      "status": "kompatibel efter gestaltning",
+      "gestaltning": "stadgans sigill kan binda rådets mandat men inte upplåta grannmark. Arméns framryckning är den enda inkommande fysiska faran; tidsförskjutningar får inte införa en ny kris."
+    },
+    {
+      "id": "B-elves",
+      "cause": "B",
+      "realm": "elves",
+      "status": "kompatibel efter gestaltning",
+      "gestaltning": "minnesvävens daterade knutar styrker bruk, inte automatiskt dynastisk rätt. Arméns framryckning är den enda inkommande fysiska faran; tidsförskjutningar får inte införa en ny kris."
+    },
+    {
+      "id": "B-orcs",
+      "cause": "B",
+      "realm": "orcs",
+      "status": "kompatibel efter gestaltning",
+      "gestaltning": "edsring kräver namngivna frivilliga; ingen härskare får räkna tystnad som samtycke. Arméns framryckning är den enda inkommande fysiska faran; tidsförskjutningar får inte införa en ny kris."
+    },
+    {
+      "id": "B-dwarves",
+      "cause": "B",
+      "realm": "dwarves",
+      "status": "kompatibel efter gestaltning",
+      "gestaltning": "skifferns ansvarstavlor styrker hallarbete men mark ovan jord prövas separat. Arméns framryckning är den enda inkommande fysiska faran; tidsförskjutningar får inte införa en ny kris."
+    },
+    {
+      "id": "C-south",
+      "cause": "C",
+      "realm": "south",
+      "status": "kompatibel efter gestaltning",
+      "gestaltning": "kustfurstars konkurrerande skyddserbjudanden får inte omfatta obevittnat hamn- eller odlingsbruk. Arméns framryckning är den enda inkommande fysiska faran; tidsförskjutningar får inte införa en ny kris."
+    },
+    {
+      "id": "C-north",
+      "cause": "C",
+      "realm": "north",
+      "status": "kompatibel efter gestaltning",
+      "gestaltning": "gårdskretsarna kan hålla inne stöd tills de hör folket; tinget kan inte tala i hushållens ställe. Arméns framryckning är den enda inkommande fysiska faran; tidsförskjutningar får inte införa en ny kris."
+    },
+    {
+      "id": "C-heartlands",
+      "cause": "C",
+      "realm": "heartlands",
+      "status": "kompatibel efter gestaltning",
+      "gestaltning": "furstars stadgor erbjuder temporärt skydd men kan inte överlåta tredje mans bostadsmark. Arméns framryckning är den enda inkommande fysiska faran; tidsförskjutningar får inte införa en ny kris."
+    },
+    {
+      "id": "C-elves",
+      "cause": "C",
+      "realm": "elves",
+      "status": "kompatibel efter gestaltning",
+      "gestaltning": "husens erbjudanden binds till nuvarande brukare och säsongsrådets öppna samtycke. Arméns framryckning är den enda inkommande fysiska faran; tidsförskjutningar får inte införa en ny kris."
+    },
+    {
+      "id": "C-orcs",
+      "cause": "C",
+      "realm": "orcs",
+      "status": "kompatibel efter gestaltning",
+      "gestaltning": "skyddsed är frivillig och varje härskarbud måste visa uttryckligt mandat. Arméns framryckning är den enda inkommande fysiska faran; tidsförskjutningar får inte införa en ny kris."
+    },
+    {
+      "id": "C-dwarves",
+      "cause": "C",
+      "realm": "dwarves",
+      "status": "kompatibel efter gestaltning",
+      "gestaltning": "hallsigill kan säkra gång men inte ytbosättning eller vatten utan separat beslut. Arméns framryckning är den enda inkommande fysiska faran; tidsförskjutningar får inte införa en ny kris."
+    }
+  ]
+}

@@ -1,0 +1,29 @@
+{
+  "id": "de-sista-arvtagarna",
+  "version": "DA-FK@2.0.0-v2",
+  "frozenBeforeWriting": true,
+  "threads": {
+    "dynastiskt-ansprak": {
+      "function": "Rollpersonerna påverkar vad en härkomst/rätt gör politiskt: vem som kan mobilisera makt och över vems land.",
+      "sourceIds": ["K04", "K06", "K07", "K09", "K11", "K13"],
+      "decision": "Vad de gör när härkomst/rätt får en konkret politisk effekt; vilka de låter styrka saken; om de möjliggör skyddande bruk eller hindrar expansion.",
+      "worldChange": "Anspråkets legitimitet och politiska användbarhet förändras synligt och påverkar vilka som kan mobilisera makt och över vems land.",
+      "owns": ["lokala rättstillstånd", "evidensbruk", "politiska ingripanden och utfall som rör anspråkets verkan"],
+      "reads": ["låst A/B/C-orsak och mål", "separat rikesstyre och rättighetsfält", "friliggande skyddsstatus"],
+      "mustNotOwn": ["paketets orsak, mål, rike", "andra trådens skyddsmekanism"],
+      "valueFormat": ["observerbar första signal", "tillstånd med skiftutlösare", "minst två platser där tillstånd ändrar handlingar", "krav, effekt och kunskapskälla/vittne för ingripanden", "väntansföljd", "bakslag och spelbar reservväg", "avgörande med två följder i världen"]
+    },
+    "hem-och-skydd": {
+      "function": "Rollpersonerna påverkar människors omedelbara säkerhet, tillgång till skydd och/eller faktiska bosättning.",
+      "sourceIds": ["K05", "K08", "K10", "K12"],
+      "decision": "Var rollpersonerna ingriper, vem/hur många som når säkerhet och om de tar politisk risk för ett konkret hem.",
+      "worldChange": "Människors omedelbara säkerhet, tillgång till skydd och/eller faktiska bosättning förändras synligt.",
+      "owns": ["skyddstillstånd", "människors säkra/utsatta läge", "rutter och förflyttning", "skydds-/bosättningsutfall"],
+      "reads": ["låst A/B/C-orsak och mål", "separat rikes land-/skyddsregler", "att dynastiskt anspråk existerar som fast faktum"],
+      "mustNotOwn": ["paketets orsak, mål, rike", "dynastitrådens bevismekanism"],
+      "valueFormat": ["Skriv ett självständigt spelbart värde för en berättarfunktion där rollpersonerna påverkar människors omedelbara säkerhet, tillgång till skydd och/eller faktiska bosättning.", "De ska möta en observerbar första signal, ett läge som förändras enligt tydliga utlösare, minst två platser där läget ändrar vad de kan göra, en konkret följd av väntan, ett bakslag med spelbar reservväg och ett avgörande där deras val och läget förändrar människors säkerhet eller hem.", "Ange krav, verkan, tillgänglig kunskap och vittnen för varje ingripande. Funktionens mekanism och platser är fria."]
+    }
+  },
+  "sharedInvariant": "Kontraktet ska kunna bära värden med olika mekanismer för vad som förändrar läget och vad spelarna kan påverka.",
+  "sourceLocks": ["invasionen driver flykten", "sändebuden ska eskorteras till rådsmötet", "folket vill främst ha någonstans att leva", "dokument/föremål antyder härkomsten", "gällande arvsrätt kan ge betydande anspråk"]
+}

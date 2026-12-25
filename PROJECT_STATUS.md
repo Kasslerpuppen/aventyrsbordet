@@ -14,17 +14,15 @@ Publicerad app: https://kasslerpuppen.github.io/aventyrsbordet/
 - Namn byggs av ett stort förledsbibliotek och butikstypens passande mellan-/slutled; svenska sammansättningar och genitivformer är hanterade. De 80 senaste namnen undviks per öppen generatorsession.
 - Värdshuspriserna följer överenskommen D&D 2024 SRD-bas; handelsbodarnas varupriser är spelbara riktvärden.
 
-## Punkt 5 · De sista arvtagarna
+## Punkt 5 · De sista arvtagarna v2
 
-- Källa `Downloads/De_sista_arvtagarna_ABC.md`, SHA-256 `2cb1c359e65485178906f5d32144164d3794f90d267f8bbe9c6ae1e891d5a8ea`.
-- Implementerar A/B/C, 27 scenformer, DEL 5-vägar, scenlokal ledtråd/väntan, DEL 6, personer, platser och efterspel.
-- DEL 0 stannar i generatorunderlaget och visas inte. Bakgrundskortet använder valt pakets DEL 1.5; A/B/C skiljer sig.
-- DEL 7:s enda `record` kan inte mappas enligt katalogkontraktet, som kräver noll eller två implement per paket. Ingen text flyttas och inget föremål dupliceras.
-- PR #59 från `codex/fix-six-known-regressions` fixar de sex kända regressionerna: P5/R12-noter får inte dubbla den yttre ledtrådsrubriken, A7-payload binder platshållare rekursivt och GUI-manifestets SHA-värden är uppdaterade.
-- Äventyrets `note` saknades i skrivbordets kortprojektion; privata anteckningar visas nu och redigeras på äventyrsskrivbordet. GUI 1.37.3.
-- Full Node-regression på integrerad kod: 481/481 godkända. Browserregression för äventyrsanteckningen är tillagd men kunde inte köras lokalt eftersom Playwright och npm saknades.
-- Pages-publiceringen från `main` lyckades i körning #45.
+- Källhärledning, fryst kontrakt, värden, förprov och slutprov finns i `docs/optimal12/`.
+- V2 körs som separat Optimal 1.2-generator genom ordinarie `dist/index.html`; den äldre berättelserevisionen i Optimal 0.4 har egen identitet och kod.
+- A/B/C × sex riken: 18 celler; båda trådarna har två val. V2:s fristående previewfilter visar endast synopsisrevision v2.
+- Riktad v2-/GUI-kontraktsvit: 9/9. Full Node-regression på integrationsgrenen: 446/446. Browserprovet blockerades av saknat Playwright.
+- Lokal integrationsgren `integrate/de-sista-arvtagarna-v2` bygger på verifierad fjärr-`main` `c40fb43c22f253f4c9b2aabac95ee620b2c06026`.
+- `pages.yml` deployar automatiskt vid push till `main` när `dist/**` ändras; Pages-publicering är godkänd tillsammans med merge.
 
 ## Nästa steg
 
-- Nästa steg: kör browserregressionen för äventyrsanteckningen i en miljö med Playwright.
+- Nästa steg: öppna PR, verifiera fjärrträdet och CI, merga och bekräfta Pages-körningen.
