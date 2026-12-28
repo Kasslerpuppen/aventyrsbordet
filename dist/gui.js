@@ -520,6 +520,28 @@ function viewPortrait(person){
     document.querySelector('#lightbox-art').append(img);
   }
 }
+async function encodePortraitSvg(file,maxLength=150_000){
+  const text=await file.text();if(text.length>120_000)throw Error('SVG-bilden är för stor att spara.');
+  if(/<!DOCTYPE|<!ENTITY/i.test(text))throw Error('SVG-bilden innehåller ogiltig XML.');
+  const doc=new DOMParser().parseFromString(text,'image/svg+xml'),root=doc.documentElement;
+  if(root.localName!=='svg'||doc.querySelector('parsererror'))throw Error('Filen innehåller ingen giltig SVG-bild.');
+  for(const node of [...root.querySelectorAll('script,foreignObject,iframe,object,embed,audio,video')])node.remove();
+  for(const node of [...root.querySelectorAll('style')]){if(/@import|url\(\s*['\"]?(?!#)/i.test(node.textContent))node.remove();else node.textContent=node.textContent.replace(/!important\b/g,'');}
+  for(const element of [root,...root.querySelectorAll('*')])for(const attribute of [...element.attributes]){
+    const name=attribute.name.toLowerCase(),value=attribute.value;
+    if(name.startsWith('on')){element.removeAttribute(attribute.name);continue;}
+    if((name==='href'||name.endsWith(':href'))&&!value.trim().startsWith('#')){element.removeAttribute(attribute.name);continue;}
+    if(/javascript:|expression\s*\(|@import/i.test(value)||/url\(\s*['\"]?(?!#)/i.test(value)){element.removeAttribute(attribute.name);continue;}
+    if(name==='style')element.setAttribute(attribute.name,value.replace(/\s*!important\b/g,''));
+  }
+  const viewBox=(root.getAttribute('viewBox')||'').trim().split(/[ ,]+/).map(Number);
+  if(!root.hasAttribute('width')&&viewBox.length===4)root.setAttribute('width',String(viewBox[2]));
+  if(!root.hasAttribute('height')&&viewBox.length===4)root.setAttribute('height',String(viewBox[3]));
+  const bytes=new TextEncoder().encode(new XMLSerializer().serializeToString(root));let binary='';
+  for(let offset=0;offset<bytes.length;offset+=8192)binary+=String.fromCharCode(...bytes.subarray(offset,offset+8192));
+  const dataUrl='data:image/svg+xml;base64,'+btoa(binary);if(dataUrl.length>maxLength)throw Error('SVG-bilden är för stor att spara.');return dataUrl;
+}
+window.abEncodePortraitSvg=encodePortraitSvg;
 function npcCardOptions(host,person,onChange){
   const box=document.createElement('details'),head=document.createElement('summary');head.textContent='Porträtt och markeringar';box.open=true;box.append(head);
   for(const [key,title] of traits){
@@ -528,16 +550,17 @@ function npcCardOptions(host,person,onChange){
     check.onchange=()=>{(person.cardTraits??={})[key]=check.checked;onChange()};
     label.append(check,title);box.append(label);
   }
-  const label=document.createElement('label'),file=document.createElement('input');label.textContent='Porträtt';file.type='file';file.accept='image/*';
+  const label=document.createElement('label'),file=document.createElement('input');label.textContent='Porträtt';file.type='file';file.accept='image/*,.svg';
   const status=document.createElement('small');
   file.onchange=async()=>{
     if(!file.files[0])return;
     try{
-      const bitmap=await createImageBitmap(file.files[0]),scale=Math.min(1,420/Math.max(bitmap.width,bitmap.height));
+      const imageFile=file.files[0];if(imageFile.type==='image/svg+xml'||/\.svg$/i.test(imageFile.name)){person.portrait=await encodePortraitSvg(imageFile);onChange();status.textContent='SVG-porträtt tillagt';return;}
+      const bitmap=await createImageBitmap(imageFile),scale=Math.min(1,420/Math.max(bitmap.width,bitmap.height));
       const c=document.createElement('canvas');c.width=Math.max(1,Math.round(bitmap.width*scale));c.height=Math.max(1,Math.round(bitmap.height*scale));
       c.getContext('2d').drawImage(bitmap,0,0,c.width,c.height);bitmap.close();
       person.portrait=c.toDataURL('image/jpeg',.78);onChange();status.textContent='Porträtt tillagt';
-    }catch{status.textContent='Bilden kunde inte läsas.'}
+    }catch(error){status.textContent=error.message||'Bilden kunde inte läsas.'}finally{file.value='';}
   };
   label.append(file,status);box.append(label);host.append(box);
 }
