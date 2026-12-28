@@ -12,6 +12,7 @@ import './character-workspace.js';
 import './combat-page.js';
 import './combat-map-builder.js';
 import './adventure-map-builder.js';
+import './portrait-generator.js';
 window.AventyrsbordetResourceNames={defaultResourceName};
 window.AventyrsbordetNPCStatBlockView={npcStatBlockMarkup};
 
