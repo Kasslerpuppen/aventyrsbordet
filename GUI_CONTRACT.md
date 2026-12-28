@@ -112,7 +112,7 @@ kategoriväljaren behåller övriga grupper som separata val. Den äldre fritext
   och datamängd 1.1.0: 322 fullständiga varelseprofiler ur SRD 5.2.1.
   Källa och regelversion följer varje profil och full CC BY 4.0-attribution samt
   licenslänk visas i stridsförberedelsen. Registret omfattar SRD:s publicerade
-  urval, inte hela Monster Manual. NPC-generatorn (0.11.0) behålls separat; dess
+  urval, inte hela Monster Manual. NPC-generatorn (0.13.0) behålls separat; dess
   Guard-, Scout- och Duelist-profiler anpassas vid behov till samma stridskontrakt.
 - `custom-creature.js` 1.0.0 skapar en fullständig användarprofil med valfri
   käll- och regelversionsmärkning. `creature-pack.js` 1.0.0 validerar fullständiga
@@ -213,7 +213,7 @@ med originalets GUI och inkopplad generatorpanel. Inbäddade generatormoduler
 jämfördes med repot och var identiska. De återanvänds utan kopior eller importmap.
 Ingen produktkod ska använda base64-inbäddade motorer.
 
-NPC-generatorn är 0.11.0 enligt sitt package.json. Scenariots textmotor är
+NPC-generatorn är 0.13.0 enligt sitt package.json. Den har nio seedade, rollmedvetet valda statblockprofiler. Personbeskrivning och porträttdata delar ålder, hår-, ögon- och klädfärger. En fristående NPC kan visa/exportera porträtt på begäran; nästlade plats- och äventyrs-NPC:er får porträtt automatiskt utan separat exportknapp. Civil är standard, `adventurer` tillåter utrustningsdelar. Scenariots textmotor är
 multiformat V20 (äventyrskontrakt 2.0.0, läser även 1.0.0); `PlaceEngine` är 0.3. Namn- och platsgeneratorerna har ännu ingen egen fastställd releaseversion;
 deras exakta innehåll låses med SHA-256 i `dist/gui-manifest.json`.
 Gissa inte versionsnummer. Namn finns även internt i NPC-paketet enligt dess kontrakt.

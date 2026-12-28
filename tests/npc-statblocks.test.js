@@ -27,6 +27,17 @@ test('standalone NPC creation uses an existing editable 2024 statblock by defaul
   assert.equal(edited.id,npc.id);assert.equal(edited.rules.profileId,npc.rules.profileId);assert.equal(edited.rules.statBlock.armorClass,19);
 });
 
+test('automatic 2024 profiles vary by role and now cover broad NPC roles',()=>{
+  assert.ok(dnd5eProfileIds.length>=9,'the catalogue should include broad everyday and combat profiles');
+  const guard=generateNPC({profession:'färjevakt',seed:'profile-role-guard'});
+  const explorer=generateNPC({profession:'stigfinnare',seed:'profile-role-explorer'});
+  const scholar=generateNPC({profession:'arkivarie',seed:'profile-role-scholar'});
+  assert.ok(['guard','veteran','duelist','brawler'].includes(guard.rules.profileId));
+  assert.ok(['scout','archer'].includes(explorer.rules.profileId));
+  assert.ok(['scholar','commoner'].includes(scholar.rules.profileId));
+  assert.equal(guard.rules.profileId,generateNPC({profession:'färjevakt',seed:'profile-role-guard'}).rules.profileId);
+});
+
 test('adventure cast keeps each generated role, profession and statblock',()=>{
   for(const [label,draft] of [
     ['generator adventure',generateAdventure({format:'journey',seed:'adventure-statblock'})],
