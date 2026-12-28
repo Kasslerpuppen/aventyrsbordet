@@ -23,6 +23,12 @@ Publicerad app: https://kasslerpuppen.github.io/aventyrsbordet/
 - Riktad produkt-/GUI-kontraktsvit: 9/9. Full Node-regression: 446/446. Browserprovet blockerades lokalt av saknat Playwright.
 - GitHub Pages-körning #48 byggde och deployade framgångsrikt.
 
+## Porträttverkstad · 1.8.7
+
+- Porträttgeneratorn är inkopplad i ordinarie `dist/index.html`; SVG-källorna och Orc-delarna finns i `dist/portrait-assets/`.
+- Regler för ras och ålder, ansiktsdelar, hår/skägg, färger, utrustning och sticky-val finns kvar. Dubbelhaka är ett överlägg på obligatoriskt ansikte. Mustasch följer munnen och näsans Y-gräns; mun och skägg renderas under mustasch/skägg.
+- Orcmunnar, koger/band, axelskydd, spegling och lagerordning har separata mappningar enligt källmaterialet.
+
 ## Nästa steg
 
 - Separat städningsförslag: utred gamla motoradaptrar och berättelserevisioner i varsin PR med aktiva produktvägsprov samt ett uttryckligt prov som avvisar borttagna generatorsträngar.
