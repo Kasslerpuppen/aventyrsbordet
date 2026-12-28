@@ -330,3 +330,4 @@ input[type="file"]::file-selector-button{font:inherit;cursor:pointer;margin-inli
 .adventure-map-artboard.preview .adventure-map-element{width:var(--map-size)}
 .adventure-map-artboard.preview .adventure-map-element.person{width:var(--map-size);height:auto}
 .adventure-map-artboard.preview .adventure-map-element .adventure-map-person-token{width:100%;height:100%}
+.generator-portrait{display:flex;align-items:flex-start;gap:8px;flex-wrap:wrap;margin:10px 0}.generator-portrait-image{width:min(190px,100%);padding:7px;border:1px solid var(--line);border-radius:10px;background:var(--soft)}.generator-portrait-image svg{display:block;width:100%;height:auto}.generator-portrait [hidden]{display:none}.generator-nested-portrait{width:72px;margin:6px 0}.generator-nested-portrait img{display:block;width:100%;height:auto;border-radius:7px;background:var(--soft)}

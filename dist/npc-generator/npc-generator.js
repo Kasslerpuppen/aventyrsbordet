@@ -92,35 +92,35 @@ const builds = [
 ];
 
 const lifeStages = [
-  build => 'En ung, ' + build + ' vuxen',
-  build => 'En ' + build + ' vuxen',
-  build => 'En ' + build + ' person i medelåldern',
-  build => 'En äldre, ' + build + ' person',
+  {id:'young',text:build=>'En ung, '+build+' vuxen'},
+  {id:'adult',text:build=>'En '+build+' vuxen'},
+  {id:'middle',text:build=>'En '+build+' person i medelåldern'},
+  {id:'old',text:build=>'En äldre, '+build+' person'},
 ];
-
-const hairstyles = [
-  'kortklippt brunt hår',
-  'svarta lockar',
-  'en kopparröd fläta',
-  'rakat huvud',
-  'rufsigt, ljust hår',
-  'mörkt hår samlat i nacken',
-  'långt, grått hår',
-  'tättklippt svart hår',
-  'en ljusbrun lugg',
-  'täta, rödbruna lockar',
+const hairStyles=['kortklippt hår','lockigt hår','en fläta','rakat huvud','rufsigt hår','hår samlat i nacken','långt hår','en lugg'];
+const hairColors=[
+  {name:'brunt',hex:'#60432f'},{name:'svart',hex:'#292522'},{name:'kopparrött',hex:'#a84d38'},
+  {name:'ljust',hex:'#d8c99e'},{name:'grått',hex:'#969792'},{name:'ljusbrunt',hex:'#93612d'},
+  {name:'rödbrunt',hex:'#91412f'},
 ];
-
-const eyes = [
-  '', 'bruna ögon', 'grå ögon', 'mörkblå ögon', 'ljusgröna ögon',
-  'hasselbruna ögon', 'grågröna ögon',
+const eyeColors=[
+  {name:'bruna',hex:'#75563a'},{name:'grå',hex:'#6f726e'},{name:'mörkblå',hex:'#3d5d75'},
+  {name:'ljusgröna',hex:'#536b42'},{name:'hasselbruna',hex:'#8b7447'},{name:'grågröna',hex:'#668c76'},
 ];
-
-export const looks = lifeStages.flatMap(describeStage =>
-  builds.flatMap(build => hairstyles.flatMap(hair => eyes.map(eyeColor =>
-    describeStage(build) + ' med ' + hair + (eyeColor ? ' och ' + eyeColor : '') + '.',
-  ))),
-);
+const clothingColors=[
+  {name:'grön',hex:'#526b4c'},{name:'blå',hex:'#465d78'},{name:'brun',hex:'#70533d'},
+  {name:'röd',hex:'#8a4c45'},{name:'grå',hex:'#6e7070'},{name:'gul',hex:'#a18343'},
+];
+export const looks=lifeStages.flatMap(stage=>builds.flatMap(build=>hairStyles.flatMap(hair=>eyeColors.map(eyes=>
+  `${stage.text(build)} med ${hair} och ${eyes.name} ögon.`,
+))));
+function appearanceFor(choose,ancestry,portraitClass='civil'){
+  const stage=choose(lifeStages),build=choose(builds),hair=choose(hairStyles),hairColor=choose(hairColors),eyes=choose(eyeColors),clothesColor=choose(clothingColors),garment=choose(clothes);
+  const ageText=stage.id==='young'?'ung':stage.id==='adult'?'vuxen':stage.id==='middle'?'medelålders':'äldre';
+  const neutralGarment=garment.replace(/\bi dämpade jordfärger\b/gi,'').replace(/\bi naturfärger\b/gi,'').replace(/\b(grå|mörkgrön|grön|brun|rostbrun|blå|svart|ljus|mörka|mörk|färgstark)\b/gi,'').replace(/\s+/g,' ').replace(/,\s*,/g,',').trim();
+  const appearance=[stage.text(build)+` med ${hairColor.name} ${hair} och ${eyes.name} ögon. Folkslag: ${ancestry}.`,`${neutralGarment} Klädfärg: ${clothesColor.name}.`].join(' ');
+  return {appearance,appearanceDetails:{ageGroup:stage.id,ageText,hairStyle:hair,hairColor:hairColor.name,hairColorHex:hairColor.hex,eyeColor:eyes.name,eyeColorHex:eyes.hex,clothesColor:clothesColor.name,clothesColorHex:clothesColor.hex,portraitClass}};
+}
 
 const clothes = [
   'Bär en grå yllejacka med ärmarna uppvikta.',
@@ -376,10 +376,11 @@ export function generateNPC(options={}) {
   const secretOptions = options.secrets ?? job.secrets ?? defaultSecrets;
   const ancestry=options.ancestry||choose(commonAncestries);
   const name=generateName({style:options.nameStyle??styleForAncestry(ancestry),form:options.nameForm??'Blandat',pick:choose,exclude:options.excludeNames??[],fixedName:options.fixedName??null}).name;
-  const npc={id:options.id??uid(),name,ancestry,profession:job.name,...(job.id!=null?{professionId:job.id}:{}),tags:[...job.tags],appearance:choose(looks),voice:style.voice,manner:style.manner,goal:'Vill '+goal+'.',pressure:style.pressure,secret:choose(secretOptions),notes:'',memories:[],reactions:[],archived:false,...(options.work?{placeId:options.work.placeId,workplace:options.work.workplace,workplaceType:options.work.workplaceType,workplaceSize:options.work.workplaceSize,setting:options.work.setting,roleLabel:options.work.roleLabel,duties:[...options.work.duties]}:{})};
+  const portraitClass=['civil','adventurer'].includes(options.portraitClass)?options.portraitClass:'civil';
+  const look=appearanceFor(choose,ancestry,portraitClass);
+  const npc={id:options.id??uid(),name,ancestry,profession:job.name,...(job.id!=null?{professionId:job.id}:{}),tags:[...job.tags],appearance:look.appearance,appearanceDetails:look.appearanceDetails,voice:style.voice,manner:style.manner,goal:'Vill '+goal+'.',pressure:style.pressure,secret:choose(secretOptions),notes:'',memories:[],reactions:[],archived:false,...(options.work?{placeId:options.work.placeId,workplace:options.work.workplace,workplaceType:options.work.workplaceType,workplaceSize:options.work.workplaceSize,setting:options.work.setting,roleLabel:options.work.roleLabel,duties:[...options.work.duties]}:{})};
   if(options.functional){const f=structuredClone(options.functional);if(typeof f.station!=='string'||!Array.isArray(f.mandates)||!Array.isArray(f.knowledge)||!Array.isArray(f.goals)||!f.goals.length||!Array.isArray(f.relations)||!f.loyalty||!f.limits||f.mandates.some(m=>!m.resource||!Array.isArray(m.verbs)||!m.verbs.length)||f.knowledge.some(k=>!k.kind||!k.place||!Array.isArray(k.references)||!k.references.length))throw Error('Ogiltig funktionell personroll');npc.functional=f;}
   npc.line=options.line??choose(dialogueOptions(style));
-  npc.appearance+=' '+choose(clothes);
   if(choose([false,false,false,false,true]))npc.appearance+=' '+choose(accessories);
   return options.statBlock===false?npc:withDnd5eProfile(npc,options.statBlock,options.seed??npc.id);
 }

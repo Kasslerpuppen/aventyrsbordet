@@ -1,4 +1,4 @@
-# Äventyrsbordets NPC-generator 0.11.0
+# Äventyrsbordets NPC-generator 0.13.0
 
 Fristående JavaScriptmodul för svenska rollspelspersoner. Den inkluderar Äventyrsbordets namntraditioner, yrkeskatalog och spelstöd för röst, manér och reaktion under press. Paketet har inga externa beroenden.
 
@@ -26,11 +26,15 @@ Varje standardyrke och platsyrke har tre målvarianter och en egen pool med tre 
 
 Egna yrkesprofiler kan använda samma valfria `goalVariants`- och `secrets`-fält. `goal` är fortfarande basmålet och krävs i katalogen.
 
+## Utseende och porträtt
+
+Varje NPC har `appearanceDetails` med åldersgrupp, hår-, ögon- och klädfärg samt `portraitClass` (`civil` eller `adventurer`). Beskrivningstexten återger samma utseendedata. `portraitClass` är civil som standard; anropande generatorer kan välja äventyrare. NPC-modulen skapar inte SVG och har ingen DOM-beroende porträttkoppling, så nästlade plats- och äventyrsgenereringar förblir lätta.
+
 ## D&D 5e
 
-Båda generatoranropen ger ett statblock som standard. Ange `statBlock: 'guard'`, `'scout'` eller `'duelist'` för att välja profil, eller `statBlock: false` för att utelämna det. Det automatiska valet använder en separat slumptalsföljd, så ett profilbyte påverkar inga andra NPC-fält.
+Båda generatoranropen ger ett statblock som standard. Profilbiblioteket innehåller `commoner`, `guard`, `scout`, `duelist`, `archer`, `brawler`, `veteran`, `leader` och `scholar`. Ange något av dessa ID:n som `statBlock` för ett fast val, eller `statBlock: false` för att utelämna statblocket. Auto väljer seedat bland profiler som passar NPC:ns yrke och taggar. Profilvalet använder en separat slumptalsföljd och ändrar inte övriga NPC-fält.
 
-`withDnd5eProfile(npc, profileId)` lägger till `rules.statBlock` på en kopia av NPC:n. ID, yrke, minnen och reaktioner följer med. Välj mellan `guard` (vakt), `scout` (spejare) och `duelist` (duellant). Prova `node example.mjs duelist` för att se den sistnämnda profilen på samma NPC.
+`withDnd5eProfile(npc, profileId)` lägger till `rules.statBlock` på en kopia av NPC:n. ID, yrke, minnen och reaktioner följer med. Välj bland de nio profilerna ovan. Prova `node example.mjs duelist` för att se den sistnämnda profilen på samma NPC.
 
 Vid karisma 14 eller högre får NPC:n ett spelråd om social närvaro i `rules.presence`. Det styr varken manér, temperament eller inställning till rollpersonerna.
 
@@ -48,6 +52,10 @@ Statblocken har grundegenskaper, rustningsklass, träffpoäng, förflyttning, in
 | `professionNames`, `looks`, `portrayals` | Standardyrken och katalogerna för utseende och gestaltning. Behandla listorna som skrivskyddade. |
 
 `generateNPC` accepterar `ancestry`, `nameStyle`, `nameForm` och `excludeNames` för namngenerering. Ange `profession` för att välja yrke. Med `strictProfession: true` måste yrket finnas i vald katalog. En egen `catalog` består av poster med `name`, `tags` och `goal`. Skriv målet som en verbfras i infinitiv, exempelvis `laga byns trasiga plog`. En egen `secrets`-lista ska innehålla minst en text.
+
+## Utseende och porträtt
+
+`appearanceDetails` innehåller seedade ålders-, hår-, ögon- och klädfärger som stämmer med `appearance`. Den fristående personvyn kan visa/exportera ett SVG-porträtt. Plats- och äventyrsgenerering bäddar automatiskt in ett porträtt i varje nästlad NPC; porträttet följer med till personkortet och har ingen separat exportknapp. Civil är standard; `portraitClass: 'adventurer'` tillåter utrustningsdelar.
 
 ## Utseendebeskrivning
 
