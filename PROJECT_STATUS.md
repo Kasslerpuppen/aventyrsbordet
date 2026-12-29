@@ -27,7 +27,7 @@ Publicerad app: https://kasslerpuppen.github.io/aventyrsbordet/
 
 - Porträttgeneratorn är inkopplad i ordinarie `dist/index.html`; SVG-källorna och Orc-delarna finns i `dist/portrait-assets/`.
 - Regler för ras och ålder, ansiktsdelar, hår/skägg, färger, utrustning och sticky-val finns kvar. Dubbelhaka är ett överlägg på obligatoriskt ansikte. Mustasch följer munnen och näsans Y-gräns; mun och skägg renderas under mustasch/skägg.
-- Orcmunnar, koger/band, axelskydd, spegling och lagerordning har separata mappningar enligt källmaterialet. Personkort tar emot exporterade SVG-porträtt; andra bildformat komprimeras fortsatt till JPEG.
+- Orcmunnar, koger/band, axelskydd och spegling har separata mappningar enligt källmaterialet. Skägg och mustasch renderas över övriga ansikts- och hårdelar. Personkort tar emot exporterade SVG-porträtt; andra bildformat komprimeras fortsatt till JPEG.
 - NPC-generator 0.13.0: nio seedade, yrkes-/rollmedvetet valda statblockprofiler. Personbeskrivning och porträtt synkar ålder, hår-, ögon- och klädfärger. Fristående porträtt är valfria; nästlade plats-/äventyrs-NPC:er får porträtt automatiskt utan separat exportknapp. Civil är standard; Äventyrare tillåter utrustningsdelar.
 
 ## Nästa steg
