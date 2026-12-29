@@ -174,7 +174,7 @@ export function generateOptimal12(options = {}, {makeId = () => globalThis.crypt
   invariant(!specified(options.cause) || String(options.cause).toUpperCase() === selection.cause, 'Koden tillhör en annan orsak.');
   const registered = library[selection.story];
   const data = registered.functionValues ? realizeFunctionValues(registered,selection) : registered;
-  const realmSource = data.riken[selection.realm], pack = data.paket[selection.cause], code = encode(selection);
+  const realmSource = data.riken[selection.realm], pack = data.paket[selection.cause], code = encode(selection), storyTitle=pack.titel??data.title;
   const realmName = data.randomNames ? makePlace?.({profile:{nameKind:'Ort',description:'Rikets namngivna område',setting:realmSettings[selection.realm].setting},nameStyle:realmSettings[selection.realm].nameStyle,seed:selection.seed+'|'+selection.realm+'|realm-name'}).name : null;
   const realm = {...realmSource,...(realmName?{namn:realmName}:{})};
   const bind = bindContent(data,realm);
@@ -182,9 +182,9 @@ export function generateOptimal12(options = {}, {makeId = () => globalThis.crypt
   const placeSlots = scope && new Set(scope.map(scene=>scene.plats));
   const personSlots = scope && new Set(scope.flatMap(scene=>scene.personer));
   const placesByKey = Object.fromEntries(Object.entries(data.platser).filter(([key])=>!placeSlots || placeSlots.has(key)).map(([key, p]) => {
-    const description=bind(p.krav), generated=data.randomNames ? makePlace?.({profile:{nameKind:'Ort',description,use:description,setting:realmSettings[selection.realm].setting},nameStyle:realmSettings[selection.realm].nameStyle,seed:selection.seed+'|'+selection.realm+'|place|'+key}) : null;
+    const description=bind(p.krav), generated=data.randomNames ? makePlace?.({slot:key,profile:{nameKind:'Ort',description,use:description,setting:realmSettings[selection.realm].setting,placeOrder:p.placeOrder?{...p.placeOrder,slot:p.placeOrder.slot??key,description,use:description}:undefined},nameStyle:realmSettings[selection.realm].nameStyle,seed:selection.seed+'|'+selection.realm+'|place|'+key}) : null;
     invariant(!data.randomNames || makePlace, 'Innehållsmodulen kräver produktens platsgenerator.');
-    return [key,{id:makeId(),name:generated?.name??bind(p.namn ?? realmSource[p.namnfalt]),type:'site',description,use:description,kind:'Äventyrsplats',rikeId:selection.realm,setting:realmSettings[selection.realm].setting,size:1,generator:data.randomNames?'Optimal 1.2 + platsgenerator':'Optimal 1.2',placeContext:{type:'site',setting:realmSettings[selection.realm].setting}}];
+    return [key,{id:makeId(),slot:key,name:generated?.name??bind(p.namn ?? realmSource[p.namnfalt]),type:generated?.type??p.type??'site',description:generated?.description??description,use:generated?.use??description,locationDescription:generated?.locationDescription??'',exteriorDescription:generated?.exteriorDescription??'',interiorDescription:generated?.interiorDescription??'',descriptionDimensions:generated?.descriptionDimensions??[],kind:'Äventyrsplats',rikeId:selection.realm,setting:realmSettings[selection.realm].setting,size:1,generator:data.randomNames?'Optimal 1.2 + platsgenerator':'Optimal 1.2',placeContext:generated?.placeContext??{type:'site',setting:realmSettings[selection.realm].setting},...(generated?.subplaces?.length?{subplaces:generated.subplaces}:{}),...(generated?.businesses?.length?{businesses:generated.businesses}:{}),...(generated?.staff?.length?{staff:generated.staff}:{})}];
   }));
   const peopleRaw = personSlots ? Object.fromEntries(Object.entries(data.personer).filter(([key])=>personSlots.has(key))) : data.personer;
   const people = Object.fromEntries(Object.entries(peopleRaw).map(([key,value])=>[key,bindNestedMetadata(value,bind)]));
@@ -203,10 +203,10 @@ export function generateOptimal12(options = {}, {makeId = () => globalThis.crypt
   }));
   const cast = npcs.map(n=>({key:n.slot,label:n.generatedRole,npcId:n.id,need:n.goal,tags:n.tags}));
   const scenario = {
-    schema:{...contract}, generator:{...generator,format:'optimal',dependencies:{...generator.dependencies,text:'Optimal 1.2.0'}},
-    grundhistoria:{id:prefix+data.id,namn:data.title},rike:{id:selection.realm,namn:scenarioRealms[selection.realm].label},
-    bakgrund:{titel:data.title,delar:background.map((text,i)=>({id:'part-'+i,text})),fakta:{
-      person:{id:'expert',generatorId:expert.id,namn:expert.name,roll:expert.generatedRole},
+    schema:{...contract}, generator:{...generator,format:'optimal',dependencies:{...generator.dependencies,text:'Optimal 1.2.0',placeOrder:'place-order/1.2.0'}},
+    grundhistoria:{id:prefix+data.id,namn:storyTitle},rike:{id:selection.realm,namn:scenarioRealms[selection.realm].label},
+    bakgrund:{titel:storyTitle,delar:background.map((text,i)=>({id:'part-'+i,text})),fakta:{
+      person:{id:expert.slot,generatorId:expert.id,namn:expert.name,roll:expert.generatedRole},
       kris:hot,orsak,bevis:belagg,utvag:avgorande}},
     öppning:{plats:opening.plats,'läs högt':opening['läs högt'],uppdrag:mal},
     misslyckande:utanIngripande,scener,spelstod:[belagg,...data.tidsforlopp.map(s=>bind(s.villkor))].join('\n\n'),

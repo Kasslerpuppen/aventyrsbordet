@@ -30,10 +30,10 @@ Rollpersons- och lootdialoger använder skrivbordets temabakgrund, panelkant, ru
 
 - `gui.js`: originalets GUI, kort, arbetsyta, tärningsbricka och kampanjredigering.
   Autoarrangerade skrivbordskort sparar sin startposition så att fällning inte flyttar andra kort.
-- `campaign-bridge.js` 1.7.0: generatorresultat till GUI:ts kampanjposter; publicerar `ab:adventure-generated` med äventyrets ID när ett äventyr sparas.
-- `generator-ui.js` 1.2.0: generatorpanel och händelser.
+- `campaign-bridge.js` 1.8.0: generatorresultat till GUI:ts kampanjposter; publicerar `ab:adventure-generated` med äventyrets ID när ett äventyr sparas.
+- `generator-ui.js` 1.6.0: generatorpanel och händelser.
 - `npc-statblock-view.js` 1.0.0: separat presentation och redigering av NPC-statblock.
-- `generator-engine.js` 1.0.0: adapter till befintliga generatorer.
+- `generator-engine.js` 1.8.0: adapter till befintliga generatorer. Platsdimensionernas lägesrader använder platsens namn och korrekt bestämd form samt håller vald miljö konsekvent. Palats och läger får seedad, namngiven personal med statblock.
 - `place-business-content.js` 1.6.0: separata, seedade miljö-, meny-, rum- och lagerprofiler för fristående värdshus och handelsbodar. Rum och meny utgår från D&D 2024 SRD; handelsbodarnas exempelpriser är lokala riktvärden. Butiksnamn byggs av ett stort förledsbibliotek, butikstypens material-/handelsled och kompatibla slutled. Beskrivande led separeras där svenskan kräver det, som `handsmidda spjut` och `härdat pansar`; sammansättningar fogas ihop, som `hantverksspjut` och `järnsmidessköld`. Adjektiviska `Den/Det`-förled står i genitiv, till exempel `Den hemlighetsfullas`. Generatorn undviker de 80 senast genererade platsnamnen i den öppna sessionen.
 - `app.js`: liten modulentré; ingen alternativ renderare. `resource-names.js` v1 samlar redigerbara standardnamn; namn är aldrig identitet eller sparvillkor.
 - `style.css`: originalets stilar, gemensamma för framtida vyer.
@@ -416,9 +416,7 @@ genom kampanjens befintliga lokala sparflöde.
 
 Personer och platser som sparas från generatorn läggs på kampanjens rotskrivbord
 och öppnas där. Tomt personfrö betyder ny slumpning; ett uttryckligt frö ger
-fortsatt reproducerbara resultat. Platsväljaren visar bara orter och verksamheter
-som kan skapas fristående. Stadsdelar skapas internt för städer och visas med
-svenska etiketter. Platsförhandsvisningen visar en svensk beskrivning av platsen.
+fortsatt reproducerbara resultat. Platsväljaren visar bosättningar, byggnader, ekonomibyggnader och läger som kan skapas fristående. Stadsdelar skapas internt för städer och visas med svenska etiketter. Platsförhandsvisningen visar separata, seedade dimensionsfält. Lägesrader använder objektets namn med korrekt bestämd form och platsens valda miljö. Byar och städer får bostadshus; gårdar och ekonomibyggnader väljs efter behov och är inte obligatoriska i varje bosättning. Hus, lager, lador, verkstäder och djurhus har plats, exteriör och interiör. Handelsbodar får även utbud från befintlig underklass; värdshus får meny och rum från befintligt innehåll. Arkiv och bibliotek får samling och tillträde. Palats får egna rum med ID och ägarrelation. Läger får innehåll, skydd/perimeter, bevakning och seedad lägerpersonal. Palats får seedad hovmästare och portvakt. Tomma verksamhets- och personalrutor visas inte. Samma frö reproducerar valen, medan platspositionen varierar mellan frön även inom samma område.
 Typnamn visas bara en gång när platsens namn redan är samma som den svenska typen.
 På skrivbordet behålls personalen grupperad per verksamhet, och den generella
 platsbeskrivningen visas i detaljvyn.

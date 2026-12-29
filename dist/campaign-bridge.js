@@ -117,10 +117,13 @@ window.avbordGeneratorHost={
  },
  addPerson(npc){const item=npcPersonItem(npc);campaignDraft.items.push(item);addToRootDesk(item);showToast('Personen lades till på skrivbordet.');},
  addPlace(result){
-  const p=result.root,item={id:newId(),type:'Plats',parent:null,name:p.name,note:p.description||'',placeData:{kind:p.type,description:p.description,use:p.operations?.services?.join(', '),population:p.population,businesses:[],staff:[]}};
+  const p=result.root,item={id:newId(),type:'Plats',parent:null,name:p.name,note:p.description||'',placeData:{kind:p.type,description:p.description,use:p.operations?.services?.join(', '),population:p.population,descriptionDimensions:structuredClone(p.descriptionDimensions??[]),subplaces:(p.subplaces??[]).map(part=>({...structuredClone(part),sourceId:part.id,id:newId(),parentId:null})),components:[],businesses:[],staff:[]}};
+  item.placeData.subplaces=item.placeData.subplaces.map(part=>({...part,parentId:item.id}));
   campaignDraft.items.push(item);
   item.placeData.staff=placeStaffCards(p.staff,item.id);
-  item.placeData.businesses=result.children.map(c=>({name:c.name,type:c.type,operations:c.operations,links:c.links,staff:placeStaffCards(c.staff,item.id)}));
+  const children=result.children.map(c=>({...c,staff:placeStaffCards(c.staff,item.id)}));
+  item.placeData.components=children.map(c=>({...structuredClone(c),sourceId:c.id,id:newId(),parentId:item.id}));
+  item.placeData.businesses=children.map(c=>({name:c.name,type:c.type,operations:c.operations,links:c.links,staff:c.staff}));
   addToRootDesk(item);showToast('Platsen lades till på skrivbordet.');
  }
 };
