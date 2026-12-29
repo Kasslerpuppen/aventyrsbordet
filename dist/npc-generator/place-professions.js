@@ -30,6 +30,16 @@ const profilesByWorkplace={
     'Bagare':job('bagare','bagare',['matlagning','hantverk'],'baka bröd av jämn kvalitet',['Baka bröd','Planera inköp av mjöl']),
     'Lärling':job('bagarlarling','bagarlärling',['matlagning','hantverk'],'lära sig baka självständigt',['Förbereda deg','Sköta bakredskap'])
   },
+  court:{
+    'Hovmästare':job('hovmastare','hovmästare',['hov','förhandling','organisation'],'hålla hovets mottagningar och gästernas vistelse i ordning',['Samordna mottagningar och måltider','Förmedla besked mellan hovets rum']),
+    'Portvakt':job('portvakt','portvakt',['bevakning','skydd','lokalkännedom'],'skydda hovet utan att stänga ute behöriga gäster',['Kontrollera besökare och följen','Hålla uppsikt över gård och portar']),
+    'Kammartjänare':job('kammartjanare','kammartjänare',['hushållning','diskretion','hov'],'sköta gästrummen och veta när gäster behöver hjälp',['Förbereda rum och sängkläder','Bära meddelanden och hjälpa gäster']),
+  },
+  camp:{
+    'Lägeransvarig':job('lageransvarig','lägeransvarig',['logistik','ledarskap','läger'],'hålla lägret fungerande och veta vilka som kommer och går',['Fördela sysslor och sovplatser','Samordna förråd och vaktschema']),
+    'Vakt':job('lagervakt','vakt',['bevakning','skydd','läger'],'hålla uppsikt över lägret och märka när något inte stämmer',['Bevaka lägrets gräns','Rapportera besökare och rörelser']),
+    'Eldvakt':job('eldvakt','eldvakt',['läger','hushållning','skydd'],'hålla elden säker och se till att lägret klarar natten',['Hålla uppsikt över elden','Väcka rätt personer vid fara']),
+  },
   warehouse:{
     'Magasinsförvaltare':job('magasinsforvaltare','magasinsförvaltare',['logistik','handel'],'hålla varorna torra och leveranserna i ordning',['Registrera varor','Planera lagring']),
     'Lastare':job('lastare','lastare',['logistik','transport'],'få varorna säkert till rätt plats',['Lasta och lossa','Flytta varor i magasinet']),

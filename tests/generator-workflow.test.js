@@ -1,4 +1,5 @@
 import test from 'node:test';
+import vm from 'node:vm';
 import assert from 'node:assert/strict';
 import {readFile} from 'node:fs/promises';
 import {generatePerson,generateSettlement,placeTypeLabels} from '../dist/generator-engine.js';
@@ -24,6 +25,8 @@ test('places have a Swedish description and do not expose city-district as a sta
   assert.match(ui,/placeLabel\(p\.root\.type\)/);
   assert.match(ui,/settingLabel\(p\.root\.setting\)/);
   assert.match(ui,/placeHeading\(c\.name,c\.type\)/);
+  assert.match(ui,/\['court','Palats'\]/);
+  assert.match(ui,/descriptionDimensions\?\.length/);
 });
 
 test('generated people and places are attached to the campaign root desk',async()=>{
@@ -35,6 +38,24 @@ test('generated people and places are attached to the campaign root desk',async(
   assert.match(bridge,/addPerson\(npc\)\{[^}]*addToRootDesk\(item\)/);
   assert.match(bridge,/addPlace\(result\)\{[\s\S]*?addToRootDesk\(item\)/);
   assert.match(gui,/detailText\(host,'Beskrivning',place\.description\|\|entry\.note\)/);
+  assert.match(gui,/place\.descriptionDimensions\?\?\[\]/);
+  assert.match(bridge,/descriptionDimensions:structuredClone\(p\.descriptionDimensions\?\?\[\]\)/);
   assert.match(gui,/for\(const business of businesses\)if\(business\.staff\?\.length\)appendStaffGroup\(headingFor\(business\),business\.staff\)/);
   assert.match(gui,/name===label\?name:\[name,label\]/);
+});
+
+
+test('platsparning sparar dimensionsdelar, byggnadskomponenter och rum med ägarrelation',async()=>{
+ const bridge=await readFile(new URL('../dist/campaign-bridge.js',import.meta.url),'utf8');
+ const campaignDraft={items:[]};let nextId=0;
+ const context={window:{dispatchEvent(){return true}},CustomEvent:class{},campaignDraft,structuredClone,
+  newId:()=>`card-${++nextId}`,parentFor:()=>null,saveCampaign:()=>true,visitDesk(){},showDeskDetail(){},showToast(){}};
+ vm.runInNewContext(bridge,context);
+ const result=generateSettlement({type:'court',seed:'saved-palace'});
+ context.window.avbordGeneratorHost.addPlace(result);
+ const place=campaignDraft.items.find(item=>item.type==='Plats');
+ assert.equal(place.placeData.descriptionDimensions.length,4);
+ assert.ok(place.placeData.staff.length>=2);
+ assert.equal(place.placeData.subplaces.length,4);
+ assert.ok(place.placeData.subplaces.every(room=>room.parentId===place.id&&room.id&&room.sourceId));
 });
