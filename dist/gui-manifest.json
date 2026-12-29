@@ -2,7 +2,7 @@
   "guiVersion": "1.37.3",
   "bridgeVersion": "1.8.0",
   "generatorAdapterVersion": "1.8.0",
-  "npcVersion": "0.11.0",
+  "npcVersion": "0.13.0",
   "scenarioTextVersion": 20,
   "sha256": {
     "names.js": "561c61f93fd29bfc0d4286dd8c6c1a55f4f147bf700dd62161018436440af6ae",
