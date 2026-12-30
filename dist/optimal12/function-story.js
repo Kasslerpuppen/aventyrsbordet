@@ -45,7 +45,7 @@ export function compileFunctionStory({situations, opening, threadLabels, ...stor
         const blocks = field?.scenes;
         invariant(Array.isArray(blocks) && blocks.length >= 2, 'En tråd måste realisera minst två spelplatser: ' + key);
         for (const [index, block] of blocks.entries()) {
-          invariant(block?.place && block.person && block.read && block.action, 'Ofullständig spelplats: ' + key);
+          invariant(block?.place && block.person && block.read && (block.action || (Array.isArray(block.actions) && block.actions.length)), 'Ofullständig spelplats: ' + key);
           const id = cause.toLowerCase() + '-' + key.toLowerCase() + '-' + index;
           const placeId = id + '-place', personId = id + '-person';
           ids.push(id);

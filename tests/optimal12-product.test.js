@@ -89,3 +89,47 @@ test('DA-FK@2.0.0-v2 kan välja om vardera tråd i båda riktningarna med övrig
   assert.ok(result.adventure.scenario.scener.every(scene=>scene.actions.length>0&&scene.actions.every(action=>action.routes.length>0)));
  }
 });
+
+test('Fredens fånge · varje orsak visar endast sina två PH-axlar och bevarar handlingar i sparat äventyr',()=>{
+ const story='optimal-fredens-fange-v1';
+ const branch={A:'aIngress',B:'bFlight',C:'cMassacre'};
+ const oldA=[
+  'Under en fest till fredsavtalets ära anländer ett sändebud från fredsgisslans födelserike.',
+  'Han meddelar att hennes sista levande bror har dött under en jaktolycka.',
+  'Hon är nu ensam arvinge till tronen.',
+  'Sändebudet överlämnar hennes fars krona och ber henne återvända för att krönas. Men innan han lämnar palatset söker han i hemlighet upp rollpersonerna.',
+  'Han berättar att hennes bror inte dog i en olycka.',
+  'Inte heller de andra medlemmarna av kungafamiljen.',
+  'Nästa morgon återfinns sändebudet mördad i sina gästrum. Fredsgisslan har försvunnit och hennes rum bär spår av en våldsam kamp.',
+  'Samtidigt anklagar födelseriket hennes fosterfamilj för att hålla den rättmätiga drottningen fången.',
+ ];
+ for(const cause of ['A','B','C'])for(const homeClaim of ['R1','R2'])for(const branchChoice of ['R1','R2']){
+  const field=branch[cause];
+  const out=generateAdventure({format:'optimal',story,cause:cause.toLowerCase(),realm:'north',seed:`FF-${cause}-${homeClaim}-${branchChoice}`,homeClaim,[field]:branchChoice});
+  const {adventure}=JSON.parse(serializeAdventure(out)),optimal=adventure.generatedScenario.optimal,scenario=adventure.scenario;
+  assert.equal(optimal.edition.version,'1.2.1');
+  assert.deepEqual(optimal.functionAxes,['homeClaim',field]);
+  assert.equal(optimal.selection.homeClaim,homeClaim);assert.equal(optimal.selection[field],branchChoice);
+  assert.equal(scenario.scener.filter(s=>s.kind==='ending').length,1);
+  assert.ok(scenario.scener.every(scene=>scene.actions.length&&scene.actions.every(action=>action.routes.length)));
+  assert.ok(scenario.scener.at(-1).actions.length>1,'slutscenen har en action per möjlig handling');
+  if(cause==='A'){
+   const rendered=[...scenario.scener.map(s=>s['läs högt']??''),...scenario.bakgrund.delar.map(p=>p.text)].join('\n');
+   for(const sentence of oldA)assert.equal(rendered.includes(sentence),false,`gammal A-ingress ligger kvar: ${sentence}`);
+  }
+  const saved=saveAndReload(out),savedAdventure=saved.items.find(item=>item.type==='Äventyr');
+  assert.equal(savedAdventure.generatedScenario.optimal.code,optimal.code);
+  assert.ok(saved.items.some(item=>item.type==='Scen'&&item.scene?.endingScene));
+ }
+});
+
+test('Fredens fånge · omval av A-ingress ersätter dess lästext och lämnar hemvalet låst',()=>{
+ const base=generateAdventure({format:'optimal',story:'optimal-fredens-fange-v1',cause:'a',realm:'north',seed:'FF-omval',homeClaim:'R2',aIngress:'R1'});
+ const before=base.adventure.generatedScenario.optimal;
+ const changed=generateAdventure({seed:rerollOptimal(before.code,'aIngress','R2')});
+ const after=changed.adventure.generatedScenario.optimal;
+ assert.deepEqual(after.selection,{...before.selection,aIngress:'R2'});
+ assert.notEqual(base.adventure.scenario.scener.find(s=>s.key==='a-aingress-0')['läs högt'],changed.adventure.scenario.scener.find(s=>s.key==='a-aingress-0')['läs högt']);
+ assert.equal(base.adventure.scenario.scener.find(s=>s.key==='a-homeclaim-0')['läs högt'],changed.adventure.scenario.scener.find(s=>s.key==='a-homeclaim-0')['läs högt']);
+ assert.equal(base.adventure.scenario.bakgrund.delar[0].text,changed.adventure.scenario.bakgrund.delar[0].text);
+});

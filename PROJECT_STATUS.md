@@ -23,6 +23,13 @@ Publicerad app: https://kasslerpuppen.github.io/aventyrsbordet/
 - Riktad produkt-/GUI-kontraktsvit: 9/9. Full Node-regression: 446/446. Browserprovet blockerades lokalt av saknat Playwright.
 - GitHub Pages-körning #48 byggde och deployade framgångsrikt.
 
+## Optimal 1.2 · Fredens fånge
+
+- Ny fristående innehållsrevision `fredens-fange-v1`, Optimal 1.2.1, skapad från oblinkt manusutkast och provad genom den ordinarie produktadaptern. Källunderlag, generell startprompt och kandidat finns i `docs/manus/`.
+- A/B/C visar endast gemensam PH-G plus respektive orsaksspecifik PH; varje axel har två realiseringar. PH-val styr scener, handlingar, utfall och sparad kod. A-ingressens åtta statiska källmeningar har renderingsregression.
+- Adaptern projicerar flera rutter per handling och kompilatorn accepterar scener med action-listor. Generatorns editionsmatchning omfattar Optimal 1.2.x.
+- Riktad produkt-/sparsvit 6/6; GUI-kontrakt 5/5; full Node-svit 458/458. Webbläsarkontroll blockerades av saknat lokalt Playwright-paket. Fristående preview byggs från lokal commit.
+
 ## Porträttverkstad · 1.9.0
 
 - Porträttgeneratorn är inkopplad i ordinarie `dist/index.html`; SVG-källorna och Orc-delarna finns i `dist/portrait-assets/`.
@@ -32,4 +39,5 @@ Publicerad app: https://kasslerpuppen.github.io/aventyrsbordet/
 
 ## Nästa steg
 
+- Kontrollera faktisk visning och sparning av generatorn i webbläsare med tillgängligt Playwright.
 - Separat städningsförslag: utred gamla motoradaptrar och berättelserevisioner i varsin PR med aktiva produktvägsprov samt ett uttryckligt prov som avvisar borttagna generatorsträngar.
