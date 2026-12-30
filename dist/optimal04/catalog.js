@@ -1,7 +1,7 @@
 import {families,functions,slots} from './contracts.js';
 import {geographyDomains} from '../functional-geography.js';
 import {placeTypes} from '../place-engine.js';
-import {realmSettings} from '../scenario-generator.js';
+import {realmSettings} from '../adventure-realms.js';
 import {invariant} from '../optimal02/world.js';
 const freeze=o=>{if(o&&o.scenes&&o.actors)validateOrders(o);if(o&&o.afterplays)validateAfterplays(o);if(o&&typeof o==='object'&&!Object.isFrozen(o)){for(const x of Object.values(o))freeze(x);Object.freeze(o);}return o;};
 const str=(v,k)=>invariant(typeof v==='string'&&v.trim().length>0,'Saknar text: '+k);

@@ -1,5 +1,5 @@
 import {generateNPC, professionNames, placeProfessions} from '../npc-generator/index.js';
-import {realmSettings, scenarioRealms} from '../scenario-generator.js';
+import {realmSettings, scenarioRealms} from '../adventure-realms.js';
 import {contract, generator, validScenario} from '../scenario-contract.js';
 import {invariant, picker} from '../optimal02/world.js';
 import {composeOpening} from './opening-beats.js';

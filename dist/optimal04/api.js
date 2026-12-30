@@ -10,7 +10,7 @@ import {hash,picker,invariant,clone,paths} from '../optimal02/world.js';
 import {initialState,evaluateStrategy,applyStrategy} from '../optimal02/actions.js';
 import {exportText} from '../optimal02/realize.js';
 import {baseEngine} from '../optimal02/base-bundle.js';
-import {realmSettings} from '../scenario-generator.js';
+import {realmSettings} from '../adventure-realms.js';
 export const version='0.4.0',axes=Object.freeze({layout:['court','service'],person:['keeper','guide'],entrance:['event','encounter','choice'],middle:['incident','dispute','demonstration'],finale:['threshold','claimant','pledge'],tone:['human','dark','epic'],length:['short','long','mixed'],item:['first','second'],portrait:['first','second'],motif:['care','duty','inheritance']});
 const keys=Object.keys(axes),encode=d=>['O04',d.edition??(d.cause?'library2':'library1'),d.story,d.seed,...keys.map(k=>d[k]),...(d.cause?[d.cause]:[])].join('~');
 export const activeVersion='0.4.1';

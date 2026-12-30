@@ -47,10 +47,9 @@ function optimalSituationForDesk(typedScene){
  const clue=typedScene?.fields?.find(item=>item.id==='clues')?.text??'';
  return [clue,raw&&'Att spela på: '+raw].filter(text=>String(text??'').trim()).join('\n\n');
 }
-function backgroundText(data,format){
+function backgroundText(data){
  const parts=data?.delar??[];
- const groups=format==='protector'?[[0],[1],[2,3],[4]]:parts.map((_,index)=>[index]);
- return groups.map(group=>(group[0]===2&&data.methodHead?data.methodHead+"\n\n":"")+group.map(index=>parts[index]?.text).filter(Boolean).join(' ')).filter(Boolean).join('\n\n');
+ return parts.map(part=>part?.text).filter(Boolean).join('\n\n');
 }
 
 window.avbordGeneratorHost={
@@ -111,7 +110,7 @@ window.avbordGeneratorHost={
   if(generatedPerson?.generatorId&&idMap.has(generatedPerson.generatorId))generatedPerson.generatorId=idMap.get(generatedPerson.generatorId);
   adventure.generatedAdventure=typed;
   if(adventure.generatedScenario.optimal){const meta=structuredClone(adventure.generatedScenario.optimal);meta.bindings=Object.fromEntries(Object.entries(meta.bindings).map(([slot,value])=>[slot,idMap.get(value)??value]));if(meta.world?.items)meta.world.items=meta.world.items.map(i=>({...i,id:idMap.get(i.id)??i.id}));adventure.generatedScenario.optimal=meta;}
-  adventure.background={contract:'aventyrsbordet.adventure-background',version:'1.0.0',title:typed.bakgrund?.titel||a.title,realm:typed.rike?.namn||a.terrain,format:typed.generator?.format||'custom',text:backgroundText(typed.bakgrund,typed.generator?.format)};
+  adventure.background={contract:'aventyrsbordet.adventure-background',version:'1.0.0',title:typed.bakgrund?.titel||a.title,realm:typed.rike?.namn||a.terrain,format:typed.generator?.format||'custom',text:backgroundText(typed.bakgrund)};
   adventure.openingSceneId=openingScene.id;
   campaignDraft.selected=adventure.id;if(saveCampaign()===false){campaignDraft.items.splice(initialCount);campaignDraft.selected=initialSelected;throw Error('Kunde inte spara äventyret. Lagringen kan vara full eller blockerad. Förhandsvisningen finns kvar; exportera materialet.')}window.dispatchEvent(new CustomEvent('ab:adventure-generated',{detail:{adventureId:adventure.id}}));visitDesk('root');showToast('Äventyret lades till i kampanjen.');
  },

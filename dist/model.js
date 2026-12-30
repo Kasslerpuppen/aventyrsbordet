@@ -1,5 +1,5 @@
-import {buildScenario,validScenario} from './scenario-generator.js';
-import {generateNPC as generateNPC011,withDnd5eProfile} from './npc-generator/index.js';
+import {validScenario} from './scenario-contract.js';
+import {withDnd5eProfile} from './npc-generator/index.js';
 import {PlaceEngine} from './place-engine.js';
 import {generatePlaceStaff} from './place-staff.js';
 import {supportsExpedition as supportsExpedition11,expeditionEligibility as expeditionEligibility11,expeditionThreatPreview as expeditionThreatPreview11,expeditionEffects as expeditionEffects11,expeditionSceneRoles as expeditionSceneRoles11} from './expedition11-engine.js';
@@ -76,11 +76,6 @@ export function generateNPC(options={}) {
   const name=generateName({style:options.nameStyle??styleForAncestry(ancestry),form:options.nameForm??'Blandat',pick:choose,exclude:options.excludeNames??[]}).name;
   const npc={id:uid(),name,ancestry,profession:job.name,tags:[...job.tags],appearance:choose(looks),voice:style.voice,manner:style.manner,goal:'Vill '+job.goal+'.',pressure:style.pressure,line:style.line,secret:choose(['Har lovat någon att tiga och vill hitta ett sätt att hålla löftet utan att ljuga.','Vet vem som kom tillbaka ensam förra natten.','Har en skuld till en person som gruppen ännu inte träffat.','Bär på en halv karta och vet inte vem som har den andra halvan.']),notes:'',memories:[],reactions:[],archived:false};
   return options.statBlock===false?npc:withDnd5eProfile(npc,options.statBlock,options.seed??npc.id);
-}
-function generateScenarioPerson(options={}) {
-  const {professionProfile,...settings}=options;
-  const catalog=professionProfile?[professionProfile]:settings.catalog;
-  return generateNPC011({...settings,...(catalog?{catalog}:{}),...(professionProfile?{profession:professionProfile.name,strictProfession:true}:{})});
 }
 export const professionNames = professions.map(p=>p.name);
 const castRoles=[
@@ -202,9 +197,6 @@ export function generateAdventure(options={},recentPlaces=[]) {
   const partyMode=options.partyMode==='custom'?'custom':'campaign';
   const partyLevels=partyMode==='custom'?parsePartyLevels(options.partyLevels??''):[];
   return {adventure:{id:uid(),campaignId:null,title:frame.title,terrain,theme,type:frame.type,storyKey:frame.key,flavour,flavourLocks:[],customFlavour:{},partyMode,partyLevels,level:partyLevels.length&&new Set(partyLevels).size===1?partyLevels[0]:null,partySize:partyLevels.length,...situation,cast,status:'Planerat',notes:'',createdAt:now()},npcs,places:generatedPlaces};
-}
-export function generateScenarioAdventure(options={}){
-  return buildScenario(options,{makeId:uid,timestamp:now,makePerson:generateScenarioPerson,makePlace:generatePlace,makeName:generateName});
 }
 export function generateSituationAdventure(options={},history=[]){
   const config=chooseConfiguration(options,history),data=compileSituation(config);

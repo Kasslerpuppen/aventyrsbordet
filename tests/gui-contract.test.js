@@ -56,5 +56,6 @@ test('generator adapter uses the shared modules and verified dependency revision
  const manifest=JSON.parse(await read('gui-manifest.json'));
  for(const [file,hash]of Object.entries(manifest.sha256))assert.equal(createHash('sha256').update(await read(file)).digest('hex'),hash,file+' changed: update manifest after review');
  const npc=JSON.parse(await read('npc-generator/package.json'));assert.equal(npc.version,manifest.npcVersion);
- const adapter=await read('generator-engine.js');for(const file of ['scenario-generator.js','npc-generator/index.js','place-engine.js','names.js'])assert.ok(adapter.includes('./'+file));
+ const adapter=await read('generator-engine.js');for(const file of ['optimal04/product-entry.js','optimal12/product-entry.js','npc-generator/index.js','place-engine.js','names.js'])assert.ok(adapter.includes('./'+file));
+ assert.doesNotMatch(adapter,/scenario-generator\.js/);
 });

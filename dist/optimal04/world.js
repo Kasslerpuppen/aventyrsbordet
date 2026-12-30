@@ -2,7 +2,7 @@ import {PlaceEngine} from '../place-engine.js';
 import {generateNPC} from '../npc-generator/index.js';
 import {nameFormsFor} from '../names.js';
 import {generateFunctionalItem} from '../items.js';
-import {realmSettings} from '../scenario-generator.js';
+import {realmSettings} from '../adventure-realms.js';
 import {WORLD_SCHEMA,validateWorld,picker,hash} from '../optimal02/world.js';
 import {literaryPlace} from '../optimal03/places.js';
 import {alternatePortrait,persona} from '../optimal03/people.js';
