@@ -1,9 +1,12 @@
+/Users/rasmusnilsson/.zprofile:7: no such file or directory: /opt/homebrew/bin/brew
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import vm from 'node:vm';
 import {readFileSync} from 'node:fs';
 import {generateAdventure, serializeAdventure, scenarioStories, scenarioRealms, rerollOptimal} from '../dist/generator-engine.js';
 import {filterPreviewStories} from '../dist/optimal12/preview-story-filter.js';
+import {optimal12Stories, rerollOptimal12} from '../dist/optimal12/product-entry.js';
+import {compileFunctionStory} from '../dist/optimal12/function-story.js';
 
 const bridgeSource=readFileSync(new URL('../dist/campaign-bridge.js',import.meta.url),'utf8');
 function saveAndReload(out){
@@ -13,6 +16,39 @@ function saveAndReload(out){
  vm.runInNewContext(bridgeSource,context);context.window.avbordGeneratorHost.addAdventure(out);
  return JSON.parse(saved);
 }
+
+test('Optimal 1.2 skiljer öppningens spelledarstöd från uteblivet ingripande',()=>{
+ const makeStory=openingSupport=>compileFunctionStory({
+  id:'support-separation',schema:'optimal-12-function-story/4',threadLabels:{pressure:'Tryck',proof:'Belägg'},
+  opening:{scene:{plats:'start',personer:['guide']},place:{},people:{guide:{}},read:'Öppningen.',choice:'Välj.',goal:'Målet.',actionId:'opening-action',action:{}},
+  situations:{A:{titel:'Test',orsak:'Orsak.',hot:'Hot.',mal:'Mål.',avgorande:'Avgörande.',utanIngripande:'Följd om ingen ingriper.',...(openingSupport===undefined?{}:{openingSupport}),funktioner:{
+   pressure:{signal:'Tryck.',scenes:[{place:{},person:'vittne',read:'Läsning 1.',action:{}},{place:{},person:'vittne',read:'Läsning 2.',action:{}}]},
+   proof:{signal:'Belägg.',scenes:[{place:{},person:'vittne',read:'Läsning 3.',action:{}},{place:{},person:'vittne',read:'Läsning 4.',action:{}}]},
+  }}}
+ });
+ assert.equal(makeStory('Separat öppningsstöd.').paket.A.spelstod.start,'Separat öppningsstöd.');
+ assert.equal(makeStory(undefined).paket.A.spelstod.start,'');
+ assert.equal(makeStory(undefined).paket.A.utanIngripande,'Följd om ingen ingriper.');
+});
+
+test('alla registrerade Optimal 1.2-berättelser genereras och sparas med skilda öppningsfält',()=>{
+ for(const story of optimal12Stories){
+  const [cause]=story.causes[0],realm=story.realms[0];
+  const out=generateAdventure({format:'optimal',story:'optimal-'+story.key,cause:cause.toLowerCase(),realm,seed:'o12-save-'+story.key});
+  const typed=out.adventure.scenario.scener[0];
+  const field=id=>typed.fields.find(item=>item.id===id)?.text;
+  assert.equal(field('gm-situation'),undefined,`${story.title}: saknat openingSupport ska vara tomt`);
+  assert.ok(field('stakes'),`${story.title}: konsekvens saknas`);
+  const saved=saveAndReload(out),savedAdventure=saved.items.find(item=>item.type==='Äventyr');
+  const savedOpening=savedAdventure.generatedAdventure.scener[0];
+  assert.equal(savedOpening.fields.find(item=>item.id==='gm-situation'),undefined,`${story.title}: tomt stöd ska inte sparas som text`);
+  assert.equal(savedOpening.fields.find(item=>item.id==='stakes')?.text,field('stakes'),`${story.title}: insats ändrades vid sparning`);
+  const savedOpeningCard=saved.items.find(item=>item.type==='Scen'&&item.scene?.openingScene);
+  assert.ok(savedOpeningCard,`${story.title}: öppningsscen saknas efter sparning`);
+  assert.equal(savedOpeningCard.scene.notes,'',`${story.title}: saknat spelledarstöd ska inte ersättas med annan text`);
+  assert.equal(savedOpeningCard.scene.stakes,field('stakes'),`${story.title}: konsekvens saknas från öppningsscenens insats`);
+ }
+});
 
 test('previewStory visar endast aktuell synopsisversion och lämnar ordinarie berättelselista orörd',()=>{
  const stories=[{id:'optimal-de-sista-arvtagarna'},{id:'optimal-de-sista-arvtagarna-run1'},{id:'optimal-de-sista-arvtagarna-v2'}];
