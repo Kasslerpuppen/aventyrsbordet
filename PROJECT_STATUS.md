@@ -34,7 +34,7 @@ Publicerad app: https://kasslerpuppen.github.io/aventyrsbordet/
 
 - Innehållsversion `1`, story-ID `1000-ar-av-skuld-v1`; A/B/C korsas med `spannmål/hamninfrastruktur` och `hamnlag/småhandel` i tolv separata celler.
 - Varje cell styr hela bakgrunden, öppningen och femscensförloppet. De tre NPC:erna använder befintliga yrkesprofiler och får statblock; platser går via den ordinarie platsgeneratorn.
-- Riktad produkt-/sparsvit 9/9, inklusive alla axelomval och sparning/återladdning. Browserklickprov inväntar fristående preview.
+- Riktad produkt-/sparsvit 9/9, inklusive alla axelomval och sparning/återladdning. Fristående preview är byggd; browserns URL-policy blockerade lokal `file://`-öppning och därmed klickprov.
 
 ## Porträttverkstad · 1.9.0
 

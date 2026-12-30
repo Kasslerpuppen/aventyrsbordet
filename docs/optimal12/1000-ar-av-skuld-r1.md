@@ -24,4 +24,4 @@
 - Matrisprovet genererar samtliga tolv kombinationer, kontrollerar fem scener, plats- och personkopplingar, statblock och tolv unika öppningar.
 - Omvalsprovet kontrollerar varje alternativ från samtliga tolv ursprungsceller; bakgrund, öppning och minst två senare scener ändras medan övriga val står kvar.
 - Spar-/återladdningsprovet använder kampanjbryggan och bekräftar fem scenkort, tre personkort och slutscensmarkering.
-- Browserklickprov är separat evidens och ska redovisas efter prov i fristående preview.
+- Fristående preview byggd från commit `073d94650455126939d94651fee0dcae934aed9e`. Browsern blockerade lokal `file://`-öppning med sin URL-policy, så klickprov kunde inte genomföras.
