@@ -1,4 +1,4 @@
-import {buildScenario,scenarioFormats as legacyFormats,scenarioRealms,scenarioStories as legacyStories,scenarioStoryLabel,scenarioLengths} from './scenario-generator.js';
+import {scenarioRealms} from './adventure-realms.js';
 import {generateNPC as createNPC,professionNames} from './npc-generator/index.js';
 import {generateName,nameBatch,nameStyles,nameForms,placeNameKinds} from './names.js';
 import {PlaceEngine} from './place-engine.js';
@@ -6,11 +6,13 @@ import {generatePlaceStaff} from './place-staff.js';
 import {generatePlaceBusinessContent} from './place-business-content.js';
 import {generateDesiredAdventure} from './optimal-intent.js';
 import {invariant,picker} from './optimal02/world.js';
-import {generateOptimal04,optimalStories,rerollOptimal,rerollOptimalWithLocks} from './optimal04/product-entry.js';
+import {generateOptimal04,newStories as optimal11Stories,rerollOptimal,rerollOptimalWithLocks} from './optimal04/product-entry.js';
 import {generateOptimal12,optimal12Stories,optimal12Axes,rerollOptimal12,rerollOptimal12WithLocks} from './optimal12/product-entry.js';
 import {axes as optimalAxes,activeAxes as optimalActiveAxes} from './optimal04/api.js';
-const scenarioFormats=Object.freeze({...legacyFormats,optimal:{label:'Optimal'}});
-const scenarioStories=Object.freeze([...legacyStories,...optimal12Stories,...optimalStories]);
+const scenarioFormats=Object.freeze({optimal:{label:'Optimal'}});
+const scenarioStories=Object.freeze([...optimal11Stories,...optimal12Stories]);
+const scenarioLengths=Object.freeze([['short','Kort'],['long','Lång'],['mixed','Blandad']]);
+const scenarioStoryLabel=story=>story.title;
 
 const optimal12Code=/^O12~/i;
 const matchesRealm=(story,realm)=>!realm||realm==='Slumpa'||(story.realms??[story.realm]).includes(realm);
@@ -22,7 +24,7 @@ function generateProductOptimal(options={}){
  if(raw&&/^O0[2345]~/i.test(raw))return generateOptimal04(options);
  if(options.mode==='intent')return generateDesiredAdventure(options);
  const request=options.story,seed=raw||id();
- const pool=[...optimal12Stories,...optimalStories].filter(s=>(!request||request==='Slumpa'||s.id===request)&&matchesRealm(s,options.realm)&&(!options.cause||!s.causes||s.causes.some(([cause])=>cause===String(options.cause).toLowerCase())));
+ const pool=[...optimal12Stories,...optimal11Stories].filter(s=>(!request||request==='Slumpa'||s.id===request)&&matchesRealm(s,options.realm)&&(!options.cause||!s.causes||s.causes.some(([cause])=>cause===String(options.cause).toLowerCase())));
  invariant(pool.length,'Ingen Optimal-berättelse passar det valda riket och grundhistorien.');
  const chosen=picker(seed+'|product-story')(pool);
  if(chosen.edition?.startsWith('1.2.')){
@@ -71,17 +73,14 @@ function makeScenarioPlace(options,recent=[]) {
   return {id:id(),kind:'Äventyrsplats',name:root.name,description:root.description,use:root.use,locationDescription:root.locationDescription,exteriorDescription:root.exteriorDescription,interiorDescription:root.interiorDescription,descriptionDimensions:root.descriptionDimensions??[],placeContext:{type:root.type,setting:root.setting,population:root.population,businesses},businesses,createdAt:now()};
 }
 
-function makeScenarioPerson(options={}) {
-  const {professionProfile,...settings}=options;
-  return createNPC({...settings,...(professionProfile?{catalog:[professionProfile],profession:professionProfile.name,strictProfession:true}:{})});
-}
-
 export function generateAdventure(options={}) {
-  if(options.format==='optimal'||/^O0[2345]~/i.test(String(options.seed??'').trim())||optimal12Code.test(String(options.seed??'').trim()))return generateProductOptimal(options);
-  return buildScenario(options,{makeId:id,timestamp:now,
-    makePerson:makeScenarioPerson,
-    makePlace:makeScenarioPlace,
-    makeName:generateName});
+  const format=options.format??'Slumpa',legacyFormats=new Set(['protector','journey','protection','sidequest']);
+  if(legacyFormats.has(format))throw Error(`Äventyrsformatet "${format}" har avvecklats. Välj Optimal.`);
+  if(!['Slumpa','optimal'].includes(format))throw Error(`Okänt äventyrsformat "${format}". Välj Optimal.`);
+  const raw=String(options.seed??'').trim(),story=String(options.story??'').trim();
+  if(/^(?:F39|V19)(?=[:~-])/i.test(raw))throw Error('Den äldre äventyrskoden har avvecklats. Välj en aktiv Optimal-grundhistoria.');
+  if(story&&story!=='Slumpa'&&!scenarioStories.some(item=>item.id===story))throw Error(`Grundhistorien "${story}" är inte tillgänglig. Välj en aktiv Optimal-grundhistoria.`);
+  return generateProductOptimal({...options,format:'optimal'});
 }
 
 export function serializeAdventure(out) {

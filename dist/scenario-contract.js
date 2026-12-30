@@ -1,4 +1,4 @@
-import {realms as scenarioRealms} from './scenario-content-v20.js';
+import {scenarioRealms} from './adventure-realms.js';
 export const contract={id:'aventyrsbordet.adventure',version:'2.0.0'};
 export const generator={id:'textgenerator-multiformat',version:'20.0.0',dependencies:{text:'Textgenerator multiformat V20',place:'PlaceEngine 0.3',npc:'NPC-generator 0.11.0'}};
 export function validScenario(adventure,allowedPlaces=new Set()){

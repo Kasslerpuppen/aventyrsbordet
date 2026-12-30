@@ -16,6 +16,29 @@ try{
  await page.goto(process.env.GUI_PREVIEW_URL||`http://127.0.0.1:${server.address().port}/`);
  await page.locator('#workspace').waitFor({state:'visible'});assert.match(await page.locator('.board-title').innerText(),/Ny kampanj$/,'fresh start creates a default-named campaign directly');await page.locator('#boardScale[style*="padding"]').waitFor();
  await page.locator('.canvas-hint').waitFor({state:'visible'});await page.waitForFunction(()=>getComputedStyle(document.querySelector('.canvas-hint')).visibility==='hidden',{timeout:6500});
+ const optimalPage=await browser.newPage({viewport:{width:1440,height:1000}}),optimalErrors=[];optimalPage.on('pageerror',e=>optimalErrors.push(e.message));
+ await optimalPage.goto(process.env.GUI_PREVIEW_URL||`http://127.0.0.1:${server.address().port}/`);await optimalPage.locator('#workspace').waitFor({state:'visible'});
+ for(const story of ['optimal-ryttare-i-natten','optimal-de-sista-arvtagarna-v2']){
+  await optimalPage.locator('[data-page-nav="create"]').first().click();await optimalPage.locator('#open-generators').click();
+  await optimalPage.locator('#generator-form select[name="format"]').selectOption('optimal');await optimalPage.locator('#generator-form select[name="story"]').selectOption(story);
+  await optimalPage.locator('#generator-form select[name="cause"]').selectOption('a');
+  if(story==='optimal-de-sista-arvtagarna-v2')await optimalPage.locator('#generator-form select[name="realm"]').selectOption('north');
+  const seed='gui-'+story;await optimalPage.locator('#generator-form input[name="seed"]').fill(seed);await optimalPage.locator('#generator-form button[type=submit]').click();
+  await optimalPage.locator('[data-generated-code]').waitFor();const before=await optimalPage.locator('[data-generated-code]').inputValue();
+  await optimalPage.locator('[data-optimal-axis]').selectOption(story==='optimal-de-sista-arvtagarna-v2'?'cause':'layout');await optimalPage.locator('[data-optimal-reroll]').click();
+  await optimalPage.waitForFunction(previous=>document.querySelector('[data-generated-code]')?.value!==previous,before);
+  const code=await optimalPage.locator('[data-generated-code]').inputValue(),title=await optimalPage.locator('#generator-result h3').innerText();
+  assert.notEqual(code,before,`${story} rerolls from the ordinary generator UI`);
+  await optimalPage.locator('[data-save-generated]').click();
+  await optimalPage.locator('#generator-overlay').waitFor({state:'hidden'});
+  const savedAdventure=await optimalPage.evaluate(code=>JSON.parse(localStorage.getItem('avbord-ui-campaigns-v2')||'[]').flatMap(c=>c.items).find(i=>i.type==='Äventyr'&&i.generatedScenario?.optimal?.code===code),code);
+  assert.ok(savedAdventure,`${story} saves an adventure card with its generated code`);
+  assert.equal(savedAdventure.generatedScenario?.optimal?.code,code,`${story} preserves its current code when saved`);
+  await optimalPage.reload();await optimalPage.locator('#workspace').waitFor({state:'visible'});
+  const reopened=await optimalPage.evaluate(code=>{const campaigns=JSON.parse(localStorage.getItem('avbord-ui-campaigns-v2')),c=campaigns.find(c=>c.items.some(i=>i.type==='Äventyr'&&i.generatedScenario?.optimal?.code===code)),a=c?.items.find(i=>i.type==='Äventyr'&&i.generatedScenario?.optimal?.code===code);return {code:a?.generatedScenario?.optimal?.code,scenes:c?.items.filter(i=>i.type==='Scen'&&i.parent===a.id).length}},code);
+  assert.deepEqual(reopened,{code,scenes:story==='optimal-de-sista-arvtagarna-v2'?5:3},`${story} saves and reopens through the app`);
+ }
+ assert.deepEqual(optimalErrors,[],'both Optimal versions run without browser errors');await optimalPage.close();
  assert.equal(await page.locator('[data-mode]').count(),0,'preparation and play mode controls are removed');
  assert.equal(await page.locator('.scene-banner').count(),0,'scene play banner is removed');
  assert.equal(await page.getByRole('button',{name:'Spela scen',exact:true}).count(),0);
@@ -83,13 +106,15 @@ try{
  await page.locator('[data-page-nav="create"]').first().click();
  await page.locator('#open-generators').click();
  await page.locator('[data-generator-tab="adventure"]').click();
- await page.locator('#generator-form select[name="format"]').selectOption('journey');
+ await page.locator('#generator-form select[name="format"]').selectOption('optimal');
+ await page.locator('#generator-form select[name="story"]').selectOption('optimal-de-sista-arvtagarna-v2');
+ await page.locator('#generator-form select[name="cause"]').selectOption('a');
  await page.locator('#generator-form button[type=submit]').click();
- const title=await page.locator('#generator-result h3').innerText();
+ const title=await page.locator('#generator-result h3').innerText(),savedCode=await page.locator('[data-generated-code]').inputValue();
  await page.locator('[data-save-generated]').click();
  saved=await page.evaluate(()=>JSON.parse(localStorage.getItem('avbord-ui-campaigns-v2')));
- const campaign=saved.find(c=>c.items.some(i=>i.type==='Äventyr'&&i.name===title));
- const adventure=campaign.items.find(i=>i.type==='Äventyr'&&i.name===title);
+ const campaign=saved.find(c=>c.items.some(i=>i.type==='Äventyr'&&i.generatedScenario?.optimal?.code===savedCode));
+ const adventure=campaign.items.find(i=>i.type==='Äventyr'&&i.generatedScenario?.optimal?.code===savedCode);
  const opening=campaign.items.find(i=>i.type==='Scen'&&i.parent===adventure.id&&i.scene?.openingScene);
  assert.ok(adventure&&opening);
  assert.equal(campaign.items.filter(i=>i.type==='Scen'&&i.parent===adventure.id&&i.scene?.openingScene).length,1);
@@ -99,19 +124,19 @@ try{
  assert.equal(opening.scene.alternativeOpening,undefined);
  assert.equal(adventure.note.includes(opening.scene.opening),false);
  assert.ok(adventure.generatedAdventure.bakgrund.delar.length>0);
- assert.equal(adventure.background.text.split(/\n\s*\n/).length,adventure.generatedAdventure.bakgrund.delar.length,'journey background keeps the generator paragraph layout in one field');
+ assert.equal(adventure.background.text.split(/\n\s*\n/).length,adventure.generatedAdventure.bakgrund.delar.length,'Optimal background keeps each source paragraph in the saved background field');
  const openingSource=adventure.generatedAdventure.scener.find(scene=>scene.title===opening.name);
  assert.equal(opening.scene.opening,openingSource['läs högt']);
  if(openingSource.clue)assert.ok(opening.scene.notes.includes('Ledtråd: '+openingSource.clue));
  if(openingSource.challenge)assert.ok(opening.scene.notes.includes('Att spela på: '+openingSource.challenge));
- assert.equal(opening.scene.stakes,openingSource.misslyckande);
+ assert.equal(opening.scene.stakes,openingSource.fields?.find(field=>field.id==='stakes')?.text??openingSource.misslyckande??adventure.generatedAdventure.misslyckande);
  assert.equal(opening.scene.paths.includes(openingSource.framgang),false);
  assert.equal(opening.scene.paths.includes(openingSource.situation),false);
  assert.equal('generatedSupport' in opening.scene,false);
  for(const source of adventure.generatedAdventure.scener){
   const scene=campaign.items.find(item=>item.type==='Scen'&&item.parent===adventure.id&&item.name===source.title).scene;
   assert.equal(scene.opening,source['läs högt']);
-  assert.equal(scene.stakes,source.misslyckande);
+  assert.equal(scene.stakes,source.fields?.find(field=>field.id==='stakes')?.text??source.misslyckande??adventure.generatedAdventure.misslyckande);
   assert.equal(scene.notes.includes('Scenstöd: Misslyckande:'),false);
   if(source.clue)assert.ok(scene.notes.includes('Ledtråd: '+source.clue));
   if(source.challenge)assert.ok(scene.notes.includes('Att spela på: '+source.challenge));
@@ -119,7 +144,7 @@ try{
   assert.equal(scene.paths.replace(/[.!?…]+$/,''),(choices?.[1]??source.handling).trim().replace(/[.!?…]+$/,''));
  }
  await page.reload();
- assert.ok(await page.evaluate(title=>JSON.parse(localStorage.getItem('avbord-ui-campaigns-v2')).some(c=>c.items.some(i=>i.name===title)),title));
+ assert.ok(await page.evaluate(code=>JSON.parse(localStorage.getItem('avbord-ui-campaigns-v2')).some(c=>c.items.some(i=>i.type==='Äventyr'&&i.generatedScenario?.optimal?.code===code)),savedCode));
  assert.equal(await page.locator('.desk-pin[data-kind="Äventyrsbakgrund"]').count(),0,'background is absent from campaign root');
  await page.locator('#desk-entry-'+adventure.id+' .desk-pick').click();
  await page.locator('.desk-detail.open').getByRole('button',{name:'Öppna äventyr',exact:true}).click();
@@ -162,10 +187,10 @@ try{
  await page.locator('.desk-detail .close').click();
  await page.locator('#focus').click();
  await page.locator('#canvas').evaluate(canvas=>new Promise(resolve=>{let previous='',stable=0;const frame=()=>{const current=[canvas.scrollLeft,canvas.scrollTop,document.querySelector('#zoom-level').textContent].join();stable=current===previous?stable+1:0;previous=current;if(stable>=8)resolve();else requestAnimationFrame(frame)};requestAnimationFrame(frame)}));
- const dragOriginal=await openingPin.evaluate(el=>({left:el.offsetLeft,top:el.offsetTop})),boardRect=await page.locator('#board').evaluate(el=>{const r=el.getBoundingClientRect();return {left:r.left,top:r.top}}),dragHandle=await openingPin.locator(':scope > p').first().boundingBox();
- await page.mouse.move(dragHandle.x+dragHandle.width/2,dragHandle.y+dragHandle.height/2);await page.mouse.down();await page.mouse.move(boardRect.left-30,boardRect.top-30,{steps:10});await page.mouse.up();
+ const dragOriginal=await openingPin.evaluate(el=>({left:el.offsetLeft,top:el.offsetTop})),dragStart=await openingPin.evaluate(el=>{const r=el.getBoundingClientRect();for(let y=r.top+4;y<r.bottom-4;y+=8)for(let x=r.left+4;x<r.right-4;x+=8){const hit=document.elementFromPoint(x,y);if(hit&&el.contains(hit)&&!hit.closest('button,input,textarea,select,[contenteditable="true"]'))return{x,y}}return null});
+ assert.ok(dragStart,'scene card has a draggable surface');const deskScale=await page.locator('#board').evaluate(el=>Number(el.style.transform.match(/scale\(([^)]+)\)/)?.[1]||1));await page.mouse.move(dragStart.x,dragStart.y);await page.mouse.down();await page.mouse.move(dragStart.x+(-dragOriginal.left-30)*deskScale,dragStart.y+(-dragOriginal.top-30)*deskScale,{steps:20});await page.mouse.up();
  const movedOpening=await openingPin.evaluate(el=>({left:el.offsetLeft,top:el.offsetTop}));
- assert.ok(movedOpening.left<0&&movedOpening.top<0,`cards can move into the upper-left canvas gutter (left ${movedOpening.left}, top ${movedOpening.top}; screen ${JSON.stringify({boardRect,dragHandle})})`);
+ assert.ok(movedOpening.left<0&&movedOpening.top<0,`cards can move into the upper-left canvas gutter (left ${movedOpening.left}, top ${movedOpening.top})`);
  await page.evaluate(({id,adventureId,position})=>{const pin=document.getElementById('desk-entry-'+id);pin.style.left=position.left+'px';pin.style.top=position.top+'px';const data=JSON.parse(localStorage.getItem('avbord-ui-campaigns-v2')),campaign=data.find(entry=>entry.items.some(item=>item.id===adventureId));campaign.layouts[adventureId].positions[id]=[position.left,position.top];localStorage.setItem('avbord-ui-campaigns-v2',JSON.stringify(data))},{id:opening.id,adventureId:adventure.id,position:dragOriginal});
  await page.screenshot({path:'/tmp/aventyrsbordet-generated-background.png'});
  await page.locator('[data-page-nav="campaigns"]').first().click();
@@ -181,14 +206,14 @@ try{
  assert.equal(await page.getByText('Generatorns spelledarstöd',{exact:true}).count(),0);
  assert.equal(await page.getByLabel('Privat anteckning').inputValue(),opening.scene.notes);
  assert.equal(await page.getByLabel('Möjliga vägar · en per rad').inputValue(),opening.scene.paths);
- await page.locator('#editor-panel details').filter({hasText:'Alternativ öppning'}).locator('summary').click();
- await page.getByLabel('Alternativ uppläsning').waitFor();
+ const alternateOpening=page.locator('#editor-panel details').filter({hasText:'Alternativ öppning'});
+ if(await alternateOpening.count()){await alternateOpening.locator('summary').click();await page.getByLabel('Alternativ uppläsning').waitFor()}
  await page.locator('#created-structure [data-item="'+adventure.id+'"] .tree-item').click();
  await page.getByRole('button',{name:'Öppna skrivbordet',exact:true}).click();
  assert.ok((await page.locator('.desk-pin[data-kind="Äventyrsbakgrund"]').innerText()).includes(editedBackground));
  await page.evaluate(({campaignId,adventureId,sourceOpeningId})=>{
   const campaigns=JSON.parse(localStorage.getItem('avbord-ui-campaigns-v2')),campaign=campaigns.find(c=>c.id===campaignId),adventure=campaign.items.find(i=>i.id===adventureId),source=campaign.items.find(i=>i.id===sourceOpeningId),typed=adventure.generatedAdventure;
-  const oldOpeningId='legacy-opening-'+adventureId,hook=typed['öppning']['läs högt'];source.scene.openingScene=false;delete source.scene.alternativeOpening;
+  const oldOpeningId='legacy-opening-'+adventureId,hook=typed['öppning']['läs högt'],openingSource=typed.scener.find(scene=>scene.title===source.name);if(openingSource){openingSource.title='Opening scene · '+adventure.name;source.name=openingSource.title}source.scene.openingScene=false;delete source.scene.alternativeOpening;
   adventure.note=[hook,adventure.note].filter(Boolean).join('\n\n');
   campaign.items.push({id:oldOpeningId,type:'Scen',name:'Öppning · '+adventure.name,parent:adventure.id,note:hook,scene:{opening:hook,links:campaign.items.filter(i=>i.type==='Scen'&&i.parent===adventure.id).map(i=>i.id),openingScene:true}});
   campaign.items.push({id:'legacy-background-'+adventureId,type:'Äventyrsbakgrund',adventureId:adventure.id,openingSceneId:oldOpeningId,background:{title:typed.bakgrund.titel,realm:typed.rike.namn,format:typed.generator.format,parts:typed.bakgrund.delar}});
@@ -234,20 +259,9 @@ try{
  await protectorPage.locator('[data-page-nav="create"]').first().click();
  await protectorPage.locator('#open-generators').click();
  await protectorPage.locator('[data-generator-tab="adventure"]').click();
- await protectorPage.locator('#generator-form select[name="format"]').selectOption('protector');
- await protectorPage.locator('#generator-form button[type=submit]').click();
- await protectorPage.locator('[data-save-generated]').click();
- const protector=await protectorPage.evaluate(()=>JSON.parse(localStorage.getItem('avbord-ui-campaigns-v2')).flatMap(c=>c.items).find(i=>i.type==='Äventyr'&&i.generatedScenario));
- const protectorScenes=await protectorPage.evaluate(id=>JSON.parse(localStorage.getItem('avbord-ui-campaigns-v2')).flatMap(c=>c.items).filter(i=>i.type==='Scen'&&i.parent===id),protector.id);
- assert.equal(protectorScenes.filter(scene=>scene.scene?.openingScene).length,1);
- assert.equal(protectorScenes.find(scene=>scene.scene?.openingScene).scene.alternativeOpening,undefined);
- assert.equal(protector.note.includes(protectorScenes.find(scene=>scene.scene?.openingScene).scene.opening),false);
- assert.ok(protector.background.text);
- const protectorRegular=protectorScenes.find(item=>!item.scene?.openingScene),protectorSource=protector.generatedAdventure.scener.find(scene=>scene.title===protectorRegular.name);
- assert.ok(protectorRegular.scene.notes.includes('Ledtråd: '+protectorSource.framgang));
- assert.ok(protectorRegular.scene.notes.includes('Att spela på: '+protectorSource.situation));
- assert.equal(protectorRegular.scene.paths,protectorSource.handling);
+ const offeredFormats=await protectorPage.locator('#generator-form select[name="format"] option').evaluateAll(options=>options.map(option=>option.value));
+ assert.deepEqual(offeredFormats,['Slumpa','optimal'],'retired formats are absent from the ordinary generator');
  assert.deepEqual(protectorErrors,[]);
  await protectorPage.close();
- console.log('PASS protector format uses one opening scene');
+ console.log('PASS only Optimal formats are offered');
 }finally{await browser?.close();server.close();}

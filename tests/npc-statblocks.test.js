@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {generateAdventure,generatePerson,generateSettlement} from '../dist/generator-engine.js';
-import {generateNPC,generateRoleNPC,generatePlace,generateScenarioAdventure} from '../dist/model.js';
+import {generateNPC,generateRoleNPC,generatePlace} from '../dist/model.js';
 import {dnd5eProfileIds} from '../dist/npc-generator/index.js';
 
 function assertStatBlock(npc,label){
@@ -40,8 +40,8 @@ test('automatic 2024 profiles vary by role and now cover broad NPC roles',()=>{
 
 test('adventure cast keeps each generated role, profession and statblock',()=>{
   for(const [label,draft] of [
-    ['generator adventure',generateAdventure({format:'journey',seed:'adventure-statblock'})],
-    ['legacy adventure factory',generateScenarioAdventure({format:'journey',seed:'scenario-statblock'})]
+    ['Optimal 1.1 adventure',generateAdventure({format:'optimal',story:'optimal-ryttare-i-natten',cause:'a',seed:'optimal11-statblock'})],
+    ['Optimal 1.2 adventure',generateAdventure({format:'optimal',story:'optimal-de-sista-arvtagarna-v2',cause:'a',seed:'optimal12-statblock'})]
   ]){
     assert.ok(draft.npcs.length);
     for(const slot of draft.adventure.cast){

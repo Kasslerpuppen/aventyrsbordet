@@ -33,7 +33,7 @@ Rollpersons- och lootdialoger använder skrivbordets temabakgrund, panelkant, ru
 - `campaign-bridge.js` 1.8.0: generatorresultat till GUI:ts kampanjposter; publicerar `ab:adventure-generated` med äventyrets ID när ett äventyr sparas.
 - `generator-ui.js` 1.6.0: generatorpanel och händelser.
 - `npc-statblock-view.js` 1.0.0: separat presentation och redigering av NPC-statblock.
-- `generator-engine.js` 1.8.0: adapter till befintliga generatorer. Platsdimensionernas lägesrader använder platsens namn och korrekt bestämd form samt håller vald miljö konsekvent. Palats och läger får seedad, namngiven personal med statblock.
+- `generator-engine.js` 1.9.0: adapter för Optimal 1.1 och Optimal 1.2 samt gemensamma person- och platsgeneratorer. Äldre äventyrsformat avvisas tydligt.
 - `place-business-content.js` 1.6.0: separata, seedade miljö-, meny-, rum- och lagerprofiler för fristående värdshus och handelsbodar. Rum och meny utgår från D&D 2024 SRD; handelsbodarnas exempelpriser är lokala riktvärden. Butiksnamn byggs av ett stort förledsbibliotek, butikstypens material-/handelsled och kompatibla slutled. Beskrivande led separeras där svenskan kräver det, som `handsmidda spjut` och `härdat pansar`; sammansättningar fogas ihop, som `hantverksspjut` och `järnsmidessköld`. Adjektiviska `Den/Det`-förled står i genitiv, till exempel `Den hemlighetsfullas`. Generatorn undviker de 80 senast genererade platsnamnen i den öppna sessionen.
 - `app.js`: liten modulentré; ingen alternativ renderare. `resource-names.js` v1 samlar redigerbara standardnamn; namn är aldrig identitet eller sparvillkor.
 - `style.css`: originalets stilar, gemensamma för framtida vyer.
@@ -213,8 +213,7 @@ med originalets GUI och inkopplad generatorpanel. Inbäddade generatormoduler
 jämfördes med repot och var identiska. De återanvänds utan kopior eller importmap.
 Ingen produktkod ska använda base64-inbäddade motorer.
 
-NPC-generatorn är 0.13.0 enligt sitt package.json. Den har nio seedade, rollmedvetet valda statblockprofiler. Personbeskrivning och porträttdata delar ålder, hår-, ögon- och klädfärger. En fristående NPC kan visa/exportera porträtt på begäran; nästlade plats- och äventyrs-NPC:er får porträtt automatiskt utan separat exportknapp. Civil är standard, `adventurer` tillåter utrustningsdelar. Scenariots textmotor är
-multiformat V20 (äventyrskontrakt 2.0.0, läser även 1.0.0); `PlaceEngine` är 0.3. Namn- och platsgeneratorerna har ännu ingen egen fastställd releaseversion;
+NPC-generatorn är 0.13.0 enligt sitt package.json. Den har nio seedade, rollmedvetet valda statblockprofiler. Personbeskrivning och porträttdata delar ålder, hår-, ögon- och klädfärger. En fristående NPC kan visa/exportera porträtt på begäran; nästlade plats- och äventyrs-NPC:er får porträtt automatiskt utan separat exportknapp. Civil är standard, `adventurer` tillåter utrustningsdelar. Äventyrskontraktet är 2.0.0 och läser även 1.0.0; `PlaceEngine` är 0.3. Namn- och platsgeneratorerna har ännu ingen egen fastställd releaseversion;
 deras exakta innehåll låses med SHA-256 i `dist/gui-manifest.json`.
 Gissa inte versionsnummer. Namn finns även internt i NPC-paketet enligt dess kontrakt.
 GUI-kampanjernas befintliga sparnyckel är `avbord-ui-campaigns-v2`.
