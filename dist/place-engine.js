@@ -1,10 +1,10 @@
 import {createGeography,describeGeography,defaultDomain} from './functional-geography.js';
 import {generatePlaceStaff} from './place-staff.js';
 import {generateName} from './names.js';
-export const placeTypes=Object.freeze(['site','village','city','inn','shop','smith','farm','fish','mine','bakery','warehouse','court','house','archive','library','camp','barn','workshop','animal-house']);
+export const placeTypes=Object.freeze(['site','village','city','inn','shop','smith','farm','fish','mine','bakery','warehouse','fortress','court','house','archive','library','camp','barn','workshop','animal-house']);
 export const PlaceEngine=(()=>{
 const placeOrderVersion='place-order/1.2.0';
-const labels={site:'Platsmiljö',village:'By',city:'Stad',district:'Stadsdel',inn:'Värdshus',shop:'Handelsbod',smith:'Smedja',farm:'Gård',fish:'Fiskbod',mine:'Gruvförråd',bakery:'Bageri',warehouse:'Lager',court:'Palats',house:'Hus',archive:'Arkiv',library:'Bibliotek',camp:'Läger',barn:'Lada',workshop:'Verkstad','animal-house':'Djurhus',well:'Brunn',home:'Bostadshus'};
+const labels={site:'Platsmiljö',village:'By',city:'Stad',district:'Stadsdel',inn:'Värdshus',shop:'Handelsbod',smith:'Smedja',farm:'Gård',fish:'Fiskbod',mine:'Gruvförråd',bakery:'Bageri',warehouse:'Lager',fortress:'Borg',court:'Palats',house:'Hus',archive:'Arkiv',library:'Bibliotek',camp:'Läger',barn:'Lada',workshop:'Verkstad','animal-house':'Djurhus',well:'Brunn',home:'Bostadshus'};
 const profiles={farm:['farm','bakery'],trade:['inn','warehouse'],coast:['fish','warehouse'],mine:['smith','mine']};
 const roles={inn:['Värdshusvärd','Kock','Serveringspersonal','Stallskötare'],shop:['Handlare','Biträde'],smith:['Smed','Lärling'],farm:['Jordbrukare','Gårdsarbetare'],fish:['Fiskhandlare','Biträde'],mine:['Förrådsförvaltare','Arbetare'],bakery:['Bagare','Lärling'],warehouse:['Magasinsförvaltare','Lastare','Magasinsvakt'],court:['Hovmästare','Portvakt','Kammartjänare'],camp:['Lägeransvarig','Vakt','Eldvakt']};
 const operationsByType={
@@ -50,9 +50,23 @@ function createOrdered(seed,order={},npc=generatePlaceStaff){
     return {id:String(dimension.id??`${placeId}:dimension:${index}`),label:dimension.label??dimension.id??`Del ${index+1}`,text,requirements:[...(dimension.requirements??[])]};
   });
   const engine=create(seed,{type:order.baseType??'site',size:order.size??1,setting,nameKind:order.nameKind??'Ort',nameStyle:order.nameStyle??'human',description:order.description??'',use:order.use??'',fixedName:order.name??null,locationDescription:order.locationDescription??'',exteriorDescription:order.exteriorDescription??'',interiorDescription:order.interiorDescription??'',descriptionDimensions,placeId,placeFunction:order.function,siteType:order.type??order.function,requirements:order.requirements??[],storyUse:order.storyUse},npc);
-  const subplaces=(order.subplaces??[]).map((child,index)=>({id:String(child.id??child.slot??`${placeId}/subplace/${index}`),slot:child.slot??null,parentId:placeId,relation:child.relation??'delplats',type:child.type??'site',roomType:child.roomType??null,placeFunction:child.function??child.type,name:child.name??`${engine.root.name} · ${child.label??child.function??'delplats'}`,description:child.description??'',use:child.use??'',requirements:[...(child.requirements??[])]}));
+  const subplaces=[];
+  const childrenByParent=new Map();
+  const addSubplaces=(children,parentId,parentName,path='subplace')=>{
+    for(const [index,child] of (children??[]).entries()){
+      const id=String(child.id??child.slot??`${parentId}/${path}/${index}`);
+      const name=child.name??`${parentName} · ${child.label??child.function??child.type??'delplats'}`;
+      const nested=child.children??child.subplaces??[];
+      const place={id,slot:child.slot??null,parentId,relation:child.relation??'contains',type:child.type??'site',roomType:child.roomType??null,placeFunction:child.function??child.type,name,description:child.description??'',use:child.use??'',requirements:[...(child.requirements??[])]};
+      subplaces.push(place);
+      childrenByParent.set(parentId,[...(childrenByParent.get(parentId)??[]),id]);
+      addSubplaces(nested,id,name,`${path}/${index}`);
+    }
+  };
+  addSubplaces(order.subplaces,placeId,engine.root.name);
+  for(const place of subplaces)place.subplaceIds=childrenByParent.get(place.id)??[];
   const businesses=(order.businesses??[]).map((business,index)=>({id:String(business.id??business.slot??`${placeId}/business/${index}`),slot:business.slot??null,parentId:placeId,type:business.type??'site',function:business.function??business.type,requirements:[...(business.requirements??[])],name:business.name??`${engine.root.name} · ${business.label??business.type??'verksamhet'}`,label:business.label??business.type??'Verksamhet',staff:(business.staff??[]).map((person,i)=>({id:String(person.id??person.slot??`${placeId}/business/${business.slot??index}/staff/${i}`),slot:person.slot??null,role:person.role,requirements:[...(person.requirements??[])],name:person.name??generateName({kind:'person',style:order.nameStyle??'human',pick:items=>pick(rng(seed+'|ordered-staff|'+placeId+'|'+(person.slot??i)),items)}).name}))}));
   const staff=(order.staff??[]).map((person,index)=>({id:String(person.id??person.slot??`${placeId}/staff/${index}`),slot:person.slot??null,role:person.role,requirements:[...(person.requirements??[])],name:person.name??generateName({kind:'person',style:order.nameStyle??'human',pick:items=>pick(rng(seed+'|ordered-staff|'+placeId+'|'+(person.slot??index)),items)}).name}));
-  return {...engine,root:{...engine.root,placeOrderVersion,parentId:order.parentId??null,relationships:order.relationships??[],subplaceIds:subplaces.map(item=>item.id),businessIds:businesses.map(item=>item.id),staffIds:staff.map(item=>item.id)},subplaces,businesses,orderedStaff:staff};
+  return {...engine,root:{...engine.root,placeOrderVersion,parentId:order.parentId??null,relationships:order.relationships??[],subplaceIds:childrenByParent.get(placeId)??[],businessIds:businesses.map(item=>item.id),staffIds:staff.map(item=>item.id)},subplaces,businesses,orderedStaff:staff};
 }
 return {create,createOrdered,placeOrderVersion,labels};})();

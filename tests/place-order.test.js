@@ -12,6 +12,20 @@ test('platsbeställning för hov och gästrum bevarar funktion, krav och slotrel
  assert.deepEqual(a.businesses[0].requirements,order.businesses[0].requirements);
 });
 
+test('platsbeställning uttrycker borg, palats och rum som en nästlad kedja',()=>{
+ const order={version:'place-order/1.2.0',slot:'fredens-borg',baseType:'fortress',function:'kungligt fäste',subplaces:[{id:'fredens-borg/palats',type:'court',function:'kungligt palats',children:[{id:'fredens-borg/palats/tronrum',type:'room',roomType:'throne-room',name:'Tronrum'},{id:'fredens-borg/palats/rådssal',type:'room',roomType:'council-room',name:'Rådssal'}]}]};
+ const place=PlaceEngine.createOrdered('fortress-palace-rooms',order);
+ const palace=place.subplaces.find(part=>part.id==='fredens-borg/palats');
+ const rooms=place.subplaces.filter(part=>part.parentId===palace.id);
+ assert.equal(place.root.type,'fortress');
+ assert.deepEqual(place.root.subplaceIds,[palace.id]);
+ assert.equal(palace.type,'court');
+ assert.equal(palace.parentId,place.root.id);
+ assert.deepEqual(palace.subplaceIds,['fredens-borg/palats/tronrum','fredens-borg/palats/rådssal']);
+ assert.deepEqual(rooms.map(room=>room.roomType),['throne-room','council-room']);
+ assert.ok(rooms.every(room=>room.parentId===palace.id));
+});
+
 test('beställda verksamheter och personal skapas inte utan uttrycklig beställning; legacy create fungerar',()=>{
  const ordered=PlaceEngine.createOrdered('legacy-compatible',{slot:'scene:place',function:'hamn',requirements:['Kajplats']});
  assert.deepEqual(ordered.businesses,[]);assert.deepEqual(ordered.orderedStaff,[]);assert.equal(ordered.root.placeFunction,'hamn');
