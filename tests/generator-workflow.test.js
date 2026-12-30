@@ -3,6 +3,7 @@ import vm from 'node:vm';
 import assert from 'node:assert/strict';
 import {readFile} from 'node:fs/promises';
 import {generatePerson,generateSettlement,placeTypeLabels} from '../dist/generator-engine.js';
+import {PlaceEngine} from '../dist/place-engine.js';
 
 test('an empty person seed uses fresh randomness while a supplied seed stays reproducible',()=>{
   const people=Array.from({length:8},()=>generatePerson({seed:''}));
@@ -15,9 +16,12 @@ test('an empty person seed uses fresh randomness while a supplied seed stays rep
 test('places have a Swedish description and do not expose city-district as a standalone choice',async()=>{
   const village=generateSettlement({type:'village',setting:'farm',seed:'place-description'});
   const business=generateSettlement({type:'inn',setting:'trade',seed:'inn-description'});
+  const fortress=generateSettlement({type:'fortress',setting:'trade',seed:'fortress-description'});
   const internalDistrict=generateSettlement({type:'district',seed:'district-is-internal'});
   assert.ok(village.root.description);
   assert.ok(business.root.description);
+  assert.equal(fortress.root.type,'fortress');
+  assert.equal(placeTypeLabels.fortress,'Borg');
   assert.equal(internalDistrict.root.type,'village');
   assert.equal(placeTypeLabels.district,'Stadsdel');
   const ui=await readFile(new URL('../dist/generator-ui.js',import.meta.url),'utf8');
@@ -58,4 +62,22 @@ test('platsparning sparar dimensionsdelar, byggnadskomponenter och rum med ägar
  assert.ok(place.placeData.staff.length>=2);
  assert.equal(place.placeData.subplaces.length,4);
  assert.ok(place.placeData.subplaces.every(room=>room.parentId===place.id&&room.id&&room.sourceId));
+});
+
+test('kampanjbryggan bevarar borg–palats–rum-kedjans ägarrelationer',async()=>{
+ const bridge=await readFile(new URL('../dist/campaign-bridge.js',import.meta.url),'utf8');
+ const campaignDraft={items:[]};let nextId=0;
+ const context={window:{dispatchEvent(){return true}},CustomEvent:class{},campaignDraft,structuredClone,
+  newId:()=>`card-${++nextId}`,parentFor:()=>null,saveCampaign:()=>true,visitDesk(){},showDeskDetail(){},showToast(){}};
+ vm.runInNewContext(bridge,context);
+ const result=PlaceEngine.createOrdered('fortress-palace-rooms',{slot:'fortress',baseType:'fortress',subplaces:[{id:'palace',type:'court',children:[{id:'throne-room',type:'room',roomType:'throne-room'}]}]});
+ context.window.avbordGeneratorHost.addPlace({...result,children:[]});
+ const place=campaignDraft.items.find(item=>item.type==='Plats');
+ const palace=place.placeData.subplaces.find(part=>part.sourceId==='palace');
+ const room=place.placeData.subplaces.find(part=>part.sourceId==='throne-room');
+ assert.equal(place.placeData.kind,'fortress');
+ assert.deepEqual(place.placeData.subplaceIds,[palace.id]);
+ assert.equal(palace.parentId,place.id);
+ assert.equal(room.parentId,palace.id);
+ assert.deepEqual(palace.subplaceIds,[room.id]);
 });

@@ -37,8 +37,8 @@ function generateProductOptimal(options={}){
 
 const id=()=>crypto.randomUUID();
 const now=()=>new Date().toISOString();
-const placeTypes=['village','city','inn','shop','smith','farm','fish','mine','bakery','warehouse','court','house','archive','library','camp','barn','workshop','animal-house'];
-const placeTypeLabels={village:'By',city:'Stad',district:'Stadsdel',inn:'Värdshus',shop:'Handelsbod',smith:'Smedja',farm:'Gård',fish:'Fiskbod',mine:'Gruvförråd',bakery:'Bageri',warehouse:'Lager',court:'Palats',house:'Hus',archive:'Arkiv',library:'Bibliotek',camp:'Läger',barn:'Lada',workshop:'Verkstad','animal-house':'Djurhus',well:'Brunn',home:'Bostadshus'};
+const placeTypes=['village','city','inn','shop','smith','farm','fish','mine','bakery','warehouse','fortress','court','house','archive','library','camp','barn','workshop','animal-house'];
+const placeTypeLabels={village:'By',city:'Stad',district:'Stadsdel',inn:'Värdshus',shop:'Handelsbod',smith:'Smedja',farm:'Gård',fish:'Fiskbod',mine:'Gruvförråd',bakery:'Bageri',warehouse:'Lager',fortress:'Borg',court:'Palats',house:'Hus',archive:'Arkiv',library:'Bibliotek',camp:'Läger',barn:'Lada',workshop:'Verkstad','animal-house':'Djurhus',well:'Brunn',home:'Bostadshus'};
 const settings=[['farm','Jordbruk'],['trade','Handel'],['coast','Kust'],['mine','Gruvbygd']];
 
 function makeScenarioPlace(options,recent=[]) {
@@ -49,7 +49,7 @@ function makeScenarioPlace(options,recent=[]) {
   const prior=recent.flatMap(place=>[place.name,...(place.businesses??[]).flatMap(b=>b.staff.map(p=>p.name))]);
   const placeOrder=profile.placeOrder??(profile.function?{slot:profile.slot??options.slot??'place',function:profile.function,type:profile.type,requirements:profile.requirements??[],storyUse:profile.use}:null);
   const orderedType=String(placeOrder?.type??'').toLocaleLowerCase('sv-SE');
-  const typeAliases={butik:'shop',handelbod:'shop',handelsbod:'shop',värdshus:'inn',värdhus:'inn',hov:'court',palats:'court',hus:'house',arkiv:'archive',bibliotek:'library',läger:'camp',lada:'barn',verkstad:'workshop'};
+  const typeAliases={borg:'fortress',butik:'shop',handelbod:'shop',handelsbod:'shop',värdshus:'inn',värdhus:'inn',hov:'court',palats:'court',hus:'house',arkiv:'archive',bibliotek:'library',läger:'camp',lada:'barn',verkstad:'workshop'};
   const normalizedType=typeAliases[orderedType]??orderedType;
   const contentType=normalizedType==='shop'||normalizedType==='inn'?normalizedType:null;
   const businessContent=placeOrder&&contentType?generatePlaceBusinessContent({seed,type:contentType,size:placeOrder.size??2,shopKind:placeOrder.shopKind??profile.shopKind??'general',excludeNames:options.excludeNames??[]}):null;
@@ -63,7 +63,7 @@ function makeScenarioPlace(options,recent=[]) {
   const mergedDimensions=[...defaultDimensions];
   for(const dimension of customDimensions){const index=mergedDimensions.findIndex(item=>item.id===dimension.id);if(index<0)mergedDimensions.push(dimension);else mergedDimensions[index]={...mergedDimensions[index],...dimension};}
   const autoRooms=roomSubplaces(normalizedType,seed,businessContent?.roomCount??1);
-  const orderForEngine=placeOrder?{...placeOrder,dimensions:mergedDimensions,subplaces:placeOrder.subplaces??autoRooms,name:placeOrder.name??businessContent?.name}:null;
+  const orderForEngine=placeOrder?{...placeOrder,baseType:placeOrder.baseType??(placeTypes.includes(normalizedType)?normalizedType:'site'),dimensions:mergedDimensions,subplaces:placeOrder.subplaces??autoRooms,name:placeOrder.name??businessContent?.name}:null;
   const engine=placeOrder?PlaceEngine.createOrdered(seed,{...orderForEngine,setting:placeOrder.setting??setting,nameKind:placeOrder.nameKind??profile.nameKind??(contentType==='inn'?'Värdshus':'Ort'),nameStyle:options.nameStyle??'human',description:placeOrder.description??profile.description??'',use:placeOrder.use??profile.use??'',locationDescription:placeOrder.locationDescription??profile.locationDescription??'',exteriorDescription:placeOrder.exteriorDescription??profile.exteriorDescription??'',interiorDescription:placeOrder.interiorDescription??profile.interiorDescription??'',requirements:placeOrder.requirements??[]},generatePlaceStaff):PlaceEngine.create(seed,{type,size:2,setting,nameKind:profile.nameKind??'Ort',nameStyle:options.nameStyle??'human',description:profile.description??'',use:profile.use??'',businessLabel:profile.business?.label??'',excludeNames:[...prior,...(options.excludeNames??[])],pick:options.pick},generatePlaceStaff);
   const root=engine.root;
   if(placeOrder)return {id:id(),slot:placeOrder.slot??placeOrder.id,kind:'Äventyrsplats',name:root.name,type:placeOrder.type??placeOrder.function,description:root.description,use:root.use,locationDescription:root.locationDescription,exteriorDescription:root.exteriorDescription,interiorDescription:root.interiorDescription,descriptionDimensions:root.descriptionDimensions??[],...(businessContent?{businessContent}:{}),placeContext:{type:root.type,siteType:root.siteType,setting:root.setting,placeFunction:root.placeFunction,requirements:root.requirements??[],parentId:root.parentId,relationships:root.relationships,subplaceIds:root.subplaceIds,businessIds:root.businessIds,staffIds:root.staffIds},subplaces:engine.subplaces,businesses:engine.businesses,staff:engine.orderedStaff,createdAt:now()};
@@ -96,7 +96,7 @@ export function generatePerson(options={}) {
 
 const settlementAreas={farm:'jordbruksbygden',trade:'handelsbygden',coast:'kustbygden',mine:'gruvbygden'};
 function seededPick(seed,items){let h=2166136261;for(const c of String(seed))h=Math.imul(h^c.charCodeAt(0),16777619);return items[(h>>>0)%items.length];}
-const placeSubjects={village:'Byn',city:'Staden',district:'Stadsdelen',inn:'Värdshuset',shop:'Handelsboden',smith:'Smedjan',farm:'Gården',fish:'Fiskboden',mine:'Gruvförrådet',bakery:'Bageriet',warehouse:'Lagret',court:'Palatset',house:'Huset',archive:'Arkivet',library:'Biblioteket',camp:'Lägret',barn:'Ladan',workshop:'Verkstaden','animal-house':'Djurhuset',well:'Brunnen',home:'Bostadshuset'};
+const placeSubjects={village:'Byn',city:'Staden',district:'Stadsdelen',inn:'Värdshuset',shop:'Handelsboden',smith:'Smedjan',farm:'Gården',fish:'Fiskboden',mine:'Gruvförrådet',bakery:'Bageriet',warehouse:'Lagret',fortress:'Borgen',court:'Palatset',house:'Huset',archive:'Arkivet',library:'Biblioteket',camp:'Lägret',barn:'Ladan',workshop:'Verkstaden','animal-house':'Djurhuset',well:'Brunnen',home:'Bostadshuset'};
 const settingLocationOptions={
   farm:['längs byvägen mellan gårdarna','vid kanten av åkrarna nära en gemensam brunn','på vägen mellan gårdarna och betesmarkerna'],
   trade:['där två handelsleder möts','intill det gamla tullhuset vid vägen','bakom marknadstorget där vagnarna stannar','längs den väl använda handelsvägen'],
@@ -110,6 +110,7 @@ const locationOptions={
   shop:['vid marknadsgrändens öppna ända','bredvid stadsportens tullstig','bland gårdarna närmast torget','på vägen mot bryggorna'],
   farm:['vid åkerns södra kant','på en höjd ovanför bäcken','intill betesmarken där stigen lämnar byn'],
   court:['på höjden ovanför floden','innanför den äldre stadsmurens östra port','runt en skyddad gård mellan rikets rådshus och gästhuset'],
+  fortress:['på en höjd som bevakar landsvägen','där floden smalnar av under den gamla bron','ovanför dalgångens enda farbara väg'],
 };
 function locationDescription(type,setting,seed){const options=locationOptions[type]??settingLocationOptions[setting]??settingLocationOptions.farm;return seededPick(`${seed}|${type}|${setting}|location`,options);}
 function seededSample(seed,values,min=1,max=values.length){const random=()=>{let h=2166136261;for(const c of String(seed))h=Math.imul(h^c.charCodeAt(0),16777619);return (h>>>0)/4294967296};const pool=[...values];let state=random(),count=min+Math.floor(state*(Math.min(max,values.length)-min+1));for(let i=pool.length-1;i>0;i--){state=(Math.imul(Math.floor(state*4294967295)^i,16777619)>>>0)/4294967296;const j=Math.floor(state*(i+1));[pool[i],pool[j]]=[pool[j],pool[i]];}return pool.slice(0,count);}
