@@ -1,4 +1,4 @@
-import {generateNPC} from '../npc-generator/index.js';
+import {generateNPC, professionNames, placeProfessions} from '../npc-generator/index.js';
 import {realmSettings, scenarioRealms} from '../scenario-generator.js';
 import {contract, generator, validScenario} from '../scenario-contract.js';
 import {invariant, picker} from '../optimal02/world.js';
@@ -6,14 +6,15 @@ import {composeOpening} from './opening-beats.js';
 import {fillScene} from './scene-fields.js';
 import heirsV2 from './content/de-sista-arvtagarna-v2.js';
 import fredensFange from './content/fredens-fange-v1.js';
+import debtStory from './content/1000-ar-av-skuld-v1.js';
 import {compileFunctionStory} from './function-story.js';
 
-const library = Object.freeze({[heirsV2.id]: heirsV2,[fredensFange.id]:fredensFange});
+const library = Object.freeze({[heirsV2.id]: heirsV2,[fredensFange.id]:fredensFange,[debtStory.id]:debtStory});
 const prefix = 'optimal-';
 const slug = /^[a-z0-9-]+$/;
 const encodedSeed = /^[a-z0-9_-]+$/i;
 export const optimal12Edition = '1.2.1';
-export const optimal12Stories = [heirsV2,fredensFange].map(story => ({
+export const optimal12Stories = [heirsV2,fredensFange,debtStory].map(story => ({
   id: prefix + story.id, key: story.id, title: story.title, format: 'optimal',
   realms: Object.keys(story.riken), edition: optimal12Edition,
   causes: Object.entries(story.paket).map(([id,pack])=>[id.toLowerCase(),pack.funktioner ? id+' · '+pack.titel : id]),
@@ -87,11 +88,15 @@ export function rerollOptimal12WithLocks(code, seed, locked = []) {
 
 function realizeFunctionValues(data, selection) {
   if(data.threadLabels){
-    const {functionValues,paket,opening,threadLabels:allThreadLabels,functionAxesByCause,closing,...story}=data;
+    const {functionValues,paket,opening,threadLabels:allThreadLabels,functionAxesByCause,cellVariants,closing,...story}=data;
     const fixed=paket[selection.cause];
     const activeAxes=functionsFor(data,selection.cause);
     const activeLabels=Object.fromEntries(activeAxes.map(key=>[key,allThreadLabels[key]]));
-    const funktioner=Object.fromEntries(activeAxes.map(key=>[key,functionValues[key][selection[key]]]));
+    let cell=cellVariants?.[selection.cause];
+    for (const axis of activeAxes) cell=cell?.[selection[axis]];
+    invariant(!cellVariants || cell, 'Saknar innehållscell för vald orsak och axelkombination.');
+    const funktioner=cell?.functions ?? Object.fromEntries(activeAxes.map(key=>[key,functionValues[key][selection[key]]]));
+    const selectedOpening=cell?.opening ?? opening;
     const outcomes={};
     for (const field of Object.values(funktioner)) {
       for (const [key,value] of Object.entries(field.utfall ?? {})) {
@@ -99,8 +104,8 @@ function realizeFunctionValues(data, selection) {
         outcomes[key]=outcomes[key] ? outcomes[key]+'\n\n'+value : value;
       }
     }
-    return compileFunctionStory({...story,opening,threadLabels:activeLabels,situations:{
-      [selection.cause]:{...closing,...fixed,...outcomes,funktioner},
+    return compileFunctionStory({...story,opening:selectedOpening,threadLabels:activeLabels,situations:{
+      [selection.cause]:{...closing,...fixed,...cell?.package,...outcomes,funktioner},
     }});
   }
   const {functionValues,realizeEvidence,paket,avgorande,efterspel,...story} = data;
@@ -138,13 +143,35 @@ function bindNestedMetadata(value, bind) {
 function makeCast(data, selection, makeId) {
   const profile = realmSettings[selection.realm];
   const excluded = [];
+  const usesProjectProfessions = data.id === debtStory.id;
+  const projectRoles = new Map([
+    ['syndikatets förhandlare', {profession:'handelsombud'}],
+    ['syndikatets räknare', {profession:'handelsombud'}],
+    ['hamnlagets företrädare', {professionId:'lastare'}],
+    ['småhandelns ombud', {professionId:'handlare'}],
+    ['kunglig kassör', {profession:'arkivarie'}],
+    ['kronans kassör', {profession:'arkivarie'}],
+    ['kunglig bokförare', {profession:'arkivarie'}],
+    ['kunglig räkenskapsförare', {profession:'arkivarie'}],
+    ['kunglig tullbokförare', {profession:'arkivarie'}],
+    ['kunglig hamnmästare', {professionId:'smed'}],
+    ['beslagsofficer', {professionId:'magasinsvakt'}],
+    ['kunglig beslagsofficer', {professionId:'magasinsvakt'}],
+  ]);
   return Object.entries(data.personer).map(([slot, person]) => {
     invariant(slug.test(slot) && person.kind === 'person', 'Ogiltig personslot.');
+    const mapped=usesProjectProfessions ? projectRoles.get(person.roll.toLocaleLowerCase('sv-SE')) : null;
+    invariant(!usesProjectProfessions || mapped, 'Saknar yrkesprofil för berättelserollen: ' + person.roll);
+    const placeProfile=mapped?.professionId && placeProfessions.find(item=>item.id===mapped.professionId);
+    invariant(!usesProjectProfessions || (mapped.professionId ? placeProfile : professionNames.includes(mapped.profession)), 'Saknar projektprofil för berättelserollen: ' + person.roll);
+    const catalog=placeProfile ? placeProfessions : undefined;
     const npc = generateNPC({
       id: makeId(), seed: selection.seed + '|' + selection.realm + '|' + slot,
       nameStyle: profile.nameStyle, ancestry: profile.ancestry, excludeNames: excluded,
-      catalog: [{id: slot, name: person.roll, goal: person.mal ?? 'hjälpa sällskapet genom kvällen', tags: ['commoner'], secrets: [person.krav]}],
-      professionId: slot, line: person.krav,
+      ...(usesProjectProfessions ? (catalog ? {catalog} : {}) : {
+        catalog: [{id: slot, name: person.roll, goal: person.mal ?? 'hjälpa sällskapet genom kvällen', tags: ['commoner'], secrets: [person.krav]}],
+        professionId: slot,
+      }), ...(mapped ?? {}), line: person.krav,
     });
     excluded.push(npc.name);
     return {slot, ...npc, generatedRole: person.roll, notes: person.krav};
@@ -206,20 +233,23 @@ export function generateOptimal12(options = {}, {makeId = () => globalThis.crypt
   const placeSlots = scope && new Set(scope.map(scene=>scene.plats));
   const personSlots = scope && new Set(scope.flatMap(scene=>scene.personer));
   const placesByKey = Object.fromEntries(Object.entries(data.platser).filter(([key])=>!placeSlots || placeSlots.has(key)).map(([key, p]) => {
-    const description=bind(p.krav), generated=data.randomNames ? makePlace?.({slot:key,profile:{nameKind:'Ort',description,use:description,setting:realmSettings[selection.realm].setting,placeOrder:p.placeOrder?{...p.placeOrder,slot:p.placeOrder.slot??key,description,use:description}:undefined},nameStyle:realmSettings[selection.realm].nameStyle,seed:selection.seed+'|'+selection.realm+'|place|'+key}) : null;
+    const description=bind(p.krav), use=bind(p.use ?? p.placeOrder?.storyUse ?? description);
+    const generated=data.randomNames ? makePlace?.({slot:key,profile:{nameKind:'Ort',description,use,setting:realmSettings[selection.realm].setting,placeOrder:p.placeOrder?{...p.placeOrder,slot:p.placeOrder.slot??key,description,use}:undefined},nameStyle:realmSettings[selection.realm].nameStyle,seed:selection.seed+'|'+selection.realm+'|place|'+key}) : null;
     invariant(!data.randomNames || makePlace, 'Innehållsmodulen kräver produktens platsgenerator.');
-    return [key,{id:makeId(),slot:key,name:generated?.name??bind(p.namn ?? realmSource[p.namnfalt]),type:generated?.type??p.type??'site',description:generated?.description??description,use:generated?.use??description,locationDescription:generated?.locationDescription??'',exteriorDescription:generated?.exteriorDescription??'',interiorDescription:generated?.interiorDescription??'',descriptionDimensions:generated?.descriptionDimensions??[],kind:'Äventyrsplats',rikeId:selection.realm,setting:realmSettings[selection.realm].setting,size:1,generator:data.randomNames?'Optimal 1.2 + platsgenerator':'Optimal 1.2',placeContext:generated?.placeContext??{type:'site',setting:realmSettings[selection.realm].setting},...(generated?.subplaces?.length?{subplaces:generated.subplaces}:{}),...(generated?.businesses?.length?{businesses:generated.businesses}:{}),...(generated?.staff?.length?{staff:generated.staff}:{})}];
+    return [key,{id:makeId(),slot:key,name:generated?.name??bind(p.namn ?? realmSource[p.namnfalt]),type:generated?.type??p.type??'site',description:generated?.description??description,use:generated?.use??use,locationDescription:generated?.locationDescription??'',exteriorDescription:generated?.exteriorDescription??'',interiorDescription:generated?.interiorDescription??'',descriptionDimensions:generated?.descriptionDimensions??[],kind:'Äventyrsplats',rikeId:selection.realm,setting:realmSettings[selection.realm].setting,size:1,generator:data.randomNames?'Optimal 1.2 + platsgenerator':'Optimal 1.2',placeContext:generated?.placeContext??{type:'site',setting:realmSettings[selection.realm].setting},...(generated?.subplaces?.length?{subplaces:generated.subplaces}:{}),...(generated?.businesses?.length?{businesses:generated.businesses}:{}),...(generated?.staff?.length?{staff:generated.staff}:{})}];
   }));
   const peopleRaw = personSlots ? Object.fromEntries(Object.entries(data.personer).filter(([key])=>personSlots.has(key))) : data.personer;
   const people = Object.fromEntries(Object.entries(peopleRaw).map(([key,value])=>[key,bindNestedMetadata(value,bind)]));
   const places = Object.values(placesByKey), npcs = makeCast({...data,personer:people},selection,makeId);
-  const expert = npcs.find(n=>n.slot==='expert');
+  const expert = npcs.find(n=>n.slot==='expert') ?? npcs[0];
   const scener = compileScenes(data,pack,selection,bind,placesByKey,makeId), opening = scener[0];
   const [hot,mal,orsak,belagg,avgorande,utanIngripande] =
     ['hot','mal','orsak','belagg','avgorande','utanIngripande'].map(key=>bind(pack[key]));
   const threadBackground = Object.values(pack.funktioner ?? {}).map(value =>
     [value.funktion, value.värde, value.signal ? bind(value.signal) : ''].filter(Boolean).join(': '));
-  const background = threadBackground.length ? [bind({ref:'historia'}), ...threadBackground, mal] : [bind({ref:'historia'}), hot, mal];
+  const background = Array.isArray(pack.backgroundParts) && pack.backgroundParts.length
+    ? pack.backgroundParts.map(bind)
+    : threadBackground.length ? [bind({ref:'historia'}), ...threadBackground, mal] : [bind({ref:'historia'}), hot, mal];
   const names = Object.fromEntries(npcs.map(n=>[n.slot,n.name]));
   const items = data.bindningar.filter(entry=>entry.typ==='item').map(item=>({
     id:makeId(),slot:item.id,name:bind(item.name),kind:'story',

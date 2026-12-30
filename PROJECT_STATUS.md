@@ -4,8 +4,8 @@ Publicerad app: https://kasslerpuppen.github.io/aventyrsbordet/
 
 ## Produktbas
 
-- PR #61 är mergad i `main` (`375e4de226c9d32e17ab36efbcb2f9ecab4f9f70`); Pages-publiceringen körs.
-- Aktuell Optimal-motor: `0.4.1`; enda produktentré är `dist/index.html`.
+- Verifierad aktuell `origin/main`: `e7387f0efc6d5a88317204c9c6b608223f2572ed`; enda produktentré är `dist/index.html`.
+- Optimal 1.2-produktadapter: `1.2.1`; berättelserna De sista arvtagarna v2 och Fredens fånge är registrerade i produktvägen.
 - Karteditor: 58 SVG-illustrationer, datamodell v4; senaste `main` tar bort den oavsiktliga bakgrundsplattan från Sjö 3.
 
 ## Fristående platsgenerator
@@ -29,6 +29,12 @@ Publicerad app: https://kasslerpuppen.github.io/aventyrsbordet/
 - A/B/C visar endast gemensam PH-G plus respektive orsaksspecifik PH; varje axel har två realiseringar. PH-val styr scener, handlingar, utfall och sparad kod. A-ingressens åtta statiska källmeningar har renderingsregression.
 - Adaptern projicerar flera rutter per handling och kompilatorn accepterar scener med action-listor. Generatorns editionsmatchning omfattar Optimal 1.2.x.
 - Riktad produkt-/sparsvit 6/6; GUI-kontrakt 5/5; full Node-svit 458/458. Webbläsarkontroll blockerades av saknat lokalt Playwright-paket. Fristående preview byggs från lokal commit.
+
+## Optimal 1.2 · 1000 år av skuld
+
+- Innehållsversion `1`, story-ID `1000-ar-av-skuld-v1`; A/B/C korsas med `spannmål/hamninfrastruktur` och `hamnlag/småhandel` i tolv separata celler.
+- Varje cell styr hela bakgrunden, öppningen och femscensförloppet. De tre NPC:erna använder befintliga yrkesprofiler och får statblock; platser går via den ordinarie platsgeneratorn.
+- Riktad produkt-/sparsvit 9/9, inklusive alla axelomval och sparning/återladdning. Browserklickprov inväntar fristående preview.
 
 ## Porträttverkstad · 1.9.0
 
