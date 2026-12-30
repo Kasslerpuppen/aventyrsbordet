@@ -1,4 +1,4 @@
-# Delleverans A · blind berättelseversion r7
+# Delleverans A · blind berättelseversion r8
 
 ## Käll- och variantöversikt
 **Manusfakta:** För tusen år sedan hotade hungersnöd ett kungarike. Köpmannaförbundet finansierade spannmålsimport och återuppbyggnad mot evig andel av skatteintäkterna. Rätten överlevde kungar; ättlingarna styr handel och finansierar rivaliserande kungahus. En ny härskare vägrar årsbetalning; leveranser stannar, soldater får ingen lön och förråd töms. Familjerna binds av förfäders avtal; ett ensidigt avskrivande kan ruinera tusentals mindre handelshus. Möjliga svar: alternativ handel, avvecklingsförhandling eller bryta beroendet med omedelbara följder.
@@ -34,11 +34,7 @@ Den nye härskaren vägrar årsandelen; syndikatet stoppar säden. Hamnlagets kv
 **Platsfunktion:** förskottsbod. **Platsbeskrivning:** britsar, kornlåda, järnbeslagen dörr. **Synlig situation:** indrivare håller ransonsbrev och vakt hotar att gå. **Närvarande roller:** [genererat namn: syndikatets förhandlare] OVERIFIERAT; [genererat namn: hamnlagets företrädare] OVERIFIERAT; [genererat namn: kunglig kassör] OVERIFIERAT. **Uppläsning:** “Förskottet som höll laget mätt kräver nu framtida arbete som ingen kan lova.”
 **Frys indrivning** — Villkor: familjen medger nödläge; Tillvägagångssätt: begär tre dygn; Framgång: vakter stannar; Bakslag: personlig borgen krävs. **Betala vakten** — Villkor: kassören hittar mynt; Tillvägagångssätt: lös in lönebricka; Framgång: säden skyddas; Bakslag: laget får mindre ranson.
 **Förändring:** moratorium håller laget eller klyver det.
-## Utveckling – hamnlag 2
-**Platsfunktion:** flodsluss. **Platsbeskrivning:** grund kanal, repvinsch, två pråmar. **Synlig situation:** pråmen kringgår familjepiren men kräver lagets skift. **Närvarande roller:** [genererat namn: syndikatets förhandlare] OVERIFIERAT; [genererat namn: hamnlagets företrädare] OVERIFIERAT; [genererat namn: kunglig kassör] OVERIFIERAT. **Uppläsning:** “Den lilla pråmen kan rädda en stadsdel; andra arbetare förlorar sitt skift.”
-**Bemanna pråmen** — Villkor: laget väljer skift; Tillvägagångssätt: ro säden nattetid; Framgång: mat går runt monopolet; Bakslag: frånvarande arbetare mister lön. **Ta officiellt pass** — Villkor: syndikatet garanterar betalning; Tillvägagångssätt: lossa vid familjekaj; Framgång: fler får lön; Bakslag: flodvägen stängs.
-**Förändring:** alternativ väg öppnas eller familjeband består.
-## Avgörande/efterspel
+## Utveckling – hamnlag 2 · avgörande/efterspel
 **Platsfunktion:** stadens skuldförhandling. **Platsbeskrivning:** stenhall, tre sigillplatser, hamnfönster. **Synlig situation:** nästa spannmålsskepp väntar på lönelista och skuldvillkor. **Närvarande roller:** [genererat namn: syndikatets förhandlare] OVERIFIERAT; [genererat namn: hamnlagets företrädare] OVERIFIERAT; [genererat namn: kunglig kassör] OVERIFIERAT. **Uppläsning:** “En underskrift kan rädda laget men hålla kronan skuldsatt; en brytning kan befria skatten och lämna kajen utan lön.”
 **Avveckla etappvis** — Villkor: borgenärer godtar granskning; Tillvägagångssätt: betala lag och förråd före minskande familjeandel; Framgång: skepp återkommer och skuld krymper; Bakslag: kronan mister fri skatt. **Bryt beroendet** — Villkor: härskaren skyddar flodvägen; Tillvägagångssätt: köp utanför syndikatet och frys förskott; Framgång: staden försörjer sig; Bakslag: familjer drar in krediter och laget står med lån.
 **Förändring:** stabil avveckling eller självförsörjning med arbetskostnad.
@@ -66,11 +62,7 @@ Härskaren vägrar årsbetalning och familjerna stoppar säd. Småhandelns lager
 **Platsfunktion:** lönekassa. **Platsbeskrivning:** myntlåda, kuvert, lagerlista. **Synlig situation:** lönedag går före domstolsbeslut. **Närvarande roller:** [genererat namn: syndikatets förhandlare] OVERIFIERAT; [genererat namn: småhandelns ombud] OVERIFIERAT; [genererat namn: kunglig bokförare] OVERIFIERAT. **Uppläsning:** “Arbetarna kan inte äta ett kvitto.”
 **Poola mynt** — Villkor: husen visar saldon; Tillvägagångssätt: dela efter lönebehov; Framgång: minsta löner betalas; Bakslag: största firman lämnar. **Sälj verktyg** — Villkor: köpare finns; Tillvägagångssätt: växla utrustning mot mynt; Framgång: lön löses; Bakslag: produktion försvagas.
 **Förändring:** lönepott eller förlorad utrustning.
-## Utveckling – småhandel 2
-**Platsfunktion:** flodmarknad. **Platsbeskrivning:** grund brygga, bodtak, pråmled. **Synlig situation:** lätt last går runt kajen, men inte mängden spannmål. **Närvarande roller:** [genererat namn: syndikatets förhandlare] OVERIFIERAT; [genererat namn: småhandelns ombud] OVERIFIERAT; [genererat namn: kunglig bokförare] OVERIFIERAT. **Uppläsning:** “En liten pråm betalar en vecka, aldrig en skörd.”
-**Byt vara mot lön** — Villkor: pråm tar last; Tillvägagångssätt: frakta salt/verktyg; Framgång: hus betalar; Bakslag: förråd saknar säd. **Låna mot skörd** — Villkor: producent ger kvitto; Tillvägagångssätt: köp liten sädeslast; Framgång: handel startar; Bakslag: missväxt gör hus insolventa.
-**Förändring:** kontanter eller ny risk säkras.
-## Avgörande/efterspel
+## Utveckling – småhandel 2 · avgörande/efterspel
 **Platsfunktion:** kreditmöte. **Platsbeskrivning:** pulpet, öppna böcker, myntkista. **Synlig situation:** nästa last räcker inte till alla fordringar. **Närvarande roller:** [genererat namn: syndikatets förhandlare] OVERIFIERAT; [genererat namn: småhandelns ombud] OVERIFIERAT; [genererat namn: kunglig bokförare] OVERIFIERAT. **Uppläsning:** “En underskrift räddar några arbetare och binder någon annan.”
 **Avveckla andelen** — Villkor: familj godtar delbetalning; Tillvägagångssätt: betala löner först; Framgång: handel återgår; Bakslag: kronan binds flera säsonger. **Bryt kreditkedjan** — Villkor: husen sluter sig; Tillvägagångssätt: import via flod och frys pant; Framgång: egna kunder; Bakslag: familjen stämmer dem.
 **Förändring:** avveckling skyddar löner eller egen handel tar över skuld.
@@ -98,11 +90,7 @@ Härskaren vägrar årsandel. Syndikatet stoppar kran/fyrservice. Hamnlagets kv�
 **Platsfunktion:** arbetsbod. **Platsbeskrivning:** britsar, ransonslåda, lönebrickor. **Synlig situation:** indrivare håller förskottet, vakt lämnar posten. **Närvarande roller:** [genererat namn: syndikatets förhandlare] OVERIFIERAT; [genererat namn: hamnlagets företrädare] OVERIFIERAT; [genererat namn: kunglig hamnmästare] OVERIFIERAT. **Uppläsning:** “Förskottet kräver arbete som ingen kan utlova.”
 **Frys indrivning** — Villkor: familj medger nödläge; Tillvägagångssätt: begär tre dygn; Framgång: laget stannar; Bakslag: personlig borgen krävs. **Betala vakten** — Villkor: hamnmästaren hittar mynt; Tillvägagångssätt: lös in bricka; Framgång: vakt skyddar kaj; Bakslag: ranson minskar.
 **Förändring:** laget binds eller splittras.
-## Utveckling – hamnlag 2
-**Platsfunktion:** sidokaj. **Platsbeskrivning:** låg brygga, två pråmar, rep. **Synlig situation:** lätt last går runt kran men skift få. **Närvarande roller:** [genererat namn: syndikatets förhandlare] OVERIFIERAT; [genererat namn: hamnlagets företrädare] OVERIFIERAT; [genererat namn: kunglig hamnmästare] OVERIFIERAT. **Uppläsning:** “Pråmen kan rädda en stadsdel, inte hela laget.”
-**Rota skiftet** — Villkor: laget accepterar lottning; Tillvägagångssätt: ro last i natt; Framgång: mat kommer rättvist; Bakslag: hälften mister lön. **Hyr laget kajen** — Villkor: förhandlare garanterar betalning; Tillvägagångssätt: lossa officiellt; Framgång: fler får lön; Bakslag: sidoväg överges.
-**Förändring:** liten rättvis väg eller större familjeband.
-## Avgörande/efterspel
+## Utveckling – hamnlag 2 · avgörande/efterspel
 **Platsfunktion:** hamnråd. **Platsbeskrivning:** tullbord, fyrkarta, förseglad kista. **Synlig situation:** rådet väljer lön/fyr före andel eller kunglig kaj. **Närvarande roller:** [genererat namn: syndikatets förhandlare] OVERIFIERAT; [genererat namn: hamnlagets företrädare] OVERIFIERAT; [genererat namn: kunglig hamnmästare] OVERIFIERAT. **Uppläsning:** “En hamn utan förtroende har järn men inga skepp.”
 **Skapa hamnfond** — Villkor: familj redovisar tull; Tillvägagångssätt: betala lag och fyr först; Framgång: hamnen hålls öppen; Bakslag: kronans fria intäkt binds. **Driv kunglig kaj** — Villkor: lotsar hjälper beslag; Tillvägagångssätt: öppna kran och frys förskott; Framgång: kronan styr last; Bakslag: reservdelskredit försvinner.
 **Förändring:** delad drift eller självständig kaj med brist.
@@ -130,11 +118,7 @@ Härskaren vägrar årsandel och familjerna stoppar kranunderhåll. Småhandelns
 **Platsfunktion:** lönekassa. **Platsbeskrivning:** kuvert, tom myntlåda, lagerbok. **Synlig situation:** löner förfaller före lastning. **Närvarande roller:** [genererat namn: syndikatets förhandlare] OVERIFIERAT; [genererat namn: småhandelns ombud] OVERIFIERAT; [genererat namn: kunglig bokförare] OVERIFIERAT. **Uppläsning:** “Tomma kuvert väntar på en säck som inte lyfts.”
 **Poola varuintäkt** — Villkor: två hus säljer; Tillvägagångssätt: dela efter lönebehov; Framgång: minsta hus betalar; Bakslag: ett hus lämnar pool. **Sälj verktygslager** — Villkor: köpare finns; Tillvägagångssätt: växla verktyg mot mynt; Framgång: löner löses; Bakslag: kranreparation försenas.
 **Förändring:** lön eller reservvara offras.
-## Utveckling – småhandel 2
-**Platsfunktion:** flodmarknad. **Platsbeskrivning:** grunt vatten, pråmbrygga, bodtak. **Synlig situation:** lätt last går runt kajen men kräver ny pant. **Närvarande roller:** [genererat namn: syndikatets förhandlare] OVERIFIERAT; [genererat namn: småhandelns ombud] OVERIFIERAT; [genererat namn: kunglig bokförare] OVERIFIERAT. **Uppläsning:** “Pråmen går i kväll; kreditnotan stannar månader.”
-**Ta flodkredit** — Villkor: producent ger kvitto; Tillvägagångssätt: frakta lättlast; Framgång: hus säljer utan tullport; Bakslag: ny skuld växer. **Vänta på kran** — Villkor: familjen ger frist; Tillvägagångssätt: hålla last i lager; Framgång: pant bevaras; Bakslag: lön förfaller.
-**Förändring:** oberoende rutt eller fortsatt väntan.
-## Avgörande/efterspel
+## Utveckling – småhandel 2 · avgörande/efterspel
 **Platsfunktion:** hamnens kreditråd. **Platsbeskrivning:** pulpet, kranritning, tullsigill. **Synlig situation:** ett skepp väntar på ägare till lasten. **Närvarande roller:** [genererat namn: syndikatets förhandlare] OVERIFIERAT; [genererat namn: småhandelns ombud] OVERIFIERAT; [genererat namn: kunglig bokförare] OVERIFIERAT. **Uppläsning:** “Skeppet kan lossa om ni väljer vem som bär pantkostnaden.”
 **Trappa ned tullen** — Villkor: alla godtar granskning; Tillvägagångssätt: prioritera huslöner och minska andel; Framgång: handel återgår; Bakslag: kronan binds. **Bryt kranmonopolet** — Villkor: flera hus samlas; Tillvägagångssätt: lasta via flod och betala statstull; Framgång: egen väg; Bakslag: familjekredit dras in.
 **Förändring:** trygg avveckling eller dyr självständighet.
@@ -162,11 +146,7 @@ Härskaren har satt årets summa åt sidan, men tvisten om spannmålstullens pla
 **Platsfunktion:** lönekontor. **Platsbeskrivning:** brickställ, lönelucka, tom kassalåda. **Synlig situation:** laget håller inne skift. **Närvarande roller:** [genererat namn: syndikatets räknare] OVERIFIERAT; [genererat namn: hamnlagets företrädare] OVERIFIERAT; [genererat namn: kronans kassör] OVERIFIERAT. **Uppläsning:** “Kistan finns men inget mynt kan lämna den.”
 **Ge delkvitto** — Villkor: ostridig summa räcker; Tillvägagångssätt: utfärda lönebevis; Framgång: skift börjar; Bakslag: laget kräver resten. **Skriv arbetsskuldsbrev** — Villkor: laget samtycker; Tillvägagångssätt: notera timmar mot kista; Framgång: säden lossas; Bakslag: ny skuld följer var och en.
 **Förändring:** lön bevisas eller skuld växer.
-## Utveckling – hamnlag 2
-**Platsfunktion:** sidobrygga. **Platsbeskrivning:** grund kanal, pråm, repblock. **Synlig situation:** reservsäd kan nå köket utan spärrad last, men laget tappar kajlön. **Närvarande roller:** [genererat namn: syndikatets räknare] OVERIFIERAT; [genererat namn: hamnlagets företrädare] OVERIFIERAT; [genererat namn: kronans kassör] OVERIFIERAT. **Uppläsning:** “Sidovägen ger mat, inte den lön kistan håller inne.”
-**Hämta reservsäckar** — Villkor: kassör visar sidokvitto; Tillvägagångssätt: ro nattlast; Framgång: köket klarar natten; Bakslag: laget mister lön. **Vänta på avräkning** — Villkor: familj stoppar indrivning; Tillvägagångssätt: håll kaj bemannad; Framgång: dubbla krav undviks; Bakslag: laget går hem obetalt.
-**Förändring:** mat säkras eller rättstvist prioriteras.
-## Avgörande/efterspel
+## Utveckling – hamnlag 2 · avgörande/efterspel
 **Platsfunktion:** avräkningssal. **Platsbeskrivning:** sigillbord, kvittorulle, kassadörr. **Synlig situation:** nästa skepp kräver definierad tullbas. **Närvarande roller:** [genererat namn: syndikatets räknare] OVERIFIERAT; [genererat namn: hamnlagets företrädare] OVERIFIERAT; [genererat namn: kronans kassör] OVERIFIERAT. **Uppläsning:** “Betalningen finns; frågan är skuld, tull eller lön först.”
 **Dela tvistad summa** — Villkor: oberoende räkning godtas; Tillvägagångssätt: betala lag och reservera resten; Framgång: last öppnas; Bakslag: familjen stoppar framtida förskott. **Köp via flod** — Villkor: kronan garanterar last; Tillvägagångssätt: köp utanför hamnen; Framgång: mat oberoende; Bakslag: kistan förblir låst och lön uteblir.
 **Förändring:** avräkning eller oberoende mat med löneförlust.
@@ -194,11 +174,7 @@ Kronan gav evig skatteandel, ärvd av nya kungar. Familjerna förskotterade säd
 **Platsfunktion:** lönekammare. **Platsbeskrivning:** kuvert, tom myntlåda, lagerlista. **Synlig situation:** lönedag går före beslut. **Närvarande roller:** [genererat namn: syndikatets räknare] OVERIFIERAT; [genererat namn: småhandelns ombud] OVERIFIERAT; [genererat namn: kunglig räkenskapsförare] OVERIFIERAT. **Uppläsning:** “Arbetarna kan inte äta ett kvitto.”
 **Poola kontanter** — Villkor: två firmor visar saldo; Tillvägagångssätt: dela efter lönebehov; Framgång: minsta löner betalas; Bakslag: största firman lämnar. **Ge del i mjöl** — Villkor: arbetare godtar vara; Tillvägagångssätt: värdera säckar fast; Framgång: hushåll får mat; Bakslag: transportlön saknas.
 **Förändring:** myntlön eller varulön ordnas.
-## Utveckling – småhandel 2
-**Platsfunktion:** flodväg. **Platsbeskrivning:** grunt vatten, pråm, sädetråg. **Synlig situation:** direktlast går runt spärr men kräver ny kredit. **Närvarande roller:** [genererat namn: syndikatets räknare] OVERIFIERAT; [genererat namn: småhandelns ombud] OVERIFIERAT; [genererat namn: kunglig räkenskapsförare] OVERIFIERAT. **Uppläsning:** “En liten säcklast skapar ett nytt löfte.”
-**Låna mot skörd** — Villkor: producent ger kvitto; Tillvägagångssätt: ta pråmlast; Framgång: försäljning återstartar; Bakslag: missväxt gör hus insolventa. **Vänta på stämpel** — Villkor: familjen ger frist; Tillvägagångssätt: stoppa indrivning; Framgång: dubbelpant undviks; Bakslag: arbetare går utan lön.
-**Förändring:** ny kredit tas eller förfall accepteras.
-## Avgörande/efterspel
+## Utveckling – småhandel 2 · avgörande/efterspel
 **Platsfunktion:** småhusens avtalsbord. **Platsbeskrivning:** räknepulpet, sigill, säckprov. **Synlig situation:** kistan kan betala löner eller hela familjeandel. **Närvarande roller:** [genererat namn: syndikatets räknare] OVERIFIERAT; [genererat namn: småhandelns ombud] OVERIFIERAT; [genererat namn: kunglig räkenskapsförare] OVERIFIERAT. **Uppläsning:** “Om summan släpps utan ordning går den till starkaste fordran.”
 **Säkra löneprioritet** — Villkor: familj får avbetalningsplan; Tillvägagångssätt: betala löner före tulltvist; Framgång: hus överlever; Bakslag: kronan binds flera år. **Starta egen import** — Villkor: husen går ihop; Tillvägagångssätt: köp via flod; Framgång: handel kringgår kredit; Bakslag: dubbla skulder fortsätter.
 **Förändring:** lönepakt eller egen men skuldsatt handel.
@@ -226,11 +202,7 @@ Kronan gav evig andel av hamnintäkterna, fäst till tullporten och ärvd genom 
 **Platsfunktion:** lönebod. **Platsbeskrivning:** brickställ, britsar, kassalåda. **Synlig situation:** arbetarna håller inne lyft. **Närvarande roller:** [genererat namn: syndikatets räknare] OVERIFIERAT; [genererat namn: hamnlagets företrädare] OVERIFIERAT; [genererat namn: kunglig hamnmästare] OVERIFIERAT. **Uppläsning:** “Kistan finns, men inget mynt lämnar luckan.”
 **Utfärda lönebevis** — Villkor: ostridig del räcker; Tillvägagångssätt: ge kvitto mot uttag; Framgång: skift börjar; Bakslag: familjen bestrider bevis. **Dela ranson** — Villkor: laget väljer gemensamt; Tillvägagångssätt: byt mat mot nattpass; Framgång: fyrvakt stannar; Bakslag: dagslaget svälter.
 **Förändring:** skift kommer i gång ojämnt.
-## Utveckling – hamnlag 2
-**Platsfunktion:** sidobrygga. **Platsbeskrivning:** grund kanal, pråm, repblock. **Synlig situation:** reservlast går utan kistpeng, men laget mister kajlön. **Närvarande roller:** [genererat namn: syndikatets räknare] OVERIFIERAT; [genererat namn: hamnlagets företrädare] OVERIFIERAT; [genererat namn: kunglig hamnmästare] OVERIFIERAT. **Uppläsning:** “Sidovägen ger mat, inte den lön kistan håller inne.”
-**Hämta reservsäckar** — Villkor: kassör visar sidokvitto; Tillvägagångssätt: ro nattlast; Framgång: köket klarar natten; Bakslag: laget mister lön. **Vänta på stämpel** — Villkor: familj fryser indrivning; Tillvägagångssätt: hålla kajen bemannad; Framgång: räkning stäms; Bakslag: laget går hem obetalt.
-**Förändring:** mat säkras eller räkning prioriteras.
-## Avgörande/efterspel
+## Utveckling – hamnlag 2 · avgörande/efterspel
 **Platsfunktion:** hamnråd. **Platsbeskrivning:** tullbord, fyrkarta, kista. **Synlig situation:** nästa skepp kräver definierad tullbas. **Närvarande roller:** [genererat namn: syndikatets räknare] OVERIFIERAT; [genererat namn: hamnlagets företrädare] OVERIFIERAT; [genererat namn: kunglig hamnmästare] OVERIFIERAT. **Uppläsning:** “Om kistan öppnas utan definition blir nästa års konflikt större.”
 **Dela med fond** — Villkor: alla visar konton; Tillvägagångssätt: lön/fyr före andel; Framgång: hamn arbetar och räkning prövas; Bakslag: tull binds. **Köp via sidokaj** — Villkor: lotsar accepterar risk; Tillvägagångssätt: flytta lätt last; Framgång: import kommer; Bakslag: kista låst och lön saknas.
 **Förändring:** avräkning eller oberoende med arbetskostnad.
@@ -258,11 +230,7 @@ Kronan gav evig andel av hamnintäkterna, fäst till tullport och ärvd genom ku
 **Platsfunktion:** småhusens lönekassa. **Platsbeskrivning:** kuvert, tom myntlåda, lagerbok. **Synlig situation:** lönedag går före kistbeslut. **Närvarande roller:** [genererat namn: syndikatets räknare] OVERIFIERAT; [genererat namn: småhandelns ombud] OVERIFIERAT; [genererat namn: kunglig tullbokförare] OVERIFIERAT. **Uppläsning:** “Räknade pengar fyller inte kuvert.”
 **Poola varuintäkt** — Villkor: två hus säljer; Tillvägagångssätt: dela efter löner; Framgång: minsta hus betalar; Bakslag: större hus lämnar. **Ge del i salt** — Villkor: arbetare accepterar vara; Tillvägagångssätt: fast värdering; Framgång: hushåll får bytesvara; Bakslag: kontantlön saknas.
 **Förändring:** småhus betalar eller tappar folk.
-## Utveckling – småhandel 2
-**Platsfunktion:** flodkaj. **Platsbeskrivning:** grunt vatten, pråm, bodtak. **Synlig situation:** lätt last går runt kistan mot ny kredit. **Närvarande roller:** [genererat namn: syndikatets räknare] OVERIFIERAT; [genererat namn: småhandelns ombud] OVERIFIERAT; [genererat namn: kunglig tullbokförare] OVERIFIERAT. **Uppläsning:** “Pråmen går i kväll; kreditnotan stannar månader.”
-**Ta flodkredit** — Villkor: producent ger kvitto; Tillvägagångssätt: frakta lättlast; Framgång: hus säljer; Bakslag: ny skuld växer. **Vänta på stämpel** — Villkor: familj ger frist; Tillvägagångssätt: håll last och löner i kö; Framgång: dubbelpant undviks; Bakslag: hus går över förfall.
-**Förändring:** oberoende rutt eller fortsatt väntan.
-## Avgörande/efterspel
+## Utveckling – småhandel 2 · avgörande/efterspel
 **Platsfunktion:** tullråd. **Platsbeskrivning:** kista, räkenskapsbok, kranritning. **Synlig situation:** avräkning ska definiera evig rätt. **Närvarande roller:** [genererat namn: syndikatets räknare] OVERIFIERAT; [genererat namn: småhandelns ombud] OVERIFIERAT; [genererat namn: kunglig tullbokförare] OVERIFIERAT. **Uppläsning:** “Öppnas kistan utan gräns återkommer tvisten nästa år.”
 **Avgränsa tullandel** — Villkor: alla godtar granskning; Tillvägagångssätt: betala småhuslöner och underhåll; Framgång: handel startar; Bakslag: familjekredit blir dyr. **Bryt tullvägen** — Villkor: småhus samlar flodlast; Tillvägagångssätt: köp utanför hamnen; Framgång: egen försäljning; Bakslag: kista låst och löner svåra.
 **Förändring:** avräkning eller skuldsatt självständighet.
@@ -290,11 +258,7 @@ Härskaren beordrar beslag av spannmålslast för att bryta beroendet. Officer v
 **Platsfunktion:** arbetsbod. **Platsbeskrivning:** britsar, ransonslåda, lönebricka. **Synlig situation:** laget vägrar lyfta utan lönebevis. **Närvarande roller:** [genererat namn: syndikatets förhandlare] OVERIFIERAT; [genererat namn: hamnlagets företrädare] OVERIFIERAT; [genererat namn: kunglig beslagsofficer] OVERIFIERAT. **Uppläsning:** “Ordern gäller säden, inte arbetarnas händer.”
 **Villkora skift** — Villkor: kronan ger lönebevis; Tillvägagångssätt: lossa kvitterad andel; Framgång: mat flyttas; Bakslag: officer kräver mer arbete. **Lämna kajen** — Villkor: laget röstar; Tillvägagångssätt: håll inne arbete; Framgång: kronan förhandlar; Bakslag: familj kräver förskottsbetalning.
 **Förändring:** villkorad lossning eller stopp.
-## Utveckling – hamnlag 2
-**Platsfunktion:** flodsluss. **Platsbeskrivning:** grund kanal, pråm, repvinsch. **Synlig situation:** alternativ last når köket men laget tappar kajlön. **Närvarande roller:** [genererat namn: syndikatets förhandlare] OVERIFIERAT; [genererat namn: hamnlagets företrädare] OVERIFIERAT; [genererat namn: kunglig beslagsofficer] OVERIFIERAT. **Uppläsning:** “Flodvägen kostar ett skift och lämnar kajen åt vakterna.”
-**Flytta nödsäd** — Villkor: lots får skydd; Tillvägagångssätt: ro last före gryning; Framgång: köket får säckar; Bakslag: laget mister lön. **Vakta beslaget** — Villkor: officer betalar skift; Tillvägagångssätt: skydda lasten; Framgång: pant hålls synlig; Bakslag: flodlast går förlorad.
-**Förändring:** alternativ mat eller skyddad pant.
-## Avgörande/efterspel
+## Utveckling – hamnlag 2 · avgörande/efterspel
 **Platsfunktion:** kronsal. **Platsbeskrivning:** lastkarta, långbord, kungligt sigill. **Synlig situation:** härskaren väljer beslag eller kontrollerat köp. **Närvarande roller:** [genererat namn: syndikatets förhandlare] OVERIFIERAT; [genererat namn: hamnlagets företrädare] OVERIFIERAT; [genererat namn: kunglig beslagsofficer] OVERIFIERAT. **Uppläsning:** “Ordern fyller förråd i dag och kan tömma handeln i morgon.”
 **Köp ut lasten** — Villkor: familj får kvitto; Tillvägagångssätt: kvitta säckar mot skatt och lön; Framgång: skepp fortsätter komma; Bakslag: kronan erkänner skuld. **Behåll beslaget** — Villkor: härskaren tar ansvar; Tillvägagångssätt: fördela säden och öppna flodväg; Framgång: mat säkras; Bakslag: krediter dras in.
 **Förändring:** laglig avräkning eller mat med handelskris.
@@ -322,11 +286,7 @@ Härskaren beordrar beslag av spannmålslast. Officer kan verkställa men småhu
 **Platsfunktion:** lönekassa. **Platsbeskrivning:** tom kista, kuvert, varulista. **Synlig situation:** lönedag går före domstolsbeslut. **Närvarande roller:** [genererat namn: syndikatets förhandlare] OVERIFIERAT; [genererat namn: småhandelns ombud] OVERIFIERAT; [genererat namn: beslagsofficer] OVERIFIERAT. **Uppläsning:** “Ordern tog säden, inte förfallodagen.”
 **Poola fria varor** — Villkor: hus kan sälja salt/verktyg; Tillvägagångssätt: skapa lönepott; Framgång: minsta löner betalas; Bakslag: utrustning försvinner. **Ge del i säd** — Villkor: arbetare godtar; Tillvägagångssätt: dela beslagtaget mjöl; Framgång: hushåll äter; Bakslag: kontantlön saknas.
 **Förändring:** lön betalas eller omvandlas till mat.
-## Utveckling – småhandel 2
-**Platsfunktion:** flodmarknad. **Platsbeskrivning:** låg brygga, pråm, torra säckar. **Synlig situation:** alternativ last går men kräver dyr kredit. **Närvarande roller:** [genererat namn: syndikatets förhandlare] OVERIFIERAT; [genererat namn: småhandelns ombud] OVERIFIERAT; [genererat namn: beslagsofficer] OVERIFIERAT. **Uppläsning:** “Pråmen bär en bråkdel av kronans last.”
-**Köp flodlast** — Villkor: producent ger veckokredit; Tillvägagångssätt: frakta säckar tullfritt; Framgång: hus säljer; Bakslag: ränta pressar lön. **Häv beslag mot betalning** — Villkor: officer får köporder; Tillvägagångssätt: värdera pant och betala; Framgång: husen återfår handel; Bakslag: kronan erkänner skuld.
-**Förändring:** ny kredit eller laglig återlämning.
-## Avgörande/efterspel
+## Utveckling – småhandel 2 · avgörande/efterspel
 **Platsfunktion:** kronans lagerbord. **Platsbeskrivning:** register, sigill, tom lönekista. **Synlig situation:** beslag kan bli statligt köp eller ligga som tvistad pant. **Närvarande roller:** [genererat namn: syndikatets förhandlare] OVERIFIERAT; [genererat namn: småhandelns ombud] OVERIFIERAT; [genererat namn: beslagsofficer] OVERIFIERAT. **Uppläsning:** “Varje dag i låst magasin gör lönen till ny skuld.”
 **Köp och avveckla** — Villkor: familj godtar värdering; Tillvägagångssätt: kvitta säckar mot skatt/lön; Framgång: leverantörer återkommer; Bakslag: kronans förråd krymper. **Behåll beslag** — Villkor: härskaren accepterar kreditförlust; Tillvägagångssätt: öppna statsförsäljning; Framgång: mat säkras; Bakslag: familjekredit stängs.
 **Förändring:** avräkning eller mat med konkursrisk.
@@ -354,11 +314,7 @@ Härskaren beordrar beslag av kran och tullport. Officer kan verkställa; hamnla
 **Platsfunktion:** arbetsbod. **Platsbeskrivning:** britsar, ransonslåda, lönebricka. **Synlig situation:** familjens förskott kräver arbete, kronan erbjuder osäkert löfte. **Närvarande roller:** [genererat namn: syndikatets förhandlare] OVERIFIERAT; [genererat namn: hamnlagets företrädare] OVERIFIERAT; [genererat namn: kunglig beslagsofficer] OVERIFIERAT. **Uppläsning:** “Två sigill kräver samma arbetstimmar.”
 **Kräv kungligt bevis** — Villkor: officer tar ansvar; Tillvägagångssätt: villkora skift med stämpel; Framgång: laget tjänar kronan; Bakslag: familjen driver förskott. **Håll inne lyft** — Villkor: laget röstar; Tillvägagångssätt: lämna bommen; Framgång: parter förhandlar; Bakslag: lasten fastnar.
 **Förändring:** arbetet byter borgenär eller stoppas.
-## Utveckling – hamnlag 2
-**Platsfunktion:** sidokaj. **Platsbeskrivning:** låg brygga, pråmar, rep. **Synlig situation:** alternativ väg kringgår beslag men tappar normal lön. **Närvarande roller:** [genererat namn: syndikatets förhandlare] OVERIFIERAT; [genererat namn: hamnlagets företrädare] OVERIFIERAT; [genererat namn: kunglig beslagsofficer] OVERIFIERAT. **Uppläsning:** “Sidokajen är fri men nästan tom.”
-**Flytta lätt last** — Villkor: lots får nattpass; Tillvägagångssätt: ro förbi porten; Framgång: staden får varor; Bakslag: laget halverar lön. **Vakta kranen** — Villkor: officer betalar skift; Tillvägagångssätt: bevaka tills prövning; Framgång: last skyddas; Bakslag: sidokajens import uteblir.
-**Förändring:** oberoende rutt eller pant hålls.
-## Avgörande/efterspel
+## Utveckling – hamnlag 2 · avgörande/efterspel
 **Platsfunktion:** rådssal vid hamnkarta. **Platsbeskrivning:** tullbord, kranmodell, farledskarta. **Synlig situation:** staten kan köpa anläggning eller hålla beslag och förlora kredit. **Närvarande roller:** [genererat namn: syndikatets förhandlare] OVERIFIERAT; [genererat namn: hamnlagets företrädare] OVERIFIERAT; [genererat namn: kunglig beslagsofficer] OVERIFIERAT. **Uppläsning:** “En hamn utan förtroende har järn men inga skepp.”
 **Köp anläggningen** — Villkor: familj får avräkning; Tillvägagångssätt: ersätt rätt stegvis och säkra lön; Framgång: hamn öppnas; Bakslag: kronan erkänner skuld. **Behåll beslag** — Villkor: kronan säkrar sidokaj; Tillvägagångssätt: driva kran med kunglig personal; Framgång: staten styr; Bakslag: krediter/reservdelar försvinner.
 **Förändring:** överenskommen övergång eller isolerad hamn.
@@ -386,16 +342,15 @@ Härskaren beordrar beslag av kran och tullport. Officer kan verkställa men sm�
 **Platsfunktion:** lönekassa. **Platsbeskrivning:** myntlåda, kuvert, lagerlista. **Synlig situation:** anställda väntar medan pantvaror är inlåsta. **Närvarande roller:** [genererat namn: syndikatets förhandlare] OVERIFIERAT; [genererat namn: småhandelns ombud] OVERIFIERAT; [genererat namn: kunglig beslagsofficer] OVERIFIERAT. **Uppläsning:** “Beslaget tog varan, inte veckans lönekrav.”
 **Poola fria tillgångar** — Villkor: två firmor bidrar; Tillvägagångssätt: sälja verktyg och dela lön; Framgång: minsta hus betalar; Bakslag: reparation tappar verktyg. **Ge pantbevis** — Villkor: officer intygar beslag; Tillvägagångssätt: utlova ersättning efter dom; Framgång: arbetare väntar; Bakslag: bevis saknar värde vid kunglig vinst.
 **Förändring:** lön betalas eller skjuts upp.
-## Utveckling – småhandel 2
-**Platsfunktion:** flodmarknad. **Platsbeskrivning:** grunt vatten, pråmbrygga, bodtak. **Synlig situation:** småhus kan köpa runt beslag med dyr ny kredit. **Närvarande roller:** [genererat namn: syndikatets förhandlare] OVERIFIERAT; [genererat namn: småhandelns ombud] OVERIFIERAT; [genererat namn: kunglig beslagsofficer] OVERIFIERAT. **Uppläsning:** “Pråmen bär en last, inte hamnens gamla skuld.”
-**Köp via floden** — Villkor: hus samlar kredit; Tillvägagångssätt: köp småpartier direkt; Framgång: handel fortsätter; Bakslag: frakt tömmer lönekassa. **Byt beslag mot last** — Villkor: familj lämnar fraktbrev; Tillvägagångssätt: låt staten köpa varor; Framgång: hus får kontanter; Bakslag: tullandel bekräftas.
-**Förändring:** egen rutt eller trygg försäljning med rättskostnad.
-## Avgörande/efterspel
+## Utveckling – småhandel 2 · avgörande/efterspel
 **Platsfunktion:** hamnråd. **Platsbeskrivning:** kranmodell, pantregister, tullsigill. **Synlig situation:** härskaren kan köpa anläggning eller behålla beslag och bryta krediter. **Närvarande roller:** [genererat namn: syndikatets förhandlare] OVERIFIERAT; [genererat namn: småhandelns ombud] OVERIFIERAT; [genererat namn: kunglig beslagsofficer] OVERIFIERAT. **Uppläsning:** “Kronan kan styra kranen; den kan inte tvinga småhus att låna ut nästa last.”
 **Köp ut fordran** — Villkor: familj godtar värdering; Tillvägagångssätt: skydda löner och trappa tullandel; Framgång: kaj öppnas, hus levererar; Bakslag: kronan binds till avbetalning. **Behåll beslag** — Villkor: kronan säkrar flodimport; Tillvägagångssätt: driva statlig kaj och frysa pant; Framgång: staten styr; Bakslag: småhus går omkull.
 **Förändring:** övergång med skuld eller statlig hamn med konkursrisk.
 
 ## Omvalsinnehåll och självkontroll
+
+Varje cell har fem scener: öppningen, två högnivåscener och två lågnivåscener. Lågnivåscen 2 bär också avgörandet och efterspel; ingen separat sjätte scen används.
+
 
 | Låst orsak/lågaxel | Högnivåomval: ändrad bakgrund, öppning och senare fakta |
 |---|---|
@@ -417,17 +372,17 @@ Härskaren beordrar beslag av kran och tullport. Officer kan verkställa men sm�
 
 | Cell | Bakgrundsstycken | Scener | Handlingar | Personer |
 |---|---:|---:|---:|---:|
-| A / spannmål / hamnlag | 3 | 6 | 12 | 3 |
-| A / spannmål / småhandel | 3 | 6 | 12 | 3 |
-| A / hamninfrastruktur / hamnlag | 3 | 6 | 12 | 3 |
-| A / hamninfrastruktur / småhandel | 3 | 6 | 12 | 3 |
-| B / spannmål / hamnlag | 3 | 6 | 12 | 3 |
-| B / spannmål / småhandel | 3 | 6 | 12 | 3 |
-| B / hamninfrastruktur / hamnlag | 3 | 6 | 12 | 3 |
-| B / hamninfrastruktur / småhandel | 3 | 6 | 12 | 3 |
-| C / spannmål / hamnlag | 3 | 6 | 12 | 3 |
-| C / spannmål / småhandel | 3 | 6 | 12 | 3 |
-| C / hamninfrastruktur / hamnlag | 3 | 6 | 12 | 3 |
-| C / hamninfrastruktur / småhandel | 3 | 6 | 12 | 3 |
+| A / spannmål / hamnlag | 3 | 5 | 10 | 3 |
+| A / spannmål / småhandel | 3 | 5 | 10 | 3 |
+| A / hamninfrastruktur / hamnlag | 3 | 5 | 10 | 3 |
+| A / hamninfrastruktur / småhandel | 3 | 5 | 10 | 3 |
+| B / spannmål / hamnlag | 3 | 5 | 10 | 3 |
+| B / spannmål / småhandel | 3 | 5 | 10 | 3 |
+| B / hamninfrastruktur / hamnlag | 3 | 5 | 10 | 3 |
+| B / hamninfrastruktur / småhandel | 3 | 5 | 10 | 3 |
+| C / spannmål / hamnlag | 3 | 5 | 10 | 3 |
+| C / spannmål / småhandel | 3 | 5 | 10 | 3 |
+| C / hamninfrastruktur / hamnlag | 3 | 5 | 10 | 3 |
+| C / hamninfrastruktur / småhandel | 3 | 5 | 10 | 3 |
 
 **A-handoff / OVERIFIERAT:** Integratören behöver koppla varje semantisk namnslot till projektgenererat namn, profil och post; verifiera platsfunktion/miljö/resurser/koppling; kontrollera spar-/bryggflöde, statblock och personal; provköra alla tolv celler samt omval av A/B/C och båda axlarna; redovisa automatiska prov och UI-klick som inte utförts. Detta dokument påstår inga sådana integrationer.
