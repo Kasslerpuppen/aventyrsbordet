@@ -174,16 +174,18 @@ document.querySelector('#clear-dice').onclick=()=>{diceInstances=[];diceModifier
 function showOverlay(id){document.querySelector('#'+id).classList.add('show')}function closeOverlay(id){document.querySelector('#'+id).classList.remove('show')}
 function showLightbox(title,meta='Stämningsbild',portrait=false){document.querySelector('#lightbox-art').replaceChildren();document.querySelector('#lightbox-title').textContent=title;document.querySelector('#lightbox-meta').textContent=meta;document.querySelector('#lightbox-art').classList.toggle('portrait-art',portrait);document.querySelector('#lightbox-art').setAttribute('aria-label',meta+' · '+title);document.querySelector('#lightbox-caption').textContent=portrait?'Porträttvisning. Stäng för att återgå till personkortet.':'Större bildvy. Källtext och synlighet finns i bildkortets detaljer.';showOverlay('lightbox')}
 const canvas=document.querySelector('#canvas'),board=document.querySelector('#board'),boardScale=document.querySelector('#boardScale');let zoom=1,baseW=0,baseH=0,dragState=null,skipPinClick=false;const touchPoints=new Map();let pinchState=null,panState=null;const boardGutter=1100;
-function sizeBoardSurface(preserveView=true){const pad=boardGutter*zoom,oldLeft=parseFloat(boardScale.style.paddingLeft)||0,oldTop=parseFloat(boardScale.style.paddingTop)||0;boardScale.style.boxSizing='content-box';boardScale.style.maxWidth='none';boardScale.style.minWidth='0';boardScale.style.padding=pad+'px';boardScale.style.width=(baseW*zoom)+'px';boardScale.style.height=(baseH*zoom)+'px';if(preserveView){canvas.scrollLeft=Math.max(0,canvas.scrollLeft+pad-oldLeft);canvas.scrollTop=Math.max(0,canvas.scrollTop+pad-oldTop)}}
+const canvasHint=document.querySelector('.canvas-hint');if(canvasHint)setTimeout(()=>canvasHint.classList.add('is-hidden'),5000);
+function boardPadding(){return Math.max(boardGutter*zoom,canvas.clientWidth/2,canvas.clientHeight/2)}
+function sizeBoardSurface(preserveView=true){const pad=boardPadding(),oldLeft=parseFloat(boardScale.style.paddingLeft)||0,oldTop=parseFloat(boardScale.style.paddingTop)||0;boardScale.style.boxSizing='content-box';boardScale.style.maxWidth='none';boardScale.style.minWidth='0';boardScale.style.padding=pad+'px';boardScale.style.width=(baseW*zoom)+'px';boardScale.style.height=(baseH*zoom)+'px';if(preserveView){canvas.scrollLeft=Math.max(0,canvas.scrollLeft+pad-oldLeft);canvas.scrollTop=Math.max(0,canvas.scrollTop+pad-oldTop)}}
 let lastDesktopZoomAnchor=null;
 function applyZoom(next,anchor=null){
   if(!baseW){baseW=Math.max(850,board.clientWidth,canvas.clientWidth/zoom);baseH=Math.max(760,canvas.clientHeight/zoom)}
   const previousZoom=zoom,nextZoom=Math.max(.25,Math.min(1.6,Math.round(next*100)/100));
   if(nextZoom===previousZoom)return;
-  const x=Math.max(0,Math.min(canvas.clientWidth,anchor?.x??canvas.clientWidth/2)),y=Math.max(0,Math.min(canvas.clientHeight,anchor?.y??canvas.clientHeight/2)),oldPad=boardGutter*previousZoom;
+  const x=Math.max(0,Math.min(canvas.clientWidth,anchor?.x??canvas.clientWidth/2)),y=Math.max(0,Math.min(canvas.clientHeight,anchor?.y??canvas.clientHeight/2)),oldPad=parseFloat(boardScale.style.paddingLeft)||boardGutter*previousZoom;
   const boardX=(canvas.scrollLeft+x-oldPad)/previousZoom,boardY=(canvas.scrollTop+y-oldPad)/previousZoom;
   zoom=nextZoom;board.style.width=baseW+'px';board.style.height=baseH+'px';board.style.minWidth='0';board.style.transformOrigin='top left';board.style.transform=`scale(${zoom})`;sizeBoardSurface(false);
-  const newPad=boardGutter*zoom;canvas.scrollLeft=newPad+boardX*zoom-x;canvas.scrollTop=newPad+boardY*zoom-y;
+  const newPad=boardPadding();canvas.scrollLeft=newPad+boardX*zoom-x;canvas.scrollTop=newPad+boardY*zoom-y;
   document.querySelector('#zoom-level').textContent=Math.round(zoom*100)+'%';updateConnections();
 }
 canvas.addEventListener('pointermove',e=>{if(e.pointerType!=='mouse')return;const r=canvas.getBoundingClientRect();lastDesktopZoomAnchor={x:e.clientX-r.left-canvas.clientLeft,y:e.clientY-r.top-canvas.clientTop}});
@@ -194,7 +196,7 @@ function focusCards(announce=true,behavior='smooth'){
   const margin=48,width=Math.max(1,bounds.right-bounds.left),height=Math.max(1,bounds.bottom-bounds.top);
   const fit=Math.min((canvas.clientWidth-margin*2)/width,(canvas.clientHeight-margin*2)/height);
   applyZoom(Math.min(1.6,Math.max(.25,fit)));
-  const pad=boardGutter*zoom;
+  const pad=boardPadding();
   canvas.scrollTo({left:pad+(bounds.left+width/2)*zoom-canvas.clientWidth/2,top:pad+(bounds.top+height/2)*zoom-canvas.clientHeight/2,behavior});
   if(announce)showToast('Alla kort visas');
 }

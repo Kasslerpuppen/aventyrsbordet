@@ -15,6 +15,7 @@ try{
  const errors=[];page.on('pageerror',e=>errors.push(e.message));
  await page.goto(process.env.GUI_PREVIEW_URL||`http://127.0.0.1:${server.address().port}/`);
  await page.locator('#workspace').waitFor({state:'visible'});assert.match(await page.locator('.board-title').innerText(),/Ny kampanj$/,'fresh start creates a default-named campaign directly');await page.locator('#boardScale[style*="padding"]').waitFor();
+ await page.locator('.canvas-hint').waitFor({state:'visible'});await page.waitForFunction(()=>getComputedStyle(document.querySelector('.canvas-hint')).visibility==='hidden',{timeout:6500});
  assert.equal(await page.locator('[data-mode]').count(),0,'preparation and play mode controls are removed');
  assert.equal(await page.locator('.scene-banner').count(),0,'scene play banner is removed');
  assert.equal(await page.getByRole('button',{name:'Spela scen',exact:true}).count(),0);
@@ -136,9 +137,9 @@ try{
  assert.ok(endPosition.top>row[0].top,'ending is below the standalone row');
  assert.ok(Math.abs((openPosition.left+openPosition.width/2)-(row[0].left+row.at(-1).left+row.at(-1).width)/2)<120,'opening is centered over the scene row');
  await page.locator('#focus').click();
- await page.waitForFunction(()=>{const canvas=document.querySelector('#canvas'),pins=[...document.querySelectorAll('.desk-pin')].filter(pin=>!pin.hidden);if(!pins.length)return false;const c=canvas.getBoundingClientRect(),rects=pins.map(pin=>pin.getBoundingClientRect()),left=Math.min(...rects.map(r=>r.left)),top=Math.min(...rects.map(r=>r.top)),right=Math.max(...rects.map(r=>r.right)),bottom=Math.max(...rects.map(r=>r.bottom));return rects.every(r=>r.left>=c.left-1&&r.top>=c.top-1&&r.right<=c.right+1&&r.bottom<=c.bottom+1)&&Math.abs((left+right)/2-(c.left+c.width/2))<4&&Math.abs((top+bottom)/2-(c.top+c.height/2))<4});
+ await page.waitForFunction(()=>{const canvas=document.querySelector('#canvas'),pins=[...document.querySelectorAll('.desk-pin')].filter(pin=>!pin.hidden);if(!pins.length)return false;const rect=canvas.getBoundingClientRect(),c={left:rect.left+canvas.clientLeft,top:rect.top+canvas.clientTop,width:canvas.clientWidth,height:canvas.clientHeight},rects=pins.map(pin=>pin.getBoundingClientRect()),left=Math.min(...rects.map(r=>r.left)),top=Math.min(...rects.map(r=>r.top)),right=Math.max(...rects.map(r=>r.right)),bottom=Math.max(...rects.map(r=>r.bottom));return rects.every(r=>r.left>=c.left-1&&r.top>=c.top-1&&r.right<=c.left+c.width+1&&r.bottom<=c.top+c.height+1)&&Math.abs((left+right)/2-(c.left+c.width/2))<4&&Math.abs((top+bottom)/2-(c.top+c.height/2))<4});
  assert.ok(await page.locator('#canvas').evaluate(canvas=>{
-  const pins=[...document.querySelectorAll('.desk-pin')].filter(pin=>!pin.hidden),rects=pins.map(pin=>pin.getBoundingClientRect()),c=canvas.getBoundingClientRect();
+  const pins=[...document.querySelectorAll('.desk-pin')].filter(pin=>!pin.hidden),rects=pins.map(pin=>pin.getBoundingClientRect()),rect=canvas.getBoundingClientRect(),c={left:rect.left+canvas.clientLeft,top:rect.top+canvas.clientTop,width:canvas.clientWidth,height:canvas.clientHeight};
   const left=Math.min(...rects.map(r=>r.left)),top=Math.min(...rects.map(r=>r.top)),right=Math.max(...rects.map(r=>r.right)),bottom=Math.max(...rects.map(r=>r.bottom));
   return Math.abs((left+right)/2-(c.left+c.width/2))<4&&Math.abs((top+bottom)/2-(c.top+c.height/2))<4;
  }), 'focus centers the card layout');
