@@ -77,6 +77,20 @@ test('1000 år av skuld: omval av orsak eller axel skriver om bakgrund, öppning
   }
 });
 
+test('1000 år av skuld: platskortet visar PlaceEngine-prosa och behåller den fasta detaljen som krav',()=>{
+  const out=generateAdventure({format:'optimal',story,cause:'A',realm:'south',seed:'place-description',rescue:'hamninfrastruktur',burden:'hamnlag'});
+  const place=out.adventure.scenario.scener[0].plats;
+  const fixedRequirement=place.placeContext.requirements.find(requirement=>requirement.includes('vågbrytare'));
+  const generatedProse=place.descriptionDimensions.map(dimension=>dimension.text).filter(Boolean).join(' ');
+  assert.ok(fixedRequirement,'berättelsens fasta kajdetalj ska ligga kvar i strukturerade krav');
+  assert.ok(generatedProse);
+  assert.equal(place.description,generatedProse,'kortet ska använda prosan som platsadaptern returnerar från PlaceEngine-delarna');
+  assert.notEqual(place.description,fixedRequirement);
+  assert.equal(place.use,'kran- och lotskaj.');
+  assert.equal(place.placeContext.placeFunction,'warehouse');
+  assert.equal(place.placeContext.type,'warehouse');
+});
+
 test('1000 år av skuld: fem scener, personkort och slutscen överlever sparning och återladdning',()=>{
   const out=make('C','hamninfrastruktur','småhandel','save-debt');
   const saved=saveAndReload(out);

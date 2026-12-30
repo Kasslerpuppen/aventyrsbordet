@@ -233,8 +233,11 @@ export function generateOptimal12(options = {}, {makeId = () => globalThis.crypt
   const placeSlots = scope && new Set(scope.map(scene=>scene.plats));
   const personSlots = scope && new Set(scope.flatMap(scene=>scene.personer));
   const placesByKey = Object.fromEntries(Object.entries(data.platser).filter(([key])=>!placeSlots || placeSlots.has(key)).map(([key, p]) => {
-    const description=bind(p.krav), use=bind(p.use ?? p.placeOrder?.storyUse ?? description);
-    const generated=data.randomNames ? makePlace?.({slot:key,profile:{nameKind:'Ort',description,use,setting:realmSettings[selection.realm].setting,placeOrder:p.placeOrder?{...p.placeOrder,slot:p.placeOrder.slot??key,description,use}:undefined},nameStyle:realmSettings[selection.realm].nameStyle,seed:selection.seed+'|'+selection.realm+'|place|'+key}) : null;
+    const requirementText=bind(p.krav);
+    const description=data.id===debtStory.id ? bind(p.description ?? '') : requirementText;
+    const use=bind(p.use ?? p.placeOrder?.storyUse ?? description);
+    const placeOrder=p.placeOrder?{...p.placeOrder,slot:p.placeOrder.slot??key,description,use,requirements:p.placeOrder.requirements??(requirementText?[requirementText]:[])}:undefined;
+    const generated=data.randomNames ? makePlace?.({slot:key,profile:{nameKind:'Ort',description,use,setting:realmSettings[selection.realm].setting,placeOrder},nameStyle:realmSettings[selection.realm].nameStyle,seed:selection.seed+'|'+selection.realm+'|place|'+key}) : null;
     invariant(!data.randomNames || makePlace, 'Innehållsmodulen kräver produktens platsgenerator.');
     return [key,{id:makeId(),slot:key,name:generated?.name??bind(p.namn ?? realmSource[p.namnfalt]),type:generated?.type??p.type??'site',description:generated?.description??description,use:generated?.use??use,locationDescription:generated?.locationDescription??'',exteriorDescription:generated?.exteriorDescription??'',interiorDescription:generated?.interiorDescription??'',descriptionDimensions:generated?.descriptionDimensions??[],kind:'Äventyrsplats',rikeId:selection.realm,setting:realmSettings[selection.realm].setting,size:1,generator:data.randomNames?'Optimal 1.2 + platsgenerator':'Optimal 1.2',placeContext:generated?.placeContext??{type:'site',setting:realmSettings[selection.realm].setting},...(generated?.subplaces?.length?{subplaces:generated.subplaces}:{}),...(generated?.businesses?.length?{businesses:generated.businesses}:{}),...(generated?.staff?.length?{staff:generated.staff}:{})}];
   }));

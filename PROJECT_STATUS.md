@@ -36,6 +36,7 @@ Publicerad app: https://kasslerpuppen.github.io/aventyrsbordet/
 - Varje cell styr hela bakgrunden, öppningen och femscensförloppet. De tre NPC:erna använder befintliga yrkesprofiler och får statblock; platser går via den ordinarie platsgeneratorn.
 - Riktad produkt-/sparsvit 9/9, inklusive alla axelomval och sparning/återladdning. Fristående preview är byggd; browserns URL-policy blockerade lokal `file://`-öppning och därmed klickprov.
 - Uppläsningstexterna är redigerade till hela meningar; provet kontrollerar innehållslängd och meningsstarter i alla tolv versioner.
+- Platskrav skickas strukturerat; visad platsbeskrivning kommer från platsadapterns `generated.description` och dess PlaceEngine-delar.
 
 ## Porträttverkstad · 1.9.0
 
