@@ -4,8 +4,8 @@ Publicerad app: https://kasslerpuppen.github.io/aventyrsbordet/
 
 ## Produktbas
 
-- PR #61 är mergad i `main` (`375e4de226c9d32e17ab36efbcb2f9ecab4f9f70`); Pages-publiceringen körs.
-- Aktuell Optimal-motor: `0.4.1`; enda produktentré är `dist/index.html`.
+- Verifierad aktuell `origin/main`: `e7387f0efc6d5a88317204c9c6b608223f2572ed`; enda produktentré är `dist/index.html`.
+- Optimal 1.2-produktadapter: `1.2.1`; berättelserna De sista arvtagarna v2 och Fredens fånge är registrerade i produktvägen.
 - Karteditor: 58 SVG-illustrationer, datamodell v4; senaste `main` tar bort den oavsiktliga bakgrundsplattan från Sjö 3.
 
 ## Fristående platsgenerator
@@ -23,6 +23,19 @@ Publicerad app: https://kasslerpuppen.github.io/aventyrsbordet/
 - Riktad produkt-/GUI-kontraktsvit: 9/9. Full Node-regression: 446/446. Browserprovet blockerades lokalt av saknat Playwright.
 - GitHub Pages-körning #48 byggde och deployade framgångsrikt.
 
+## Optimal 1.2 · Fredens fånge
+
+- Ny fristående innehållsrevision `fredens-fange-v1`, Optimal 1.2.1, skapad från oblinkt manusutkast och provad genom den ordinarie produktadaptern. Källunderlag, generell startprompt och kandidat finns i `docs/manus/`.
+- A/B/C visar endast gemensam PH-G plus respektive orsaksspecifik PH; varje axel har två realiseringar. PH-val styr scener, handlingar, utfall och sparad kod. A-ingressens åtta statiska källmeningar har renderingsregression.
+- Adaptern projicerar flera rutter per handling och kompilatorn accepterar scener med action-listor. Generatorns editionsmatchning omfattar Optimal 1.2.x.
+- Riktad produkt-/sparsvit 6/6; GUI-kontrakt 5/5; full Node-svit 458/458. Webbläsarkontroll blockerades av saknat lokalt Playwright-paket. Fristående preview byggs från lokal commit.
+
+## Optimal 1.2 · 1000 år av skuld
+
+- Innehållsversion `1`, story-ID `1000-ar-av-skuld-v1`; A/B/C korsas med `spannmål/hamninfrastruktur` och `hamnlag/småhandel` i tolv separata celler.
+- Varje cell styr hela bakgrunden, öppningen och femscensförloppet. De tre NPC:erna använder befintliga yrkesprofiler och får statblock; platser går via den ordinarie platsgeneratorn.
+- Riktad produkt-/sparsvit 9/9, inklusive alla axelomval och sparning/återladdning. Fristående preview är byggd; browserns URL-policy blockerade lokal `file://`-öppning och därmed klickprov.
+
 ## Porträttverkstad · 1.9.0
 
 - Porträttgeneratorn är inkopplad i ordinarie `dist/index.html`; SVG-källorna och Orc-delarna finns i `dist/portrait-assets/`.
@@ -32,4 +45,5 @@ Publicerad app: https://kasslerpuppen.github.io/aventyrsbordet/
 
 ## Nästa steg
 
+- Kontrollera faktisk visning och sparning av generatorn i webbläsare med tillgängligt Playwright.
 - Separat städningsförslag: utred gamla motoradaptrar och berättelserevisioner i varsin PR med aktiva produktvägsprov samt ett uttryckligt prov som avvisar borttagna generatorsträngar.

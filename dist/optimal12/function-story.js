@@ -12,8 +12,14 @@ export function compileFunctionStory({situations, opening, threadLabels, ...stor
   const functionIds = Object.keys(labels);
   const scener = {start:opening.scene};
   const platser = {[opening.scene.plats]:opening.place};
-  const personer = {...opening.people};
-  const handlingar = {[opening.actionId]:opening.action};
+  const personer = {...story.personer,...opening.people};
+  const handlingar = {};
+  const openingActions = opening.actions ?? [{id:opening.actionId,action:opening.action}];
+  const openingActionIds = openingActions.map((entry,index) => {
+    const id = entry.id ?? `${opening.actionId}-${index}`;
+    handlingar[id] = entry.action ?? entry;
+    return id;
+  });
   const falt = {...story.falt};
   const paket = {};
   for (const [cause, situation] of Object.entries(situations)) {
@@ -22,7 +28,7 @@ export function compileFunctionStory({situations, opening, threadLabels, ...stor
     const vantan = funktioner[Object.keys(funktioner)[0]];
     const insikt = funktioner[Object.keys(funktioner)[1]];
     const ids = ['start'];
-    const scenhandlingar = {start:[opening.actionId]};
+    const scenhandlingar = {start:openingActionIds};
     const platslage = {};
     const consequence = situation.utanIngripande ?? vantan?.utfall?.utanIngripande;
     const spelstod = {start:consequence};
@@ -45,15 +51,27 @@ export function compileFunctionStory({situations, opening, threadLabels, ...stor
         const blocks = field?.scenes;
         invariant(Array.isArray(blocks) && blocks.length >= 2, 'En tråd måste realisera minst två spelplatser: ' + key);
         for (const [index, block] of blocks.entries()) {
-          invariant(block?.place && block.person && block.read && block.action, 'Ofullständig spelplats: ' + key);
+          invariant(block?.place && (block.person || (Array.isArray(block.people) && block.people.length)) && block.read && (block.action || (Array.isArray(block.actions) && block.actions.length)), 'Ofullständig spelplats: ' + key);
           const id = cause.toLowerCase() + '-' + key.toLowerCase() + '-' + index;
-          const placeId = id + '-place', personId = id + '-person';
+          const placeId = id + '-place';
           ids.push(id);
           falt[id] = block.read;
-          platser[placeId] = {krav:block.place};
-          personer[personId] = typeof block.person === 'string'
-            ? {kind:'person',roll:block.person,krav:block.support ?? ''} : block.person;
-          scener[id] = {plats:placeId,readRef:id,personer:[personId],afterplays:index===blocks.length-1,...(block.ending?{kind:'ending'}:{})};
+          platser[placeId] = typeof block.place === 'string' ? {krav:block.place} : {...block.place};
+          const scenePeople = Array.isArray(block.people) ? block.people : [block.person];
+          const personIds = scenePeople.map((entry,personIndex) => {
+            if (typeof entry === 'string' && Array.isArray(block.people)) {
+              invariant(personer[entry], 'Okänd personslot i spelplats: ' + entry);
+              return entry;
+            }
+            const personId = typeof entry === 'object' && entry?.slot ? entry.slot : `${id}-person-${personIndex}`;
+            const person = typeof entry === 'string' ? entry : entry.person ?? entry;
+            personer[personId] = typeof person === 'string'
+              ? {kind:'person',roll:person,krav:block.support ?? ''} : person;
+            return personId;
+          });
+          invariant(personIds.length > 0, 'En spelplats kräver minst en personslot: ' + id);
+          scener[id] = {plats:placeId,readRef:id,personer:personIds,
+            afterplays:block.ending ?? (index===blocks.length-1),...(block.ending?{kind:'ending'}:{})};
           platslage[id] = '';
           spelstod[id] = block.support ?? '';
           const sceneActions = block.actions ?? [block.action];
@@ -79,7 +97,9 @@ export function compileFunctionStory({situations, opening, threadLabels, ...stor
       val:opening.choice,
     };
     paket[cause] = {
-      titel,orsak,hot,mal:situation.mal ?? opening.goal,avgorande,efterspel:afterplays,scener:ids,platslage,spelstod,scenhandlingar,
+      titel,orsak,hot,mal:situation.mal ?? opening.goal,avgorande,efterspel:afterplays,
+      ...(Array.isArray(situation.backgroundParts)?{backgroundParts:[...situation.backgroundParts]}:{}),
+      scener:ids,platslage,spelstod,scenhandlingar,
       oppning:{scen:'start',ordning:threadLabels ? Object.keys(values) : openingOrder,...values},
       belagg:situation.belagg ?? insikt?.belagg,utanIngripande:consequence,
       funktioner:Object.fromEntries(functionIds.map((key,index)=>{
@@ -87,8 +107,9 @@ export function compileFunctionStory({situations, opening, threadLabels, ...stor
         if (!multiScene) return [key,{funktion:labels[key],...(field.titel?{värde:field.titel}:{}),signal:field.signal,
           villkor:field.handling.villkor,handlingsvag:field.handling.label,scen:ids[index+1]}];
         const preceding=functionIds.slice(0,index).reduce((n,k)=>n+funktioner[k].scenes.length,0);
+        const firstAction=field.scenes[0].action ?? field.scenes[0].actions?.[0];
         return [key,{funktion:labels[key],...(field.titel?{värde:field.titel}:{}),signal:field.signal,
-          villkor:field.scenes[0].action.villkor,handlingsvag:field.scenes[0].action.label,
+          villkor:firstAction?.villkor,handlingsvag:firstAction?.label,
           scener:ids.slice(1+preceding,1+preceding+field.scenes.length)}];
       })),
     };

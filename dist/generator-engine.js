@@ -25,7 +25,7 @@ function generateProductOptimal(options={}){
  const pool=[...optimal12Stories,...optimalStories].filter(s=>(!request||request==='Slumpa'||s.id===request)&&matchesRealm(s,options.realm)&&(!options.cause||!s.causes||s.causes.some(([cause])=>cause===String(options.cause).toLowerCase())));
  invariant(pool.length,'Ingen Optimal-berättelse passar det valda riket och grundhistorien.');
  const chosen=picker(seed+'|product-story')(pool);
- if(chosen.edition==='1.2.0'){
+ if(chosen.edition?.startsWith('1.2.')){
   const out=generateOptimal12({...options,story:chosen.id,seed},{makePlace:makeScenarioPlace});
   out.adventure.generatedScenario.seedExplicit=!!raw;
   return out;

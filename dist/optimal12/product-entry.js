@@ -1,19 +1,22 @@
-import {generateNPC} from '../npc-generator/index.js';
+import {generateNPC, professionNames, placeProfessions} from '../npc-generator/index.js';
 import {realmSettings, scenarioRealms} from '../scenario-generator.js';
 import {contract, generator, validScenario} from '../scenario-contract.js';
 import {invariant, picker} from '../optimal02/world.js';
 import {composeOpening} from './opening-beats.js';
 import {fillScene} from './scene-fields.js';
 import heirsV2 from './content/de-sista-arvtagarna-v2.js';
+import fredensFange from './content/fredens-fange-v1.js';
+import debtStory from './content/1000-ar-av-skuld-v1.js';
 import {compileFunctionStory} from './function-story.js';
 
-const library = Object.freeze({[heirsV2.id]: heirsV2});
+const library = Object.freeze({[heirsV2.id]: heirsV2,[fredensFange.id]:fredensFange,[debtStory.id]:debtStory});
 const prefix = 'optimal-';
 const slug = /^[a-z0-9-]+$/;
 const encodedSeed = /^[a-z0-9_-]+$/i;
-export const optimal12Stories = [heirsV2].map(story => ({
+export const optimal12Edition = '1.2.1';
+export const optimal12Stories = [heirsV2,fredensFange,debtStory].map(story => ({
   id: prefix + story.id, key: story.id, title: story.title, format: 'optimal',
-  realms: Object.keys(story.riken), edition: '1.2.0',
+  realms: Object.keys(story.riken), edition: optimal12Edition,
   causes: Object.entries(story.paket).map(([id,pack])=>[id.toLowerCase(),pack.funktioner ? id+' · '+pack.titel : id]),
 }));
 export const optimal12Axes = {cause: 'Orsak', realm: 'Rike'};
@@ -21,12 +24,16 @@ export const optimal12Axes = {cause: 'Orsak', realm: 'Rike'};
 const specified = x => x != null && x !== '' && x !== 'Slumpa';
 const stableSeed = raw => encodedSeed.test(raw) && raw.length <= 60 ? raw :
   Array.from(raw).reduce((h, c) => Math.imul(h ^ c.codePointAt(0), 16777619) >>> 0, 2166136261).toString(36);
-const functionsFor = data => Object.keys(data?.functionValues ?? {});
+const functionsFor = (data,cause) => {
+  const all=Object.keys(data?.functionValues ?? {});
+  const scoped=data?.functionAxesByCause?.[cause];
+  return Array.isArray(scoped) ? scoped.filter(key=>all.includes(key)) : all;
+};
 const encode = selection => {
   const {story,revision,seed,cause,realm}=selection;
-  return ['O12',story,revision,seed,cause,realm,...functionsFor(library[story]).map(key=>selection[key])].join('~');
+  return ['O12',story,revision,seed,cause,realm,...functionsFor(library[story],cause).map(key=>selection[key])].join('~');
 };
-const axesFor = data => [...Object.keys(optimal12Axes),...functionsFor(data)];
+const axesFor = (data,cause) => [...Object.keys(optimal12Axes),...functionsFor(data,cause)];
 const revisionOf = s => s.reproducerbarhet.innehallsversion;
 
 function decode(code) {
@@ -35,7 +42,7 @@ function decode(code) {
   invariant(tag?.toUpperCase() === 'O12' && data && revision === revisionOf(data)
     && typeof seed === 'string' && encodedSeed.test(seed) && seed.length <= 60 && Object.hasOwn(data.paket, cause) && Object.hasOwn(data.riken, realm),
   'Ogiltig eller inkompatibel Optimal 1.2-kod.');
-  const axes = functionsFor(data);
+  const axes = functionsFor(data,cause);
   invariant(functions.length===axes.length && axes.every((key,index)=>
     Object.hasOwn(data.functionValues[key],functions[index])), 'Ogiltiga funktionsvärden i Optimal-koden.');
   return {story, revision, seed, cause, realm,
@@ -46,7 +53,7 @@ function select(data, options) {
   const seed = stableSeed(String(options.seed || globalThis.crypto.randomUUID()).trim());
   const cause = specified(options.cause) ? String(options.cause).toUpperCase() : picker(seed + '|cause')(Object.keys(data.paket));
   const realm = specified(options.realm) ? options.realm : picker(seed + '|realm')(Object.keys(data.riken));
-  const functions = Object.fromEntries(functionsFor(data).map(key=>[key,
+  const functions = Object.fromEntries(functionsFor(data,cause).map(key=>[key,
     specified(options[key]) ? options[key] : picker(seed + '|' + key)(Object.keys(data.functionValues[key]))]));
   return decode(encode({story:data.id, revision:revisionOf(data), seed, cause, realm,...functions}));
 }
@@ -54,23 +61,42 @@ function select(data, options) {
 export function rerollOptimal12(code, axis, requested) {
   const original = decode(code);
   const data = library[original.story];
-  invariant(axesFor(data).includes(axis), 'Okänd omvalsaxel för Optimal 1.2.');
+  invariant(axesFor(data,original.cause).includes(axis), 'Okänd omvalsaxel för Optimal 1.2.');
   const values = Object.keys(axis === 'cause' ? data.paket : axis === 'realm' ? data.riken : data.functionValues[axis]);
   const value = requested ?? values[(values.indexOf(original[axis]) + 1) % values.length];
+  if(axis==='cause' && data.functionAxesByCause){
+    const cause=String(value).toUpperCase();
+    const retained=functionsFor(data,original.cause).filter(key=>functionsFor(data,cause).includes(key));
+    return encode(select(data,{seed:original.seed,realm:original.realm,cause,
+      ...Object.fromEntries(retained.map(key=>[key,original[key]]))}));
+  }
   return encode(decode(encode({...original, [axis]:axis === 'cause' ? String(value).toUpperCase() : value})));
 }
 
 export function rerollOptimal12WithLocks(code, seed, locked = []) {
   const original = decode(code);
-  invariant(Array.isArray(locked) && locked.every(axis => axesFor(library[original.story]).includes(axis)), 'Okänt lås för Optimal 1.2.');
-  return encode(select(library[original.story], {seed, ...Object.fromEntries(locked.map(axis => [axis, original[axis]]))}));
+  const data=library[original.story];
+  invariant(Array.isArray(locked) && locked.every(axis => axesFor(data,original.cause).includes(axis)), 'Okänt lås för Optimal 1.2.');
+  const stable=stableSeed(String(seed).trim());
+  const cause=locked.includes('cause')?original.cause:picker(stable+'|cause')(Object.keys(data.paket));
+  const active=new Set(functionsFor(data,cause));
+  const preserved=locked.filter(axis=>active.has(axis));
+  return encode(select(data, {seed, cause,
+    ...Object.fromEntries(locked.filter(axis=>axis==='realm').map(axis=>[axis,original[axis]])),
+    ...Object.fromEntries(preserved.map(axis=>[axis,original[axis]]))}));
 }
 
 function realizeFunctionValues(data, selection) {
   if(data.threadLabels){
-    const {functionValues,paket,opening,threadLabels,closing,...story}=data;
+    const {functionValues,paket,opening,threadLabels:allThreadLabels,functionAxesByCause,cellVariants,closing,...story}=data;
     const fixed=paket[selection.cause];
-    const funktioner=Object.fromEntries(functionsFor(data).map(key=>[key,functionValues[key][selection[key]]]));
+    const activeAxes=functionsFor(data,selection.cause);
+    const activeLabels=Object.fromEntries(activeAxes.map(key=>[key,allThreadLabels[key]]));
+    let cell=cellVariants?.[selection.cause];
+    for (const axis of activeAxes) cell=cell?.[selection[axis]];
+    invariant(!cellVariants || cell, 'Saknar innehållscell för vald orsak och axelkombination.');
+    const funktioner=cell?.functions ?? Object.fromEntries(activeAxes.map(key=>[key,functionValues[key][selection[key]]]));
+    const selectedOpening=cell?.opening ?? opening;
     const outcomes={};
     for (const field of Object.values(funktioner)) {
       for (const [key,value] of Object.entries(field.utfall ?? {})) {
@@ -78,8 +104,8 @@ function realizeFunctionValues(data, selection) {
         outcomes[key]=outcomes[key] ? outcomes[key]+'\n\n'+value : value;
       }
     }
-    return compileFunctionStory({...story,opening,threadLabels,situations:{
-      [selection.cause]:{...closing,...fixed,...outcomes,funktioner},
+    return compileFunctionStory({...story,opening:selectedOpening,threadLabels:activeLabels,situations:{
+      [selection.cause]:{...closing,...fixed,...cell?.package,...outcomes,funktioner},
     }});
   }
   const {functionValues,realizeEvidence,paket,avgorande,efterspel,...story} = data;
@@ -117,13 +143,35 @@ function bindNestedMetadata(value, bind) {
 function makeCast(data, selection, makeId) {
   const profile = realmSettings[selection.realm];
   const excluded = [];
+  const usesProjectProfessions = data.id === debtStory.id;
+  const projectRoles = new Map([
+    ['syndikatets förhandlare', {profession:'handelsombud'}],
+    ['syndikatets räknare', {profession:'handelsombud'}],
+    ['hamnlagets företrädare', {professionId:'lastare'}],
+    ['småhandelns ombud', {professionId:'handlare'}],
+    ['kunglig kassör', {profession:'arkivarie'}],
+    ['kronans kassör', {profession:'arkivarie'}],
+    ['kunglig bokförare', {profession:'arkivarie'}],
+    ['kunglig räkenskapsförare', {profession:'arkivarie'}],
+    ['kunglig tullbokförare', {profession:'arkivarie'}],
+    ['kunglig hamnmästare', {professionId:'smed'}],
+    ['beslagsofficer', {professionId:'magasinsvakt'}],
+    ['kunglig beslagsofficer', {professionId:'magasinsvakt'}],
+  ]);
   return Object.entries(data.personer).map(([slot, person]) => {
     invariant(slug.test(slot) && person.kind === 'person', 'Ogiltig personslot.');
+    const mapped=usesProjectProfessions ? projectRoles.get(person.roll.toLocaleLowerCase('sv-SE')) : null;
+    invariant(!usesProjectProfessions || mapped, 'Saknar yrkesprofil för berättelserollen: ' + person.roll);
+    const placeProfile=mapped?.professionId && placeProfessions.find(item=>item.id===mapped.professionId);
+    invariant(!usesProjectProfessions || (mapped.professionId ? placeProfile : professionNames.includes(mapped.profession)), 'Saknar projektprofil för berättelserollen: ' + person.roll);
+    const catalog=placeProfile ? placeProfessions : undefined;
     const npc = generateNPC({
       id: makeId(), seed: selection.seed + '|' + selection.realm + '|' + slot,
       nameStyle: profile.nameStyle, ancestry: profile.ancestry, excludeNames: excluded,
-      catalog: [{id: slot, name: person.roll, goal: person.mal ?? 'hjälpa sällskapet genom kvällen', tags: ['commoner'], secrets: [person.krav]}],
-      professionId: slot, line: person.krav,
+      ...(usesProjectProfessions ? (catalog ? {catalog} : {}) : {
+        catalog: [{id: slot, name: person.roll, goal: person.mal ?? 'hjälpa sällskapet genom kvällen', tags: ['commoner'], secrets: [person.krav]}],
+        professionId: slot,
+      }), ...(mapped ?? {}), line: person.krav,
     });
     excluded.push(npc.name);
     return {slot, ...npc, generatedRole: person.roll, notes: person.krav};
@@ -150,7 +198,10 @@ function compileScenes(data, pack, selection, bind, places, makeId) {
       const a = data.handlingar[key];
       invariant(a, 'Okänt handlingskort: ' + key);
       return {id:key,label:bind(a.label),conditionText:bind(a.villkor),
-        routes:[{id:key+'-vag',approach:bind(a.via),description:bind(a.stöd)}],success:bind(a.framgång),failure:bind(a.bakslag)};
+        routes:Array.isArray(a.routes) && a.routes.length
+          ? a.routes.map((route,index)=>({id:key+'-vag-'+index,approach:bind(route.approach),description:bind(route.description)}))
+          : [{id:key+'-vag',approach:bind(a.via),description:bind(a.stöd)}],
+        success:bind(a.framgång),failure:bind(a.bakslag)};
     });
     const clues = node.cluesRef ? bind({ref:node.cluesRef}) : '';
     const support = {'gm-situation':situation, clues, ...(isOpening ? {quest:bind(pack.mal),stakes:bind(pack.utanIngripande)} : {})};
@@ -182,20 +233,23 @@ export function generateOptimal12(options = {}, {makeId = () => globalThis.crypt
   const placeSlots = scope && new Set(scope.map(scene=>scene.plats));
   const personSlots = scope && new Set(scope.flatMap(scene=>scene.personer));
   const placesByKey = Object.fromEntries(Object.entries(data.platser).filter(([key])=>!placeSlots || placeSlots.has(key)).map(([key, p]) => {
-    const description=bind(p.krav), generated=data.randomNames ? makePlace?.({slot:key,profile:{nameKind:'Ort',description,use:description,setting:realmSettings[selection.realm].setting,placeOrder:p.placeOrder?{...p.placeOrder,slot:p.placeOrder.slot??key,description,use:description}:undefined},nameStyle:realmSettings[selection.realm].nameStyle,seed:selection.seed+'|'+selection.realm+'|place|'+key}) : null;
+    const description=bind(p.krav), use=bind(p.use ?? p.placeOrder?.storyUse ?? description);
+    const generated=data.randomNames ? makePlace?.({slot:key,profile:{nameKind:'Ort',description,use,setting:realmSettings[selection.realm].setting,placeOrder:p.placeOrder?{...p.placeOrder,slot:p.placeOrder.slot??key,description,use}:undefined},nameStyle:realmSettings[selection.realm].nameStyle,seed:selection.seed+'|'+selection.realm+'|place|'+key}) : null;
     invariant(!data.randomNames || makePlace, 'Innehållsmodulen kräver produktens platsgenerator.');
-    return [key,{id:makeId(),slot:key,name:generated?.name??bind(p.namn ?? realmSource[p.namnfalt]),type:generated?.type??p.type??'site',description:generated?.description??description,use:generated?.use??description,locationDescription:generated?.locationDescription??'',exteriorDescription:generated?.exteriorDescription??'',interiorDescription:generated?.interiorDescription??'',descriptionDimensions:generated?.descriptionDimensions??[],kind:'Äventyrsplats',rikeId:selection.realm,setting:realmSettings[selection.realm].setting,size:1,generator:data.randomNames?'Optimal 1.2 + platsgenerator':'Optimal 1.2',placeContext:generated?.placeContext??{type:'site',setting:realmSettings[selection.realm].setting},...(generated?.subplaces?.length?{subplaces:generated.subplaces}:{}),...(generated?.businesses?.length?{businesses:generated.businesses}:{}),...(generated?.staff?.length?{staff:generated.staff}:{})}];
+    return [key,{id:makeId(),slot:key,name:generated?.name??bind(p.namn ?? realmSource[p.namnfalt]),type:generated?.type??p.type??'site',description:generated?.description??description,use:generated?.use??use,locationDescription:generated?.locationDescription??'',exteriorDescription:generated?.exteriorDescription??'',interiorDescription:generated?.interiorDescription??'',descriptionDimensions:generated?.descriptionDimensions??[],kind:'Äventyrsplats',rikeId:selection.realm,setting:realmSettings[selection.realm].setting,size:1,generator:data.randomNames?'Optimal 1.2 + platsgenerator':'Optimal 1.2',placeContext:generated?.placeContext??{type:'site',setting:realmSettings[selection.realm].setting},...(generated?.subplaces?.length?{subplaces:generated.subplaces}:{}),...(generated?.businesses?.length?{businesses:generated.businesses}:{}),...(generated?.staff?.length?{staff:generated.staff}:{})}];
   }));
   const peopleRaw = personSlots ? Object.fromEntries(Object.entries(data.personer).filter(([key])=>personSlots.has(key))) : data.personer;
   const people = Object.fromEntries(Object.entries(peopleRaw).map(([key,value])=>[key,bindNestedMetadata(value,bind)]));
   const places = Object.values(placesByKey), npcs = makeCast({...data,personer:people},selection,makeId);
-  const expert = npcs.find(n=>n.slot==='expert');
+  const expert = npcs.find(n=>n.slot==='expert') ?? npcs[0];
   const scener = compileScenes(data,pack,selection,bind,placesByKey,makeId), opening = scener[0];
   const [hot,mal,orsak,belagg,avgorande,utanIngripande] =
     ['hot','mal','orsak','belagg','avgorande','utanIngripande'].map(key=>bind(pack[key]));
   const threadBackground = Object.values(pack.funktioner ?? {}).map(value =>
     [value.funktion, value.värde, value.signal ? bind(value.signal) : ''].filter(Boolean).join(': '));
-  const background = threadBackground.length ? [bind({ref:'historia'}), ...threadBackground, mal] : [bind({ref:'historia'}), hot, mal];
+  const background = Array.isArray(pack.backgroundParts) && pack.backgroundParts.length
+    ? pack.backgroundParts.map(bind)
+    : threadBackground.length ? [bind({ref:'historia'}), ...threadBackground, mal] : [bind({ref:'historia'}), hot, mal];
   const names = Object.fromEntries(npcs.map(n=>[n.slot,n.name]));
   const items = data.bindningar.filter(entry=>entry.typ==='item').map(item=>({
     id:makeId(),slot:item.id,name:bind(item.name),kind:'story',
@@ -203,7 +257,7 @@ export function generateOptimal12(options = {}, {makeId = () => globalThis.crypt
   }));
   const cast = npcs.map(n=>({key:n.slot,label:n.generatedRole,npcId:n.id,need:n.goal,tags:n.tags}));
   const scenario = {
-    schema:{...contract}, generator:{...generator,format:'optimal',dependencies:{...generator.dependencies,text:'Optimal 1.2.0',placeOrder:'place-order/1.2.0'}},
+    schema:{...contract}, generator:{...generator,format:'optimal',dependencies:{...generator.dependencies,text:'Optimal '+optimal12Edition,placeOrder:'place-order/1.2.0'}},
     grundhistoria:{id:prefix+data.id,namn:storyTitle},rike:{id:selection.realm,namn:scenarioRealms[selection.realm].label},
     bakgrund:{titel:storyTitle,delar:background.map((text,i)=>({id:'part-'+i,text})),fakta:{
       person:{id:expert.slot,generatorId:expert.id,namn:expert.name,roll:expert.generatedRole},
@@ -214,8 +268,8 @@ export function generateOptimal12(options = {}, {makeId = () => globalThis.crypt
   };
   const bindings = {...Object.fromEntries(npcs.map(n=>[n.slot,n.id])),
     ...Object.fromEntries(Object.entries(placesByKey).map(([key,p])=>[key,p.id])),...Object.fromEntries(items.map(item=>[item.slot,item.id]))};
-  const meta = {schema:'aventyrsbordet.optimal.meta/1.2.0',code,story:data.id,selection,variant:pack.titel,edition:{version:'1.2.0'},
-    bindings,names,...(registered.functionValues?{functionAxes:functionsFor(registered),functionLabels:registered.threadLabels}:{}),world:{items},literary:{scenes:scener.map(s=>({sceneId:s.id,slot:s.role,refs:data.scener[s.key].itemRefs??[]}))},
+  const meta = {schema:'aventyrsbordet.optimal.meta/1.2.1',code,story:data.id,selection,variant:pack.titel,edition:{version:optimal12Edition},
+    bindings,names,...(registered.functionValues?{functionAxes:functionsFor(registered,selection.cause),functionLabels:Object.fromEntries(functionsFor(registered,selection.cause).map(key=>[key,registered.threadLabels[key]]))}:{}),world:{items},literary:{scenes:scener.map(s=>({sceneId:s.id,slot:s.role,refs:data.scener[s.key].itemRefs??[]}))},
     source:{schema:data.schema,revision:selection.revision,fields:realm,vagar:data.vagar,
       ...(pack.funktioner?{funktioner:Object.fromEntries(Object.entries(pack.funktioner).map(([id,value])=>[id,
         Object.fromEntries(Object.entries(value).map(([key,text])=>[key,bindNestedMetadata(text,bind)]))]))}:{})}};

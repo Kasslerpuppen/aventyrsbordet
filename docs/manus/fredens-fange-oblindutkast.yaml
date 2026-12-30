@@ -1,0 +1,2002 @@
+---
+story:
+  id: fredens-fange
+  title: Fredens fånge
+  source:
+    file: "/Users/rasmusnilsson/.codex/attachments/7a920d60-c456-460d-ae88-088f42588e40/Inklistrad text.txt"
+    sha256: 66a55e5bfa95844d909d06996e0b96fa2af0b85a46042b62b8ad398199019be7
+  status:
+    content_candidate: for_parent_review
+    compatibility: ej_provat
+    renderer: ej_provat
+    generator_approved: false
+skill_assessment:
+  path: ".agents/skills/berattelse-dekonstruktion/SKILL.md"
+  finding: >-
+    Skillen skiljer funktion från komponent och kräver källankare och kompatibilitet, men saknar ett uttryckligt krav på invariantfakta
+    som måste bevaras. Invarianter anges per PH och granskas per realisering; skillfilen har inte ändrats.
+source_register:
+- id: SRC-0
+  text: |-
+    Fredens fånge
+    Kunglig tragedi, förbjuden kärlek, förräderi och historisk vänskap
+    Gemensam grundhistoria
+    För 1 100 år sedan avslutade två rivaliserande kungariken sitt dittills blodigaste krig genom ett ovanligt avtal. Varje generation skulle de utbyta ett barn från sina främsta familjer.
+    Barnen skulle växa upp vid det andra rikets hov, lära känna dess folk och genom sina personliga relationer bidra till att bevara freden.
+    Traditionen har överlevt både dynastier och religionsskiften. Många av barnen har blivit framstående diplomater, rådgivare och härskare.
+    I båda rikenas huvudstäder finns monument över de barn som genom århundradena lämnat sina familjer för fredens skull. Deras namn lärs ut i skolorna och deras liv har blivit föremål för sånger och berättelser.
+    Med tiden har det som en gång var ett utbyte av gisslan blivit en av kontinentens mest vördade traditioner.
+    Nu har en ung fredsgisslan vägrat återvända till sitt födelserike. Hon betraktar landet där hon vuxit upp som sitt verkliga hem. Där finns hennes vänner, hennes fosterfamilj och allt hon förknippar med ett lyckligt liv.
+    Problemet är att hon efter flera oväntade dödsfall blivit ensam arvinge till födelserikets tron.
+    I det ena riket betraktas hon som dess framtida drottning. I det andra som en älskad dotter.
+    Själv har hon aldrig bett om att få bli någondera.
+    För första gången på elva sekler har den tradition som förenat rikena blivit ett hot mot deras fred.
+  verbatim: true
+  boundaries:
+    first: Fredens fånge
+    last: För första gången på elva sekler har den tradition som förenat rikena blivit ett hot mot deras fred.
+- id: SRC-1
+  text: "A – En krona av blod\nEn tradition som skapades för att göra kungliga barn till fredens beskyddare har förvandlat
+    ett av dem till det sista hindret för en dynastisk maktkupp. Den krona hon aldrig velat bära är nu hennes mäktigaste vapen.
+    Kungliga lönnmord, dynastisk konspiration och politisk thriller\nUnder en fest till fredsavtalets ära anländer ett sändebud
+    från fredsgisslans födelserike.\nHan meddelar att hennes sista levande bror har dött under en jaktolycka.\nHon är nu ensam
+    arvinge till tronen.\nSändebudet överlämnar hennes fars krona och ber henne återvända för att krönas. Men innan han lämnar
+    palatset söker han i hemlighet upp rollpersonerna.\nHan berättar att hennes bror inte dog i en olycka.\nInte heller de
+    andra medlemmarna av kungafamiljen.\nNästa morgon återfinns sändebudet mördad i sina gästrum. Fredsgisslan har försvunnit
+    och hennes rum bär spår av en våldsam kamp.\nSamtidigt anklagar födelseriket hennes fosterfamilj för att hålla den rättmätiga
+    drottningen fången.\nDen bakomliggande sanningen\nEn mäktig släkting till den döde kungen har systematiskt undanröjt de
+    övriga arvingarna.\nHans avsikt är att föra hem den unga kvinnan, tvinga henne till äktenskap med sin egen son och därigenom
+    överta kontrollen över kungariket.\nHan har valt henne eftersom hon saknar en egen maktbas i födelseriket och inte känner
+    människorna vid dess hov.\nNär hon vägrar återvända hotas hela hans plan.\nKidnappningen ska göra det möjligt att föra
+    henne till födelseriket samtidigt som hennes fosterfamilj får skulden för krisen.\nRollpersonernas uppdrag\nSändebudets
+    sista varning gör rollpersonerna till de enda utanför konspirationen som känner till att kungafamiljens dödsfall hänger
+    samman.\nDe måste finna den bortförda tronföljaren innan hon förs inför sina släktingar och tvingas in i ett äktenskap.\nUnder
+    sökandet upptäcker de att konspiratörerna har bundsförvanter vid båda hoven. Några av dem är människor som den unga kvinnan
+    betraktat som sin egen familj.\nMöjliga handlingar\n\t•\tJaga kidnapparna genom gränslandets borgar och skogar.\L\L\n\t•\tUndersöka
+    kungafamiljens misstänkta dödsfall.\L\L\n\t•\tBefria tronföljaren från hennes tilltänkta makes familj.\L\L\n\t•\tAvslöja
+    förrädare inom hennes fosterfamilj.\L\L\n\t•\tRädda överlevande vittnen från tidigare lönnmord.\L\L\n\t•\tAvbryta ett
+    kungligt bröllop inför hundratals gäster.\L\L\n\t•\tStörta konspiratörerna och hjälpa tronföljaren att göra anspråk på
+    kronan på egna villkor.\L\L\nDet svåra valet\nDen unga kvinnan kan bli tvungen att bestiga en tron hon aldrig velat ha
+    för att förhindra att hennes familjs mördare tar makten.\nRollpersonerna kan rädda hennes liv utan att kunna rädda det
+    liv hon önskar leva."
+  verbatim: true
+- id: SRC-2
+  text: "B – De älskande vid världens gräns\nFör elva sekler sedan skickades två barn över gränsen för att lära sig älska
+    sina forna fiender. Nu har traditionen lyckats bättre än någon kunnat föreställa sig. Och just därför hotar den att förändra
+    hela världen. Förbjuden kärlek, kungligt förräderi och romantisk tragedi\nFredsgisslan har en hemlighet.\nUnder flera
+    år har hon varit förälskad i fosterlandets unge tronföljare. De har vuxit upp tillsammans, delat sina hemligheter och
+    drömt om ett gemensamt liv långt från hovets förväntningar.\nNu har deras kärlek blivit en internationell angelägenhet.\nEtt
+    äktenskap mellan dem skulle kunna förena de båda rikenas kronor under samma dynasti.\nNär förhållandet avslöjas kräver
+    flera mäktiga familjer att de skiljs åt. Religiösa ledare fördömer förbindelsen och främmande kungariken hotar att ingripa
+    för att förhindra en sådan maktkoncentration.\nDe båda älskande bestämmer sig för att fly.\nMen under natten då de ska
+    lämna huvudstaden angrips deras följe. Tronföljaren försvinner och fredsgisslan återfinns svårt skadad.\nPå båda sidor
+    om gränsen börjar människor kräva hämnd.\nDen bakomliggande sanningen\nFlera främmande kungariken fruktar att ett förenat
+    dubbelrike skulle förändra hela kontinentens maktbalans.\nEn allians av utländska makthavare har därför finansierat motståndare
+    till äktenskapet vid båda hoven.\nDeras mål är att få de båda rikena att betrakta varandra som fiender och göra en framtida
+    förening omöjlig.\nDen försvunne tronföljaren hålls fången av människor som planerar att låta mörda honom och lägga skulden
+    på fredsgisslans födelserike.\nRollpersonernas uppdrag\nDen skadade fredsgisslan ber rollpersonerna finna mannen hon älskar.\nHon
+    vägrar låta deras kärlek bli förevändningen för ett krig och insisterar på att följa med så snart hon återhämtat sig.\nRollpersonerna
+    måste rädda tronföljaren innan hans död kan användas för att avsluta den elva sekler långa freden.\nMen ju närmare de
+    kommer honom, desto tydligare blir det att deras kärlek faktiskt kan förändra kontinentens politiska ordning på ett sätt
+    som även hederliga människor har anledning att frukta.\nMöjliga handlingar\n\t•\tFölja spåren efter de älskandes angripare.\L\L\n\t•\tJaga
+    utländska legosoldater och lönnmördare.\L\L\n\t•\tBefria tronföljaren från en avlägsen fästning.\L\L\n\t•\tAvslöja främmande
+    makters inblandning.\L\L\n\t•\tSkydda de älskande från deras egna familjer.\L\L\n\t•\tFörhindra att en falsk berättelse
+    om tronföljarens öde utlöser krig.\L\L\n\t•\tHjälpa dem att gifta sig, avsäga sig sina kronor eller skapa en ny politisk
+    ordning.\L\L\nDet svåra valet\nDe älskande kan få varandra genom att avsäga sig sina kronor.\nMen därigenom kan de överlämna
+    båda rikena till människor som aktivt försöker förstöra freden.\nOm de i stället gör anspråk på sina troner kan deras
+    kärlek skapa ett av kontinentens mäktigaste kungariken och utlösa ett storkrig."
+  verbatim: true
+- id: SRC-3
+  text: "C – När fredens barn dör\nElva sekler av fred har inte utplånat minnet av det gamla kriget. Men under samma tid har
+    miljontals människor hunnit älska, gifta sig och skapa familjer över gränsen. När de båda arméerna slutligen möts är det
+    inte längre två främmande folk som står inför varandra. Det är människor som har släktingar, vänner och älskade på den
+    andra sidan. Krigsepos, historisk tragedi och kampen mot nedärvt hat\nVarje år samlas företrädare för de båda rikena vid
+    den plats där fredsavtalet en gång slöts.\nDär står ett uråldrigt palats byggt över gränsfloden. Ena halvan tillhör det
+    ena riket, den andra halvan det andra.\nUnder årets högtid ska den unga fredsgisslans framtid avgöras.\nBland gästerna
+    finns tidigare fredsgisslan från flera generationer: åldrade diplomater, krigsveteraner, präster och människor som genom
+    sina liv blivit levande förbindelser mellan rikena.\nMitt under festligheterna angrips palatset.\nByggnaden sätts i brand.
+    Bron rasar och människor flyr åt båda hållen. Flera av fredens mest respekterade försvarare mördas.\nDen unga tronföljaren
+    överlever.\nMen i förvirringen dödas också den nuvarande fredsgisslan som vuxit upp i hennes födelserike – en människa
+    som hon känt sedan barndomen och betraktat som sin bror.\nBåda rikena anklagar varandra för massakern.\nInom några dagar
+    marscherar deras arméer mot gränsen.\nDen bakomliggande sanningen\nUnder århundradena har freden gynnat gränsstäder, handel
+    och kulturellt utbyte. Samtidigt har gamla krigarätter förlorat sina privilegier, gränsborgar övergivits och militära
+    ordnar upplösts.\nEn sammanslutning av revanschistiska adelsmän och militära ledare från båda rikena har under lång tid
+    odlat berättelser om gamla oförrätter.\nDe betraktar fredsgisslan som förrädare som blivit mer lojala mot främmande människor
+    än mot sitt eget blod.\nNär den unga kvinnan vägrade återvända såg de möjligheten att slutligen förstöra traditionen.\nMassakern
+    var avsedd att undanröja de människor som genom sina personliga relationer skulle kunna förhindra ett nytt krig.\nRollpersonernas
+    uppdrag\nRollpersonerna befinner sig vid gränspalatset när det angrips.\nDe måste rädda överlevande ur den brinnande byggnaden
+    och föra dem i säkerhet.\nBland dem finns den unga tronföljaren och en svårt skadad äldre fredsgisslan som känner igen
+    några av angriparna.\nNär arméerna börjar samlas upptäcker rollpersonerna att flera av de överlevande har människor de
+    älskar på motsatta sidor om gränsen.\nDen unga kvinnan bestämmer sig för att återvända till sitt födelserike. Inte för
+    att hon accepterar dess anspråk på henne, utan för att hon som dess rättmätiga härskare kan ha möjlighet att stoppa kriget.\nMen
+    först måste hon överleva färden genom ett land där många redan betraktar henne som en förrädare.\nMöjliga handlingar\n\t•\tRädda
+    människor ur det brinnande gränspalatset.\L\L\n\t•\tSkydda överlevande vittnen från nya attentat.\L\L\n\t•\tBefria tillfångatagna
+    fredsförespråkare.\L\L\n\t•\tRädda familjer som splittrats av den stängda gränsen.\L\L\n\t•\tAvslöja de sammansvurna krigarätterna.\L\L\n\t•\tFörhindra
+    att gamla gränsborgar åter blir centrum för kriget.\L\L\n\t•\tHjälpa soldater från båda rikena att göra gemensamt motstånd
+    mot krigshetsarna.\L\L\n\t•\tFöra den unga tronföljaren inför hennes egen armé innan det avgörande slaget börjar.\L\L\nDet
+    svåra valet\nDen unga kvinnan har möjlighet att rädda freden genom att acceptera kronan och lämna sitt älskade fosterland.\nMen
+    det skulle innebära att hon offrar sin egen framtid för samma tradition som redan kostat hennes närmaste vän livet.\nRollpersonerna
+    måste avgöra om freden kan räddas utan att ännu ett av dess barn offras."
+  verbatim: true
+ph:
+- id: PH-G-HOMTRON
+  branch: common
+  function: Gör det valda hemmet och den ärvda tronen till en gemensam fredskris.
+  source: SRC-0
+  invariants:
+  - Avtalet har skickat barn mellan hoven i elva sekler; personliga band skyddar freden.
+  - >-
+    Hon vägrar återvända, ser uppväxtriket som sitt hem, blir ensam arvinge efter oväntade dödsfall och har inte valt någon
+    av hovrollerna.
+  - Traditionen vördas men hotar nu freden.
+  replace:
+    candidate_path: functionValues.homeClaim[choice].scenes[].read
+    operation: replace
+    scope: >-
+      Ersätt den gemensamma statiska passagen om hennes vägran, hem och konflikt som ensam arvinge. Låt historiken ligga kvar
+      i `story.falt.historia`.
+  values:
+    R1:
+      scenes:
+      - place: Monumentsgården
+        person: härold
+        read: >-
+          Vid monumentet hör sändebuden namnen på barnen som skickats mellan rikena och hur deras personliga band bevarat
+          freden. Den unga fredsgisslan vägrar födelserikets krav på återkomst: fosterfamiljen och vännerna här är hennes
+          hem. Oväntade dödsfall gjorde henne till födelserikets enda arvinge, men hon valde varken rollen som dotter där
+          eller som drottning.
+        support: Båda hoven kräver svar före kvällsrådet.
+        action:
+          label: Läs upp hennes villkor inför sändebuden
+          villkor: Rådet har ännu inte öppnat.
+          via: >-
+            Låt henne läsa upp sitt eget villkor med ett vittne från vartdera hovet. eller Lämna en grupp i skydd och följ
+            därefter den alternativa vägen.
+          stöd: Monumentets väktare kan bekräfta hennes exakta ord.
+          framgång: Hennes önskan förs in i rådets protokoll.
+          bakslag: Utan två vittnen kan ett hov förneka att det hört henne.
+          id: ACT-PH-G-HOMTRON-R1-1
+          objective: Läs upp hennes villkor inför sändebuden
+          routes:
+          - approach: Låt henne läsa upp sitt eget villkor med ett vittne från vartdera hovet.
+            description: Monumentets väktare kan bekräfta hennes exakta ord.
+          - approach: Lämna en grupp i skydd och följ därefter den alternativa vägen.
+            description: Monumentets väktare kan bekräfta hennes exakta ord.
+        id: S-G-HOMTRON-R1-1
+        situation: Båda hoven kräver svar före kvällsrådet.
+        choice: >-
+          Låt henne läsa upp sitt eget villkor med ett vittne från vartdera hovet. eller Lämna en grupp i skydd och följ därefter
+          den alternativa vägen.
+        success: Hennes önskan förs in i rådets protokoll.
+        setback: Utan två vittnen kan ett hov förneka att det hört henne.
+        consequence: Hennes önskan förs in i rådets protokoll. / Utan två vittnen kan ett hov förneka att det hört henne.
+        time_pressure: Rådet har ännu inte öppnat.
+        fallback: Utan två vittnen kan ett hov förneka att det hört henne.
+        place_ref: PLACE-PH-G-HOMTRON-R1-1
+        person_refs:
+        - PERSON-PH-G-HOMTRON-R1-1
+        place_card:
+          id: PLACE-PH-G-HOMTRON-R1-1
+          krav: Monumentsgården
+          source: författat tillägg
+        person_card:
+          id: PERSON-PH-G-HOMTRON-R1-1
+          roll: härold
+          krav: Båda hoven kräver svar före kvällsrådet.
+          source: författat tillägg
+      - place: Monumentstrappan
+        person: skrivare
+        read: >-
+          En härold frågar om hon tänker korsa gränsen. Rollpersonerna kan hjälpa henne göra ett offentligt uttalande eller
+          begära en bevittnad uppskovstid. Offentliga ord bevarar hennes självbestämmande men låser positionerna; uppskov
+          köper tid men låter hoven tolka hennes tystnad.
+        support: Inget hov får fatta beslutet åt henne; det gamla fredsavtalet anger inget förfarande för detta.
+        action:
+          label: Välj hur svaret ska dokumenteras
+          villkor: Härolden ger sig av vid skymningen.
+          via: Offentlig uppläsning eller uppskov bevittnat av båda sidor.
+          stöd: Skrivaren antecknar villkoren ordagrant medan båda delegationerna är närvarande.
+          framgång: Hennes val kan följas i protokollet.
+          bakslag: Ett uppskov lämnar utrymme för motstridiga anspråk.
+          id: ACT-PH-G-HOMTRON-R1-2
+          objective: Välj hur svaret ska dokumenteras
+          routes:
+          - approach: Offentlig uppläsning
+            description: Skrivaren antecknar villkoren ordagrant medan båda delegationerna är närvarande.
+          - approach: uppskov bevittnat av båda sidor.
+            description: Skrivaren antecknar villkoren ordagrant medan båda delegationerna är närvarande.
+        id: S-G-HOMTRON-R1-2
+        situation: Inget hov får fatta beslutet åt henne; det gamla fredsavtalet anger inget förfarande för detta.
+        choice: Offentlig uppläsning eller uppskov bevittnat av båda sidor.
+        success: Hennes val kan följas i protokollet.
+        setback: Ett uppskov lämnar utrymme för motstridiga anspråk.
+        consequence: Hennes val kan följas i protokollet. / Ett uppskov lämnar utrymme för motstridiga anspråk.
+        time_pressure: Härolden ger sig av vid skymningen.
+        fallback: Ett uppskov lämnar utrymme för motstridiga anspråk.
+        place_ref: PLACE-PH-G-HOMTRON-R1-2
+        person_refs:
+        - PERSON-PH-G-HOMTRON-R1-2
+        place_card:
+          id: PLACE-PH-G-HOMTRON-R1-2
+          krav: Monumentstrappan
+          source: författat tillägg
+        person_card:
+          id: PERSON-PH-G-HOMTRON-R1-2
+          roll: skrivare
+          krav: Inget hov får fatta beslutet åt henne; det gamla fredsavtalet anger inget förfarande för detta.
+          source: författat tillägg
+      signal: Sändebuden kräver arvtagarens svar vid monumentet.
+      id: R1
+      text: |-
+        Vid monumentet hör sändebuden namnen på barnen som skickats mellan rikena och hur deras personliga band bevarat freden. Den unga fredsgisslan vägrar födelserikets krav på återkomst: fosterfamiljen och vännerna här är hennes hem. Oväntade dödsfall gjorde henne till födelserikets enda arvinge, men hon valde varken rollen som dotter där eller som drottning.
+        Situation: Båda hoven kräver svar före kvällsrådet.
+        Val: Låt henne läsa upp sitt eget villkor med ett vittne från vartdera hovet.
+        Framgång: Hennes önskan förs in i rådets protokoll.
+        Bakslag: Utan två vittnen kan ett hov förneka att det hört henne.
+        Följd: Hennes önskan förs in i rådets protokoll. / Utan två vittnen kan ett hov förneka att det hört henne.
+        Tidspress: Rådet har ännu inte öppnat.
+        Reservväg: Utan två vittnen kan ett hov förneka att det hört henne.
+
+        En härold frågar om hon tänker korsa gränsen. Rollpersonerna kan hjälpa henne göra ett offentligt uttalande eller begära en bevittnad uppskovstid. Offentliga ord bevarar hennes självbestämmande men låser positionerna; uppskov köper tid men låter hoven tolka hennes tystnad.
+        Situation: Inget hov får fatta beslutet åt henne; det gamla fredsavtalet anger inget förfarande för detta.
+        Val: Offentlig uppläsning eller uppskov bevittnat av båda sidor.
+        Framgång: Hennes val kan följas i protokollet.
+        Bakslag: Ett uppskov lämnar utrymme för motstridiga anspråk.
+        Följd: Hennes val kan följas i protokollet. / Ett uppskov lämnar utrymme för motstridiga anspråk.
+        Tidspress: Härolden ger sig av vid skymningen.
+        Reservväg: Ett uppskov lämnar utrymme för motstridiga anspråk.
+      status: fullständig_kandidat
+    R2:
+      scenes:
+      - place: Fosterfamiljens bord
+        person: fosterfamiljens släkting
+        read: >-
+          En kallelse hem ligger bredvid en skolbok med generationer av utväxlade barn. Hon vägrar lämna riket där hon växte
+          upp och där familj och vänner är hennes hem. Efter oväntade dödsfall är hon ensam arvinge i födelseriket, men hon
+          har aldrig bett om att bli drottning eller fosterhovets dotter.
+        support: Hennes vägran är personlig; kronans anspråk är politiskt.
+        action:
+          label: Skicka hennes uttalande med vittnen
+          villkor: Kuriren ger sig av före skymningen.
+          via: >-
+            Låt henne skriva sina villkor; två i hushållet bevittnar och undertecknar. eller Lämna en grupp i skydd och följ
+            därefter den alternativa vägen.
+          stöd: Fosterhushållet kan bekräfta hennes hem och vägran.
+          framgång: Hennes egna ord når rådet.
+          bakslag: Om kuriren stoppas kan hovet hinna offentliggöra sin version först.
+          id: ACT-PH-G-HOMTRON-R2-1
+          objective: Skicka hennes uttalande med vittnen
+          routes:
+          - approach: Låt henne skriva sina villkor; två i hushållet bevittnar och undertecknar.
+            description: Fosterhushållet kan bekräfta hennes hem och vägran.
+          - approach: Lämna en grupp i skydd och följ därefter den alternativa vägen.
+            description: Fosterhushållet kan bekräfta hennes hem och vägran.
+        id: S-G-HOMTRON-R2-1
+        situation: Hennes vägran är personlig; kronans anspråk är politiskt.
+        choice: >-
+          Låt henne skriva sina villkor; två i hushållet bevittnar och undertecknar. eller Lämna en grupp i skydd och följ
+          därefter den alternativa vägen.
+        success: Hennes egna ord når rådet.
+        setback: Om kuriren stoppas kan hovet hinna offentliggöra sin version först.
+        consequence: Hennes egna ord når rådet. / Om kuriren stoppas kan hovet hinna offentliggöra sin version först.
+        time_pressure: Kuriren ger sig av före skymningen.
+        fallback: Om kuriren stoppas kan hovet hinna offentliggöra sin version först.
+        place_ref: PLACE-PH-G-HOMTRON-R2-1
+        person_refs:
+        - PERSON-PH-G-HOMTRON-R2-1
+        place_card:
+          id: PLACE-PH-G-HOMTRON-R2-1
+          krav: Fosterfamiljens bord
+          source: författat tillägg
+        person_card:
+          id: PERSON-PH-G-HOMTRON-R2-1
+          roll: fosterfamiljens släkting
+          krav: Hennes vägran är personlig; kronans anspråk är politiskt.
+          source: författat tillägg
+      - place: Fosterhushållets port
+        person: skrivare
+        read: >-
+          Skrivaren är redo att föra hovets version av hennes val vidare. Rollpersonerna kan skicka hennes bevittnade vägran
+          eller hålla brevet tills hon talar offentligt. En undertecknad vägran kan följas men kan utlösa en anklagelse; väntan
+          låter hoven hinna först.
+        support: Utväxlingen under elva sekler har skapat personliga band men ger inget hov automatisk äganderätt till hennes
+          val.
+        action:
+          label: Bevara den första redogörelsen korrekt
+          villkor: Skrivaren har ännu inte förseglat kallelsen.
+          via: Skicka den bevittnade vägran eller invänta ett offentligt tal.
+          stöd: Uttalandet bevaras i hushållets register.
+          framgång: En kopia kan föras till båda hoven.
+          bakslag: Dröjsmål låter ett hov publicera sin version först.
+          id: ACT-PH-G-HOMTRON-R2-2
+          objective: Bevara den första redogörelsen korrekt
+          routes:
+          - approach: Skicka den bevittnade vägran
+            description: Uttalandet bevaras i hushållets register.
+          - approach: invänta ett offentligt tal.
+            description: Uttalandet bevaras i hushållets register.
+        id: S-G-HOMTRON-R2-2
+        situation: Utväxlingen under elva sekler har skapat personliga band men ger inget hov automatisk äganderätt till hennes
+          val.
+        choice: Skicka den bevittnade vägran eller invänta ett offentligt tal.
+        success: En kopia kan föras till båda hoven.
+        setback: Dröjsmål låter ett hov publicera sin version först.
+        consequence: En kopia kan föras till båda hoven. / Dröjsmål låter ett hov publicera sin version först.
+        time_pressure: Skrivaren har ännu inte förseglat kallelsen.
+        fallback: Dröjsmål låter ett hov publicera sin version först.
+        place_ref: PLACE-PH-G-HOMTRON-R2-2
+        person_refs:
+        - PERSON-PH-G-HOMTRON-R2-2
+        place_card:
+          id: PLACE-PH-G-HOMTRON-R2-2
+          krav: Fosterhushållets port
+          source: författat tillägg
+        person_card:
+          id: PERSON-PH-G-HOMTRON-R2-2
+          roll: skrivare
+          krav: Utväxlingen under elva sekler har skapat personliga band men ger inget hov automatisk äganderätt till hennes
+            val.
+          source: författat tillägg
+      signal: En kallelse att återvända når fosterhemmet.
+      id: R2
+      text: |-
+        En kallelse hem ligger bredvid en skolbok med generationer av utväxlade barn. Hon vägrar lämna riket där hon växte upp och där familj och vänner är hennes hem. Efter oväntade dödsfall är hon ensam arvinge i födelseriket, men hon har aldrig bett om att bli drottning eller fosterhovets dotter.
+        Situation: Hennes vägran är personlig; kronans anspråk är politiskt.
+        Val: Låt henne skriva sina villkor; två i hushållet bevittnar och undertecknar.
+        Framgång: Hennes egna ord når rådet.
+        Bakslag: Om kuriren stoppas kan hovet hinna offentliggöra sin version först.
+        Följd: Hennes egna ord når rådet. / Om kuriren stoppas kan hovet hinna offentliggöra sin version först.
+        Tidspress: Kuriren ger sig av före skymningen.
+        Reservväg: Om kuriren stoppas kan hovet hinna offentliggöra sin version först.
+
+        Skrivaren är redo att föra hovets version av hennes val vidare. Rollpersonerna kan skicka hennes bevittnade vägran eller hålla brevet tills hon talar offentligt. En undertecknad vägran kan följas men kan utlösa en anklagelse; väntan låter hoven hinna först.
+        Situation: Utväxlingen under elva sekler har skapat personliga band men ger inget hov automatisk äganderätt till hennes val.
+        Val: Skicka den bevittnade vägran eller invänta ett offentligt tal.
+        Framgång: En kopia kan föras till båda hoven.
+        Bakslag: Dröjsmål låter ett hov publicera sin version först.
+        Följd: En kopia kan föras till båda hoven. / Dröjsmål låter ett hov publicera sin version först.
+        Tidspress: Skrivaren har ännu inte förseglat kallelsen.
+        Reservväg: Dröjsmål låter ett hov publicera sin version först.
+      status: fullständig_kandidat
+- id: PH-A-INGRESS
+  branch: A
+  function: Den hemliga mordvarningen och morgonens försvinnande startar räddningen före tvångsäktenskapet.
+  source: SRC-1
+  invariants:
+  - >-
+    Sändebudet meddelar att hennes sista bror dött i en jaktolycka, överlämnar faderns krona och ber henne återvända för kröningen.
+  - Han varnar i hemlighet för att brodern och kungafamiljens övriga dödsfall var mord.
+  - >-
+    På morgonen hittas sändebudet mördat; hon är försvunnen; hennes rum visar spår av våldsam kamp; födelseriket anklagar
+    fosterfamiljen.
+  - >-
+    En mäktig släkting vill tvinga henne att gifta sig med hans son och styra genom kronan; han har bundsförvanter vid båda
+    hoven; hitta henne före bröllopet.
+  replace:
+    candidate_path: functionValues.aIngress[choice].scenes[].read
+    operation: replace
+    scope: >-
+      Ersätt hela A-ingressen från sändebudets ankomst till anklagelsen mot fosterfamiljen. Ingen av källmeningarna får finnas
+      kvar i den renderade A-ingressen.
+  values:
+    R1:
+      scenes:
+      - place: Fredshögtidens festsal
+        person: sändebud
+        read: >-
+          Under festen meddelar sändebudet att hennes sista levande bror dött i en jaktolycka, överlämnar faderns krona och
+          ber henne återvända för kröningen. I enrum varnar han rollpersonerna för att kungafamiljens dödsfall var mord och
+          lämnar dem en vikt jaktjournal med ett hovsigill.
+        support: En kammarherre närmar sig; journalen och en vakt i närheten är möjliga vittnen.
+        action:
+          label: Säkra det första beviset
+          villkor: Journalen har ännu inte lämnats vidare.
+          via: Göm den i gästboken eller visa den för en vakt.
+          stöd: Journalen eller vaktens vittnesmål bevaras.
+          framgång: Ett spår kan leda till de sammansvurna.
+          bakslag: Mördaren får tid eller får veta att rollpersonerna hört varningen.
+          id: ACT-PH-A-INGRESS-R1-1
+          objective: Säkra det första beviset
+          routes:
+          - approach: Göm den i gästboken
+            description: Journalen eller vaktens vittnesmål bevaras.
+          - approach: visa den för en vakt.
+            description: Journalen eller vaktens vittnesmål bevaras.
+        id: S-A-INGRESS-R1-1
+        situation: En kammarherre närmar sig; journalen och en vakt i närheten är möjliga vittnen.
+        choice: Göm den i gästboken eller visa den för en vakt.
+        success: Ett spår kan leda till de sammansvurna.
+        setback: Mördaren får tid eller får veta att rollpersonerna hört varningen.
+        consequence: Ett spår kan leda till de sammansvurna. / Mördaren får tid eller får veta att rollpersonerna hört varningen.
+        time_pressure: Journalen har ännu inte lämnats vidare.
+        fallback: Mördaren får tid eller får veta att rollpersonerna hört varningen.
+        place_ref: PLACE-PH-A-INGRESS-R1-1
+        person_refs:
+        - PERSON-PH-A-INGRESS-R1-1
+        place_card:
+          id: PLACE-PH-A-INGRESS-R1-1
+          krav: Fredshögtidens festsal
+          source: författat tillägg
+        person_card:
+          id: PERSON-PH-A-INGRESS-R1-1
+          roll: sändebud
+          krav: En kammarherre närmar sig; journalen och en vakt i närheten är möjliga vittnen.
+          source: författat tillägg
+      - place: Sändebudets gästrum
+        person: kammarherre
+        read: >-
+          På morgonen hittas sändebudet mördat i gästrummet, fredsgisslan är borta och hennes rum visar spår av våldsam kamp.
+          Födelseriket anklagar fosterfamiljen för att hålla dess rättmätiga drottning fången. Släktingen som undanröjt arvingarna
+          tänker tvinga henne att gifta sig med sin son och styra genom henne; han har bundsförvanter vid båda hoven.
+        support: Rollpersonerna måste hitta henne före bröllopet.
+        id: S-A-INGRESS-R1-2
+        situation: Rollpersonerna måste hitta henne före bröllopet.
+        choice: Jämför journalens sigill med vaktens berättelse eller sök efter ett andra spår i rummet.
+        success: Räddningen kan börja före bröllopet.
+        setback: Om första spåret sviker kan gästrummets tjänare förhöras.
+        consequence: Räddningen kan börja före bröllopet. / Om första spåret sviker kan gästrummets tjänare förhöras.
+        time_pressure: Bröllopet förbereds.
+        fallback: Om första spåret sviker kan gästrummets tjänare förhöras.
+        place_ref: PLACE-PH-A-INGRESS-R1-2
+        person_refs:
+        - PERSON-PH-A-INGRESS-R1-2
+        place_card:
+          id: PLACE-PH-A-INGRESS-R1-2
+          krav: Sändebudets gästrum
+          source: författat tillägg
+        person_card:
+          id: PERSON-PH-A-INGRESS-R1-2
+          roll: kammarherre
+          krav: Rollpersonerna måste hitta henne före bröllopet.
+          source: författat tillägg
+        actions:
+        - label: Följ mordspåret
+          villkor: Bröllopet förbereds.
+          via: Jämför journalens sigill med vaktens berättelse eller sök efter ett andra spår i rummet.
+          stöd: Ett vittne eller fysiskt spår pekar ut transportvägen.
+          framgång: Räddningen kan börja före bröllopet.
+          bakslag: Om första spåret sviker kan gästrummets tjänare förhöras.
+          id: ACT-A-R1-2-1
+          objective: Följ mordspåret
+          routes:
+          - approach: Jämför journalens sigill med vaktens berättelse
+            description: Ett vittne eller fysiskt spår pekar ut transportvägen.
+          - approach: sök efter ett andra spår i rummet.
+            description: Ett vittne eller fysiskt spår pekar ut transportvägen.
+        - id: ACT-A-R1-2-2
+          label: Jaga kidnapparna genom gränslandets borgar och skogar
+          villkor: Följ hovets färjekedja eller ta en genväg genom skogen.
+          via: Transportens nästa mål blir känt. / Följ spåret direkt eller säkra en stigfinnare; vägarna skiljs vid vadet.
+          stöd: Kidnapparnas hästspår leder in i skogsborgen.
+          framgång: Fångvaktarna vinner ett dygn.
+          bakslag: Spåra kidnapparna före bröllopet.
+          objective: Kidnapparnas hästspår leder in i skogsborgen.
+          routes:
+          - approach: Transportens nästa mål blir känt.
+            description: Kidnapparnas hästspår leder in i skogsborgen.
+          - approach: Följ spåret direkt eller säkra en stigfinnare; vägarna skiljs vid vadet.
+            description: Kidnapparnas hästspår leder in i skogsborgen.
+        - id: ACT-A-R1-2-3
+          label: Undersöka kungafamiljens misstänkta dödsfall
+          villkor: Jämför sigill i arkivet eller förhör den kungliga jägaren.
+          via: Ett dödsfall binds till samma konspiration. / Ett vittne skräms till tystnad.
+          stöd: Jaktjournalen motsäger dödsattesten.
+          framgång: Säkra en oberoende kopia före förhöret.
+          bakslag: Pröva om dödsfallen var mord.
+          objective: Jaktjournalen motsäger dödsattesten.
+          routes:
+          - approach: Ett dödsfall binds till samma konspiration.
+            description: Jaktjournalen motsäger dödsattesten.
+          - approach: Ett vittne skräms till tystnad.
+            description: Jaktjournalen motsäger dödsattesten.
+        - id: ACT-A-R1-2-4
+          label: Befria tronföljaren från hennes tilltänkta makes familj
+          villkor: Smuggla ut henne via köken eller skapa tumult vid porten.
+          via: Hon undkommer utan att vigseln börjar. / Fästet stänger och hon flyttas.
+          stöd: Hon hålls i släktens gränsfäste inför vigseln.
+          framgång: Hitta en tjänare som vet vaktskiftet.
+          bakslag: Förhindra tvångsäktenskapet.
+          objective: Hon hålls i släktens gränsfäste inför vigseln.
+          routes:
+          - approach: Hon undkommer utan att vigseln börjar.
+            description: Hon hålls i släktens gränsfäste inför vigseln.
+          - approach: Fästet stänger och hon flyttas.
+            description: Hon hålls i släktens gränsfäste inför vigseln.
+        - id: ACT-A-R1-2-5
+          label: Avslöja förrädare inom hennes fosterfamilj
+          villkor: Jämför hushållets bok eller låt två tjänare vittna.
+          via: Förrädaren namnges inför båda hoven. / Den misstänkte hinner fly.
+          stöd: Ett hovsigill finns på transportordern.
+          framgång: Säkra boken innan konfrontationen.
+          bakslag: Hitta bundsförvanter i fosterfamiljen.
+          objective: Ett hovsigill finns på transportordern.
+          routes:
+          - approach: Förrädaren namnges inför båda hoven.
+            description: Ett hovsigill finns på transportordern.
+          - approach: Den misstänkte hinner fly.
+            description: Ett hovsigill finns på transportordern.
+        - id: ACT-A-R1-2-6
+          label: Rädda överlevande vittnen från tidigare lönnmord
+          villkor: Förkläd vittnet som kurir eller eskortera det längs floden.
+          via: Vittnet når ett säkert hov. / Lönnmördaren finner gömstället.
+          stöd: Ett äldre vittne göms i gränsbyn.
+          framgång: Lämna ett falskt spår åt förföljarna.
+          bakslag: Bevara bevis mot konspiratörerna.
+          objective: Ett äldre vittne göms i gränsbyn.
+          routes:
+          - approach: Vittnet når ett säkert hov.
+            description: Ett äldre vittne göms i gränsbyn.
+          - approach: Lönnmördaren finner gömstället.
+            description: Ett äldre vittne göms i gränsbyn.
+        - id: ACT-A-R1-2-7
+          label: Avbryta ett kungligt bröllop inför hundratals gäster
+          villkor: Läs upp bevisen eller begär att brudens vittnesmål hörs.
+          via: Vigseln avbryts och hennes vägran protokollförs. / Bevisens källa röjs och gästerna splittras.
+          stöd: Vigseln har nått löftena inför gästerna.
+          framgång: Låt två hovsvittnen kontrollera handlingarna.
+          bakslag: Stoppa vigseln utan att ta hennes val ifrån henne.
+          objective: Vigseln har nått löftena inför gästerna.
+          routes:
+          - approach: Vigseln avbryts och hennes vägran protokollförs.
+            description: Vigseln har nått löftena inför gästerna.
+          - approach: Bevisens källa röjs och gästerna splittras.
+            description: Vigseln har nått löftena inför gästerna.
+        - id: ACT-A-R1-2-8
+          label: Störta konspiratörerna och hjälpa tronföljaren att göra anspråk på kronan på egna villkor
+          villkor: Säkra rådssalen eller få gränsvakterna att vägra order.
+          via: Kuppen faller och hon kan själv formulera kronans villkor. / Ett maktvakuum lämnar hovet utan kontroll.
+          stöd: Konspiratörerna samlas för att utropa den nye kungen.
+          framgång: Säkra stöd från två oberoende grupper.
+          bakslag: Återta kronan på hennes villkor.
+          objective: Konspiratörerna samlas för att utropa den nye kungen.
+          routes:
+          - approach: Kuppen faller och hon kan själv formulera kronans villkor.
+            description: Konspiratörerna samlas för att utropa den nye kungen.
+          - approach: Ett maktvakuum lämnar hovet utan kontroll.
+            description: Konspiratörerna samlas för att utropa den nye kungen.
+      signal: En dold journal binder samman kungafamiljens dödsfall.
+      id: R1
+      text: |-
+        Under festen meddelar sändebudet att hennes sista levande bror dött i en jaktolycka, överlämnar faderns krona och ber henne återvända för kröningen. I enrum varnar han rollpersonerna för att kungafamiljens dödsfall var mord och lämnar dem en vikt jaktjournal med ett hovsigill.
+        Situation: En kammarherre närmar sig; journalen och en vakt i närheten är möjliga vittnen.
+        Val: Göm den i gästboken eller visa den för en vakt.
+        Framgång: Ett spår kan leda till de sammansvurna.
+        Bakslag: Mördaren får tid eller får veta att rollpersonerna hört varningen.
+        Följd: Ett spår kan leda till de sammansvurna. / Mördaren får tid eller får veta att rollpersonerna hört varningen.
+        Tidspress: Journalen har ännu inte lämnats vidare.
+        Reservväg: Mördaren får tid eller får veta att rollpersonerna hört varningen.
+
+        På morgonen hittas sändebudet mördat i gästrummet, fredsgisslan är borta och hennes rum visar spår av våldsam kamp. Födelseriket anklagar fosterfamiljen för att hålla dess rättmätiga drottning fången. Släktingen som undanröjt arvingarna tänker tvinga henne att gifta sig med sin son och styra genom henne; han har bundsförvanter vid båda hoven.
+        Situation: Rollpersonerna måste hitta henne före bröllopet.
+        Val: Jämför journalens sigill med vaktens berättelse eller sök efter ett andra spår i rummet.
+        Framgång: Räddningen kan börja före bröllopet.
+        Bakslag: Om första spåret sviker kan gästrummets tjänare förhöras.
+        Följd: Räddningen kan börja före bröllopet. / Om första spåret sviker kan gästrummets tjänare förhöras.
+        Tidspress: Bröllopet förbereds.
+        Reservväg: Om första spåret sviker kan gästrummets tjänare förhöras.
+      status: fullständig_kandidat
+    R2:
+      scenes:
+      - place: Treaty feast chapel
+        person: sändebud
+        read: >-
+          Sändebudet lägger faderns krona framför den enda arvingen och meddelar att hennes sista bror dött under jakt; han
+          ber henne återvända. I ett tomt kapell varnar han rollpersonerna för att kungafamiljens dödsfall var mord. En angripare
+          försöker tysta honom.
+        support: Varningen har ännu inte förts in i hovets protokoll.
+        action:
+          label: Välj vittne eller förföljelse
+          villkor: Angriparen når kapellets dörr.
+          via: Barrikadera dörren med sändebudet eller jaga angriparen.
+          stöd: Sändebudet hinner berätta allt eller en budbärare grips.
+          framgång: En av vägarna identifierar en sammansvuren.
+          bakslag: Angriparen flyr eller sändebudet röjs.
+          id: ACT-PH-A-INGRESS-R2-1
+          objective: Välj vittne eller förföljelse
+          routes:
+          - approach: Barrikadera dörren med sändebudet
+            description: Sändebudet hinner berätta allt eller en budbärare grips.
+          - approach: jaga angriparen.
+            description: Sändebudet hinner berätta allt eller en budbärare grips.
+        id: S-A-INGRESS-R2-1
+        situation: Varningen har ännu inte förts in i hovets protokoll.
+        choice: Barrikadera dörren med sändebudet eller jaga angriparen.
+        success: En av vägarna identifierar en sammansvuren.
+        setback: Angriparen flyr eller sändebudet röjs.
+        consequence: En av vägarna identifierar en sammansvuren. / Angriparen flyr eller sändebudet röjs.
+        time_pressure: Angriparen når kapellets dörr.
+        fallback: Angriparen flyr eller sändebudet röjs.
+        place_ref: PLACE-PH-A-INGRESS-R2-1
+        person_refs:
+        - PERSON-PH-A-INGRESS-R2-1
+        place_card:
+          id: PLACE-PH-A-INGRESS-R2-1
+          krav: Treaty feast chapel
+          source: författat tillägg
+        person_card:
+          id: PERSON-PH-A-INGRESS-R2-1
+          roll: sändebud
+          krav: Varningen har ännu inte förts in i hovets protokoll.
+          source: författat tillägg
+      - place: Palace guest room
+        person: vakt
+        read: >-
+          Nästa morgon hittas sändebudet mördat, hon är försvunnen och hennes rum visar spår av våldsam kamp. Födelseriket
+          anklagar fosterfamiljen. Den mäktiga släktingen som undanröjde arvingarna planerar ett tvångsäktenskap med sin son
+          och kontroll genom kronan; bundsförvanter finns vid båda hoven.
+        support: Hon måste hittas före det planerade bröllopet.
+        id: S-A-INGRESS-R2-2
+        situation: Hon måste hittas före det planerade bröllopet.
+        choice: Sök i gästrummet eller fråga den gripne budbäraren efter transportordern.
+        success: Sökandet kan fortsätta utifrån endera ledtråden.
+        setback: De sammansvurna vinner tid om båda spåren lämnas.
+        consequence: Sökandet kan fortsätta utifrån endera ledtråden. / De sammansvurna vinner tid om båda spåren lämnas.
+        time_pressure: Det första vittnet kan försvinna.
+        fallback: De sammansvurna vinner tid om båda spåren lämnas.
+        place_ref: PLACE-PH-A-INGRESS-R2-2
+        person_refs:
+        - PERSON-PH-A-INGRESS-R2-2
+        place_card:
+          id: PLACE-PH-A-INGRESS-R2-2
+          krav: Palace guest room
+          source: författat tillägg
+        person_card:
+          id: PERSON-PH-A-INGRESS-R2-2
+          roll: vakt
+          krav: Hon måste hittas före det planerade bröllopet.
+          source: författat tillägg
+        actions:
+        - label: Öppna ett andra sökspår
+          villkor: Det första vittnet kan försvinna.
+          via: Sök i gästrummet eller fråga den gripne budbäraren efter transportordern.
+          stöd: Ett spår i rummet eller en order öppnar en väg till henne.
+          framgång: Sökandet kan fortsätta utifrån endera ledtråden.
+          bakslag: De sammansvurna vinner tid om båda spåren lämnas.
+          id: ACT-A-R2-2-1
+          objective: Öppna ett andra sökspår
+          routes:
+          - approach: Sök i gästrummet
+            description: Ett spår i rummet eller en order öppnar en väg till henne.
+          - approach: fråga den gripne budbäraren efter transportordern.
+            description: Ett spår i rummet eller en order öppnar en väg till henne.
+        - id: ACT-A-R2-2-2
+          label: Jaga kidnapparna genom gränslandets borgar och skogar
+          villkor: Följ hovets färjekedja eller ta en genväg genom skogen.
+          via: Transportens nästa mål blir känt. / Följ spåret direkt eller säkra en stigfinnare; vägarna skiljs vid vadet.
+          stöd: Kidnapparnas hästspår leder in i skogsborgen.
+          framgång: Fångvaktarna vinner ett dygn.
+          bakslag: Spåra kidnapparna före bröllopet.
+          objective: Kidnapparnas hästspår leder in i skogsborgen.
+          routes:
+          - approach: Transportens nästa mål blir känt.
+            description: Kidnapparnas hästspår leder in i skogsborgen.
+          - approach: Följ spåret direkt eller säkra en stigfinnare; vägarna skiljs vid vadet.
+            description: Kidnapparnas hästspår leder in i skogsborgen.
+        - id: ACT-A-R2-2-3
+          label: Undersöka kungafamiljens misstänkta dödsfall
+          villkor: Jämför sigill i arkivet eller förhör den kungliga jägaren.
+          via: Ett dödsfall binds till samma konspiration. / Ett vittne skräms till tystnad.
+          stöd: Jaktjournalen motsäger dödsattesten.
+          framgång: Säkra en oberoende kopia före förhöret.
+          bakslag: Pröva om dödsfallen var mord.
+          objective: Jaktjournalen motsäger dödsattesten.
+          routes:
+          - approach: Ett dödsfall binds till samma konspiration.
+            description: Jaktjournalen motsäger dödsattesten.
+          - approach: Ett vittne skräms till tystnad.
+            description: Jaktjournalen motsäger dödsattesten.
+        - id: ACT-A-R2-2-4
+          label: Befria tronföljaren från hennes tilltänkta makes familj
+          villkor: Smuggla ut henne via köken eller skapa tumult vid porten.
+          via: Hon undkommer utan att vigseln börjar. / Fästet stänger och hon flyttas.
+          stöd: Hon hålls i släktens gränsfäste inför vigseln.
+          framgång: Hitta en tjänare som vet vaktskiftet.
+          bakslag: Förhindra tvångsäktenskapet.
+          objective: Hon hålls i släktens gränsfäste inför vigseln.
+          routes:
+          - approach: Hon undkommer utan att vigseln börjar.
+            description: Hon hålls i släktens gränsfäste inför vigseln.
+          - approach: Fästet stänger och hon flyttas.
+            description: Hon hålls i släktens gränsfäste inför vigseln.
+        - id: ACT-A-R2-2-5
+          label: Avslöja förrädare inom hennes fosterfamilj
+          villkor: Jämför hushållets bok eller låt två tjänare vittna.
+          via: Förrädaren namnges inför båda hoven. / Den misstänkte hinner fly.
+          stöd: Ett hovsigill finns på transportordern.
+          framgång: Säkra boken innan konfrontationen.
+          bakslag: Hitta bundsförvanter i fosterfamiljen.
+          objective: Ett hovsigill finns på transportordern.
+          routes:
+          - approach: Förrädaren namnges inför båda hoven.
+            description: Ett hovsigill finns på transportordern.
+          - approach: Den misstänkte hinner fly.
+            description: Ett hovsigill finns på transportordern.
+        - id: ACT-A-R2-2-6
+          label: Rädda överlevande vittnen från tidigare lönnmord
+          villkor: Förkläd vittnet som kurir eller eskortera det längs floden.
+          via: Vittnet når ett säkert hov. / Lönnmördaren finner gömstället.
+          stöd: Ett äldre vittne göms i gränsbyn.
+          framgång: Lämna ett falskt spår åt förföljarna.
+          bakslag: Bevara bevis mot konspiratörerna.
+          objective: Ett äldre vittne göms i gränsbyn.
+          routes:
+          - approach: Vittnet når ett säkert hov.
+            description: Ett äldre vittne göms i gränsbyn.
+          - approach: Lönnmördaren finner gömstället.
+            description: Ett äldre vittne göms i gränsbyn.
+        - id: ACT-A-R2-2-7
+          label: Avbryta ett kungligt bröllop inför hundratals gäster
+          villkor: Läs upp bevisen eller begär att brudens vittnesmål hörs.
+          via: Vigseln avbryts och hennes vägran protokollförs. / Bevisens källa röjs och gästerna splittras.
+          stöd: Vigseln har nått löftena inför gästerna.
+          framgång: Låt två hovsvittnen kontrollera handlingarna.
+          bakslag: Stoppa vigseln utan att ta hennes val ifrån henne.
+          objective: Vigseln har nått löftena inför gästerna.
+          routes:
+          - approach: Vigseln avbryts och hennes vägran protokollförs.
+            description: Vigseln har nått löftena inför gästerna.
+          - approach: Bevisens källa röjs och gästerna splittras.
+            description: Vigseln har nått löftena inför gästerna.
+        - id: ACT-A-R2-2-8
+          label: Störta konspiratörerna och hjälpa tronföljaren att göra anspråk på kronan på egna villkor
+          villkor: Säkra rådssalen eller få gränsvakterna att vägra order.
+          via: Kuppen faller och hon kan själv formulera kronans villkor. / Ett maktvakuum lämnar hovet utan kontroll.
+          stöd: Konspiratörerna samlas för att utropa den nye kungen.
+          framgång: Säkra stöd från två oberoende grupper.
+          bakslag: Återta kronan på hennes villkor.
+          objective: Konspiratörerna samlas för att utropa den nye kungen.
+          routes:
+          - approach: Kuppen faller och hon kan själv formulera kronans villkor.
+            description: Konspiratörerna samlas för att utropa den nye kungen.
+          - approach: Ett maktvakuum lämnar hovet utan kontroll.
+            description: Konspiratörerna samlas för att utropa den nye kungen.
+      signal: Sändebudet tystas efter att ha varnat rollpersonerna.
+      id: R2
+      text: |-
+        Sändebudet lägger faderns krona framför den enda arvingen och meddelar att hennes sista bror dött under jakt; han ber henne återvända. I ett tomt kapell varnar han rollpersonerna för att kungafamiljens dödsfall var mord. En angripare försöker tysta honom.
+        Situation: Varningen har ännu inte förts in i hovets protokoll.
+        Val: Barrikadera dörren med sändebudet eller jaga angriparen.
+        Framgång: En av vägarna identifierar en sammansvuren.
+        Bakslag: Angriparen flyr eller sändebudet röjs.
+        Följd: En av vägarna identifierar en sammansvuren. / Angriparen flyr eller sändebudet röjs.
+        Tidspress: Angriparen når kapellets dörr.
+        Reservväg: Angriparen flyr eller sändebudet röjs.
+
+        Nästa morgon hittas sändebudet mördat, hon är försvunnen och hennes rum visar spår av våldsam kamp. Födelseriket anklagar fosterfamiljen. Den mäktiga släktingen som undanröjde arvingarna planerar ett tvångsäktenskap med sin son och kontroll genom kronan; bundsförvanter finns vid båda hoven.
+        Situation: Hon måste hittas före det planerade bröllopet.
+        Val: Sök i gästrummet eller fråga den gripne budbäraren efter transportordern.
+        Framgång: Sökandet kan fortsätta utifrån endera ledtråden.
+        Bakslag: De sammansvurna vinner tid om båda spåren lämnas.
+        Följd: Sökandet kan fortsätta utifrån endera ledtråden. / De sammansvurna vinner tid om båda spåren lämnas.
+        Tidspress: Det första vittnet kan försvinna.
+        Reservväg: De sammansvurna vinner tid om båda spåren lämnas.
+      status: fullständig_kandidat
+- id: PH-B-FLYKT
+  branch: B
+  function: Kärleken gör den politiska föreningen möjlig; attacken gör räddningen akut och freden sårbar.
+  source: SRC-2
+  invariants:
+  - De växte upp tillsammans, älskar varandra och planerar ett liv bortom hovet; ett äktenskap kan ena kronorna.
+  - >-
+    Families, religious leaders and foreign kingdoms oppose; night escape attacked; heir disappears, she is badly hurt; revenge
+    demanded.
+  - >-
+    En främmande allians finansierar motståndare vid båda hoven, vill skapa fiendskap och planerar mord med falsk skuldbeläggning.
+  - >-
+    She asks players to find him and will follow after recovery; endings: abdication risks peace-breakers, claiming crowns
+    risks war.
+  replace:
+    candidate_path: functionValues.bFlight[choice].scenes[].read
+    operation: replace
+    scope: >-
+      Ersätt B-passagen från inledning till attack, skada/försvinnande och hämndkrav. Behåll sanningen och de politiska slutvalen
+      i namngivna invariantfält.
+  values:
+    R1:
+      scenes:
+      - place: Capital gate
+        person: fredsgisslan
+        read: >-
+          Hon och uppväxtrikets unge tronföljare växte upp tillsammans, delade hemligheter och kärlek och drömde om ett liv
+          bortom hovet. Äktenskap kan ena kronorna; mäktiga familjer kräver att de skiljs åt, religiösa ledare fördömer dem
+          och främmande riken hotar att ingripa.
+        support: De försöker fly om natten medan motståndare vid båda hoven bevakar dem.
+        action:
+          label: Håll porten öppen
+          villkor: Paret passerar genom porten.
+          via: Håll den öppen för att förhöra en gripen angripare eller eskortera henne i skydd.
+          stöd: En fånge eller ett vittne kan identifiera rutten.
+          framgång: Räddningsspåret stannar i närheten.
+          bakslag: Hon lämnas oskyddad eller angriparen flyr.
+          id: ACT-PH-B-FLYKT-R1-1
+          objective: Håll porten öppen
+          routes:
+          - approach: Håll den öppen för att förhöra en gripen angripare
+            description: En fånge eller ett vittne kan identifiera rutten.
+          - approach: eskortera henne i skydd.
+            description: En fånge eller ett vittne kan identifiera rutten.
+        id: S-B-FLYKT-R1-1
+        situation: De försöker fly om natten medan motståndare vid båda hoven bevakar dem.
+        choice: Håll den öppen för att förhöra en gripen angripare eller eskortera henne i skydd.
+        success: Räddningsspåret stannar i närheten.
+        setback: Hon lämnas oskyddad eller angriparen flyr.
+        consequence: Räddningsspåret stannar i närheten. / Hon lämnas oskyddad eller angriparen flyr.
+        time_pressure: Paret passerar genom porten.
+        fallback: Hon lämnas oskyddad eller angriparen flyr.
+        place_ref: PLACE-PH-B-FLYKT-R1-1
+        person_refs:
+        - PERSON-PH-B-FLYKT-R1-1
+        place_card:
+          id: PLACE-PH-B-FLYKT-R1-1
+          krav: Capital gate
+          source: författat tillägg
+        person_card:
+          id: PERSON-PH-B-FLYKT-R1-1
+          roll: fredsgisslan
+          krav: De försöker fly om natten medan motståndare vid båda hoven bevakar dem.
+          source: författat tillägg
+      - place: Capital gate watch
+        person: arvtagare
+        read: >-
+          Följet angrips: tronföljaren förs bort och hon skadas svårt. På båda sidor kräver människor redan hämnd. Den främmande
+          allians som finansierar motståndare vid båda hoven planerar att mörda honom och skylla på hennes födelserike. Hon
+          ber rollpersonerna hitta honom och ska följa efter när hon återhämtat sig. Efter räddningen riskerar abdikation
+          att fredsmotståndare tar båda rikena; anspråk på båda kronorna riskerar ett stort krig.
+        support: På båda sidor kräver människor redan hämnd.
+        id: S-B-FLYKT-R1-2
+        situation: På båda sidor kräver människor redan hämnd.
+        choice: Bär henne till en läkare eller följ angriparnas vagn.
+        success: Det bortvalda målet förlorar tid.
+        setback: Fråga portvakten efter nästa kontrollpost.
+        consequence: Det bortvalda målet förlorar tid. / Fråga portvakten efter nästa kontrollpost.
+        time_pressure: Fångvaktarna flyttar honom före gryningen.
+        fallback: Fråga portvakten efter nästa kontrollpost.
+        place_ref: PLACE-PH-B-FLYKT-R1-2
+        person_refs:
+        - PERSON-PH-B-FLYKT-R1-2
+        place_card:
+          id: PLACE-PH-B-FLYKT-R1-2
+          krav: Capital gate watch
+          source: författat tillägg
+        person_card:
+          id: PERSON-PH-B-FLYKT-R1-2
+          roll: arvtagare
+          krav: På båda sidor kräver människor redan hämnd.
+          source: författat tillägg
+        actions:
+        - label: Skydda henne eller förfölj honom
+          villkor: Fångvaktarna flyttar honom före gryningen.
+          via: Bär henne till en läkare eller följ angriparnas vagn.
+          stöd: Hon är i säkerhet eller en väg till fången hittas.
+          framgång: Det bortvalda målet förlorar tid.
+          bakslag: Fråga portvakten efter nästa kontrollpost.
+          id: ACT-B-R1-2-1
+          objective: Skydda henne eller förfölj honom
+          routes:
+          - approach: Bär henne till en läkare
+            description: Hon är i säkerhet eller en väg till fången hittas.
+          - approach: följ angriparnas vagn.
+            description: Hon är i säkerhet eller en väg till fången hittas.
+        - id: ACT-B-R1-2-2
+          label: Följa spåren efter de älskandes angripare
+          villkor: Följ vagnen genom tullporten eller färjemärket längs floden.
+          via: Spåret pekar ut nästa fångtransport. / Angriparna byter färdväg.
+          stöd: Blodspår och färjemärke leder från flyktplatsen.
+          framgång: Lämna ett vittne vid varje vägskäl.
+          bakslag: Hitta tronföljaren.
+          objective: Blodspår och färjemärke leder från flyktplatsen.
+          routes:
+          - approach: Spåret pekar ut nästa fångtransport.
+            description: Blodspår och färjemärke leder från flyktplatsen.
+          - approach: Angriparna byter färdväg.
+            description: Blodspår och färjemärke leder från flyktplatsen.
+        - id: ACT-B-R1-2-3
+          label: Jaga utländska legosoldater och lönnmördare
+          villkor: Följ deras betalare eller stoppa båten vid nästa brygga.
+          via: En uppdragsgivare och rutt identifieras. / Gruppen splittras och hotar vittnen.
+          stöd: En legosoldatgrupp lämnar hamnen före gryningen.
+          framgång: Säkra hamnlistan innan förföljelsen.
+          bakslag: Hindra mordet och falsk skuldbeläggning.
+          objective: En legosoldatgrupp lämnar hamnen före gryningen.
+          routes:
+          - approach: En uppdragsgivare och rutt identifieras.
+            description: En legosoldatgrupp lämnar hamnen före gryningen.
+          - approach: Gruppen splittras och hotar vittnen.
+            description: En legosoldatgrupp lämnar hamnen före gryningen.
+        - id: ACT-B-R1-2-4
+          label: Befria tronföljaren från en avlägsen fästning
+          villkor: Ta dig in genom vattenrännan eller få fångvakten att öppna porten.
+          via: Han förs ut innan mordplanen verkställs. / Han flyttas till en okänd plats.
+          stöd: Tronföljaren hålls i ett fäste långt från gränsen.
+          framgång: Spåra proviantleveranserna.
+          bakslag: Rädda honom före mordet.
+          objective: Tronföljaren hålls i ett fäste långt från gränsen.
+          routes:
+          - approach: Han förs ut innan mordplanen verkställs.
+            description: Tronföljaren hålls i ett fäste långt från gränsen.
+          - approach: Han flyttas till en okänd plats.
+            description: Tronföljaren hålls i ett fäste långt från gränsen.
+        - id: ACT-B-R1-2-5
+          label: Avslöja främmande makters inblandning
+          villkor: Jämför bokföringen eller förhör kuriren.
+          via: Finansieringen knyts till alliansen. / Bevisen beslagtas av ett hov.
+          stöd: Samma främmande mynt betalar motståndare vid båda hoven.
+          framgång: Gör två kopior med olika kurirer.
+          bakslag: Hindra att rikena görs till fiender.
+          objective: Samma främmande mynt betalar motståndare vid båda hoven.
+          routes:
+          - approach: Finansieringen knyts till alliansen.
+            description: Samma främmande mynt betalar motståndare vid båda hoven.
+          - approach: Bevisen beslagtas av ett hov.
+            description: Samma främmande mynt betalar motståndare vid båda hoven.
+        - id: ACT-B-R1-2-6
+          label: Skydda de älskande från deras egna familjer
+          villkor: Göm paret i karavanen eller förhandla fram ett bevittnat möte.
+          via: Paret kan tala och välja gemensamt. / En familj tar den ena i förvar.
+          stöd: Familjerna skickar vakter för att skilja paret åt.
+          framgång: Låt ett oberoende vittne följa med.
+          bakslag: Skydda deras möjlighet att välja.
+          objective: Familjerna skickar vakter för att skilja paret åt.
+          routes:
+          - approach: Paret kan tala och välja gemensamt.
+            description: Familjerna skickar vakter för att skilja paret åt.
+          - approach: En familj tar den ena i förvar.
+            description: Familjerna skickar vakter för att skilja paret åt.
+        - id: ACT-B-R1-2-7
+          label: Förhindra att en falsk berättelse om tronföljarens öde utlöser krig
+          villkor: Visa vittnesmålet vid porten eller sänd en neutral kurir till befälhavarna.
+          via: Arméerna håller inne ordern. / Båda sidor mobiliserar.
+          stöd: Ett falskt dödsbud når gränsvakten.
+          framgång: Säkra namn och tidpunkt på budbäraren.
+          bakslag: Stoppa vedergällningen.
+          objective: Ett falskt dödsbud når gränsvakten.
+          routes:
+          - approach: Arméerna håller inne ordern.
+            description: Ett falskt dödsbud når gränsvakten.
+          - approach: Båda sidor mobiliserar.
+            description: Ett falskt dödsbud når gränsvakten.
+        - id: ACT-B-R1-2-8
+          label: Hjälpa dem att gifta sig, avsäga sig sina kronor eller skapa en ny politisk ordning
+          villkor: Ordna bevittnad vigsel eller förhandla om abdikation och råd.
+          via: De väljer själva en ordning och uttalar dess kostnad. / Maktvakuum eller dubbelkrona väcker krigshot.
+          stöd: Paret måste välja framtid innan främmande styrkor anländer.
+          framgång: Begär svar från båda hov och gränsstäder.
+          bakslag: Låt paret välja mellan abdikationens maktövertagande och dubbelkronans krigsrisk.
+          objective: Paret måste välja framtid innan främmande styrkor anländer.
+          routes:
+          - approach: De väljer själva en ordning och uttalar dess kostnad.
+            description: Paret måste välja framtid innan främmande styrkor anländer.
+          - approach: Maktvakuum eller dubbelkrona väcker krigshot.
+            description: Paret måste välja framtid innan främmande styrkor anländer.
+      signal: Ett anfall vid porten skiljer de älskande åt.
+      id: R1
+      text: |-
+        Hon och uppväxtrikets unge tronföljare växte upp tillsammans, delade hemligheter och kärlek och drömde om ett liv bortom hovet. Äktenskap kan ena kronorna; mäktiga familjer kräver att de skiljs åt, religiösa ledare fördömer dem och främmande riken hotar att ingripa.
+        Situation: De försöker fly om natten medan motståndare vid båda hoven bevakar dem.
+        Val: Håll den öppen för att förhöra en gripen angripare eller eskortera henne i skydd.
+        Framgång: Räddningsspåret stannar i närheten.
+        Bakslag: Hon lämnas oskyddad eller angriparen flyr.
+        Följd: Räddningsspåret stannar i närheten. / Hon lämnas oskyddad eller angriparen flyr.
+        Tidspress: Paret passerar genom porten.
+        Reservväg: Hon lämnas oskyddad eller angriparen flyr.
+
+        Följet angrips: tronföljaren förs bort och hon skadas svårt. På båda sidor kräver människor redan hämnd. Den främmande allians som finansierar motståndare vid båda hoven planerar att mörda honom och skylla på hennes födelserike. Hon ber rollpersonerna hitta honom och ska följa efter när hon återhämtat sig. Efter räddningen riskerar abdikation att fredsmotståndare tar båda rikena; anspråk på båda kronorna riskerar ett stort krig.
+        Situation: På båda sidor kräver människor redan hämnd.
+        Val: Bär henne till en läkare eller följ angriparnas vagn.
+        Framgång: Det bortvalda målet förlorar tid.
+        Bakslag: Fråga portvakten efter nästa kontrollpost.
+        Följd: Det bortvalda målet förlorar tid. / Fråga portvakten efter nästa kontrollpost.
+        Tidspress: Fångvaktarna flyttar honom före gryningen.
+        Reservväg: Fråga portvakten efter nästa kontrollpost.
+      status: fullständig_kandidat
+    R2:
+      scenes:
+      - place: Flodhamnen
+        person: fredsgisslan
+        read: >-
+          De växte upp tillsammans och älskar varandra; ett äktenskap kan ena kronorna och väcker motstånd från mäktiga familjer,
+          religiösa ledare och främmande kungar. De försöker lämna platsen i tjänstefolkets kläder med färja.
+        support: Den främmande alliansen betalar motståndare vid båda hoven och vill göra rikena till fiender.
+        action:
+          label: Identifiera färjerutten
+          villkor: Båten ska just avgå.
+          via: Rädda en hamntjänare som såg färjemärket eller följ de våta spåren.
+          stöd: Ett vittne namnger uppdragsgivaren eller spåren identifierar landstigningen.
+          framgång: Rollpersonerna får en konkret räddningsväg.
+          bakslag: Färjan avgår eller spåret saknar namn.
+          id: ACT-PH-B-FLYKT-R2-1
+          objective: Identifiera färjerutten
+          routes:
+          - approach: Rädda en hamntjänare som såg färjemärket
+            description: Ett vittne namnger uppdragsgivaren eller spåren identifierar landstigningen.
+          - approach: följ de våta spåren.
+            description: Ett vittne namnger uppdragsgivaren eller spåren identifierar landstigningen.
+        id: S-B-FLYKT-R2-1
+        situation: Den främmande alliansen betalar motståndare vid båda hoven och vill göra rikena till fiender.
+        choice: Rädda en hamntjänare som såg färjemärket eller följ de våta spåren.
+        success: Rollpersonerna får en konkret räddningsväg.
+        setback: Färjan avgår eller spåret saknar namn.
+        consequence: Rollpersonerna får en konkret räddningsväg. / Färjan avgår eller spåret saknar namn.
+        time_pressure: Båten ska just avgå.
+        fallback: Färjan avgår eller spåret saknar namn.
+        place_ref: PLACE-PH-B-FLYKT-R2-1
+        person_refs:
+        - PERSON-PH-B-FLYKT-R2-1
+        place_card:
+          id: PLACE-PH-B-FLYKT-R2-1
+          krav: Flodhamnen
+          source: författat tillägg
+        person_card:
+          id: PERSON-PH-B-FLYKT-R2-1
+          roll: fredsgisslan
+          krav: Den främmande alliansen betalar motståndare vid båda hoven och vill göra rikena till fiender.
+          source: författat tillägg
+      - place: Avlägsen landstigning
+        person: hamntjänare
+        read: >-
+          Följet angrips, tronföljaren försvinner med färja och hon hittas svårt skadad. Hon ber rollpersonerna rädda honom
+          innan fångvaktarna mördar honom och skyller på hennes födelserike. När hon läkt insisterar hon på att följa med.
+          Senare kan paret abdikera, med risk att fredsmotståndare tar makten, eller göra anspråk på båda kronorna och riskera
+          krig.
+        support: Den falska anklagelsen kan utlösa omedelbar vedergällning.
+        id: S-B-FLYKT-R2-2
+        situation: Den falska anklagelsen kan utlösa omedelbar vedergällning.
+        choice: Skydda tjänaren och skriv ned berättelsen eller följ märket till nästa landstigning.
+        success: Räddningen kan fortsätta med bevis.
+        setback: Fångvaktarna vinner tid om vittnet tystas.
+        consequence: Räddningen kan fortsätta med bevis. / Fångvaktarna vinner tid om vittnet tystas.
+        time_pressure: Färjan har gått men en tjänare eller ett vittne finns kvar.
+        fallback: Fångvaktarna vinner tid om vittnet tystas.
+        place_ref: PLACE-PH-B-FLYKT-R2-2
+        person_refs:
+        - PERSON-PH-B-FLYKT-R2-2
+        place_card:
+          id: PLACE-PH-B-FLYKT-R2-2
+          krav: Avlägsen landstigning
+          source: författat tillägg
+        person_card:
+          id: PERSON-PH-B-FLYKT-R2-2
+          roll: hamntjänare
+          krav: Den falska anklagelsen kan utlösa omedelbar vedergällning.
+          source: författat tillägg
+        actions:
+        - label: Nå fången före nästa överfart
+          villkor: Färjan har gått men en tjänare eller ett vittne finns kvar.
+          via: Skydda tjänaren och skriv ned berättelsen eller följ märket till nästa landstigning.
+          stöd: Uppdragsgivaren eller nästa landstigning blir känd.
+          framgång: Räddningen kan fortsätta med bevis.
+          bakslag: Fångvaktarna vinner tid om vittnet tystas.
+          id: ACT-B-R2-2-1
+          objective: Nå fången före nästa överfart
+          routes:
+          - approach: Skydda tjänaren och skriv ned berättelsen
+            description: Uppdragsgivaren eller nästa landstigning blir känd.
+          - approach: följ märket till nästa landstigning.
+            description: Uppdragsgivaren eller nästa landstigning blir känd.
+        - id: ACT-B-R2-2-2
+          label: Följa spåren efter de älskandes angripare
+          villkor: Följ vagnen genom tullporten eller färjemärket längs floden.
+          via: Spåret pekar ut nästa fångtransport. / Angriparna byter färdväg.
+          stöd: Blodspår och färjemärke leder från flyktplatsen.
+          framgång: Lämna ett vittne vid varje vägskäl.
+          bakslag: Hitta tronföljaren.
+          objective: Blodspår och färjemärke leder från flyktplatsen.
+          routes:
+          - approach: Spåret pekar ut nästa fångtransport.
+            description: Blodspår och färjemärke leder från flyktplatsen.
+          - approach: Angriparna byter färdväg.
+            description: Blodspår och färjemärke leder från flyktplatsen.
+        - id: ACT-B-R2-2-3
+          label: Jaga utländska legosoldater och lönnmördare
+          villkor: Följ deras betalare eller stoppa båten vid nästa brygga.
+          via: En uppdragsgivare och rutt identifieras. / Gruppen splittras och hotar vittnen.
+          stöd: En legosoldatgrupp lämnar hamnen före gryningen.
+          framgång: Säkra hamnlistan innan förföljelsen.
+          bakslag: Hindra mordet och falsk skuldbeläggning.
+          objective: En legosoldatgrupp lämnar hamnen före gryningen.
+          routes:
+          - approach: En uppdragsgivare och rutt identifieras.
+            description: En legosoldatgrupp lämnar hamnen före gryningen.
+          - approach: Gruppen splittras och hotar vittnen.
+            description: En legosoldatgrupp lämnar hamnen före gryningen.
+        - id: ACT-B-R2-2-4
+          label: Befria tronföljaren från en avlägsen fästning
+          villkor: Ta dig in genom vattenrännan eller få fångvakten att öppna porten.
+          via: Han förs ut innan mordplanen verkställs. / Han flyttas till en okänd plats.
+          stöd: Tronföljaren hålls i ett fäste långt från gränsen.
+          framgång: Spåra proviantleveranserna.
+          bakslag: Rädda honom före mordet.
+          objective: Tronföljaren hålls i ett fäste långt från gränsen.
+          routes:
+          - approach: Han förs ut innan mordplanen verkställs.
+            description: Tronföljaren hålls i ett fäste långt från gränsen.
+          - approach: Han flyttas till en okänd plats.
+            description: Tronföljaren hålls i ett fäste långt från gränsen.
+        - id: ACT-B-R2-2-5
+          label: Avslöja främmande makters inblandning
+          villkor: Jämför bokföringen eller förhör kuriren.
+          via: Finansieringen knyts till alliansen. / Bevisen beslagtas av ett hov.
+          stöd: Samma främmande mynt betalar motståndare vid båda hoven.
+          framgång: Gör två kopior med olika kurirer.
+          bakslag: Hindra att rikena görs till fiender.
+          objective: Samma främmande mynt betalar motståndare vid båda hoven.
+          routes:
+          - approach: Finansieringen knyts till alliansen.
+            description: Samma främmande mynt betalar motståndare vid båda hoven.
+          - approach: Bevisen beslagtas av ett hov.
+            description: Samma främmande mynt betalar motståndare vid båda hoven.
+        - id: ACT-B-R2-2-6
+          label: Skydda de älskande från deras egna familjer
+          villkor: Göm paret i karavanen eller förhandla fram ett bevittnat möte.
+          via: Paret kan tala och välja gemensamt. / En familj tar den ena i förvar.
+          stöd: Familjerna skickar vakter för att skilja paret åt.
+          framgång: Låt ett oberoende vittne följa med.
+          bakslag: Skydda deras möjlighet att välja.
+          objective: Familjerna skickar vakter för att skilja paret åt.
+          routes:
+          - approach: Paret kan tala och välja gemensamt.
+            description: Familjerna skickar vakter för att skilja paret åt.
+          - approach: En familj tar den ena i förvar.
+            description: Familjerna skickar vakter för att skilja paret åt.
+        - id: ACT-B-R2-2-7
+          label: Förhindra att en falsk berättelse om tronföljarens öde utlöser krig
+          villkor: Visa vittnesmålet vid porten eller sänd en neutral kurir till befälhavarna.
+          via: Arméerna håller inne ordern. / Båda sidor mobiliserar.
+          stöd: Ett falskt dödsbud når gränsvakten.
+          framgång: Säkra namn och tidpunkt på budbäraren.
+          bakslag: Stoppa vedergällningen.
+          objective: Ett falskt dödsbud når gränsvakten.
+          routes:
+          - approach: Arméerna håller inne ordern.
+            description: Ett falskt dödsbud når gränsvakten.
+          - approach: Båda sidor mobiliserar.
+            description: Ett falskt dödsbud når gränsvakten.
+        - id: ACT-B-R2-2-8
+          label: Hjälpa dem att gifta sig, avsäga sig sina kronor eller skapa en ny politisk ordning
+          villkor: Ordna bevittnad vigsel eller förhandla om abdikation och råd.
+          via: De väljer själva en ordning och uttalar dess kostnad. / Maktvakuum eller dubbelkrona väcker krigshot.
+          stöd: Paret måste välja framtid innan främmande styrkor anländer.
+          framgång: Begär svar från båda hov och gränsstäder.
+          bakslag: Låt paret välja mellan abdikationens maktövertagande och dubbelkronans krigsrisk.
+          objective: Paret måste välja framtid innan främmande styrkor anländer.
+          routes:
+          - approach: De väljer själva en ordning och uttalar dess kostnad.
+            description: Paret måste välja framtid innan främmande styrkor anländer.
+          - approach: Maktvakuum eller dubbelkrona väcker krigshot.
+            description: Paret måste välja framtid innan främmande styrkor anländer.
+      signal: Ett färjeanfall gör en av de älskande försvunnen.
+      id: R2
+      text: |-
+        De växte upp tillsammans och älskar varandra; ett äktenskap kan ena kronorna och väcker motstånd från mäktiga familjer, religiösa ledare och främmande kungar. De försöker lämna platsen i tjänstefolkets kläder med färja.
+        Situation: Den främmande alliansen betalar motståndare vid båda hoven och vill göra rikena till fiender.
+        Val: Rädda en hamntjänare som såg färjemärket eller följ de våta spåren.
+        Framgång: Rollpersonerna får en konkret räddningsväg.
+        Bakslag: Färjan avgår eller spåret saknar namn.
+        Följd: Rollpersonerna får en konkret räddningsväg. / Färjan avgår eller spåret saknar namn.
+        Tidspress: Båten ska just avgå.
+        Reservväg: Färjan avgår eller spåret saknar namn.
+
+        Följet angrips, tronföljaren försvinner med färja och hon hittas svårt skadad. Hon ber rollpersonerna rädda honom innan fångvaktarna mördar honom och skyller på hennes födelserike. När hon läkt insisterar hon på att följa med. Senare kan paret abdikera, med risk att fredsmotståndare tar makten, eller göra anspråk på båda kronorna och riskera krig.
+        Situation: Den falska anklagelsen kan utlösa omedelbar vedergällning.
+        Val: Skydda tjänaren och skriv ned berättelsen eller följ märket till nästa landstigning.
+        Framgång: Räddningen kan fortsätta med bevis.
+        Bakslag: Fångvaktarna vinner tid om vittnet tystas.
+        Följd: Räddningen kan fortsätta med bevis. / Fångvaktarna vinner tid om vittnet tystas.
+        Tidspress: Färjan har gått men en tjänare eller ett vittne finns kvar.
+        Reservväg: Fångvaktarna vinner tid om vittnet tystas.
+      status: fullständig_kandidat
+- id: PH-C-MASSAKER
+  branch: C
+  function: Massakern sliter sönder gränsöverskridande band och tvingar fram räddningsval medan arméerna samlas.
+  source: SRC-3
+  invariants:
+  - Årlig sammankomst i ett gammalt delat palats över gränsfloden; före detta fredsgisslan från flera generationer deltar.
+  - >-
+    Brand, brokollaps, mord och flykt åt båda hållen; den unga arvtagaren överlever; den nuvarande fredsgisslan från hennes
+    födelserike och barndomsvännen hon såg som bror dör.
+  - >-
+    En äldre skadad fredsgisslan känner igen angriparna; båda rikena anklagar varandra; arméerna marscherar inom några dagar.
+  - >-
+    Revanschister från båda rikena ordnade attacken; hon återvänder för att försöka stoppa kriget utan att godta äganderättsanspråk;
+    hon riskerar att kallas förrädare och förlora sitt hem.
+  replace:
+    candidate_path: functionValues.cMassacre[choice].scenes[].read
+    operation: replace
+    scope: Ersätt hela den statiska C-passagen om attacken. Behåll sanning, uppdrag och slutval i namngivna invariantfält.
+  values:
+    R1:
+      scenes:
+      - place: Gränspalatsets sal
+        person: arvtagare
+        read: >-
+          Vid den årliga fredssammankomsten fyller före detta fredsgisslan och båda delegationerna det gamla palatset över
+          gränsfloden. Angripare tänder eld; bron rasar, människor flyr åt båda håll och respekterade försvarare mördas. Den
+          unga arvtagaren överlever.
+        support: Den nuvarande fredsgisslan, uppvuxen i hennes födelserike och känd sedan barndomen som en bror, dödas.
+        action:
+          label: Välj vem som räddas först
+          villkor: Röken skiljer arvtagaren från ett vittne.
+          via: Bär den svårt skadade äldre fredsgisslan genom trappan eller dra arvtagaren ur en kammare.
+          stöd: Den valda personen når flodens skydd.
+          framgång: Den andra personen eller det enda identifierande beviset går förlorat.
+          bakslag: Trappan brinner och bron har rasat.
+          id: ACT-PH-C-MASSAKER-R1-1
+          objective: Välj vem som räddas först
+          routes:
+          - approach: Bär den svårt skadade äldre fredsgisslan genom trappan
+            description: Den valda personen når flodens skydd.
+          - approach: dra arvtagaren ur en kammare.
+            description: Den valda personen når flodens skydd.
+        id: S-C-MASSAKER-R1-1
+        situation: Den nuvarande fredsgisslan, uppvuxen i hennes födelserike och känd sedan barndomen som en bror, dödas.
+        choice: Bär den svårt skadade äldre fredsgisslan genom trappan eller dra arvtagaren ur en kammare.
+        success: Den andra personen eller det enda identifierande beviset går förlorat.
+        setback: Trappan brinner och bron har rasat.
+        consequence: Den andra personen eller det enda identifierande beviset går förlorat. / Trappan brinner och bron har
+          rasat.
+        time_pressure: Röken skiljer arvtagaren från ett vittne.
+        fallback: Trappan brinner och bron har rasat.
+        place_ref: PLACE-PH-C-MASSAKER-R1-1
+        person_refs:
+        - PERSON-PH-C-MASSAKER-R1-1
+        place_card:
+          id: PLACE-PH-C-MASSAKER-R1-1
+          krav: Gränspalatsets sal
+          source: författat tillägg
+        person_card:
+          id: PERSON-PH-C-MASSAKER-R1-1
+          roll: arvtagare
+          krav: Den nuvarande fredsgisslan, uppvuxen i hennes födelserike och känd sedan barndomen som en bror, dödas.
+          source: författat tillägg
+      - place: Flodens skydd
+        person: äldre fredsgisslan
+        read: >-
+          Den äldre fredsgisslan kan identifiera angriparna. Båda rikena anklagar varandra och arméerna marscherar inom några
+          dagar. Revanschistiska ledare från båda rikena planerade attacken för att förstöra banden som kunde ha hindrat krig.
+          Arvtagaren återvänder till födelseriket för att försöka stoppa arméerna utan att godta äganderättsanspråk; soldater
+          kan kalla henne förrädare.
+        support: Hennes val kan kosta henne fosterhemmet och framtiden.
+        id: S-C-MASSAKER-R1-2
+        situation: Hennes val kan kosta henne fosterhemmet och framtiden.
+        choice: Dokumentera vittnet med två hovrepresentanter eller led splittrade familjer genom köksgången.
+        success: Den andra gruppen blir avskuren eller vittnet tystas.
+        setback: Signalera den andra palatshalvan för att få tillgång till vattentrappan.
+        consequence: >-
+          Den andra gruppen blir avskuren eller vittnet tystas. / Signalera den andra palatshalvan för att få tillgång till
+          vattentrappan.
+        time_pressure: Den första räddningsvägen är blockerad.
+        fallback: Signalera den andra palatshalvan för att få tillgång till vattentrappan.
+        place_ref: PLACE-PH-C-MASSAKER-R1-2
+        person_refs:
+        - PERSON-PH-C-MASSAKER-R1-2
+        place_card:
+          id: PLACE-PH-C-MASSAKER-R1-2
+          krav: Flodens skydd
+          source: författat tillägg
+        person_card:
+          id: PERSON-PH-C-MASSAKER-R1-2
+          roll: äldre fredsgisslan
+          krav: Hennes val kan kosta henne fosterhemmet och framtiden.
+          source: författat tillägg
+        actions:
+        - label: Rädda vittnesmålet eller samla familjerna
+          villkor: Den första räddningsvägen är blockerad.
+          via: Dokumentera vittnet med två hovrepresentanter eller led splittrade familjer genom köksgången.
+          stöd: Ett vittne eller familjerna når säkerhet.
+          framgång: Den andra gruppen blir avskuren eller vittnet tystas.
+          bakslag: Signalera den andra palatshalvan för att få tillgång till vattentrappan.
+          id: ACT-C-R1-2-1
+          objective: Rädda vittnesmålet eller samla familjerna
+          routes:
+          - approach: Dokumentera vittnet med två hovrepresentanter
+            description: Ett vittne eller familjerna når säkerhet.
+          - approach: led splittrade familjer genom köksgången.
+            description: Ett vittne eller familjerna når säkerhet.
+        - id: ACT-C-R1-2-2
+          label: Rädda människor ur det brinnande gränspalatset
+          villkor: För en grupp genom köket eller en annan via vattentrappan.
+          via: Människor når flodstranden. / Den andra gruppen blir avskuren.
+          stöd: Rök fyller salen och bron har rasat.
+          framgång: Öppna en passage genom arkivflygeln.
+          bakslag: Rädda överlevande ur palatset.
+          objective: Rök fyller salen och bron har rasat.
+          routes:
+          - approach: Människor når flodstranden.
+            description: Rök fyller salen och bron har rasat.
+          - approach: Den andra gruppen blir avskuren.
+            description: Rök fyller salen och bron har rasat.
+        - id: ACT-C-R1-2-3
+          label: Skydda överlevande vittnen från nya attentat
+          villkor: Göm vittnet i ett följe eller för det till två hovvakter.
+          via: Vittnet kan namnge angriparen offentligt. / Vittnet skadas eller tystas.
+          stöd: En angripare söker efter den äldre fredsgisslan.
+          framgång: Byt eskort vid varje gränspost.
+          bakslag: Bevara vittnesmålet.
+          objective: En angripare söker efter den äldre fredsgisslan.
+          routes:
+          - approach: Vittnet kan namnge angriparen offentligt.
+            description: En angripare söker efter den äldre fredsgisslan.
+          - approach: Vittnet skadas eller tystas.
+            description: En angripare söker efter den äldre fredsgisslan.
+        - id: ACT-C-R1-2-4
+          label: Befria tillfångatagna fredsförespråkare
+          villkor: Byt fångar genom vittne eller smyg in via flodporten.
+          via: Fångarna ansluter till räddningsgruppen. / Borgen låser in fler fångar.
+          stöd: Fredsförespråkare hålls i en återöppnad gränsborg.
+          framgång: Larma familjer på båda sidor om muren.
+          bakslag: Befria fredsförespråkarna.
+          objective: Fredsförespråkare hålls i en återöppnad gränsborg.
+          routes:
+          - approach: Fångarna ansluter till räddningsgruppen.
+            description: Fredsförespråkare hålls i en återöppnad gränsborg.
+          - approach: Borgen låser in fler fångar.
+            description: Fredsförespråkare hålls i en återöppnad gränsborg.
+        - id: ACT-C-R1-2-5
+          label: Rädda familjer som splittrats av den stängda gränsen
+          villkor: För dem genom köksgången eller ledsaga dem längs flodbanken.
+          via: Familjer återförenas i skydd. / En grupp fastnar på fel sida.
+          stöd: Familjer står åtskilda medan portarna stängs.
+          framgång: Lämna en signal och återvänd efter den andra gruppen.
+          bakslag: Återförena splittrade familjer.
+          objective: Familjer står åtskilda medan portarna stängs.
+          routes:
+          - approach: Familjer återförenas i skydd.
+            description: Familjer står åtskilda medan portarna stängs.
+          - approach: En grupp fastnar på fel sida.
+            description: Familjer står åtskilda medan portarna stängs.
+        - id: ACT-C-R1-2-6
+          label: Avslöja de sammansvurna krigarätterna
+          villkor: Jämför fanan med garnisonens register eller låt vittnet peka ut ledaren.
+          via: Sammansvärjningen namnges med belägg. / Befälhavarna avfärdar vittnet.
+          stöd: En fana från krigarätten finns bland angriparnas utrustning.
+          framgång: Säkra två oberoende vittnesmål.
+          bakslag: Avslöja dem som ordnade massakern.
+          objective: En fana från krigarätten finns bland angriparnas utrustning.
+          routes:
+          - approach: Sammansvärjningen namnges med belägg.
+            description: En fana från krigarätten finns bland angriparnas utrustning.
+          - approach: Befälhavarna avfärdar vittnet.
+            description: En fana från krigarätten finns bland angriparnas utrustning.
+        - id: ACT-C-R1-2-7
+          label: Förhindra att gamla gränsborgar åter blir centrum för kriget
+          villkor: Förstöra förrådet eller övertala vakterna att öppna porten.
+          via: Borgen kan inte användas som krigsbas. / Vapen flyttas till nästa borg.
+          stöd: En gammal borg fylls med vapen.
+          framgång: Följ proviantvägen mellan borgarna.
+          bakslag: Hindra återupprustningen.
+          objective: En gammal borg fylls med vapen.
+          routes:
+          - approach: Borgen kan inte användas som krigsbas.
+            description: En gammal borg fylls med vapen.
+          - approach: Vapen flyttas till nästa borg.
+            description: En gammal borg fylls med vapen.
+        - id: ACT-C-R1-2-8
+          label: Hjälpa soldater från båda rikena att göra gemensamt motstånd mot krigshetsarna
+          villkor: Visa dem vittnesmålet eller ordna ett möte under vapenvila.
+          via: De vägrar anfalla och skyddar varandras civila. / Krigshetsare tar befälet.
+          stöd: Soldater på var sida får order att anfalla varandra.
+          framgång: Låt en soldat från vardera sidan föra första budet.
+          bakslag: Bygg gemensamt motstånd.
+          objective: Soldater på var sida får order att anfalla varandra.
+          routes:
+          - approach: De vägrar anfalla och skyddar varandras civila.
+            description: Soldater på var sida får order att anfalla varandra.
+          - approach: Krigshetsare tar befälet.
+            description: Soldater på var sida får order att anfalla varandra.
+        - id: ACT-C-R1-2-9
+          label: Föra den unga tronföljaren inför hennes egen armé innan det avgörande slaget börjar
+          villkor: Följ vattenvägen med vittnet eller gå genom borgporten med en vapenvila.
+          via: Hon hinner tala innan slaget och kan avvisa anspråk på henne. / Vägen röjer henne och slaget börjar.
+          stöd: Hennes armé marscherar mot gränsen före slaget.
+          framgång: Skicka hennes ord i förväg med familjer över gränsen.
+          bakslag: Ge henne möjlighet att försöka stoppa armén.
+          objective: Hennes armé marscherar mot gränsen före slaget.
+          routes:
+          - approach: Hon hinner tala innan slaget och kan avvisa anspråk på henne.
+            description: Hennes armé marscherar mot gränsen före slaget.
+          - approach: Vägen röjer henne och slaget börjar.
+            description: Hennes armé marscherar mot gränsen före slaget.
+      signal: Röken skiljer vittnet från den överlevande arvtagaren.
+      id: R1
+      text: |-
+        Vid den årliga fredssammankomsten fyller före detta fredsgisslan och båda delegationerna det gamla palatset över gränsfloden. Angripare tänder eld; bron rasar, människor flyr åt båda håll och respekterade försvarare mördas. Den unga arvtagaren överlever.
+        Situation: Den nuvarande fredsgisslan, uppvuxen i hennes födelserike och känd sedan barndomen som en bror, dödas.
+        Val: Bär den svårt skadade äldre fredsgisslan genom trappan eller dra arvtagaren ur en kammare.
+        Framgång: Den andra personen eller det enda identifierande beviset går förlorat.
+        Bakslag: Trappan brinner och bron har rasat.
+        Följd: Den andra personen eller det enda identifierande beviset går förlorat. / Trappan brinner och bron har rasat.
+        Tidspress: Röken skiljer arvtagaren från ett vittne.
+        Reservväg: Trappan brinner och bron har rasat.
+
+        Den äldre fredsgisslan kan identifiera angriparna. Båda rikena anklagar varandra och arméerna marscherar inom några dagar. Revanschistiska ledare från båda rikena planerade attacken för att förstöra banden som kunde ha hindrat krig. Arvtagaren återvänder till födelseriket för att försöka stoppa arméerna utan att godta äganderättsanspråk; soldater kan kalla henne förrädare.
+        Situation: Hennes val kan kosta henne fosterhemmet och framtiden.
+        Val: Dokumentera vittnet med två hovrepresentanter eller led splittrade familjer genom köksgången.
+        Framgång: Den andra gruppen blir avskuren eller vittnet tystas.
+        Bakslag: Signalera den andra palatshalvan för att få tillgång till vattentrappan.
+        Följd: Den andra gruppen blir avskuren eller vittnet tystas. / Signalera den andra palatshalvan för att få tillgång till vattentrappan.
+        Tidspress: Den första räddningsvägen är blockerad.
+        Reservväg: Signalera den andra palatshalvan för att få tillgång till vattentrappan.
+      status: fullständig_kandidat
+    R2:
+      scenes:
+      - place: Gränspalatsets brofäste
+        person: före detta fredsgisslan
+        read: >-
+          Den årliga sammankomsten fyller gränspalatsets båda halvor med diplomater, veteraner, präster och före detta fredsgisslan.
+          En samordnad attack träffar brofästet och arkivflygeln; elden sprider sig och bron rasar. Försvarare mördas.
+        support: Den unga arvtagaren överlever, men hennes barndomsvän från födelseriket som hon betraktat som en bror dödas.
+        action:
+          label: För familjerna i säkerhet eller rädda vittnet
+          villkor: Köksgången stängs snart.
+          via: Led splittrade hushåll genom köket eller för den skadade äldre fredsgisslan till vattentrappan.
+          stöd: Familjerna når skydd eller vittnet bevaras.
+          framgång: Den andra gruppen blir avskuren.
+          bakslag: Innan elden blockerar köket.
+          id: ACT-PH-C-MASSAKER-R2-1
+          objective: För familjerna i säkerhet eller rädda vittnet
+          routes:
+          - approach: Led splittrade hushåll genom köket
+            description: Familjerna når skydd eller vittnet bevaras.
+          - approach: för den skadade äldre fredsgisslan till vattentrappan.
+            description: Familjerna når skydd eller vittnet bevaras.
+        id: S-C-MASSAKER-R2-1
+        situation: Den unga arvtagaren överlever, men hennes barndomsvän från födelseriket som hon betraktat som en bror dödas.
+        choice: Led splittrade hushåll genom köket eller för den skadade äldre fredsgisslan till vattentrappan.
+        success: Den andra gruppen blir avskuren.
+        setback: Innan elden blockerar köket.
+        consequence: Den andra gruppen blir avskuren. / Innan elden blockerar köket.
+        time_pressure: Köksgången stängs snart.
+        fallback: Innan elden blockerar köket.
+        place_ref: PLACE-PH-C-MASSAKER-R2-1
+        person_refs:
+        - PERSON-PH-C-MASSAKER-R2-1
+        place_card:
+          id: PLACE-PH-C-MASSAKER-R2-1
+          krav: Gränspalatsets brofäste
+          source: författat tillägg
+        person_card:
+          id: PERSON-PH-C-MASSAKER-R2-1
+          roll: före detta fredsgisslan
+          krav: Den unga arvtagaren överlever, men hennes barndomsvän från födelseriket som hon betraktat som en bror dödas.
+          source: författat tillägg
+      - place: Palatsets andra halva
+        person: äldre fredsgisslan
+        read: >-
+          Den äldre fredsgisslan känner igen en angripares fana. Båda rikena anklagar varandra och arméerna marscherar inom
+          några dagar. Revanschistiska adelsmän och militära ledare planerade attacken för att undanröja dem vars band kunde
+          ha hindrat krig. Arvtagaren återvänder för att stoppa arméerna utan att godta deras anspråk; många längs vägen kallar
+          henne förrädare.
+        support: Resan kan kosta henne fosterhemmet och framtiden.
+        id: S-C-MASSAKER-R2-2
+        situation: Resan kan kosta henne fosterhemmet och framtiden.
+        choice: Överlämna vittnet som känner igen fanan till en befälhavare eller eskortera henne via vattentrappan mot armén.
+        success: Den direkta vägen röjer henne eller vittnet grips.
+        setback: En överlevande familj med band över gränsen kan föra vidare hennes budskap.
+        consequence: >-
+          Den direkta vägen röjer henne eller vittnet grips. / En överlevande familj med band över gränsen kan föra vidare
+          hennes budskap.
+        time_pressure: En falsk berättelse sprids redan.
+        fallback: En överlevande familj med band över gränsen kan föra vidare hennes budskap.
+        place_ref: PLACE-PH-C-MASSAKER-R2-2
+        person_refs:
+        - PERSON-PH-C-MASSAKER-R2-2
+        place_card:
+          id: PLACE-PH-C-MASSAKER-R2-2
+          krav: Palatsets andra halva
+          source: författat tillägg
+        person_card:
+          id: PERSON-PH-C-MASSAKER-R2-2
+          roll: äldre fredsgisslan
+          krav: Resan kan kosta henne fosterhemmet och framtiden.
+          source: författat tillägg
+        actions:
+        - label: För beviset till befälhavarna
+          villkor: En falsk berättelse sprids redan.
+          via: Överlämna vittnet som känner igen fanan till en befälhavare eller eskortera henne via vattentrappan mot armén.
+          stöd: Vittnet når en befälhavare eller hon når sina soldater.
+          framgång: Den direkta vägen röjer henne eller vittnet grips.
+          bakslag: En överlevande familj med band över gränsen kan föra vidare hennes budskap.
+          id: ACT-C-R2-2-1
+          objective: För beviset till befälhavarna
+          routes:
+          - approach: Överlämna vittnet som känner igen fanan till en befälhavare
+            description: Vittnet når en befälhavare eller hon når sina soldater.
+          - approach: eskortera henne via vattentrappan mot armén.
+            description: Vittnet når en befälhavare eller hon når sina soldater.
+        - id: ACT-C-R2-2-2
+          label: Rädda människor ur det brinnande gränspalatset
+          villkor: För en grupp genom köket eller en annan via vattentrappan.
+          via: Människor når flodstranden. / Den andra gruppen blir avskuren.
+          stöd: Rök fyller salen och bron har rasat.
+          framgång: Öppna en passage genom arkivflygeln.
+          bakslag: Rädda överlevande ur palatset.
+          objective: Rök fyller salen och bron har rasat.
+          routes:
+          - approach: Människor når flodstranden.
+            description: Rök fyller salen och bron har rasat.
+          - approach: Den andra gruppen blir avskuren.
+            description: Rök fyller salen och bron har rasat.
+        - id: ACT-C-R2-2-3
+          label: Skydda överlevande vittnen från nya attentat
+          villkor: Göm vittnet i ett följe eller för det till två hovvakter.
+          via: Vittnet kan namnge angriparen offentligt. / Vittnet skadas eller tystas.
+          stöd: En angripare söker efter den äldre fredsgisslan.
+          framgång: Byt eskort vid varje gränspost.
+          bakslag: Bevara vittnesmålet.
+          objective: En angripare söker efter den äldre fredsgisslan.
+          routes:
+          - approach: Vittnet kan namnge angriparen offentligt.
+            description: En angripare söker efter den äldre fredsgisslan.
+          - approach: Vittnet skadas eller tystas.
+            description: En angripare söker efter den äldre fredsgisslan.
+        - id: ACT-C-R2-2-4
+          label: Befria tillfångatagna fredsförespråkare
+          villkor: Byt fångar genom vittne eller smyg in via flodporten.
+          via: Fångarna ansluter till räddningsgruppen. / Borgen låser in fler fångar.
+          stöd: Fredsförespråkare hålls i en återöppnad gränsborg.
+          framgång: Larma familjer på båda sidor om muren.
+          bakslag: Befria fredsförespråkarna.
+          objective: Fredsförespråkare hålls i en återöppnad gränsborg.
+          routes:
+          - approach: Fångarna ansluter till räddningsgruppen.
+            description: Fredsförespråkare hålls i en återöppnad gränsborg.
+          - approach: Borgen låser in fler fångar.
+            description: Fredsförespråkare hålls i en återöppnad gränsborg.
+        - id: ACT-C-R2-2-5
+          label: Rädda familjer som splittrats av den stängda gränsen
+          villkor: För dem genom köksgången eller ledsaga dem längs flodbanken.
+          via: Familjer återförenas i skydd. / En grupp fastnar på fel sida.
+          stöd: Familjer står åtskilda medan portarna stängs.
+          framgång: Lämna en signal och återvänd efter den andra gruppen.
+          bakslag: Återförena splittrade familjer.
+          objective: Familjer står åtskilda medan portarna stängs.
+          routes:
+          - approach: Familjer återförenas i skydd.
+            description: Familjer står åtskilda medan portarna stängs.
+          - approach: En grupp fastnar på fel sida.
+            description: Familjer står åtskilda medan portarna stängs.
+        - id: ACT-C-R2-2-6
+          label: Avslöja de sammansvurna krigarätterna
+          villkor: Jämför fanan med garnisonens register eller låt vittnet peka ut ledaren.
+          via: Sammansvärjningen namnges med belägg. / Befälhavarna avfärdar vittnet.
+          stöd: En fana från krigarätten finns bland angriparnas utrustning.
+          framgång: Säkra två oberoende vittnesmål.
+          bakslag: Avslöja dem som ordnade massakern.
+          objective: En fana från krigarätten finns bland angriparnas utrustning.
+          routes:
+          - approach: Sammansvärjningen namnges med belägg.
+            description: En fana från krigarätten finns bland angriparnas utrustning.
+          - approach: Befälhavarna avfärdar vittnet.
+            description: En fana från krigarätten finns bland angriparnas utrustning.
+        - id: ACT-C-R2-2-7
+          label: Förhindra att gamla gränsborgar åter blir centrum för kriget
+          villkor: Förstöra förrådet eller övertala vakterna att öppna porten.
+          via: Borgen kan inte användas som krigsbas. / Vapen flyttas till nästa borg.
+          stöd: En gammal borg fylls med vapen.
+          framgång: Följ proviantvägen mellan borgarna.
+          bakslag: Hindra återupprustningen.
+          objective: En gammal borg fylls med vapen.
+          routes:
+          - approach: Borgen kan inte användas som krigsbas.
+            description: En gammal borg fylls med vapen.
+          - approach: Vapen flyttas till nästa borg.
+            description: En gammal borg fylls med vapen.
+        - id: ACT-C-R2-2-8
+          label: Hjälpa soldater från båda rikena att göra gemensamt motstånd mot krigshetsarna
+          villkor: Visa dem vittnesmålet eller ordna ett möte under vapenvila.
+          via: De vägrar anfalla och skyddar varandras civila. / Krigshetsare tar befälet.
+          stöd: Soldater på var sida får order att anfalla varandra.
+          framgång: Låt en soldat från vardera sidan föra första budet.
+          bakslag: Bygg gemensamt motstånd.
+          objective: Soldater på var sida får order att anfalla varandra.
+          routes:
+          - approach: De vägrar anfalla och skyddar varandras civila.
+            description: Soldater på var sida får order att anfalla varandra.
+          - approach: Krigshetsare tar befälet.
+            description: Soldater på var sida får order att anfalla varandra.
+        - id: ACT-C-R2-2-9
+          label: Föra den unga tronföljaren inför hennes egen armé innan det avgörande slaget börjar
+          villkor: Följ vattenvägen med vittnet eller gå genom borgporten med en vapenvila.
+          via: Hon hinner tala innan slaget och kan avvisa anspråk på henne. / Vägen röjer henne och slaget börjar.
+          stöd: Hennes armé marscherar mot gränsen före slaget.
+          framgång: Skicka hennes ord i förväg med familjer över gränsen.
+          bakslag: Ge henne möjlighet att försöka stoppa armén.
+          objective: Hennes armé marscherar mot gränsen före slaget.
+          routes:
+          - approach: Hon hinner tala innan slaget och kan avvisa anspråk på henne.
+            description: Hennes armé marscherar mot gränsen före slaget.
+          - approach: Vägen röjer henne och slaget börjar.
+            description: Hennes armé marscherar mot gränsen före slaget.
+      signal: En raserad bro skiljer familjer och bevis åt.
+      id: R2
+      text: |-
+        Den årliga sammankomsten fyller gränspalatsets båda halvor med diplomater, veteraner, präster och före detta fredsgisslan. En samordnad attack träffar brofästet och arkivflygeln; elden sprider sig och bron rasar. Försvarare mördas.
+        Situation: Den unga arvtagaren överlever, men hennes barndomsvän från födelseriket som hon betraktat som en bror dödas.
+        Val: Led splittrade hushåll genom köket eller för den skadade äldre fredsgisslan till vattentrappan.
+        Framgång: Den andra gruppen blir avskuren.
+        Bakslag: Innan elden blockerar köket.
+        Följd: Den andra gruppen blir avskuren. / Innan elden blockerar köket.
+        Tidspress: Köksgången stängs snart.
+        Reservväg: Innan elden blockerar köket.
+
+        Den äldre fredsgisslan känner igen en angripares fana. Båda rikena anklagar varandra och arméerna marscherar inom några dagar. Revanschistiska adelsmän och militära ledare planerade attacken för att undanröja dem vars band kunde ha hindrat krig. Arvtagaren återvänder för att stoppa arméerna utan att godta deras anspråk; många längs vägen kallar henne förrädare.
+        Situation: Resan kan kosta henne fosterhemmet och framtiden.
+        Val: Överlämna vittnet som känner igen fanan till en befälhavare eller eskortera henne via vattentrappan mot armén.
+        Framgång: Den direkta vägen röjer henne eller vittnet grips.
+        Bakslag: En överlevande familj med band över gränsen kan föra vidare hennes budskap.
+        Följd: Den direkta vägen röjer henne eller vittnet grips. / En överlevande familj med band över gränsen kan föra vidare hennes budskap.
+        Tidspress: En falsk berättelse sprids redan.
+        Reservväg: En överlevande familj med band över gränsen kan föra vidare hennes budskap.
+      status: fullständig_kandidat
+retained_fields:
+  BG-TRADITION:
+    path: story.falt.historia -> scenario.bakgrund.delar[0]
+    source: SRC-0
+    content: >-
+      För 1 100 år sedan avslutade två rivaliserande riken sitt dittills blodigaste krig genom ett avtal där varje generation
+      skickade ett kungligt barn till det andra hovet. Barnen växte upp bland det andra rikets folk och personliga band bidrog
+      till att bevara freden. Traditionen överlevde dynastier och religionsskiften; många barn blev diplomater, rådgivare
+      och härskare. I båda huvudstäderna finns monument över dem. Deras namn lärs ut i skolorna och deras liv har blivit sånger
+      och berättelser. Utbytet av gisslan blev en av kontinentens mest vördade traditioner.
+coverage:
+- source: SRC-0
+  fields:
+  - story.title
+  - 'story.falt.historia: historisk tradition och monumentfakta'
+  - 'PH-G-HOMTRON: vald realisering ersätter hemhörighet, vägran och ensam tronrätt'
+  subtitle: >-
+    Källans undertitel ligger i första stycket i story.falt.historia eftersom adaptern saknar separat undertitelfält. Ingen
+    statisk hem-/tronanspråkspassage ligger kvar där.
+- source: SRC-1
+  fields:
+  - PH-A-INGRESS
+  - A-TRUTH-ACTIONS-END
+- source: SRC-2
+  fields:
+  - PH-B-FLYKT
+  - B-TRUTH-ACTIONS-END
+- source: SRC-3
+  fields:
+  - PH-C-MASSAKER
+  - C-TRUTH-ACTIONS-END
+product_contract:
+  version: >-
+    Optimal 1.2.0; berättelseschema optimal-12-function-story/4; äventyrsschema aventyrsbordet.adventure 2.0.0; generator
+    20.0.0; revisionsfält reproducerbarhet.innehallsversion
+  verified_paths:
+    module: dist/optimal12/content/<id>.js default export
+    axis: story.functionValues[key][choice]
+    payload: functionValues[key][choice].scenes[] with exact keys place,person,read,support,action/actions
+    read: read -> generated scenario.scener[].läs högt
+    support: support -> scene situation and fields[gm-situation]
+    place: place -> generated place through product place generator
+    person: person -> generated NPC/statblock
+    action: action/actions -> scene.actions with label,conditionText,routes,success,failure
+    background: story.falt.historia -> scenario.bakgrund.delar; package functions summarized in later parts
+    cause: story.paket[cause] -> opening, goal, facts, stakes, failure, afterplay
+    reroll: >-
+      code and generatedScenario.optimal.selection; functionValues keys serialize to code; generator UI lists meta.functionAxes
+    persist: serializeAdventure/campaign-bridge preserve code, linked scenes/places/NPCs
+  limitation: >-
+    Adaptern serialiserar och visar varje functionValues-axel för varje orsak. Orsaksspecifika A/B/C-axlar kan inte döljas
+    eller hoppas över i en berättelsemodul. Integrationen kräver antingen orsaksspecifika axlar i adapter/gränssnitt eller
+    separata berättelsemoduler per gren. Kompilatorn tar avgorande/efterspel från paket[cause], inte från vald functionValues-realisering.
+    Variantunika efterspel kräver minsta adapterändring: efter val av function key, kopiera valt värdes ending till paket[cause].avgorande/efterspel.
+    Varje nuvarande handling skapar en route från action.via. Candidate action.routes har två separata vägar, men product-entry.js
+    läser inte routes; minsta ändring är att använda action.routes om de finns och annars behålla via-fallback.
+compatibility:
+  cells:
+  - id: A-G1-A1
+    vector:
+      common: G1
+      branch: A1
+    status: kandidat_ej_renderad
+    assertions:
+    - orsak/rike/seed låsta
+    - endast valt PH-värde ändras
+    - invarianter finns exakt en gång
+    - statisk PH-passage saknas i vald lästext
+  - id: A-G1-A2
+    vector:
+      common: G1
+      branch: A2
+    status: kandidat_ej_renderad
+    assertions:
+    - orsak/rike/seed låsta
+    - endast valt PH-värde ändras
+    - invarianter finns exakt en gång
+    - statisk PH-passage saknas i vald lästext
+  - id: A-G2-A1
+    vector:
+      common: G2
+      branch: A1
+    status: kandidat_ej_renderad
+    assertions:
+    - orsak/rike/seed låsta
+    - endast valt PH-värde ändras
+    - invarianter finns exakt en gång
+    - statisk PH-passage saknas i vald lästext
+  - id: A-G2-A2
+    vector:
+      common: G2
+      branch: A2
+    status: kandidat_ej_renderad
+    assertions:
+    - orsak/rike/seed låsta
+    - endast valt PH-värde ändras
+    - invarianter finns exakt en gång
+    - statisk PH-passage saknas i vald lästext
+  - id: B-G1-B1
+    vector:
+      common: G1
+      branch: B1
+    status: kandidat_ej_renderad
+    assertions:
+    - orsak/rike/seed låsta
+    - endast valt PH-värde ändras
+    - invarianter finns exakt en gång
+    - statisk PH-passage saknas i vald lästext
+  - id: B-G1-B2
+    vector:
+      common: G1
+      branch: B2
+    status: kandidat_ej_renderad
+    assertions:
+    - orsak/rike/seed låsta
+    - endast valt PH-värde ändras
+    - invarianter finns exakt en gång
+    - statisk PH-passage saknas i vald lästext
+  - id: B-G2-B1
+    vector:
+      common: G2
+      branch: B1
+    status: kandidat_ej_renderad
+    assertions:
+    - orsak/rike/seed låsta
+    - endast valt PH-värde ändras
+    - invarianter finns exakt en gång
+    - statisk PH-passage saknas i vald lästext
+  - id: B-G2-B2
+    vector:
+      common: G2
+      branch: B2
+    status: kandidat_ej_renderad
+    assertions:
+    - orsak/rike/seed låsta
+    - endast valt PH-värde ändras
+    - invarianter finns exakt en gång
+    - statisk PH-passage saknas i vald lästext
+  - id: C-G1-C1
+    vector:
+      common: G1
+      branch: C1
+    status: kandidat_ej_renderad
+    assertions:
+    - orsak/rike/seed låsta
+    - endast valt PH-värde ändras
+    - invarianter finns exakt en gång
+    - statisk PH-passage saknas i vald lästext
+  - id: C-G1-C2
+    vector:
+      common: G1
+      branch: C2
+    status: kandidat_ej_renderad
+    assertions:
+    - orsak/rike/seed låsta
+    - endast valt PH-värde ändras
+    - invarianter finns exakt en gång
+    - statisk PH-passage saknas i vald lästext
+  - id: C-G2-C1
+    vector:
+      common: G2
+      branch: C1
+    status: kandidat_ej_renderad
+    assertions:
+    - orsak/rike/seed låsta
+    - endast valt PH-värde ändras
+    - invarianter finns exakt en gång
+    - statisk PH-passage saknas i vald lästext
+  - id: C-G2-C2
+    vector:
+      common: G2
+      branch: C2
+    status: kandidat_ej_renderad
+    assertions:
+    - orsak/rike/seed låsta
+    - endast valt PH-värde ändras
+    - invarianter finns exakt en gång
+    - statisk PH-passage saknas i vald lästext
+  approval: none; candidates require rendering
+regression_tests:
+  A_ingress:
+    fixture: cause A + fixed seed/realm/G choice; switch A1↔A2 only
+    actual_target: functionValues[aIngress][choice].scenes[].read -> generated scenario.scener[].läs högt and background parts
+    replace: >-
+      The whole source ingress from envoy arrival through foster-family accusation is replaced. Do not copy it into story.falt.historia
+      or paket.A opening fields.
+    forbidden_exact_old_sentences:
+    - Under en fest till fredsavtalets ära anländer ett sändebud från fredsgisslans födelserike.
+    - Han meddelar att hennes sista levande bror har dött under en jaktolycka.
+    - Hon är nu ensam arvinge till tronen.
+    - >-
+      Sändebudet överlämnar hennes fars krona och ber henne återvända för att krönas. Men innan han lämnar palatset söker
+      han i hemlighet upp rollpersonerna.
+    - Han berättar att hennes bror inte dog i en olycka.
+    - Inte heller de andra medlemmarna av kungafamiljen.
+    - >-
+      Nästa morgon återfinns sändebudet mördad i sina gästrum. Fredsgisslan har försvunnit och hennes rum bär spår av en våldsam
+      kamp.
+    - Samtidigt anklagar födelseriket hennes fosterfamilj för att hålla den rättmätiga drottningen fången.
+    assertions:
+    - Varje angiven gammal mening ska förekomma noll gånger i renderad A-ingress/lästext.
+    - A-fakta finns exakt en gång i vald lästext eller i ett namngivet invariantfält.
+    - A1/A2 skiljer sig i bevis, hinder, val och följd.
+    - G-val, orsak, rike och seed förblir identiska.
+    status: specificerat_ej_kört
+  each_ph: >-
+    För varje axel: lås seed, orsak, rike och övriga axlar; jämför lästext, situation, handling och bakgrund. Provet är beskrivet
+    men inte kört.
+open_questions:
+- Grenaxlar per orsak kräver antingen adapter-/gränssnittsstöd eller separata berättelsemoduler per gren.
+- Källan anger inga namn, åldrar, rättsregler eller riksnamn; neutrala stabila rollplatser används.
+- Källan anger inga regler för brand, förföljelse eller diplomati; handlingsutfallen är fiktion, inte spelmekanik.
+review:
+  counts:
+    ph: 4
+    variants: 8
+    scene_blocks: 16
+    candidate_compatibility_cells: 12
+    source_blocks_exact: 4
+    product_tests_run: 0
+    source_action_cards: 22
+    variant_ending_bindings: 3
+    variants_fullständiga_kandidater: 8
+  content_status: granskbar_kandidat; ej produktprovad
+  runtime_status: ej_provat
+  action_mapping_status: alla 22 ursprungliga Möjliga handlingar har en konkret actions[]-payload i varje realisering av motsvarande
+    gren
+  ending_status: tre grenars svåra val mappade; ändrad adapter behövs endast för variantunika efterspel
+  route_mapping_status: >-
+    Kandidatens actions[] innehåller minst två routes per kort. Nuvarande product-entry.js läser endast action.via och skapar
+    en route; routes[] kräver minsta adapterändring.
+candidate_module_shape:
+  story_schema: optimal-12-function-story/4
+  threadLabels:
+    homeClaim: Hemhörighet och tronanspråk gör freden personlig
+    aIngress: Hemlig mordvarning och försvinnande startar kuppen
+    bFlight: Kärleken och den attackerade flykten gör räddningen akut
+    cMassacre: Massakern bryter fredsband och tvingar räddningsval
+  functionValues:
+    homeClaim: PH-G-HOMTRON.values
+    aIngress: PH-A-INGRESS.values
+    bFlight: PH-B-FLYKT.values
+    cMassacre: PH-C-MASSAKER.values
+  note: >-
+    Varje values.R1/R2 har formen för functionValues/val, en signal och två scenes[]-block med produktens place, person, read,
+    support och action/actions.
+endings:
+  A:
+    source: SRC-1 Det svåra valet
+    path: story.paket.A.avgorande + story.paket.A.efterspel
+    avgorande: >-
+      Tronföljaren räddas men måste välja om hon gör anspråk på kronan; rollpersonerna kan rädda hennes liv utan att rädda
+      det liv hon önskar.
+    efterspel:
+    - villkor: Hon gör anspråk på kronan på egna villkor.
+      fojld: Kuppen faller; hon bär kronan och förlorar möjligheten till det tidigare livet.
+    - villkor: Hon vägrar kronan efter att ha räddats.
+      fojld: Hennes val består men kuppens maktvakuum hotar fosterhemmet och freden.
+  B:
+    source: SRC-2 Det svåra valet
+    path: story.paket.B.avgorande + story.paket.B.efterspel
+    avgorande: Efter räddningen väljer paret mellan abdikation och att göra anspråk på båda kronorna.
+    efterspel:
+    - villkor: De abdikerar.
+      fojld: Fredsmotståndare kan ta makten i båda rikena.
+    - villkor: De gör anspråk på dubbelkronan.
+      fojld: En politisk förening kan utlösa storkrig.
+    - villkor: De skapar en ny ordning.
+      fojld: Hoven bestrider ordningen; stöd måste vinnas hos gränsstäder och båda arméerna.
+  C:
+    source: SRC-3 Det svåra valet
+    path: story.paket.C.avgorande + story.paket.C.efterspel
+    avgorande: >-
+      Freden kan räddas om arvtagaren accepterar kronan och lämnar fosterlandet; hon kan vägra bli ännu ett barn offrat för
+      traditionen.
+    efterspel:
+    - villkor: Hon återvänder och accepterar kronan.
+      fojld: Hon försöker stoppa arméerna men offrar sin framtid och sitt älskade fosterland.
+    - villkor: Hon återvänder men avvisar äganderättsanspråket.
+      fojld: Hon riskerar att kallas förrädare och kan förlora hemmet; fredens utgång beror på arméernas svar.
+source_action_coverage:
+  A:
+  - source_bullet: Jaga kidnapparna genom gränslandets borgar och skogar
+    supported_candidate_path: functionValues.aIngress[choice].scenes[1].actions[]
+    card_id: ACT-MENU-A-1
+    status: payload skriven; adapterväg verifierad
+  - source_bullet: Undersöka kungafamiljens misstänkta dödsfall
+    supported_candidate_path: functionValues.aIngress[choice].scenes[1].actions[]
+    card_id: ACT-MENU-A-2
+    status: payload skriven; adapterväg verifierad
+  - source_bullet: Befria tronföljaren från hennes tilltänkta makes familj
+    supported_candidate_path: functionValues.aIngress[choice].scenes[1].actions[]
+    card_id: ACT-MENU-A-3
+    status: payload skriven; adapterväg verifierad
+  - source_bullet: Avslöja förrädare inom hennes fosterfamilj
+    supported_candidate_path: functionValues.aIngress[choice].scenes[1].actions[]
+    card_id: ACT-MENU-A-4
+    status: payload skriven; adapterväg verifierad
+  - source_bullet: Rädda överlevande vittnen från tidigare lönnmord
+    supported_candidate_path: functionValues.aIngress[choice].scenes[1].actions[]
+    card_id: ACT-MENU-A-5
+    status: payload skriven; adapterväg verifierad
+  - source_bullet: Avbryta ett kungligt bröllop inför hundratals gäster
+    supported_candidate_path: functionValues.aIngress[choice].scenes[1].actions[]
+    card_id: ACT-MENU-A-6
+    status: payload skriven; adapterväg verifierad
+  - source_bullet: Störta konspiratörerna och hjälpa tronföljaren att göra anspråk på kronan på egna villkor
+    supported_candidate_path: functionValues.aIngress[choice].scenes[1].actions[]
+    card_id: ACT-MENU-A-7
+    status: payload skriven; adapterväg verifierad
+  B:
+  - source_bullet: Följa spåren efter de älskandes angripare
+    supported_candidate_path: functionValues.bFlight[choice].scenes[1].actions[]
+    card_id: ACT-MENU-B-1
+    status: payload skriven; adapterväg verifierad
+  - source_bullet: Jaga utländska legosoldater och lönnmördare
+    supported_candidate_path: functionValues.bFlight[choice].scenes[1].actions[]
+    card_id: ACT-MENU-B-2
+    status: payload skriven; adapterväg verifierad
+  - source_bullet: Befria tronföljaren från en avlägsen fästning
+    supported_candidate_path: functionValues.bFlight[choice].scenes[1].actions[]
+    card_id: ACT-MENU-B-3
+    status: payload skriven; adapterväg verifierad
+  - source_bullet: Avslöja främmande makters inblandning
+    supported_candidate_path: functionValues.bFlight[choice].scenes[1].actions[]
+    card_id: ACT-MENU-B-4
+    status: payload skriven; adapterväg verifierad
+  - source_bullet: Skydda de älskande från deras egna familjer
+    supported_candidate_path: functionValues.bFlight[choice].scenes[1].actions[]
+    card_id: ACT-MENU-B-5
+    status: payload skriven; adapterväg verifierad
+  - source_bullet: Förhindra att en falsk berättelse om tronföljarens öde utlöser krig
+    supported_candidate_path: functionValues.bFlight[choice].scenes[1].actions[]
+    card_id: ACT-MENU-B-6
+    status: payload skriven; adapterväg verifierad
+  - source_bullet: Hjälpa dem att gifta sig, avsäga sig sina kronor eller skapa en ny politisk ordning
+    supported_candidate_path: functionValues.bFlight[choice].scenes[1].actions[]
+    card_id: ACT-MENU-B-7
+    status: payload skriven; adapterväg verifierad
+  C:
+  - source_bullet: Rädda människor ur det brinnande gränspalatset
+    supported_candidate_path: functionValues.cMassacre[choice].scenes[1].actions[]
+    card_id: ACT-MENU-C-1
+    status: payload skriven; adapterväg verifierad
+  - source_bullet: Skydda överlevande vittnen från nya attentat
+    supported_candidate_path: functionValues.cMassacre[choice].scenes[1].actions[]
+    card_id: ACT-MENU-C-2
+    status: payload skriven; adapterväg verifierad
+  - source_bullet: Befria tillfångatagna fredsförespråkare
+    supported_candidate_path: functionValues.cMassacre[choice].scenes[1].actions[]
+    card_id: ACT-MENU-C-3
+    status: payload skriven; adapterväg verifierad
+  - source_bullet: Rädda familjer som splittrats av den stängda gränsen
+    supported_candidate_path: functionValues.cMassacre[choice].scenes[1].actions[]
+    card_id: ACT-MENU-C-4
+    status: payload skriven; adapterväg verifierad
+  - source_bullet: Avslöja de sammansvurna krigarätterna
+    supported_candidate_path: functionValues.cMassacre[choice].scenes[1].actions[]
+    card_id: ACT-MENU-C-5
+    status: payload skriven; adapterväg verifierad
+  - source_bullet: Förhindra att gamla gränsborgar åter blir centrum för kriget
+    supported_candidate_path: functionValues.cMassacre[choice].scenes[1].actions[]
+    card_id: ACT-MENU-C-6
+    status: payload skriven; adapterväg verifierad
+  - source_bullet: Hjälpa soldater från båda rikena att göra gemensamt motstånd mot krigshetsarna
+    supported_candidate_path: functionValues.cMassacre[choice].scenes[1].actions[]
+    card_id: ACT-MENU-C-7
+    status: payload skriven; adapterväg verifierad
+  - source_bullet: Föra den unga tronföljaren inför hennes egen armé innan det avgörande slaget börjar
+    supported_candidate_path: functionValues.cMassacre[choice].scenes[1].actions[]
+    card_id: ACT-MENU-C-8
+    status: payload skriven; adapterväg verifierad
