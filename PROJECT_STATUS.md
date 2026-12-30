@@ -32,9 +32,10 @@ Publicerad app: https://kasslerpuppen.github.io/aventyrsbordet/
 
 ## Optimal 1.2 · 1000 år av skuld
 
-- Innehållsversion `1`, story-ID `1000-ar-av-skuld-v1`; A/B/C korsas med `spannmål/hamninfrastruktur` och `hamnlag/småhandel` i tolv separata celler.
+- Innehållsversion `2`, story-ID `1000-ar-av-skuld-v1`; A/B/C korsas med `spannmål/hamninfrastruktur` och `hamnlag/småhandel` i tolv separata celler.
 - Varje cell styr hela bakgrunden, öppningen och femscensförloppet. De tre NPC:erna använder befintliga yrkesprofiler och får statblock; platser går via den ordinarie platsgeneratorn.
 - Riktad produkt-/sparsvit 9/9, inklusive alla axelomval och sparning/återladdning. Fristående preview är byggd; browserns URL-policy blockerade lokal `file://`-öppning och därmed klickprov.
+- Uppläsningstexterna är redigerade till hela meningar; provet kontrollerar innehållslängd och meningsstarter i alla tolv versioner.
 
 ## Porträttverkstad · 1.9.0
 

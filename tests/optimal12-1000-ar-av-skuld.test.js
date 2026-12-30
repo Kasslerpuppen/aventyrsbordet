@@ -48,6 +48,8 @@ test('1000 år av skuld: A/B/C × två axlar ger tolv fullständiga femscensvers
     assert.ok(scenario.scener.every(scene=>scene.personIds.length===3&&scene.actions.length>=2&&scene['läs högt']));
     assert.ok(scenario.scener.every(scene=>scene.personIds.every(id=>npcs.some(person=>person.slot===id))));
     assert.ok(scenario.scener.every(scene=>scene.actions.every(action=>action.conditionText&&action.routes.length&&action.success&&action.failure)));
+    assert.ok(scenario.scener.every(scene=>!/(?:^|[.!?]\s+)[a-zåäö]/u.test(scene['läs högt'])), 'uppläsningstexten ska inte fogas ihop med ofullständiga småbokstavsfraser');
+    assert.ok(scenario.scener.slice(1).every(scene=>scene['läs högt'].trim().split(/\s+/).length>=16), 'varje senare scen ska ge en konkret situation före handlingarna');
     assert.ok(scenario.scener.every(scene=>places.some(place=>place.id===scene.plats.id&&place.generator==='Optimal 1.2 + platsgenerator')));
     assert.ok(places.every(place=>['warehouse','archive','court','bakery','workshop','shop'].includes(place.placeContext.type)));
     assert.ok(places.every(place=>place.placeContext.type&&place.use));
