@@ -1,3 +1,4 @@
+/Users/rasmusnilsson/.zprofile:7: no such file or directory: /opt/homebrew/bin/brew
 import {invariant} from '../optimal02/world.js';
 
 export const storyFunctions = Object.freeze({
@@ -31,7 +32,7 @@ export function compileFunctionStory({situations, opening, threadLabels, ...stor
     const scenhandlingar = {start:openingActionIds};
     const platslage = {};
     const consequence = situation.utanIngripande ?? vantan?.utfall?.utanIngripande;
-    const spelstod = {start:consequence};
+    const spelstod = {start:situation.openingSupport ?? ''};
     const multiScene = story.schema === 'optimal-12-function-story/4';
     for (const key of functionIds) {
       const field = funktioner[key];
