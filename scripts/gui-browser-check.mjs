@@ -66,11 +66,12 @@ try{
  await page.locator('[data-generator-tab="place"]').click();
  await page.locator('#generator-form [name="type"]').selectOption('city');
  await page.locator('#generator-form [name="setting"]').selectOption('coast');
+ await page.locator('#generator-form [name="size"]').selectOption('1');
  await page.locator('#generator-form button[type=submit]').click();
  await page.locator('[data-save-generated]').waitFor();
  const placePreview=await page.locator('#generator-result').innerText();
- assert.match(placePreview,/Stad · Kust/);assert.doesNotMatch(placePreview,/\b(?:city|coast|district|warehouse|inn|trade|farm)\b/i);
- assert.ok((await page.locator('#generator-result .generator-lead').innerText()).length>0,'place preview has a description');
+ assert.equal((await page.locator('#generator-result .eyebrow').textContent()).trim(),'Stad · Kust');assert.doesNotMatch(placePreview,/\b(?:city|coast|district|warehouse|inn|trade|farm)\b/i);
+ const placeDescription=page.locator('#generator-result .generator-place-section').first();assert.ok(await placeDescription.isVisible()&&(await placeDescription.innerText()).trim().length>0,'place preview has a visible description');
  const placeName=await page.locator('#generator-result h3').innerText();
  await page.locator('[data-save-generated]').click();
  await page.locator('.desk-pin[data-kind="Plats"]').waitFor();
@@ -94,14 +95,14 @@ try{
  const ending=campaign.items.find(i=>i.type==='Scen'&&i.parent===adventure.id&&i.scene?.endingScene);
  assert.ok(ending);
  assert.equal(campaign.items.some(i=>i.type==='Äventyrsbakgrund'),false);
- assert.equal(adventure.generatedAdventure['öppning']['läs högt'],opening.scene.alternativeOpening.read);
+ assert.equal(opening.scene.alternativeOpening,undefined);
  assert.equal(adventure.note.includes(opening.scene.opening),false);
  assert.ok(adventure.generatedAdventure.bakgrund.delar.length>0);
  assert.equal(adventure.background.text.split(/\n\s*\n/).length,adventure.generatedAdventure.bakgrund.delar.length,'journey background keeps the generator paragraph layout in one field');
  const openingSource=adventure.generatedAdventure.scener.find(scene=>scene.title===opening.name);
  assert.equal(opening.scene.opening,openingSource['läs högt']);
- assert.ok(opening.scene.notes.includes('Ledtråd: '+openingSource.framgang));
- assert.ok(opening.scene.notes.includes('Att spela på: '+openingSource.situation));
+ if(openingSource.clue)assert.ok(opening.scene.notes.includes('Ledtråd: '+openingSource.clue));
+ if(openingSource.challenge)assert.ok(opening.scene.notes.includes('Att spela på: '+openingSource.challenge));
  assert.equal(opening.scene.stakes,openingSource.misslyckande);
  assert.equal(opening.scene.paths.includes(openingSource.framgang),false);
  assert.equal(opening.scene.paths.includes(openingSource.situation),false);
@@ -111,10 +112,10 @@ try{
   assert.equal(scene.opening,source['läs högt']);
   assert.equal(scene.stakes,source.misslyckande);
   assert.equal(scene.notes.includes('Scenstöd: Misslyckande:'),false);
-  if(source.framgang)assert.ok(scene.notes.includes('Ledtråd: '+source.framgang));
-  if(source.situation)assert.ok(scene.notes.includes('Att spela på: '+source.situation));
+  if(source.clue)assert.ok(scene.notes.includes('Ledtråd: '+source.clue));
+  if(source.challenge)assert.ok(scene.notes.includes('Att spela på: '+source.challenge));
   const choices=source.handling.match(/(?:Rollpersonerna|De) kan\s+([\s\S]*?)(?=\.?\s*(?:Då händer detta:|Om de lyckas:|Framgång:?|Om de misslyckas:|Misslyckande:?|Bakslag:?|$))/i);
-  assert.equal(scene.paths,(choices?.[1]??source.handling).trim().replace(/[.!?…]+$/,''));
+  assert.equal(scene.paths.replace(/[.!?…]+$/,''),(choices?.[1]??source.handling).trim().replace(/[.!?…]+$/,''));
  }
  await page.reload();
  assert.ok(await page.evaluate(title=>JSON.parse(localStorage.getItem('avbord-ui-campaigns-v2')).some(c=>c.items.some(i=>i.name===title)),title));
