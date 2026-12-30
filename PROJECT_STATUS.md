@@ -4,7 +4,8 @@ Publicerad app: https://kasslerpuppen.github.io/aventyrsbordet/
 
 ## Produktbas
 
-- Verifierad aktuell `origin/main`: `e7387f0efc6d5a88317204c9c6b608223f2572ed`; enda produktentré är `dist/index.html`.
+- Verifierad aktuell `origin/main`: `bdd6a5a10809a672129081f0dc8cec64633980a0`; enda produktentré är `dist/index.html`.
+- Fokusera-provet centrerar mot canvasens klientyta. Kortgruppen kräver minst en halv viewport i rullningsmarginal även vid låg zoom; hjälpraden för skrivbordet döljs efter fem sekunder. GUI-körningen passerar dessa prov men stoppar senare vid `Alternativ öppning` i scenredigeraren.
 - Optimal 1.2-produktadapter: `1.2.1`; berättelserna De sista arvtagarna v2 och Fredens fånge är registrerade i produktvägen.
 - Karteditor: 58 SVG-illustrationer, datamodell v4; senaste `main` tar bort den oavsiktliga bakgrundsplattan från Sjö 3.
 

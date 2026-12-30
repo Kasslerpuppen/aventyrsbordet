@@ -367,7 +367,10 @@ Linjerna beräknas från aktuella kortgränser och följer dragning, zoom, ändr
 text, undanläggning och radering utan att sparas som dubbla innehållslänkar.
 
 Vid navigering till kampanj-, äventyrs-, scen- eller rollpersonsskrivbord ramas
-innehållet in automatiskt. Material som öppnas från biblioteket ramas också in.
+innehållet in automatiskt. Fokusera centrerar kortgruppen i canvasens synliga
+klientyta och behåller tillräcklig rullningsmarginal även vid låg zoom. Hjälpraden
+för musdragning och zoom döljs fem sekunder efter att skrivbordet öppnats. Material
+som öppnas från biblioteket ramas också in.
 Vanliga sidbyten till formulär/listor börjar överst. Uppdateringar i samma vy,
 som mynt, inventariekvantiteter och anteckningar, ändrar inte utsnittet.
 ## Äventyrskartan · 4.0.0
