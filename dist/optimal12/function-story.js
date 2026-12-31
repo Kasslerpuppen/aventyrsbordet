@@ -1,4 +1,3 @@
-/Users/rasmusnilsson/.zprofile:7: no such file or directory: /opt/homebrew/bin/brew
 import {invariant} from '../optimal02/world.js';
 
 export const storyFunctions = Object.freeze({

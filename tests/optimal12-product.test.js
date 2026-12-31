@@ -1,4 +1,3 @@
-/Users/rasmusnilsson/.zprofile:7: no such file or directory: /opt/homebrew/bin/brew
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import vm from 'node:vm';
