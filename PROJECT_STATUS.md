@@ -4,9 +4,9 @@ Publicerad app: https://kasslerpuppen.github.io/aventyrsbordet/
 
 ## Produktbas
 
-- Verifierad integrationsbas: `origin/main` `352d0603ffdc5e2dbf9b8517cbf2e8741472ce0b`; enda produktentré är `dist/index.html`.
+- Verifierad integrationsbas: `origin/main` `94890525858a24cb7ed0ea8bd2ea6ca93e394cc0`; enda produktentré är `dist/index.html`.
 - Optimal 1.1 och 1.2.1 är kvar som motorer. Äldre fristående äventyrsformat är avvecklade.
-- Produktkatalogen använder explicita ID:n i `dist/optimal-catalog.js`; endast `optimal-fredens-fange-kultur-v1` är registrerat för Optimal 1.2. Tidigare manus är arkiverade och fortsatt avregistrerade.
+- Produktkatalogen använder explicita ID:n i `dist/optimal-catalog.js`; `optimal-fredens-fange-kultur-v1` och `optimal-bortom-sista-horisonten-v1` är registrerade för Optimal 1.2. Tidigare manus är fortsatt avregistrerade.
 - Karteditor: 58 SVG-illustrationer, datamodell v4.
 
 ## Fristående platsgenerator
@@ -20,7 +20,15 @@ Publicerad app: https://kasslerpuppen.github.io/aventyrsbordet/
 - Innehållsrevision 1, story-ID `fredens-fange-kultur-v1`; sex kompletta celler A1–C2 med separat rikeval. Kulturinventeringens sex produktmappade riken ändrar beslutsplats, belägg, samtycke och följd.
 - Varje cell har tre seedplotter som ändrar bakgrund, öppningsläsning, val och spelkortshandling. Riktat adapterprov 36 cell/rike-kombinationer; full Node-svit efter rebase 466/466.
 - Källregister, sexcells-YAML, kulturmappning och begränsning av en rikeaxel finns i `docs/optimal12/fredens-fange-kultur-v1.md` och YAML-filen.
-- `optimal-fredens-fange-kultur-v1` är den enda aktiva produktregistreringen. GUI-skriptet kunde inte starta i worktree eftersom `playwright` saknas.
+- `optimal-fredens-fange-kultur-v1` är registrerad tillsammans med nyare storymoduler genom den explicita produktkatalogen.
+
+## Optimal 1.2 · Bortom den sista horisonten
+
+- Story-ID `bortom-sista-horisonten-v1`, innehållsrevision 1, kontrakt `optimal-12-function-story/4`; tre ingångar × två historietolkningar × två vägordningar × sex riken = 72 celler.
+- Rike är en separat produktdimension. `history` prövar arv/ansvar; `passage` prövar kontroll över den övernaturliga farleden. Varje cell har full bakgrund och opening, två scener per axel och två handlingar per scen.
+- Källmanusets oförändrade kopia, källregister, kulturprofiler och fältmappning finns i `docs/optimal12/bortom-sista-horisonten-v1.yaml` och `docs/optimal12/sources/`.
+- Riktad matrix-, omvals-, rike-, NPC-, plats- och serialiseringskontroll passerar 4/4; full Node-regression passerar 470/470. Browser/UI-omval har ännu inte kontrollerats.
+- Aktiva generatorversioner i scenariometadata: Optimal 1.2.1, PlaceEngine 0.3, NPC-generator 0.11.0 och place-order/1.2.0.
 
 ## Porträttverkstad · 1.9.0
 
@@ -30,4 +38,4 @@ Publicerad app: https://kasslerpuppen.github.io/aventyrsbordet/
 
 ## Nästa steg
 
-- Kör relevant regression på den integrerade grenen och kontrollera obligatoriska CI-kontroller. Ingen push eller publicering utan uttryckligt godkännande.
+- Fristående preview finns i `previews/` från den lokala leveranscommitten. Browserkontroll blockerades av saknade `npm`/`playwright`; ingen push eller Pages-publicering utan uttryckligt godkännande.

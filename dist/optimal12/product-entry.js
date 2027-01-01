@@ -8,15 +8,16 @@ import heirsV2 from './content/de-sista-arvtagarna-v2.js';
 import fredensFange from './content/fredens-fange-v1.js';
 import fredensFangeCulture from './content/fredens-fange-kultur-v1.js';
 import debtStory from './content/1000-ar-av-skuld-v1.js';
+import horizonStory from './content/bortom-sista-horisonten-v1.js';
 import {compileFunctionStory} from './function-story.js';
 import {activeOptimal12Ids} from '../optimal-catalog.js';
 
-const library = Object.freeze({[heirsV2.id]: heirsV2,[fredensFange.id]:fredensFange,[fredensFangeCulture.id]:fredensFangeCulture,[debtStory.id]:debtStory});
+const library = Object.freeze({[heirsV2.id]: heirsV2,[fredensFange.id]:fredensFange,[fredensFangeCulture.id]:fredensFangeCulture,[debtStory.id]:debtStory,[horizonStory.id]:horizonStory});
 const prefix = 'optimal-';
 const slug = /^[a-z0-9-]+$/;
 const encodedSeed = /^[a-z0-9_-]+$/i;
 export const optimal12Edition = '1.2.1';
-export const archivedOptimal12Stories = [heirsV2,fredensFange,fredensFangeCulture,debtStory].map(story => ({
+export const archivedOptimal12Stories = [heirsV2,fredensFange,fredensFangeCulture,debtStory,horizonStory].map(story => ({
   id: prefix + story.id, key: story.id, title: story.title, format: 'optimal',
   realms: Object.keys(story.riken), edition: optimal12Edition,
   causes: Object.entries(story.paket).map(([id,pack])=>[id.toLowerCase(),pack.funktioner ? id+' · '+pack.titel : id]),
