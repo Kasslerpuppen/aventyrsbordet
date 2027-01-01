@@ -46,10 +46,15 @@ test('alla 72 celler renderar kompletta öppningar, fyra scener, handlingar, pla
   assert.doesNotMatch(scenario.öppning['läs högt'],/;/u,`${cause}/${realm}/${history}/${passage}: öppningen klistrar ihop oberoende meningar`);
   assert.notEqual(scenario.öppning['läs högt'],scenario.bakgrund.delar[0].text);
   assert.ok(scenario.scener.slice(1).every(scene=>!/(?:Rollpersonerna kan säkra|går vidare\.)/u.test(scene['läs högt'])),`${cause}/${realm}/${history}/${passage}: spelledarinstruktion eller konfliktetikett ligger i uppläsning`);
+  assert.doesNotMatch(scenario.bakgrund.delar.map(part=>part.text).join(' '),/;/u,`${cause}/${realm}/${history}/${passage}: semikolon döljer hur fakta hör ihop`);
+  assert.doesNotMatch(scenario.scener.slice(1).map(scene=>scene['läs högt']).join(' '),/;/u,`${cause}/${realm}/${history}/${passage}: scenuppläsningen klistrar ihop oberoende meningar`);
   assert.doesNotMatch(JSON.stringify(scenario),/\[\[[\p{L}]+\]\]|undefined/u);
   assert.doesNotMatch(JSON.stringify(scenario),/Om ingen ingriper: Om/u);
   assert.ok(scenario.scener.every(scene=>places.some(place=>place.id===scene.plats.id)));
   assert.ok(scenario.scener.every(scene=>scene.personIds.every(slot=>npcs.some(npc=>npc.slot===slot))));
+  assert.deepEqual(scenario.scener[1].actions.map(a=>a.label),scenario.scener[2].actions.map(a=>a.label),`${cause}/${realm}/${history}/${passage}: historievalets scener har olika handlingsuppsättning`);
+  assert.deepEqual(scenario.scener[3].actions.map(a=>a.label),scenario.scener[4].actions.map(a=>a.label),`${cause}/${realm}/${history}/${passage}: farledsvalets scener har olika handlingsuppsättning`);
+  assert.notDeepEqual(scenario.scener[1].actions.map(a=>a.label),scenario.scener[3].actions.map(a=>a.label),`${cause}/${realm}/${history}/${passage}: historievalets handlingar har kopierats till farledsscenerna`);
   assert.ok(npcs.length>=4&&npcs.every(npc=>npc.rules),`${cause}/${realm}/${history}/${passage}: NPC statblock saknas`);
   assert.ok(places.every(place=>place.description&&place.placeContext));
   assert.ok(places.every(place=>placeTypes.includes(place.type)),`${cause}/${realm}/${history}/${passage}: plats utanför PlaceEngine-katalogen`);
@@ -108,13 +113,15 @@ test('rika påverkar första stycket, öppningens beslutskanal och scenernas bev
 
 test('scenuppläsningarna följer respektive axel och håller spelledarstöd utanför replikerna',()=>{
  const dwarf=run('b','dwarves','imperial','shared','scene-wiring').adventure.scenario;
- assert.match(dwarf.scener[1]['läs högt'],/Östliga härskare använder kejsardömets symboler/u);
- assert.match(dwarf.scener[2]['läs högt'],/Ristningen binder bara de namngivna ätterna/u);
+ assert.match(dwarf.scener[1]['läs högt'],/Östliga furstehus använder monumentets symboler/u);
+ assert.match(dwarf.scener[2]['läs högt'],/En ristad ed gäller de namngivna ätterna/u);
  assert.doesNotMatch(dwarf.scener[1]['läs högt'],/kompassriktningar|Rollpersonerna kan/u);
- assert.match(dwarf.scener[3]['läs högt'],/Öarnas väktare kan visa en gemensamt bevakad rutt/u);
- assert.match(dwarf.scener[4]['läs högt'],/Delad kontroll kräver tid, vittnen/u);
- assert.match(dwarf.scener[1].situation,/Runmästaren kan visa/u);
+ assert.match(dwarf.scener[3]['läs högt'],/Öarnas väktare erbjuder att leda skeppen/u);
+ assert.match(dwarf.scener[4]['läs högt'],/Förhandlingarna tar tid/u);
+ assert.match(dwarf.scener[1].actions[0].label,/fullmakten/u);
+ assert.match(dwarf.scener[3].actions[0].label,/färdväg/u);
+ assert.match(dwarf.scener[1].situation,/Runmästaren kan jämföra/u);
  assert.doesNotMatch(dwarf.scener[3].situation,/Runmästaren kan visa/u);
  const heartlands=run('b','heartlands','imperial','shared','scene-wiring').adventure.scenario;
- assert.match(heartlands.scener[2]['läs högt'],/Rikslag och kungliga stadgor/u);
+ assert.match(heartlands.scener[2]['läs högt'],/Rikslagen och kungliga stadgor/u);
 });

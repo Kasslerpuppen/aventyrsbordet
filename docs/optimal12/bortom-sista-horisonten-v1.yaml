@@ -104,7 +104,7 @@ compatibility:
     - {entry: C, history: mixed, passage: shared, status: compatible, note: Familjearkiv och öppen kontakt erbjuder en väg utan ärvd skuld.}
     - {entry: C, history: mixed, passage: exclusive, status: compatible, note: Dokumentens betydelse påverkar om kustförsvaret stänger vägen.}
     - {entry: C, history: imperial, passage: shared, status: compatible, note: Paret kan pröva fullmakt och rutt var för sig.}
-    - {entry: C, history: imperial, passage: exclusive, status: compatible, note: Militärens rädsla för mandat och farledsmonopol samverkar.}
+    - {entry: C, history: imperial, passage: exclusive, status: compatible, note: Militärens rädsla för Handelsförbundets skuldkrav och kontroll över farleden samverkar.}
   realm_extension: Alla 12 vektorer prövas i vart och ett av de sex riken; rike är separat produktdimension.
 coverage:
   formula: 3 ingångar * 2 history * 2 passage * 6 riken
@@ -115,7 +115,7 @@ coverage:
 field_bindings:
   background: {source_path: "cellVariants[cause][history][passage].package.backgroundParts", rendered_path: "scenario.bakgrund.delar[].text", status: confirmed_in_code, reference: "dist/optimal12/product-entry.js generateOptimal12"}
   opening: {source_path: "cellVariants[cause][history][passage].opening.readAloud", rendered_path: "scenario.öppning.läs högt and scenario.scener[0].läs högt", status: confirmed_in_code, reference: "dist/optimal12/function-story.js compileFunctionStory; dist/optimal12/product-entry.js compileScenes"}
-  scenes: {source_path: "functions[axis].scenes[].read and .support", rendered_path: "scenario.scener[].läs högt and .situation", status: confirmed_in_code, reference: "dist/optimal12/content/bortom-sista-horisonten-v1.js makeScene; dist/optimal12/function-story.js compileFunctionStory"}
+  scenes: {source_path: "functions[axis].scenes[].read, .support, and .actions[]", rendered_path: "scenario.scener[].läs högt, .situation, and .actions[]", status: confirmed_in_code, reference: "dist/optimal12/content/bortom-sista-horisonten-v1.js makeScene; dist/optimal12/function-story.js compileFunctionStory"}
   places: {source_path: "scene.place.description and scene.place.krav", rendered_path: "generated place.description and placeContext.requirements", status: confirmed_in_code, reference: "dist/optimal12/product-entry.js generateOptimal12; dist/place-engine.js createOrdered"}
   people: {source_path: "opening.people and scene.people", rendered_path: "generated NPC cards", status: confirmed_in_code, reference: "dist/optimal12/product-entry.js makeCast"}
 open_risks:

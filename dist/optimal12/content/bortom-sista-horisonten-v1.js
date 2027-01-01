@@ -6,112 +6,120 @@ const person=(roll,mal,krav)=>({kind:'person',roll,mal,krav,statBlock:'commoner'
 
 const entries={
  A:{title:'De första sändebuden',place:'den östliga kuststaden',question:'Kan människor mötas som jämlikar när de bär olika minnen av samma historia?',
-  event:'Ståthållarens kejserliga standar har fått den västra kaptenen att lämna välkomstceremonin.',
-  openingLead:'Efter att den västra kaptenen lämnat välkomstceremonin',
+  event:'Ståthållaren visar sitt kejserliga standar vid välkomstceremonin. Den västra kaptenen reser sig och går.',
   assignment:'Hindra att det första officiella mötet blir upptakten till en konflikt.',
-  clock:'Handelsflottan rustar för att följa expeditionen; om den når västkusten först kan även diplomaterna uppfattas som en förtrupp.',
-  people:{captain:person('västlig kapten','öppna en fredlig förbindelse utan att utsätta hemlandet för fara','Hon lämnar ceremonin när standaret bärs fram; besättningen är splittrad.'),envoy:person('östlig diplomat','få expeditionen över havet och säkra ett historiskt genombrott','Hans privata fullmakt kräver handelsprivilegier med hänvisning till kejserliga rättigheter.'),scholar:person('ung språkforskare','förstå monumentens språk och bli hörd av båda delegationerna','Hon kan läsa fragment men inte ensam avgöra vad symbolerna betydde.'),pilot:person('västlig styrman','hålla flottan borta från ett framtida angrepp','Han tolkar standar och fullmakt som tecken på att invasionen redan börjat.')},
+  clock:'Handelsförbundet utrustar en stor flotta som ska följa expeditionen. Om den hinner fram först kan väst uppfatta även diplomaterna som en förtrupp till invasionen.',
+  people:{captain:person('västlig kapten','öppna en fredlig förbindelse utan att utsätta hemlandet för fara','Hon lämnar ceremonin när standaret bärs fram. Besättningen är splittrad.'),envoy:person('östlig diplomat','föra expeditionen över havet och nå en historisk överenskommelse','Hans fullmakt kräver särskilda handelsprivilegier och hänvisar till gamla kejserliga rättigheter.'),scholar:person('ung språkforskare','förstå monumentens språk och bli hörd av båda delegationerna','Hon kan läsa fragment, men kan inte ensam avgöra vad symbolerna betyder.'),pilot:person('västlig styrman','hålla flottan borta från ett framtida angrepp','Han ser standaret och fullmakten som tecken på att en invasion redan har börjat.')},
   locations:['välkomsthallens sigillarkiv','rådets prövningssal','kartkajens täckta magasin','kustens signaltorn'],
-  conflicts:['ceremonins hedersprotokoll','överlämningen av den diplomatiska fullmakten','ankomsten av handelsflottans förtrupp','beslutet om vem som möter den annalkande flottan'],
-  purpose:'första mötet',actionOne:'Begär att ceremonins föremål och mandat granskas gemensamt',actionTwo:'Skapa en oberoende kanal mellan västra städer och östliga utsända'},
+  purpose:'första mötet'},
  B:{title:'Vägen genom den okända oceanen',place:'ögruppen under främmande stjärnor',question:'Vem har rätt att öppna en väg mellan världar – och vem får stänga den?',
   event:'Stjärnorna har bytt plats, kompassen visar två riktningar och ett vrak från utvandrarflottan ligger i viken.',
-  openingLead:'När stjärnhimlen bytte plats',
-  assignment:'Hitta en säker färdväg utan att överlåta öarnas framtid åt handelsflottan.',
-  clock:'Östliga förtruppen håller redan en viktig ankarplats, och den större flottan behöver en tillförlitlig rutt över oceanen.',
-  people:{captain:person('västlig kapten','föra expeditionen säkert vidare och hålla ett fredligt löfte','Hon behöver öarnas vägvisare men kan inte lova hur östmakten agerar.'),keeper:person('öarnas väktare','skydda ankarplatsen och sitt folks rätt att styra farvattnen','Väktarna hjälper sjöfarare men delar inte ut hela sin navigationskunskap.'),surveyor:person('östlig lantmätare','kartlägga en väg som handelsförbundet kan använda','Förtruppen har tagit kontroll över en viktig ankarplats.'),navigator:person('skeppsnavigatör','hitta en väg som går att återvända genom','Stjärnbilderna och kompassriktningarna skiftar mellan stränderna.')},
+  assignment:'Hitta en säker väg genom öarna utan att låta handelsflottan ta kontroll över dem.',
+  clock:'Handelsflottan närmar sig. Expeditionen har ett litet försprång och måste snart veta om rutten går att använda.',
+  people:{captain:person('västlig kapten','föra expeditionen säkert vidare och hålla ett fredligt löfte','Hon behöver öarnas vägvisare, men kan inte lova hur östmakten kommer att agera.'),keeper:person('öarnas väktare','skydda ankarplatsen och sitt folks rätt att styra farvattnen','Väktarna hjälper sjöfarare, men lämnar inte ut all sin navigationskunskap.'),surveyor:person('östlig lantmätare','kartlägga en väg som Handelsförbundet kan använda','Förtruppen har tagit kontroll över en viktig ankarplats.'),navigator:person('skeppsnavigatör','hitta en väg som går att återvända genom','Stjärnbilderna och kompassriktningarna skiftar från strand till strand.')},
   locations:['öarnas kartarkiv','väktarnas prövningssal','ankarplatsens kajmagasin','farledens signalfort'],
-  conflicts:['valet mellan två kompassriktningar','förtruppens kontroll över ankarplatsen','en passage som skiljer två bosättningar åt','handelsflottans försök att följa en okänd rutt'],
-  purpose:'färdvägen',actionOne:'Pröva en passage med öarnas vägvisare och expeditionens egna mätningar',actionTwo:'Förhandla om en gemensamt bevakad ankarplats'},
+  purpose:'färdvägen'},
  C:{title:'De som återvände som främlingar',place:'den västra kuststaden',question:'Kan ett folk försvara sig utan att göra historien till ett vapen mot andra?',
-  event:'Stadsrådet har gripit återvändande sjöfarare, däribland en kvinna och hennes östliga make.',
-  openingLead:'Efter att stadsrådet gripit de återvändande sjöfararna',
-  assignment:'Skydda paret och deras vittnesmål innan ett förebyggande angrepp blir en krigsorder.',
-  clock:'Handelsflottan närmar sig medan kustförsvaret förbereder ett anfall mot de främmande skeppen.',
-  people:{wife:person('återvändande sjöfarare','bygga ett gemensamt liv och få sin egen resa prövad','Rådet anklagar besättningen för att ha avslöjat vägen över havet.'),historian:person('östlig historiker','visa vad familjearkivet säger utan att förneka det gamla förtrycket','Hans släkt tjänade kejsardömet, men dokumenten visar också människor som bröt med dess makt.'),defender:person('västlig försvarsledare','skydda självständigheten och hindra ett överraskningsangrepp','Hans förebyggande mobilisering kan utlösa kriget han fruktar.'),advocate:person('kontaktförespråkare','öppna förbindelser utan att lämna kuststaden oskyddad','Den växande isolationsrörelsen vill stänga varje väg österut.')},
+  event:'Stadsrådet har gripit de återvändande sjöfararna, bland dem en kvinna och hennes make från öster.',
+  assignment:'Skydda paret och deras vittnesmål innan kustförsvaret ger order om anfall.',
+  clock:'Handelsflottan närmar sig. Staden har ont om tid att bestämma hur den ska svara.',
+  people:{wife:person('återvändande sjöfarare','bygga ett gemensamt liv och få sitt vittnesmål prövat','Rådet anklagar besättningen för att ha avslöjat vägen över havet.'),historian:person('östlig historiker','visa vad familjearkivet säger utan att förneka det gamla förtrycket','Hans släkt tjänade kejsardömet. Dokumenten visar också att människor bröt med dess makt och hjälpte andra att fly.'),defender:person('västlig försvarsledare','skydda självständigheten och hindra ett överraskningsangrepp','Hans militära förberedelser kan utlösa kriget han vill undvika.'),advocate:person('kontaktförespråkare','öppna förbindelser utan att lämna kuststaden oskyddad','En växande rörelse vill stänga alla vägar österut.')},
   locations:['rådets bevisarkiv','stadens prövningssal','kustförsvarets kajmagasin','hamnens signalfort'],
-  conflicts:['förhöret av de gripna sjöfararna','öppnandet av familjearkivets låsta handlingar','mobiliseringen vid kustförsvaret','mötet med den annalkande handelsflottan'],
-  purpose:'parets vittnesmål',actionOne:'Skydda vittnet och pröva arkivhandlingarna inför öppna vittnen',actionTwo:'Förhandla fram en kontaktlinje innan kustförsvaret öppnar eld'}
+  purpose:'parets vittnesmål'}
 };
 
 const past={
  mixed:{name:'Delat ansvar',question:'Vad visar den olikartade arvsberättelsen?',
-  openingClause:'arkiv och vittnen kan visa både tidigare tjänst hos kejsardömet och människor som hjälpte andra att fly',
-  openingByEntry:{
-   A:'kan vittnen visa varför samma kejserliga symbol väcker ära hos några och minnen av förtryck hos andra',
-   B:'kan vraket och monumentets inskrift kasta ljus över kejsardömets förtryck och utvandringen',
-   C:'visar familjearkivet både tidigare tjänst hos kejsardömet och människor som hjälpte andra att fly'},
-  claim:'Utvandringen började som motstånd mot ett imperium byggt på tvångsarbete och hård beskattning.',
-  turn:'Arkiv och vittnen kan visa att några ledare tidigare tjänade kejsardömet medan andra hjälpte människor att fly.',
-  effect:'Berättelsen måste skilja mellan en persons handling, ett ärvt namn och ett nutida politiskt krav.',
-  choice:'Lägg fram ett gemensamt vittnesprotokoll där både övergrepp och avhopp dokumenteras.',
+  contextByEntry:{
+   A:'Standaret väcker två minnen. Några ser kejsardömets storhet, andra minns förtrycket.',
+   B:'Monumentet påminner om kejsardömets storhet. Andra ser det som ett minne av förtryck.',
+   C:'Familjearkivet visar att några utvandringsledare tjänade kejsardömet. Andra hjälpte människor att fly.'},
+  effect:'En persons handling gör inte hela familjen skyldig. Prövningen måste skilja mellan dem som deltog i förtrycket och dem som bröt med det.',
+  actions:[
+   {label:'Jämför vittnesmål från båda sidor',condition:'Varje vittne ska berätta om sådant det själv har sett.',approach:'Fråga vilka som deltog i förtrycket och vilka som hjälpte människor att fly.',success:'Protokollet skiljer mellan personliga handlingar och ärvda anklagelser.',failure:'Parterna menar att vittnena har valts ut för att stödja bara ena sidan.'},
+   {label:'Skilj mellan personers handlingar och dagens anspråk',condition:'Historiska belägg ger inte automatiskt rätt i dag.',approach:'Jämför vittnesmålen med fullmaktens aktuella anspråk.',success:'Prövningen skiljer mellan handlingar i det förflutna och avtal som gäller nu.',failure:'Den ena sidan avvisar prövningen och hänvisar bara till gammal skuld.'}],
+  choice:'Lägg fram vittnesmål från båda sidor och skriv ned vad varje belägg faktiskt visar.',
   fallback:'Om beläggen inte prövas får den starkaste parten ensam bestämma hur historien tolkas.'},
  imperial:{name:'Kejserliga anspråk',question:'Vad innebär de kvarvarande symbolerna och rättigheterna?',
-  openingClause:'kejsardömets symboler ger handelsförbundet ett anspråk på hamnar och egendom',
-  openingByEntry:{
-   A:'åberopar handelsförbundet gamla hamnrättigheter i sin privata fullmakt',
-   B:'bär monumentet kejsardömets symboler som östliga furstehus nu använder i sina anspråk',
-   C:'gör historikerns släktnamn att hans familj får bära skuld för kejsardömets övergrepp'},
-  claim:'Östliga härskare använder kejsardömets symboler och några gör anspråk på historiska territorier.',
-  turn:'Handelsförbundets fullmakt hävdar att väst grundades med kejserlig egendom och därför står i skuld.',
-  effect:'Fullmaktens gräns måste prövas mot dagens avtal innan ett historiskt anspråk blir nutida rätt.',
-  choice:'Kräv att fullmaktens omfattning styrks separat från dagens handelsavtal.',
-  fallback:'Om fullmakten inte prövas kan ett gammalt anspråk behandlas som nutida rätt.'}
+  contextByEntry:{
+   A:'Handelsförbundet hänvisar till gamla kejserliga rättigheter och kräver särskilda handelsprivilegier.',
+   B:'Östliga furstehus använder monumentets symboler för att kräva historiska områden.',
+   C:'Handelsförbundet kräver att väst betalar en skuld. Det säger att samhället grundades med kejsardömets egendom.'},
+  effect:'En gammal symbol eller ett släktnamn räcker inte. Den som kräver något måste visa vilket avtal som ger rätt i dag.',
+  actions:[
+   {label:'Ta reda på vem som utfärdade fullmakten',condition:'Fullmakten måste kunna knytas till en namngiven uppdragsgivare.',approach:'Läs dokumentet tillsammans med vittnen från båda sidor.',success:'Parterna får veta vem som gav ordern och vilka rättigheter dokumentet nämner.',failure:'Motparten vägrar visa hela fullmakten.'},
+   {label:'Jämför fullmakten med dagens avtal',condition:'Gamla symboler räcker inte ensamma som bevis för dagens rätt.',approach:'Be den som gör anspråket visa vilket gällande avtal som stöder det.',success:'Det blir tydligt var det historiska anspråket slutar och dagens avtal börjar.',failure:'Det gamla anspråket godtas utan att de berörda får svara.'}],
+  choice:'Be Handelsförbundet visa exakt vad fullmakten tillåter. Jämför den med dagens avtal.',
+  fallback:'Utan granskning kan ett gammalt anspråk godtas som nutida rätt.'}
 };
 
 const passage={
- shared:{name:'Gemensamt farvatten',question:'Vem ska kunna använda vägen?',
-  openingClause:'öarnas väktare kan visa en gemensamt bevakad rutt utan att lämna ut all sin navigationskunskap',
-  openingByEntry:{
-   A:'kan de oberoende städerna öppna direkta förbindelser utan att ge handelshusen ensam rådighet',
-   B:'erbjuder öarnas väktare en gemensamt bevakad rutt men håller sin fullständiga navigationskunskap hemlig',
-   C:'kan kontaktförespråkarna öppna en samtalslinje innan kustförsvaret angriper'},
-  fact:'Öarnas stjärnor och kompasser följer inte vanlig geografi; deras invånare har lärt sig säkra passager.',
-  effect:'Öarnas väktare kan visa en gemensamt bevakad rutt, men vill inte lämna ut all sin navigationskunskap.',
-  cost:'Delad kontroll kräver tid, vittnen och att handelsflottan väntar utanför ankarplatsen.',
-  fallback:'Om förhandlingarna misslyckas kan väktarna stänga rutten och skilja familjer åt.'},
- exclusive:{name:'Stängd eller förvärvad passage',question:'Vem kan stänga eller befästa vägen?',
-  openingClause:'den östliga förtruppen får ensam kontroll över ankarplatsen innan handelsflottan anländer',
-  openingByEntry:{
-   A:'ger den privata fullmakten handelsförbundet rätt att förvärva hamnar och handelsstationer',
-   B:'håller den östliga förtruppen ankarplatsen medan handelsflottan söker en väg över havet',
-   C:'förbereder kustförsvaret ett anfall som kan stänga farleden före handelsflottans ankomst'},
-  fact:'En kontrollerad ankarplats och en tillförlitlig rutt kan avgöra om handelsflottan når den västra kontinenten.',
-  effect:'Den som tar ankarplatsen kan styra kontakten mellan världarna.',
-  cost:'En stängd passage kan isolera samhällen och göra expeditionens återresa omöjlig.',
-  fallback:'Om ankarplatsen tas i besittning kan en ensam makt styra kontakten mellan världarna.'}
+ shared:{name:'Gemensam färdväg',question:'Vem ska kunna använda vägen?',
+  contextByEntry:{
+   A:'Oberoende städer vill öppna direktkontakt utan att ge Handelsförbundet ensam kontroll över hamnarna.',
+   B:'Öarnas väktare erbjuder att leda skeppen, men behåller sin navigationskunskap.',
+   C:'En grupp vill återuppta kontakten med öster. En annan vill isolera kusten.'},
+  actionsByEntry:{
+   A:[{label:'Förhandla om direkt kontakt mellan städerna',condition:'Varje berörd stad måste kunna godkänna villkoren.',approach:'Låt de oberoende städerna utse varsin förhandlare.',success:'Städerna öppnar en kontaktväg utan att ge Handelsförbundet ensam kontroll.',failure:'Städerna kan inte enas innan handelsflottan anländer.'},{label:'Låt varje stad granska avtalet',condition:'Ingen stad ska bindas av ett avtal den inte har fått läsa.',approach:'Lägg fram villkoren för stadens råd och skriv ned dess svar.',success:'Varje stad vet vad den har godkänt.',failure:'En stad avbryter kontakten när den ser att andra har förhandlat åt den.'}],
+   B:[{label:'Förhandla fram en gemensamt bevakad färdväg',condition:'Öarnas väktare och sjöfararna måste godkänna rutten.',approach:'Be väktarna visa en säker sträcka och låt båda sidor bevaka färden.',success:'Skeppen kan passera medan öarnas invånare behåller sin navigationskunskap.',failure:'Handelsflottan anländer innan parterna enas.'},{label:'Ordna säker passage för civila',condition:'Familjer och lokala båtar måste kunna färdas utan hot.',approach:'Låt lokala vägvisare ange vilka båtar som får passera.',success:'En tillfällig rutt håller samhällena i kontakt.',failure:'Rutten stängs och familjer blir avskurna från varandra.'}],
+   C:[{label:'Håll en samtalslinje öppen',condition:'Kustförsvaret måste vänta medan parterna talar.',approach:'Låt kontaktförespråkare och kustförsvar utse varsin företrädare.',success:'Parterna får tid att tala innan någon öppnar eld.',failure:'Försvaret angriper innan handelsflottan har svarat.'},{label:'Skydda vägen för återvändande sjöfarare',condition:'De återvändande måste kunna resa utan att gripas eller tystas.',approach:'Ordna bevakad passage och låt vittnen följa med.',success:'Familjen och andra sjöfarare kan hålla kontakten mellan städerna.',failure:'Kustförsvaret stänger farleden.'}]},
+  costByEntry:{
+   A:'Varje berörd stad måste själv godkänna avtalet. Handelsförbundet kan inte tala för alla.',
+   B:'Förhandlingarna tar tid. Handelsflottan måste vänta utanför ankarplatsen.',
+   C:'För att hålla samtalet öppet måste kustförsvaret vänta med anfallet.'},
+  fallbackByEntry:{
+   A:'Utan avtal kan de oberoende städerna avbryta kontakten.',
+   B:'Utan en överenskommelse kan väktarna stänga rutten och skilja familjer åt.',
+   C:'Om parterna inte enas kan expeditionen tvingas vända om utan att nå fram.'}},
+ exclusive:{name:'Ensam kontroll över farleden',question:'Vem kan stänga eller ta kontroll över vägen?',
+  contextByEntry:{
+   A:'Handelsförbundet vill köpa hamnar och bygga handelsstationer.',
+   B:'Den östliga förtruppen håller ankarplatsen. Handelsflottan behöver den för att hitta vägen över havet.',
+   C:'Kustförsvaret förbereder ett anfall. Det kan stänga farleden innan handelsflottan kommer.'},
+  actionsByEntry:{
+   A:[{label:'Stoppa överlåtelsen av hamnar tills fullmakten har prövats',condition:'Ingen hamn ska säljas innan de berörda städerna har fått svara.',approach:'Jämför fullmakten med varje stads avtal och låt råden yttra sig.',success:'Handelsförbundet får inte ensam kontroll över hamnarna.',failure:'Förbundet köper hamnarna innan städerna hinner invända.'},{label:'Förbered en kontaktväg utanför Handelsförbundet',condition:'Städerna behöver kunna handla även om de säger nej till fullmakten.',approach:'Ordna en direkt överenskommelse mellan oberoende städer.',success:'Städerna kan fortsätta utbytet utan förbundets tillstånd.',failure:'Städer som avvisar förbundets villkor förlorar tillgång till hamnarna.'}],
+   B:[{label:'Kräv att förtruppen lämnar ankarplatsen',condition:'Öarnas väktare måste få säga sitt innan någon tar över platsen.',approach:'Förhandla med förtruppen under väktarnas uppsikt.',success:'Ingen sida får ensam bestämma vilka skepp som passerar.',failure:'Förtruppen behåller ankarplatsen och styr tillträdet.'},{label:'Hitta en annan passage',condition:'Expeditionen måste kunna ta sig vidare även om ankarplatsen stängs.',approach:'Låt väktarna visa en mindre känd rutt och pröva den med egna mätningar.',success:'Expeditionen kan fortsätta utan att lämna öarna under främmande kontroll.',failure:'Den okända rutten leder inte fram innan handelsflottan anländer.'}],
+   C:[{label:'Stoppa anfallet innan handelsflottan kommer',condition:'Kustförsvaret måste få ett svar innan det öppnar eld.',approach:'Be båda flottornas företrädare mötas under vapenvila.',success:'Staden får tid att avgöra om den kan ta emot skeppen.',failure:'Anfallet utlöser strid innan parterna hinner tala.'},{label:'Hjälp kustförsvaret utan att stänga all kontakt',condition:'Staden måste kunna försvara sig och samtidigt nå de främmande skeppen.',approach:'Skapa en bevakad samtalslinje medan försvaret håller sin position.',success:'Kuststaden kan förhandla utan att lämna sig oskyddad.',failure:'Flottan tolkar försvarets mobilisering som ett angrepp.'}]},
+  costByEntry:{
+   A:'Med kontroll över hamnarna kan förbundet sätta villkoren för alla skepp.',
+   B:'Utan tillträde till ankarplatsen kan expeditionen bli strandsatt på öarna.',
+   C:'Ett anfall kan stoppa flottan men också utlösa ett större krig.'},
+  fallbackByEntry:{
+   A:'Städer som vägrar förbundets villkor kan förlora tillgången till hamnarna.',
+   B:'Om förtruppen behåller ankarplatsen kan den bestämma vilka skepp som får passera.',
+   C:'Om kustförsvaret anfaller kan handelsflottan svara med våld.'}}
 };
 
 const realms={
- south:{culture:'Sydrikena',realmPhrase:'Sydrikena',realmIntro:'I Sydrikena',firstRule:'I Sydrikena måste furstens palatsråd och handelspatronerna godkänna mandatet; motförseglade kontrakt och hamnens bokföring väger tyngre än rykten.',authority:'furstens palatsråd och handelspatroner',proof:'motförseglade kontrakt och hamnens bokföring',place:'palatsrådet vid basarens lastgård',rule:'Ett avtal måste bära två handelshus sigill; ett rykte räcker inte för att överföra hamnrätt.',drag1:{category:'Makt och samhällsstruktur',trait:'rikedom och inflytande legitimerar makt',gameplay:'Kalla handelspatronerna till råd; utan deras motförsegling kan ingen ge bort ankarplatsen.'},drag2:{category:'Lag, rättvisa och sociala relationer',trait:'skriftlig lag och kontrakt',gameplay:'Jämför fullmaktens ordalydelse med hamnens bokförda avtal.'}},
- heartlands:{culture:'Hjärtlanden',realmPhrase:'Hjärtlanden',realmIntro:'I Hjärtlanden',firstRule:'I Hjärtlanden prövar kronans fogde mandatet mot stadgan; sigillbrev och två namngivna vittnen styrker vem som fått fullmakt.',authority:'kronans fogde och stadens stadgeråd',proof:'sigillbrev och två namngivna vittnen',place:'stadens lagkammare vid marknadstorget',rule:'Rikslag och kungliga stadgor styr prövningen; en furste kan inte ensam ändra dem.',drag1:{category:'Makt och samhällsstruktur',trait:'börd och lag samt kröning',gameplay:'Fogden kan pausa flottans privata fullmakt tills stadgan prövats.'},drag2:{category:'Lag, rättvisa och sociala relationer',trait:'sigillbrev och rikslag',gameplay:'Två namngivna vittnen måste styrka att fullmakten gäller den aktuella hamnen.'}},
- north:{culture:'Nordlanden',realmPhrase:'Nordlanden',realmIntro:'I Nordlanden',firstRule:'Vid tinget i Nordlanden måste grannarna erkänna anspråket; en ed inför bosättningen väger tyngre än ett främmande släktregister.',authority:'tinget och bosättningens erkända talman',proof:'egen ed inför grannar och öppet vittnesmål',place:'tingplatsen kring en gemensam härd',rule:'Tinget erkänner inget anspråk som den berörda bosättningen inte hört och prövat.',drag1:{category:'Makt och samhällsstruktur',trait:'förtroende och duglighet erkänns vid ting',gameplay:'Talmannen öppnar prövningen men grannarna avgör om mandatet erkänns.'},drag2:{category:'Lag, rättvisa och sociala relationer',trait:'sedvanerätt och muntlig ed',gameplay:'Vittnet avlägger egen ed inför grannarna; en medförd skrivelse räcker inte ensam.'}},
- elves:{culture:'Alviska',realmPhrase:'de alviska husen',realmIntro:'I de alviska husen',firstRule:'I de alviska husen krävs äldsterådets rådslag och minnesvittnen; en ensam regent kan inte binda farleden.',authority:'husets äldsteråd och minnesvittnen',proof:'bevittnad minnesrit i husets arkiv',place:'minnesrådets trädgård vid det öppna arkivet',rule:'Ett rådslag måste pröva både kontinuitet och levande vittnen; en ensam regent kan inte binda huset.',drag1:{category:'Makt och samhällsstruktur',trait:'kunskap och kontinuitet bär legitimitet',gameplay:'Äldsterådet kallar minnesvittnen innan en passage får upplåtas.'},drag2:{category:'Religion och mytologi',trait:'månriter och minneslundar',gameplay:'En bevittnad minnesrit daterar vem som först anförtrodde farleden åt väktarna.'}},
- orcs:{culture:'Orchiska',realmPhrase:'de orchiska klanerna',realmIntro:'I de orchiska klanerna',firstRule:'I de orchiska klanerna krävs klanrådets erkännande och två oberoende vittneseder; en överhövding kan inte binda klanerna ensam.',authority:'klanrådet med stöd av berörda klaner',proof:'två oberoende klanmedlemmars vittnesed',place:'klanrådets fästhall vid bytesplatsen',rule:'Överhövdingen kan inte binda klanerna utan ett uttryckligt rådserkännande.',drag1:{category:'Makt och samhällsstruktur',trait:'klanernas stöd och erkännande',gameplay:'Varje berörd klan skickar vittne innan ankarplatsen får överlåtas.'},drag2:{category:'Kulturella värderingar och konflikter',trait:'lojalitet och handlingskraft; svek mot klanen är tabu',gameplay:'Två klanvittnen kan var för sig bekräfta eller bestrida rådets avtal.'}},
- dwarves:{culture:'Dvärgiska',realmPhrase:'de dvärgiska hallarna',realmIntro:'I de dvärgiska hallarna',firstRule:'I de dvärgiska hallarna måste runmästaren pröva ättens rätt mot ristningen; den ger ingen automatisk rätt över marken ovan jord.',authority:'runmästaren, hallväktarna och ättens råd',proof:'runristad ed och hallens skuldregister',place:'runhallen vid bergapassagens port',rule:'Ristningen binder bara de namngivna ätterna och ger ingen automatisk rätt ovan jord.',drag1:{category:'Makt och samhällsstruktur',trait:'arv och tradition samt ättens arvsrätt',gameplay:'Ättens råd måste bekräfta vem som förvaltar passagen innan porten öppnas.'},drag2:{category:'Lag, rättvisa och sociala relationer',trait:'runristad ed och skuldpost',gameplay:'Runmästaren kan visa om fullmakten innebär en skuld eller en rättighet.'}}
+ south:{culture:'Sydrikena',realmPhrase:'Sydrikena',realmIntro:'I Sydrikena',firstRule:'I Sydrikena måste furstens råd och handelspatronerna godkänna fullmakten. Avtal med två handelshus och hamnens bokföring visar vad som faktiskt har överlåtits.',authority:'furstens råd och handelspatronerna',proof:'Sigill från två handelshus och hamnens bokföring',place:'palatsrådet vid basarens lastgård',rule:'Ett hamnanspråk måste styrkas med sigill från två handelshus och kontrolleras mot hamnens bokföring.',drag1:{category:'Makt och samhällsstruktur',trait:'rikedom och inflytande legitimerar makt',gameplay:'Furstens råd och handelspatronerna måste godkänna avtalet innan någon lämnar över en ankarplats.'},drag2:{category:'Lag, rättvisa och sociala relationer',trait:'skriftlig lag och kontrakt',gameplay:'Jämför fullmakten med de avtal som finns i hamnens bokföring.'}},
+ heartlands:{culture:'Hjärtlanden',realmPhrase:'Hjärtlanden',realmIntro:'I Hjärtlanden',firstRule:'I Hjärtlanden prövar kronans fogde fullmakten mot rikslagen. Sigillbrev och två namngivna vittnen ska visa vem som utfärdat den.',authority:'kronans fogde och stadens stadgeråd',proof:'Sigillbrev och två namngivna vittnen',place:'stadens lagkammare vid marknadstorget',rule:'Rikslagen och kungliga stadgor gäller. En furste kan inte ändra dem ensam.',drag1:{category:'Makt och samhällsstruktur',trait:'rätten att styra genom lag och folkets godkännande',gameplay:'Fogden kan stoppa fullmakten tills stadgan har prövats.'},drag2:{category:'Lag, rättvisa och sociala relationer',trait:'sigillbrev och rikslag',gameplay:'Två namngivna vittnen ska styrka att fullmakten gäller den aktuella hamnen.'}},
+ north:{culture:'Nordlanden',realmPhrase:'Nordlanden',realmIntro:'I Nordlanden',firstRule:'Vid tinget i Nordlanden måste grannarna få höra anspråket. Den berörda bosättningens ed väger tyngre än ett främmande släktregister.',authority:'tinget och den berörda bosättningens talman',proof:'En ed inför grannarna och öppna vittnesmål',place:'tingplatsen kring en gemensam härd',rule:'Tinget godkänner inget anspråk innan den berörda bosättningen har fått höra och pröva det.',drag1:{category:'Makt och samhällsstruktur',trait:'förtroende och duglighet erkänns vid ting',gameplay:'Talmannen öppnar prövningen. Grannarna avgör om anspråket godtas.'},drag2:{category:'Lag, rättvisa och sociala relationer',trait:'sedvanerätt och muntlig ed',gameplay:'Vittnet ska avlägga ed inför grannarna. En medförd skrivelse räcker inte ensam.'}},
+ elves:{culture:'Alviska',realmPhrase:'de alviska husen',realmIntro:'I de alviska husen',firstRule:'I de alviska husen prövar äldsterådet fullmakten tillsammans med minnesvittnen. En ensam regent kan inte lämna över farleden.',authority:'husets äldsteråd och minnesvittnen',proof:'En minnesrit ur husets arkiv, bekräftad av flera vittnen',place:'minnesrådets trädgård vid det öppna arkivet',rule:'Äldsterådet måste höra minnesvittnena innan huset godkänner fullmakten.',drag1:{category:'Makt och samhällsstruktur',trait:'kunskap och lång erfarenhet ger inflytande',gameplay:'Äldsterådet kallar minnesvittnen innan någon får använda passagen.'},drag2:{category:'Religion och mytologi',trait:'månriter och minneslundar',gameplay:'En minnesrit som flera har bevittnat kan visa vem som först anförtrodde farleden åt väktarna.'}},
+ orcs:{culture:'Orchiska',realmPhrase:'de orchiska klanerna',realmIntro:'I de orchiska klanerna',firstRule:'I de orchiska klanerna måste klanrådet och de berörda klanerna godkänna fullmakten. En överhövding kan inte fatta beslutet ensam.',authority:'klanrådet och de berörda klanerna',proof:'Vittneseder från två oberoende klanmedlemmar',place:'klanrådets fästhall vid bytesplatsen',rule:'Överhövdingen får inte binda klanerna utan klanrådets godkännande.',drag1:{category:'Makt och samhällsstruktur',trait:'klanernas stöd och erkännande',gameplay:'Varje berörd klan utser ett vittne innan någon lämnar över ankarplatsen.'},drag2:{category:'Kulturella värderingar och konflikter',trait:'lojalitet och handlingskraft, med tabu mot svek inom klanen',gameplay:'Två klanvittnen kan bekräfta eller bestrida rådets avtal.'}},
+ dwarves:{culture:'Dvärgiska',realmPhrase:'de dvärgiska hallarna',realmIntro:'I de dvärgiska hallarna',firstRule:'I de dvärgiska hallarna prövar runmästaren fullmakten mot ristningen. En runristad ed kan ge färdrätt genom passagen, men inte äganderätt till marken ovan jord.',authority:'runmästaren, hallväktarna och ättens råd',proof:'En ed ristad i runor och hallens skuldregister',place:'runhallen vid bergapassagens port',rule:'En ristad ed gäller de namngivna ätterna. Den ger ingen automatisk rätt till marken ovan jord.',drag1:{category:'Makt och samhällsstruktur',trait:'ättens släktlinjer och traditioner',gameplay:'Ättens råd ska bekräfta vem som får förvalta passagen innan porten öppnas.'},drag2:{category:'Lag, rättvisa och sociala relationer',trait:'ed ristad i runor och skuldregister',gameplay:'Runmästaren kan jämföra fullmakten med hallens skuldregister.'}}
 };
 
 const realmReadRules={
- south:'I Sydrikena måste hamnanspråket styrkas med sigill från två handelshus och hamnens bokföring',
- heartlands:'I Hjärtlanden prövas fullmakten mot rikslag och två namngivna vittnen',
- north:'Vid Nordlandens ting krävs grannarnas ed innan någon får lova fri passage',
- elves:'I de alviska husen krävs minnesvittnen innan farleden anförtros främmande skepp',
- orcs:'I de orchiska klanerna måste rådet och berörda klaner erkänna beslutet',
- dwarves:'En runristad ed kan ge färdrätt genom passagen men ger ingen automatisk rätt till marken ovan jord'
+ south:'I Sydrikena prövar furstens råd och handelspatronerna Handelsförbundets fullmakt. Sigill från två handelshus och hamnens bokföring ska visa vad den tillåter.',
+ heartlands:'I Hjärtlanden prövar kronans fogde och stadens stadgeråd fullmakten mot rikslagen. Två namngivna vittnen ska bekräfta vem som utfärdat den.',
+ north:'Vid Nordlandens ting prövar grannarna Handelsförbundets fullmakt. Den som vill använda farleden måste avlägga ed inför dem.',
+ elves:'I de alviska husen prövar äldsterådet Handelsförbundets fullmakt tillsammans med minnesvittnen. En bevittnad minnesrit visar vem som först anförtrodde farleden åt väktarna.',
+ orcs:'I de orchiska klanerna prövar klanrådet och de berörda klanerna Handelsförbundets fullmakt. Två klanmedlemmar ska bekräfta beslutet.',
+ dwarves:'I de dvärgiska hallarna prövar runmästaren Handelsförbundets fullmakt mot ristningen. En runristad ed kan ge färdrätt genom passagen, men inte äganderätt till marken ovan jord.'
 };
 
 const openingReadings={
  A:{
-  mixed:{shared:'Ståthållarens standar får den västra kaptenen att lämna välkomstceremonin. Symbolen väcker både minnen av kejsardömets förtryck och berättelser om människor som bröt med det. Oberoende städer kan öppna en direkt förbindelse utan att ge handelsförbundet ensam rådighet över hamnarna.',exclusive:'Ståthållarens standar får den västra kaptenen att lämna välkomstceremonin. Symbolen väcker både minnen av kejsardömets förtryck och berättelser om människor som bröt med det. Handelsförbundets privata fullmakt kan ge förbundet rätt att förvärva hamnar och handelsstationer.'},
-  imperial:{shared:'Ståthållarens standar får den västra kaptenen att lämna välkomstceremonin. Handelsförbundet åberopar kejsardömets symboler för anspråk på hamnar och egendom. Oberoende städer kan öppna en direkt förbindelse utan att ge handelsförbundet ensam rådighet över hamnarna.',exclusive:'Ståthållarens standar får den västra kaptenen att lämna välkomstceremonin. Handelsförbundet åberopar kejsardömets symboler för anspråk på hamnar och egendom. Dess privata fullmakt kan ge förbundet rätt att förvärva hamnar och handelsstationer.'}
+  mixed:{shared:'När ståthållaren visar sitt kejserliga standar lämnar den västra kaptenen välkomstceremonin. Vissa minns kejsardömet som en storhetstid. Andra minns förtrycket och människorna som flydde. Oberoende städer kan öppna en direkt förbindelse utan att ge Handelsförbundet ensam kontroll över hamnarna.',exclusive:'När ståthållaren visar sitt kejserliga standar lämnar den västra kaptenen välkomstceremonin. Vissa minns kejsardömet som en storhetstid. Andra minns förtrycket och människorna som flydde. Handelsförbundets privata fullmakt kan ge det rätt att köpa hamnar och bygga handelsstationer.'},
+  imperial:{shared:'När ståthållaren visar sitt kejserliga standar lämnar den västra kaptenen välkomstceremonin. Handelsförbundet hänvisar till gamla kejserliga symboler och rättigheter när det kräver hamnar och egendom. Oberoende städer kan öppna en direkt förbindelse utan att ge Handelsförbundet ensam kontroll över hamnarna.',exclusive:'När ståthållaren visar sitt kejserliga standar lämnar den västra kaptenen välkomstceremonin. Handelsförbundet hänvisar till gamla kejserliga symboler och rättigheter när det kräver hamnar och egendom. Dess privata fullmakt kan ge det rätt att köpa hamnar och bygga handelsstationer.'}
  },
  B:{
-  mixed:{shared:'Stjärnorna har bytt plats och utvandrarflottans vrak ligger i viken. Monumentet påminner om ett kejsardöme som vissa minns som storhet och andra som förtryck. Öarnas väktare erbjuder en gemensamt bevakad färdväg men håller sin fullständiga navigationskunskap hemlig.',exclusive:'Stjärnorna har bytt plats och utvandrarflottans vrak ligger i viken. Monumentet påminner om ett kejsardöme som vissa minns som storhet och andra som förtryck. Den östliga förtruppen håller ankarplatsen medan handelsflottan söker en väg över havet.'},
-  imperial:{shared:'Stjärnorna har bytt plats och utvandrarflottans vrak ligger i viken. Monumentet bär kejsardömets symboler, som östliga furstehus åberopar för sina anspråk på historiska territorier. Öarnas väktare erbjuder en gemensamt bevakad färdväg men håller sin fullständiga navigationskunskap hemlig.',exclusive:'Stjärnorna har bytt plats och utvandrarflottans vrak ligger i viken. Monumentet bär kejsardömets symboler, som östliga furstehus åberopar för sina anspråk på historiska territorier. Den östliga förtruppen håller ankarplatsen medan handelsflottan söker en väg över havet.'}
+  mixed:{shared:'Stjärnorna har bytt plats. Kompassen visar två riktningar och ett vrak från utvandrarflottan ligger i viken. Vissa ser monumentet som ett minne av kejsardömets storhet. Andra ser samma arv som ett minne av förtryck och flykt. Öarnas väktare erbjuder att leda skeppen genom farvattnen, men behåller sina fullständiga sjökort.',exclusive:'Stjärnorna har bytt plats. Kompassen visar två riktningar och ett vrak från utvandrarflottan ligger i viken. Vissa ser monumentet som ett minne av kejsardömets storhet. Andra ser samma arv som ett minne av förtryck och flykt. Den östliga förtruppen har tagit ankarplatsen medan handelsflottan söker en väg över havet.'},
+  imperial:{shared:'Stjärnorna har bytt plats. Kompassen visar två riktningar och ett vrak från utvandrarflottan ligger i viken. Monumentet bär kejsardömets symboler. Östliga furstehus använder dem för att kräva historiska områden. Öarnas väktare erbjuder att leda skeppen genom farvattnen, men behåller sina fullständiga sjökort.',exclusive:'Stjärnorna har bytt plats. Kompassen visar två riktningar och ett vrak från utvandrarflottan ligger i viken. Monumentet bär kejsardömets symboler. Östliga furstehus använder dem för att kräva historiska områden. Den östliga förtruppen har tagit ankarplatsen medan handelsflottan söker en väg över havet.'}
  },
  C:{
-  mixed:{shared:'Stadsrådet har gripit de återvändande sjöfararna. Familjearkivet visar att några utvandringsledare först tjänade kejsardömet, medan andra hjälpte människor att fly. Kontaktförespråkarna försöker hålla en samtalslinje öppen innan kustförsvaret angriper.',exclusive:'Stadsrådet har gripit de återvändande sjöfararna. Familjearkivet visar att några utvandringsledare först tjänade kejsardömet, medan andra hjälpte människor att fly. Kustförsvaret förbereder ett anfall som kan stänga farleden innan handelsflottan anländer.'},
-  imperial:{shared:'Stadsrådet har gripit de återvändande sjöfararna. Historikerns släktnamn används för att göra hans familj ansvarig för kejsardömets övergrepp. Kontaktförespråkarna försöker hålla en samtalslinje öppen innan kustförsvaret angriper.',exclusive:'Stadsrådet har gripit de återvändande sjöfararna. Historikerns släktnamn används för att göra hans familj ansvarig för kejsardömets övergrepp. Kustförsvaret förbereder ett anfall som kan stänga farleden innan handelsflottan anländer.'}
+  mixed:{shared:'Stadsrådet har gripit de återvändande sjöfararna. Familjearkivet visar att några av utvandringens ledare tjänade kejsardömet, medan andra hjälpte människor att fly. De som vill återuppta kontakten försöker hålla en samtalslinje öppen innan kustförsvaret angriper.',exclusive:'Stadsrådet har gripit de återvändande sjöfararna. Familjearkivet visar att några av utvandringens ledare tjänade kejsardömet, medan andra hjälpte människor att fly. Kustförsvaret förbereder ett anfall som kan stänga farleden innan handelsflottan anländer.'},
+  imperial:{shared:'Stadsrådet har gripit de återvändande sjöfararna. Handelsförbundet kräver att väst återbetalar en skuld och hänvisar till kejsardömets egendom. Historikerns familj får också bära skulden för förfädernas tjänst hos kejsardömet. De som vill återuppta kontakten försöker hålla en samtalslinje öppen innan kustförsvaret angriper.',exclusive:'Stadsrådet har gripit de återvändande sjöfararna. Handelsförbundet kräver att väst återbetalar en skuld och hänvisar till kejsardömets egendom. Historikerns familj får också bära skulden för förfädernas tjänst hos kejsardömet. Kustförsvaret förbereder ett anfall som kan stänga farleden innan handelsflottan anländer.'}
  }
 };
 
@@ -120,31 +128,29 @@ const openingReadings={
 const realmsFixed={south:{decision:'Rådets förseglade kontrakt',route:'hamnens loggbok'},heartlands:{decision:'Fogdens sigillprövning',route:'stadgans vittnesrad'},north:{decision:'Tingets öppna ed',route:'grannarnas ruttminne'},elves:{decision:'Minnesrådets vittnesrit',route:'stjärnkartans daterade minne'},orcs:{decision:'Klanrådets gemensamma ed',route:'väktarnas överlämningssång'},dwarves:{decision:'Runmästarens skuldgranskning',route:'hallens ristade färdregister'}};
 
 function makeScene(entryId,axis,key,index,r,history,way,cast){
- const e=entries[entryId],location=e.locations[index],conflict=e.conflicts[index];
+ const e=entries[entryId],location=e.locations[index];
  const isHistory=axis==='history';
  const type=isHistory?(index===0?'archive':'court'):(index===2?'warehouse':'fortress');
- const description={archive:'Ett torrt arkivrum med hyllor längs väggarna, en läspulpet och ett låsbart dokumentfack.',court:'En rådssal med ett långt bord, bänkar längs väggarna och en separat dörr mot gården.',warehouse:'Ett täckt kajmagasin med lastluckor mot vattnet, förtöjningspålar och fri golvyta för kartor.',fortress:'En låg kustbefästning med signalplattform, skyddad trappa och utsikt över farleden.'}[type];
- const signal=isHistory?history.effect:way.effect;
+ const description={archive:'Ett torrt arkivrum med hyllor, ett läsbord och ett låsbart skåp för handlingar.',court:'En rådssal med ett långt bord, bänkar längs väggarna och en separat dörr mot gården.',warehouse:'Ett täckt kajmagasin med lastluckor mot vattnet, förtöjningspålar och fri golvyta för kartor.',fortress:'En låg kustbefästning med signalplattform, skyddad trappa och utsikt över farleden.'}[type];
  const people=Object.keys(cast);
- const requirement=isHistory?'ett granskningsbord, två vittnesplatser och ett låsbart dokumentfack':'en skyddad kaj, två tydliga ruttmarkörer och fri väg för civil trafik';
- const situation=isHistory?`${conflict}: ${history.turn} ${r.rule}`:`${conflict}: ${way.fact} ${way.cost}`;
+ const requirement=isHistory?'ett bord för handlingar, plats för två vittnen och ett låsbart skåp':'en skyddad kaj, två tydliga ruttmarkörer och fri passage för civila';
  const read=isHistory
   ? index===0
-   ? `På ${location} prövas den historiska bakgrunden. ${history.claim} ${history.turn}`
-   : `Vid ${location} granskas följderna av de historiska anspråken. ${history.effect} ${r.rule}`
+   ? `I ${location} lägger parterna fram sina belägg. ${history.contextByEntry[entryId]}`
+  : `Vid ${location} prövar ${r.authority} Handelsförbundets fullmakt. ${r.rule}`
   : index===2
-   ? `Vid ${location} måste sjöfararna finna en väg genom farvattnen. ${way.fact} ${way.effect}`
-   : `Vid ${location} prövas vem som får använda eller stänga farleden. ${way.cost} ${way.fallback}`;
+   ? `Vid ${location} väntar parterna på besked om färdvägen. ${way.contextByEntry[entryId]}`
+   : `Vid ${location} avgörs vem som får färdas vidare. ${way.costByEntry[entryId]} ${way.fallbackByEntry[entryId]}`;
  const support=isHistory
-  ? `${signal} ${r.rule} ${r.drag2.gameplay} ${history.fallback}`
-  : `${signal} ${r.drag1.gameplay} ${way.fallback}`;
- return {place:{description,use:isHistory?'prövning av historiskt mandat':'kontroll av farled och ankarplats',krav:requirement,placeOrder:{baseType:type,type,function:type,requirements:[requirement],storyUse:isHistory?'prövning av mandat':'farledskontroll'}},people,read,support,actions:[
-  action(isHistory?e.actionOne:e.actionTwo,`Ett vittne eller en handling måste kunna granskas; ${r.proof} är tillgängligt.`,`Låt parterna lägga fram var sitt belägg inför ${r.authority}.`,`Beslutet skjuts upp till öppen prövning och båda delegationerna får samma protokoll.`,`Motparten hävdar att rollpersonerna valt sida och vägrar lämna över nästa handling.`),
-  action(isHistory?e.actionTwo:e.actionOne,`Den andra parten måste få svara innan en bindande åtgärd vidtas.`,`Skapa en bevakad förhandling och skriv ned vad varje sida faktiskt går med på.`,`Ett begränsat avtal görs möjligt utan att någon gammal rätt erkänns automatiskt.`,`Förhandlingen drar ut på tiden och den annalkande flottan får ett försprång.`)
+  ? `${history.effect} ${r.drag2.gameplay} ${history.fallback}`
+  : `${way.costByEntry[entryId]} ${r.drag1.gameplay} ${way.fallbackByEntry[entryId]}`;
+ const sceneActions=isHistory?history.actions:way.actionsByEntry[entryId];
+ return {place:{description,use:isHistory?'prövning av historiska anspråk':'kontroll av farled och ankarplats',krav:requirement,placeOrder:{baseType:type,type,function:type,requirements:[requirement],storyUse:isHistory?'prövning av fullmakt':'farledskontroll'}},people,read,support,actions:[
+  ...sceneActions.map(item=>action(item.label,item.condition,item.approach,item.success,item.failure))
  ],ending:index===3};
 }
 
-const functionValues={history:{mixed:{titel:'Delat ansvar',signal:'Historiska belägg prövas utan att förneka förtrycket eller göra skuld ärftlig.'},imperial:{titel:'Kejserliga anspråk',signal:'Ett nutida mandat åberopar kejserliga symboler, territorier eller egendom.'}},passage:{shared:{titel:'Gemensam farled',signal:'Öarnas invånare och båda delegationerna förhandlar om en bevakad färdväg.'},exclusive:{titel:'Stängd eller förvärvad passage',signal:'En aktör försöker stänga, befästa eller ensam kontrollera farleden.'}}};
+const functionValues={history:{mixed:{titel:'Delat ansvar',signal:'Pröva både övergrepp och motstånd. Lägg inte skuld på någon enbart på grund av släkten.'},imperial:{titel:'Kejserliga anspråk',signal:'Pröva om gamla symboler och rättigheter ger någon makt i dag.'}},passage:{shared:{titel:'Gemensam farled',signal:'Låt flera parter använda och bevaka färdvägen tillsammans.'},exclusive:{titel:'Ensam kontroll över farleden',signal:'En aktör försöker stänga vägen eller bestämma ensam vem som får passera.'}}};
 const openingPersonIds={A:['captain','envoy','scholar','pilot'],B:['captain','keeper','surveyor','navigator'],C:['wife','historian','defender','advocate']};
 
 const cells={};
@@ -156,16 +162,16 @@ for(const entryId of Object.keys(entries)){
    cells[entryId][historyKey][passageKey]={};
    for(const realmId of Object.keys(realms)){
     const e=entries[entryId],r=realms[realmId],hist=past[historyKey],way=passage[passageKey],cast=e.people;
-    const first=`${e.event} ${hist.claim} ${way.fact} ${r.realmIntro} ska ${r.authority} pröva mandatet; ${r.proof} ska styrka vem som fått fullmakt.`;
-    const background=[first,`${hist.turn} ${hist.effect}`,`${way.effect} ${way.cost} ${e.clock}`,`${hist.fallback} ${way.fallback} Rollpersonerna kan ändå nå ett avgörande genom öppen prövning, valda vittnen och en fungerande kontaktväg.`];
-    const openingRead=`${openingReadings[entryId][historyKey][passageKey]} ${realmReadRules[realmId]}.`;
+    const first=`${e.event} ${hist.contextByEntry[entryId]} ${way.contextByEntry[entryId]} ${r.realmIntro} ska ${r.authority} pröva Handelsförbundets fullmakt.`;
+    const background=[first,`Fullmakten ger Handelsförbundets utsända rätt att köpa hamnar och bygga handelsstationer. ${r.proof} ska visa vem som utfärdade den och vad den tillåter. ${hist.effect}`,`${way.costByEntry[entryId]} ${e.clock}`,`${hist.fallback} ${way.fallbackByEntry[entryId]} Rollpersonerna kan påverka utgången genom att begära en öppen prövning, välja vittnen och hålla en kontaktväg öppen.`];
+    const openingRead=`${openingReadings[entryId][historyKey][passageKey]} ${realmReadRules[realmId]}`;
     const openingType=entryId==='B'?'camp':'court';
     const openingDescription=entryId==='B'?'En vindskyddad östrand med fast mark ovanför tidvattnet, en smal landstigning och en torr plats för utrustning.':'En mötessal med ett långt bord, bänkar längs väggarna och en separat utgång mot gården.';
-    const opening={scene:{plats:'start',personer:openingPersonIds[entryId]},place:{description:openingDescription,use:`första beslutet om ${e.purpose}`,krav:`öppet beslutsbord, synligt vittnesunderlag och en separat utgång för civila`,placeOrder:{baseType:openingType,type:openingType,function:openingType,requirements:['öppet beslutsbord','synligt vittnesunderlag','separat civil utgång'],storyUse:`första beslutet om ${e.purpose}`}},people:cast,read:openingRead,readAloud:openingRead,choice:`Välj om ni först prövar arvet (${hist.name}) eller säkrar vägen (${way.name}); båda besluten påverkar nästa möte.`,goal:e.assignment,actionId:'opening',actions:[action('Säkra ett öppet första beslut',`${r.authority} måste kunna höra båda sidorna.`,`Begär ett vittne från varje delegation och håll farledens civila passage fri.`,`Första beslutet blir prövbart och delegaterna stannar vid bordet.`,`En part lämnar innan underlaget säkrats och den andra förbereder ett ensidigt drag.`)]};
+    const opening={scene:{plats:'start',personer:openingPersonIds[entryId]},place:{description:openingDescription,use:`första beslutet om ${e.purpose}`,krav:`öppet beslutsbord, synligt vittnesunderlag och en separat utgång för civila`,placeOrder:{baseType:openingType,type:openingType,function:openingType,requirements:['öppet beslutsbord','synligt vittnesunderlag','separat civil utgång'],storyUse:`första beslutet om ${e.purpose}`}},people:cast,read:openingRead,readAloud:openingRead,choice:`Börja med att pröva de historiska anspråken (${hist.name}) eller avgöra vem som får använda vägen (${way.name}). Valet påverkar nästa möte.`,goal:e.assignment,actionId:'opening',actions:[action('Säkra ett öppet första beslut','Varje delegation måste få lägga fram sina belägg.','Be ett vittne från varje delegation tala. Håll samtidigt farleden öppen för civila.','Båda sidor stannar och samma underlag kan granskas.','En part lämnar innan beläggen har granskats. Den andra förbereder ett ensidigt beslut.')]};
     const scenesHistory=[0,1].map((n)=>makeScene(entryId,'history',historyKey,n,r,hist,way,cast));
     const scenesPassage=[2,3].map((n)=>makeScene(entryId,'passage',passageKey,n,r,hist,way,cast));
-    const functions={history:{titel:functionValues.history[historyKey].titel,signal:`${hist.name}: ${hist.effect}`,scenes:scenesHistory},passage:{titel:functionValues.passage[passageKey].titel,signal:`${way.name}: ${way.effect}`,scenes:scenesPassage}};
-    cells[entryId][historyKey][passageKey][realmId]={package:{titel:e.title,orsak:hist.turn,hot:way.fact,hook:e.question,mal:e.assignment,utanIngripande:`${hist.fallback} ${way.fallback}`,avgorande:`Rollpersonerna kan offentliggöra underlaget, få ett lokalt mandat och säkra eller avstå från en passage; ingen viss lösning krävs.`,efterspel:[{villkor:'Om ett avtal sluts utan tvång',fojld:'Delegationerna lämnar ett gemensamt protokoll och en tid för ny prövning.'},{villkor:'Om farleden stängs eller flottan ingriper',fojld:'Öarna behåller eller förlorar kontrollen, medan familjer och expeditioner får bära följden.'}],backgroundParts:background},opening,functions};
+    const functions={history:{titel:functionValues.history[historyKey].titel,signal:`${hist.name}: ${hist.effect}`,scenes:scenesHistory},passage:{titel:functionValues.passage[passageKey].titel,signal:`${way.name}: ${way.contextByEntry[entryId]}`,scenes:scenesPassage}};
+    cells[entryId][historyKey][passageKey][realmId]={package:{titel:e.title,orsak:hist.effect,hot:`${way.contextByEntry[entryId]} ${way.costByEntry[entryId]}`,hook:e.question,mal:e.assignment,utanIngripande:`${hist.fallback} ${way.fallbackByEntry[entryId]}`,avgorande:'Rollpersonerna kan offentliggöra beläggen, låta berörda grupper pröva fullmakten och förhandla om färdvägen. De behöver inte välja en bestämd lösning.',efterspel:[{villkor:'Om parterna sluter ett avtal utan tvång',fojld:'Delegationerna skriver ett gemensamt protokoll och bestämmer när frågan ska prövas igen.'},{villkor:'Om farleden stängs eller flottan ingriper',fojld:'Öarnas invånare kan förlora kontrollen över farleden. Familjer och expeditioner får bära följderna.'}],backgroundParts:background},opening,functions};
    }
   }
  }
@@ -195,4 +201,4 @@ const realmProfiles=Object.fromEntries(Object.entries(realms).map(([id,r])=>[id,
 
 export const sourceCells=Object.entries(cells).flatMap(([cause,historyRows])=>Object.entries(historyRows).flatMap(([history,passageRows])=>Object.keys(passageRows).map(passage=>({cause,history,passage}))));
 export const cultureProfiles=realmProfiles;
-export default {id:'bortom-sista-horisonten-v1',title:'Bortom den sista horisonten',schema:'optimal-12-function-story/4',randomNames:true,reproducerbarhet:{innehallsversion:'1'},riken:realmProfiles,falt:{historia:''},threadLabels:{history:'Vilken historisk tolkning får bära dagens beslut?',passage:'Vem kontrollerar förbindelsen mellan kontinenterna?'},functionAxesByCause:{A:['history','passage'],B:['history','passage'],C:['history','passage']},functionValues,threadLabelsByCause:Object.fromEntries(Object.entries(entries).map(([id,e])=>[id,{history:e.question,passage:'Kontroll över en väg formar vem som kan handla, återvända eller stänga kontakten.'}])),paket:Object.fromEntries(Object.entries(entries).map(([id,e])=>[id,{titel:e.title}])),cellVariants:cells,personer:{},platser:{},handlingar:{},bindningar:[],tidsforlopp:[]};
+export default {id:'bortom-sista-horisonten-v1',title:'Bortom den sista horisonten',schema:'optimal-12-function-story/4',randomNames:true,reproducerbarhet:{innehallsversion:'1'},riken:realmProfiles,falt:{historia:''},threadLabels:{history:'Vilken rätt från det gamla kejsardömet ska gälla i dag?',passage:'Vem får använda farleden, och vem får stänga den?'},functionAxesByCause:{A:['history','passage'],B:['history','passage'],C:['history','passage']},functionValues,threadLabelsByCause:Object.fromEntries(Object.entries(entries).map(([id,e])=>[id,{history:e.question,passage:'Vem får använda vägen mellan världarna?'}])),paket:Object.fromEntries(Object.entries(entries).map(([id,e])=>[id,{titel:e.title}])),cellVariants:cells,personer:{},platser:{},handlingar:{},bindningar:[],tidsforlopp:[]};
