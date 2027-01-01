@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {generateAdventure,generatePerson,generateSettlement} from '../dist/generator-engine.js';
+import {generateAdventure,generatePerson,generateSettlement} from './fixtures/archived-optimal-product.js';
 import {generateNPC,generateRoleNPC,generatePlace} from '../dist/model.js';
 import {dnd5eProfileIds} from '../dist/npc-generator/index.js';
 

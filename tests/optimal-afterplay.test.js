@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {generateAdventure} from '../dist/generator-engine.js';
+import {generateAdventure} from './fixtures/archived-optimal-product.js';
 import {afterplayCardsFor} from '../dist/optimal04/realize.js';
 
 test('P4 bevarar ett variabelt antal efterspel som inert spelledarstöd',()=>{

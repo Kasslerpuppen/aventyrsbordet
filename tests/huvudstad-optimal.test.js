@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {optimal04} from '../dist/optimal04/api.js';
 import {generateOptimal04,rerollOptimalWithLocks} from '../dist/optimal04/product-entry.js';
-import {generateAdventure} from '../dist/generator-engine.js';
+import {generateAdventure} from './fixtures/archived-optimal-product.js';
 import {validScenario} from '../dist/scenario-contract.js';
 import {activeBooks} from '../dist/optimal10/shelf.js';
 import {experienceProfiles} from '../dist/optimal04/content/revision3/preferences.js';

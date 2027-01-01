@@ -8,17 +8,19 @@ import heirsV2 from './content/de-sista-arvtagarna-v2.js';
 import fredensFange from './content/fredens-fange-v1.js';
 import debtStory from './content/1000-ar-av-skuld-v1.js';
 import {compileFunctionStory} from './function-story.js';
+import {activeOptimal12Ids} from '../optimal-catalog.js';
 
 const library = Object.freeze({[heirsV2.id]: heirsV2,[fredensFange.id]:fredensFange,[debtStory.id]:debtStory});
 const prefix = 'optimal-';
 const slug = /^[a-z0-9-]+$/;
 const encodedSeed = /^[a-z0-9_-]+$/i;
 export const optimal12Edition = '1.2.1';
-export const optimal12Stories = [heirsV2,fredensFange,debtStory].map(story => ({
+export const archivedOptimal12Stories = [heirsV2,fredensFange,debtStory].map(story => ({
   id: prefix + story.id, key: story.id, title: story.title, format: 'optimal',
   realms: Object.keys(story.riken), edition: optimal12Edition,
   causes: Object.entries(story.paket).map(([id,pack])=>[id.toLowerCase(),pack.funktioner ? id+' · '+pack.titel : id]),
 }));
+export const optimal12Stories = Object.freeze(archivedOptimal12Stories.filter(story=>activeOptimal12Ids.includes(story.id)));
 export const optimal12Axes = {cause: 'Orsak', realm: 'Rike'};
 
 const specified = x => x != null && x !== '' && x !== 'Slumpa';

@@ -10,7 +10,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import vm from 'node:vm';
 import {readFileSync} from 'node:fs';
-import {generateAdventure} from '../../dist/generator-engine.js';
+import {generateAdventure} from '../fixtures/archived-optimal-product.js';
 import {sceneOverviewFor} from '../../dist/scene-overview.js';
 import {validScenario} from '../../dist/scenario-contract.js';
 

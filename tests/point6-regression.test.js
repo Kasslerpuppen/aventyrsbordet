@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {generateAdventure} from '../dist/generator-engine.js';
+import {generateAdventure} from './fixtures/archived-optimal-product.js';
 
 test('Optimal produktprojektion binder namn även i bakgrundens fakta',()=>{
  for(const story of ['optimal-under-snon','optimal-nar-huvudstaden-fick-hjul']){

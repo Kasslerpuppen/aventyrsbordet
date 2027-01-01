@@ -4,7 +4,7 @@
   "type": "module",
   "scripts": {
     "test": "node --test tests/*.test.js",
-    "test:gui": "node scripts/gui-browser-check.mjs",
+    "test:gui": "node scripts/gui-catalog-check.mjs && node scripts/gui-browser-check.mjs",
     "test:portal": "node tests/browser/character-portal.mjs",
     "test:character-items": "node tests/browser/character-items.mjs",
     "test:npc-statblocks": "node tests/browser/npc-statblocks.mjs",
