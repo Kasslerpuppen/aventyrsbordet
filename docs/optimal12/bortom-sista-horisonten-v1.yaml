@@ -120,6 +120,6 @@ field_bindings:
   people: {source_path: "opening.people and scene.people", rendered_path: "generated NPC cards", status: confirmed_in_code, reference: "dist/optimal12/product-entry.js makeCast"}
 open_risks:
   - {status: proposal, detail: Nya exakta institutioner och beslutssituationer operationaliserar varje produktkultur; de är inte manusfakta.}
-  - {status: proposal, detail: "Cellen använder gemensamma generiska fysiska platser; rikeprofilen påverkar institution, beviskrav och handling via [[fields]]."}
+  - {status: proposal, detail: "Författade platsinstanser använder PlaceEngine-typer archive, court, warehouse, fortress och camp; rikeprofilen påverkar institution, beviskrav och handling via [[fields]]."}
   - {status: inference, detail: Historietolkningens mixed/imperial-värden redigerar manusets konflikt utan att ersätta ryggradens förtryck eller hotande tvång.}
   - {status: needs_render_check, detail: UI-omval och browser preview behöver verifieras separat efter Node-adaptermatrisen.}

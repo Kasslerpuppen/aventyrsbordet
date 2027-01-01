@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import vm from 'node:vm';
 import {readFileSync} from 'node:fs';
 import {generateAdventure,serializeAdventure,rerollOptimal,scenarioRealms} from '../dist/generator-engine.js';
+import {placeTypes} from '../dist/place-engine.js';
 import story,{sourceCells} from '../dist/optimal12/content/bortom-sista-horisonten-v1.js';
 
 const storyId='optimal-bortom-sista-horisonten-v1';
@@ -45,6 +46,8 @@ test('alla 72 celler renderar kompletta öppningar, fyra scener, handlingar, pla
   assert.ok(scenario.scener.every(scene=>scene.personIds.every(slot=>npcs.some(npc=>npc.slot===slot))));
   assert.ok(npcs.length>=4&&npcs.every(npc=>npc.rules),`${cause}/${realm}/${history}/${passage}: NPC statblock saknas`);
   assert.ok(places.every(place=>place.description&&place.placeContext));
+  assert.ok(places.every(place=>placeTypes.includes(place.type)),`${cause}/${realm}/${history}/${passage}: plats utanför PlaceEngine-katalogen`);
+  assert.ok(places.every(place=>Array.isArray(place.placeContext.requirements)&&place.placeContext.requirements.length),`${cause}/${realm}/${history}/${passage}: ostrukturerade platskrav`);
   for(const scene of scenario.scener){
    assert.ok(scene.actions.length>=1);
    for(const action of scene.actions){
