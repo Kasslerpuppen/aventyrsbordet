@@ -100,7 +100,8 @@ export function compileFunctionStory({situations, opening, threadLabels, ...stor
       titel,orsak,hot,hook:situation.hook,mal:situation.mal ?? opening.goal,avgorande,efterspel:afterplays,
       ...(Array.isArray(situation.backgroundParts)?{backgroundParts:[...situation.backgroundParts]}:{}),
       scener:ids,platslage,spelstod,scenhandlingar,
-      oppning:{scen:'start',ordning:threadLabels ? Object.keys(values) : openingOrder,...values},
+      oppning:{scen:'start',ordning:threadLabels ? Object.keys(values) : openingOrder,...values,
+        ...(opening.readAloud ? {readAloud:opening.readAloud} : {})},
       belagg:situation.belagg ?? insikt?.belagg,utanIngripande:consequence,
       funktioner:Object.fromEntries(functionIds.map((key,index)=>{
         const field=funktioner[key];

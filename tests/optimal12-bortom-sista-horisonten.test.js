@@ -36,10 +36,14 @@ test('alla 72 celler renderar kompletta öppningar, fyra scener, handlingar, pla
   assert.equal(scenario.rike.id,realm);
   assert.equal(scenario.grundhistoria.id,storyId);
   assert.equal(scenario.bakgrund.delar.length,4);
-  assert.match(scenario.bakgrund.delar[0].text,new RegExp(story.riken[realm].cultureName));
+  assert.doesNotMatch(scenario.bakgrund.delar[0].text,/I rikeprofilen|stadgerådna/u);
+  assert.doesNotMatch(scenario.bakgrund.delar[3].text,/Om ingen griper in: Om/u);
+  assert.ok(scenario.bakgrund.delar[0].text.includes(story.riken[realm].realmIntro));
   assert.equal(scenario.scener.length,5);
   assert.equal(scenario.scener.filter(scene=>scene.role==='opening').length,1);
   assert.equal(scenario.scener.filter(scene=>scene.kind==='ending').length,1);
+  assert.equal(scenario.scener[0]['läs högt'],scenario.öppning['läs högt']);
+  assert.doesNotMatch(scenario.öppning['läs högt'],/Vad visar|Vad innebär|Vem ska kunna|Välj om|Delat ansvar:|Kejserliga anspråk:|Gemensamt farvatten:|Stängd eller förvärvad passage:|Skilj mellan|Pröva om|Dela färdplanen/u);
   assert.ok(scenario.öppning['läs högt'].startsWith(scenario.bakgrund.delar[0].text.split('.')[0].slice(0,20)));
   assert.doesNotMatch(JSON.stringify(scenario),/\[\[[\p{L}]+\]\]|undefined/u);
   assert.ok(scenario.scener.every(scene=>places.some(place=>place.id===scene.plats.id)));
@@ -48,6 +52,8 @@ test('alla 72 celler renderar kompletta öppningar, fyra scener, handlingar, pla
   assert.ok(places.every(place=>place.description&&place.placeContext));
   assert.ok(places.every(place=>placeTypes.includes(place.type)),`${cause}/${realm}/${history}/${passage}: plats utanför PlaceEngine-katalogen`);
   assert.ok(places.every(place=>Array.isArray(place.placeContext.requirements)&&place.placeContext.requirements.length),`${cause}/${realm}/${history}/${passage}: ostrukturerade platskrav`);
+  const physicalStarts={court:['En mötessal','En rådssal'],camp:['En vindskyddad östrand'],archive:['Ett torrt arkivrum'],warehouse:['Ett täckt kajmagasin'],fortress:['En låg kustbefästning']};
+  assert.ok(places.every(place=>place.description!==place.placeContext.requirements.join(' ')&&physicalStarts[place.type].some(prefix=>place.description.startsWith(prefix))),`${cause}/${realm}/${history}/${passage}: fysisk generatorbeskrivning saknas eller ersattes med krav`);
   for(const scene of scenario.scener){
    assert.ok(scene.actions.length>=1);
    for(const action of scene.actions){

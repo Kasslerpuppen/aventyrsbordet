@@ -25,7 +25,8 @@ Publicerad app: https://kasslerpuppen.github.io/aventyrsbordet/
 ## Optimal 1.2 · Bortom den sista horisonten
 
 - Story-ID `bortom-sista-horisonten-v1`, innehållsrevision 1, kontrakt `optimal-12-function-story/4`; tre ingångar × två historietolkningar × två vägordningar × sex riken = 72 celler.
-- Rike är en separat produktdimension. `history` prövar arv/ansvar; `passage` prövar kontroll över den övernaturliga farleden. Varje cell har full bakgrund och opening, två scener per axel och två handlingar per scen.
+- Rike är en separat produktdimension. `history` prövar arv/ansvar; `passage` prövar kontroll över den övernaturliga farleden. Varje cell har full bakgrund och en separat read-aloud för öppningen, två scener per axel och två handlingar per scen.
+- Platsbeställningarna använder PlaceEngine-katalogtyper och skickar fysisk beskrivning skild från strukturerade krav.
 - Källmanusets oförändrade kopia, källregister, kulturprofiler och fältmappning finns i `docs/optimal12/bortom-sista-horisonten-v1.yaml` och `docs/optimal12/sources/`.
 - Riktad matrix-, omvals-, rike-, NPC-, plats- och serialiseringskontroll passerar 4/4; full Node-regression passerar 470/470. Browser/UI-omval har ännu inte kontrollerats.
 - Aktiva generatorversioner i scenariometadata: Optimal 1.2.1, PlaceEngine 0.3, NPC-generator 0.11.0 och place-order/1.2.0.

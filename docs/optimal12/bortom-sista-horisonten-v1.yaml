@@ -114,9 +114,9 @@ coverage:
   emitted_fields: "4 bakgrundsdelar, 1 opening, 2 scener per axel, 2 actions per scen"
 field_bindings:
   background: {source_path: "cellVariants[cause][history][passage].package.backgroundParts", rendered_path: "scenario.bakgrund.delar[].text", status: confirmed_in_code, reference: "dist/optimal12/product-entry.js generateOptimal12"}
-  opening: {source_path: "cellVariants[cause][history][passage].opening.read", rendered_path: "scenario.öppning.läs högt", status: confirmed_in_code, reference: "dist/optimal12/function-story.js compileFunctionStory; dist/optimal12/product-entry.js compileScenes"}
+  opening: {source_path: "cellVariants[cause][history][passage].opening.readAloud", rendered_path: "scenario.öppning.läs högt and scenario.scener[0].läs högt", status: confirmed_in_code, reference: "dist/optimal12/function-story.js compileFunctionStory; dist/optimal12/product-entry.js compileScenes"}
   scenes: {source_path: "functions[axis].scenes", rendered_path: "scenario.scener[].läs högt", status: confirmed_in_code, reference: "dist/optimal12/function-story.js compileFunctionStory"}
-  places: {source_path: "scene.place.placeOrder", rendered_path: "generator place cards", status: confirmed_in_code, reference: "dist/optimal12/product-entry.js generateOptimal12; dist/place-engine.js createOrdered"}
+  places: {source_path: "scene.place.description and scene.place.krav", rendered_path: "generated place.description and placeContext.requirements", status: confirmed_in_code, reference: "dist/optimal12/product-entry.js generateOptimal12; dist/place-engine.js createOrdered"}
   people: {source_path: "opening.people and scene.people", rendered_path: "generated NPC cards", status: confirmed_in_code, reference: "dist/optimal12/product-entry.js makeCast"}
 open_risks:
   - {status: proposal, detail: Nya exakta institutioner och beslutssituationer operationaliserar varje produktkultur; de är inte manusfakta.}

@@ -193,7 +193,7 @@ function makeCast(data, selection, makeId) {
 }
 
 function compileScenes(data, pack, selection, bind, places, makeId) {
-  const {scen:openingId,ordning,...openingFields} = pack.oppning;
+  const {scen:openingId,ordning,readAloud,...openingFields} = pack.oppning;
   const rest = (pack.scener ?? Object.keys(data.scener)).filter(id => id !== openingId);
   const labels = {'gm-situation':'Spelledarstöd', clues:'Ledtrådar', quest:'Uppdrag', stakes:'Insats'};
   return [openingId, ...rest].map(id => {
@@ -203,7 +203,7 @@ function compileScenes(data, pack, selection, bind, places, makeId) {
     const kind = isOpening ? 'opening' : (node.kind ?? 'scene');
     const pieces = isOpening ? Object.fromEntries(Object.entries(openingFields)
       .map(([key,value])=>[key,[{text: bind(value)}]])) : null;
-    const prose = isOpening ? (ordning ? ordning.map(key=>bind(openingFields[key])).filter(Boolean).join(' ') :
+    const prose = isOpening ? (readAloud ? bind(readAloud) : ordning ? ordning.map(key=>bind(openingFields[key])).filter(Boolean).join(' ') :
       composeOpening(selection.seed,{id},pieces).read) :
       (node.readRef ? bind({ref:node.readRef}) :
         fillScene(selection.seed,{id,fields:{plats:bind({ref:node.faltRef}),läge:bind(pack.platslage[id])}}).read);
@@ -248,7 +248,7 @@ export function generateOptimal12(options = {}, {makeId = () => globalThis.crypt
   const personSlots = scope && new Set(scope.flatMap(scene=>scene.personer));
   const placesByKey = Object.fromEntries(Object.entries(data.platser).filter(([key])=>!placeSlots || placeSlots.has(key)).map(([key, p]) => {
     const requirementText=bind(p.krav);
-    const description=data.id===debtStory.id ? bind(p.description ?? '') : requirementText;
+    const description=data.id===debtStory.id ? bind(p.description ?? '') : bind(p.description ?? requirementText);
     const use=bind(p.use ?? p.placeOrder?.storyUse ?? description);
     const placeOrder=p.placeOrder?{...p.placeOrder,slot:p.placeOrder.slot??key,description,use,requirements:p.placeOrder.requirements??(requirementText?[requirementText]:[])}:undefined;
     const generated=data.randomNames ? makePlace?.({slot:key,profile:{nameKind:'Ort',description,use,setting:realmSettings[selection.realm].setting,placeOrder},nameStyle:realmSettings[selection.realm].nameStyle,seed:selection.seed+'|'+selection.realm+'|place|'+key}) : null;
