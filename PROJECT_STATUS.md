@@ -4,32 +4,30 @@ Publicerad app: https://kasslerpuppen.github.io/aventyrsbordet/
 
 ## Produktbas
 
-- Verifierad bas för den här grenen: `origin/main` `802d4546a9776fd7a2428c710c673b19234fa2b1`; enda produktentré är `dist/index.html`.
-- Optimal 1.1 och 1.2.1 är kvar som motorer. De aktiva produktkatalogerna har noll registrerade äventyr. Äldre fristående äventyrsformat är fortsatt avvecklade.
-- Äventyrsgeneratorn visar ett tomt katalogläge tills nytt innehåll registreras; gamla äventyrskoder kan inte aktivera historiskt innehåll via produktvägen. Befintliga sparade kampanjer och övriga generatorer lämnas orörda.
-- Optimal 1.2-produktadapter: `1.2.1`; nästa manus blir en ny uttrycklig registrering.
-- Karteditor: 58 SVG-illustrationer, datamodell v4; senaste `main` tar bort den oavsiktliga bakgrundsplattan från Sjö 3.
+- Verifierad integrationsbas: `origin/main` `352d0603ffdc5e2dbf9b8517cbf2e8741472ce0b`; enda produktentré är `dist/index.html`.
+- Optimal 1.1 och 1.2.1 är kvar som motorer. Äldre fristående äventyrsformat är avvecklade.
+- Produktkatalogen använder explicita ID:n i `dist/optimal-catalog.js`; endast `optimal-fredens-fange-kultur-v1` är registrerat för Optimal 1.2. Tidigare manus är arkiverade och fortsatt avregistrerade.
+- Karteditor: 58 SVG-illustrationer, datamodell v4.
 
 ## Fristående platsgenerator
 
-- Värdshus och handelsbodar har seedade exteriör-/interiörbeskrivningar; värdshus får meny, nattpris och rumskapacitet. Handelsbodar får butikstyp, lång varulista och lagersaldo. Handelsbodstyp visas bara när handelsbod är vald.
+- Värdshus och handelsbodar har seedade exteriör-/interiörbeskrivningar; värdshus får meny, nattpris och rumskapacitet. Handelsbodar får butikstyp, lång varulista och lagersaldo.
 - Namn byggs av ett stort förledsbibliotek och butikstypens passande mellan-/slutled; svenska sammansättningar och genitivformer är hanterade. De 80 senaste namnen undviks per öppen generatorsession.
 - Värdshuspriserna följer överenskommen D&D 2024 SRD-bas; handelsbodarnas varupriser är spelbara riktvärden.
 
-## Äventyrsinnehåll · nystart
+## Optimal 1.2 · Fredens fånge · rikesprofiler
 
-- `dist/optimal-catalog.js` är produktens explicita registreringslista för respektive Optimal-version. Båda listorna är tomma. Nya manus ska lägga till sitt eget ID där efter att data har införts i motorvänlig katalogform.
-- Tidigare moduler finns kvar som avregistrerad historisk motor- och regressionsevidens; de ingår inte i produktens slumpning, listor, kodöppning eller omval. Testerna använder en uttrycklig testkatalog, aldrig produktlistan.
-- `npm run test:gui` kontrollerar först den verkliga produktkatalogen, därefter det historiska genererings-/sparflödet i en tillfällig isolerad testkopia när äldre referensäventyr inte är registrerade.
-- Nytt äventyr: separat gren från aktuell verifierad main, ett godkänt manus, strukturerade generatorbeställningar enligt aktuell Place Engine-katalog, kontrollerad preview före PR.
+- Innehållsrevision 1, story-ID `fredens-fange-kultur-v1`; sex kompletta celler A1–C2 med separat rikeval. Kulturinventeringens sex produktmappade riken ändrar beslutsplats, belägg, samtycke och följd.
+- Varje cell har tre seedplotter som ändrar bakgrund, öppningsläsning, val och spelkortshandling. Riktat adapterprov 36 cell/rike-kombinationer; full Node-svit efter rebase 466/466.
+- Källregister, sexcells-YAML, kulturmappning och begränsning av en rikeaxel finns i `docs/optimal12/fredens-fange-kultur-v1.md` och YAML-filen.
+- `optimal-fredens-fange-kultur-v1` är den enda aktiva produktregistreringen. GUI-skriptet kunde inte starta i worktree eftersom `playwright` saknas.
 
 ## Porträttverkstad · 1.9.0
 
 - Porträttgeneratorn är inkopplad i ordinarie `dist/index.html`; SVG-källorna och Orc-delarna finns i `dist/portrait-assets/`.
-- Regler för ras och ålder, ansiktsdelar, hår/skägg, färger och utrustning finns kvar; porträttpanelen visar inga Behåll vid slumpning-kryssrutor. Dubbelhaka är ett överlägg på obligatoriskt ansikte. Mustasch följer munnen och näsans Y-gräns; mun och skägg renderas under mustasch/skägg.
-- Orcmunnar, koger/band, axelskydd och spegling har separata mappningar enligt källmaterialet. Skägg och mustasch renderas över övriga ansikts- och hårdelar. Personkort tar emot exporterade SVG-porträtt; andra bildformat komprimeras fortsatt till JPEG.
-- NPC-generator 0.13.0: nio seedade, yrkes-/rollmedvetet valda statblockprofiler. Personbeskrivning och porträtt synkar ålder, hår-, ögon- och klädfärger. Fristående porträtt är valfria; nästlade plats-/äventyrs-NPC:er får porträtt automatiskt utan separat exportknapp. Civil är standard; Äventyrare tillåter utrustningsdelar.
+- Regler för ras och ålder, ansiktsdelar, hår/skägg, färger och utrustning finns kvar; porträttpanelen visar inga Behåll vid slumpning-kryssrutor. Dubbelhaka är ett överlägg på obligatoriskt ansikte.
+- NPC-generator 0.13.0: nio seedade, yrkes-/rollmedvetet valda statblockprofiler.
 
 ## Nästa steg
 
-- Lägg till nya, godkända äventyr ett i taget. Håll Optimal 1.1 och 1.2.1 som motorer; ändra inte övrig produktlogik i ett manusuppdrag.
+- Kör relevant regression på den integrerade grenen och kontrollera obligatoriska CI-kontroller. Ingen push eller publicering utan uttryckligt godkännande.

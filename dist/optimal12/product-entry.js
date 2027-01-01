@@ -6,16 +6,17 @@ import {composeOpening} from './opening-beats.js';
 import {fillScene} from './scene-fields.js';
 import heirsV2 from './content/de-sista-arvtagarna-v2.js';
 import fredensFange from './content/fredens-fange-v1.js';
+import fredensFangeCulture from './content/fredens-fange-kultur-v1.js';
 import debtStory from './content/1000-ar-av-skuld-v1.js';
 import {compileFunctionStory} from './function-story.js';
 import {activeOptimal12Ids} from '../optimal-catalog.js';
 
-const library = Object.freeze({[heirsV2.id]: heirsV2,[fredensFange.id]:fredensFange,[debtStory.id]:debtStory});
+const library = Object.freeze({[heirsV2.id]: heirsV2,[fredensFange.id]:fredensFange,[fredensFangeCulture.id]:fredensFangeCulture,[debtStory.id]:debtStory});
 const prefix = 'optimal-';
 const slug = /^[a-z0-9-]+$/;
 const encodedSeed = /^[a-z0-9_-]+$/i;
 export const optimal12Edition = '1.2.1';
-export const archivedOptimal12Stories = [heirsV2,fredensFange,debtStory].map(story => ({
+export const archivedOptimal12Stories = [heirsV2,fredensFange,fredensFangeCulture,debtStory].map(story => ({
   id: prefix + story.id, key: story.id, title: story.title, format: 'optimal',
   realms: Object.keys(story.riken), edition: optimal12Edition,
   causes: Object.entries(story.paket).map(([id,pack])=>[id.toLowerCase(),pack.funktioner ? id+' · '+pack.titel : id]),
@@ -90,16 +91,26 @@ export function rerollOptimal12WithLocks(code, seed, locked = []) {
 
 function realizeFunctionValues(data, selection) {
   if(data.threadLabels){
-    const {functionValues,paket,opening,threadLabels:allThreadLabels,functionAxesByCause,cellVariants,closing,...story}=data;
+    const {functionValues,paket,opening,threadLabels:allThreadLabels,threadLabelsByCause,functionAxesByCause,cellVariants,closing,...story}=data;
     const fixed=paket[selection.cause];
     const activeAxes=functionsFor(data,selection.cause);
-    const activeLabels=Object.fromEntries(activeAxes.map(key=>[key,allThreadLabels[key]]));
+    const activeLabels=Object.fromEntries(activeAxes.map(key=>[key,threadLabelsByCause?.[selection.cause]?.[key]??allThreadLabels[key]]));
     let cell=cellVariants?.[selection.cause];
     for (const axis of activeAxes) cell=cell?.[selection[axis]];
     invariant(!cellVariants || cell, 'Saknar innehållscell för vald orsak och axelkombination.');
-    const funktioner=cell?.functions ?? Object.fromEntries(activeAxes.map(key=>[key,functionValues[key][selection[key]]]));
-    const selectedOpening=cell?.opening ?? opening;
+    const funktioner=structuredClone(cell?.functions ?? Object.fromEntries(activeAxes.map(key=>[key,functionValues[key][selection[key]]])));
+    const selectedOpening=structuredClone(cell?.opening ?? opening);
     const outcomes={};
+    const seedPlot=cell?.seedPlots?.length ? picker(selection.seed+'|plot|'+data.id+'|'+selection.cause+'|'+selection.variant)(cell.seedPlots) : null;
+    if(data.id===fredensFangeCulture.id) invariant(seedPlot?.openingRead&&seedPlot.openingChoice&&seedPlot.openingGoal&&seedPlot.backgroundGoal&&seedPlot.backgroundParts?.length===3, 'Kulturrikescellen saknar fullständig seedrealisation.');
+    if(seedPlot){
+      selectedOpening.read=seedPlot.openingRead;
+      selectedOpening.choice=seedPlot.openingChoice;
+      selectedOpening.goal=seedPlot.openingGoal;
+      const firstAction=selectedOpening.actions?.[0];
+      invariant(firstAction, 'Kulturrikescellen saknar första öppningshandling.');
+      Object.assign(firstAction,seedPlot.openingAction);
+    }
     for (const field of Object.values(funktioner)) {
       for (const [key,value] of Object.entries(field.utfall ?? {})) {
         invariant(['hot','utanIngripande','avgorande','efterspel'].includes(key), 'Ogiltig utfallsbindning: ' + key);
@@ -107,7 +118,7 @@ function realizeFunctionValues(data, selection) {
       }
     }
     return compileFunctionStory({...story,opening:selectedOpening,threadLabels:activeLabels,situations:{
-      [selection.cause]:{...closing,...fixed,...cell?.package,...outcomes,funktioner},
+      [selection.cause]:{...closing,...fixed,...cell?.package,...(seedPlot?{backgroundParts:seedPlot.backgroundParts,mal:seedPlot.backgroundGoal,openingRead:seedPlot.openingRead,openingChoice:seedPlot.openingChoice}:{}),...outcomes,funktioner},
     }});
   }
   const {functionValues,realizeEvidence,paket,avgorande,efterspel,...story} = data;
@@ -279,7 +290,7 @@ export function generateOptimal12(options = {}, {makeId = () => globalThis.crypt
       ...(pack.funktioner?{funktioner:Object.fromEntries(Object.entries(pack.funktioner).map(([id,value])=>[id,
         Object.fromEntries(Object.entries(value).map(([key,text])=>[key,bindNestedMetadata(text,bind)]))]))}:{})}};
   const adventure = {
-    id:makeId(),title:data.title,theme:'optimal',terrain:scenario.rike.namn,hook:opening['läs högt'],
+    id:makeId(),title:data.title,theme:'optimal',terrain:scenario.rike.namn,hook:bind(pack.hook ?? opening['läs högt']),
     secret:orsak,stakes:utanIngripande,createdAt:now(),cast,
     scenes:scener.map(s=>({id:s.id,key:s.key,kind:s.kind,title:s.title,read:s['läs högt'],text:s.handling,
       placeId:s.plats.id,npcSlots:s.personIds,clue:s.fields.find(f=>f.id==='clues')?.text??'',challenge:s.situation})),

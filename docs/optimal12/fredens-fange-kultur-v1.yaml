@@ -1,0 +1,1406 @@
+---
+- cell: A1
+  cause: A
+  variant: '1'
+  function_relation: Tronarvingens självbestämmande hotas av en dynastisk maktplan.
+  components:
+    variant: Mordkedjan före tronföljden
+    central_goal: Hitta arvingen före hennes släkting kan tvinga fram ett äktenskap.
+    hook: Kronan som sändebudet bar är nu ett bevisföremål och en måltavla; vem som
+      får pröva den kan avgöra om arvingen återvänder frivilligt.
+    decision_place:
+      use: "[[decisionPlace]]"
+      krav: "[[placeRequirement]]"
+      placeOrder:
+        baseType: court
+        type: court
+        function: hearing
+    people:
+      heir:
+        kind: person
+        roll: fredsgisslan och ensam tronföljare
+        mal: välja själv om hon återvänder och vad hon gör med kronan
+        krav: Hon saknar egen maktbas vid födelserikets hov; [[consentRule]].
+        statBlock: commoner
+      envoy:
+        kind: person
+        roll: mördat sändebuds skrivare
+        mal: föra fram sändebudets varning och krona
+        krav: Han har ordern men inget vittne som kan styrka mordkedjan; [[proofRule]].
+        statBlock: commoner
+      guardian:
+        kind: person
+        roll: fosterfamiljens utsända väktare
+        mal: skydda arvingen utan att ge rådet skäl att kalla henne kidnappad
+        krav: Hans hushåll anklagas redan för att hålla henne fången; [[authorityRule]].
+        statBlock: commoner
+    opening_actions:
+    - label: Följa spåret efter arvingen
+      villkor: ''
+      via: ''
+      stöd: ''
+      framgång: ''
+      bakslag: ''
+    - label: Säkra ett vittne inför rådet
+      villkor: "[[authorityRule]]"
+      via: "[[proofAction]]"
+      stöd: ''
+      framgång: "[[proofRule]]"
+      bakslag: "[[costRule]]"
+    scenes:
+    - place:
+        use: "[[decisionPlace]] · sändebudets gästrum"
+        krav: kronaskrin, mördad kurir, bevakad dörr
+        placeOrder:
+          baseType: court
+          type: court
+          function: hearing
+      people:
+      - envoy
+      - guardian
+      read: Sändebudet har hittats dött efter att ha lämnat en varning. Vakten vill
+        föra kronan till rådet innan någon jämför sigillet.
+      support: En forcerad flykt gör fosterfamiljen lättare att anklaga; [[authorityRule]].
+      actions:
+      - label: Begär att sigillet granskas
+        villkor: "[[proofRule]]"
+        via: "[[proofAction]]"
+        stöd: ''
+        framgång: Kronans förflyttning skjuts upp och ett vittne kan höras
+        bakslag: Vakten beslagtar skrinet och låser gästrummet
+      - label: Följ kurirens sista rutt
+        villkor: Ett stallbiträde såg en ryttare lämna
+        via: jämför hovets order med stalljournalen
+        stöd: ''
+        framgång: en möjlig väg till arvingen blir känd
+        bakslag: spåret röjs innan väktaren nås
+      ending: false
+    - place:
+        use: arkivets vittnessal
+        krav: jaktjournal, hovorder, tom vittnesbänk
+        placeOrder:
+          baseType: archive
+          type: archive
+          function: hearing
+      people:
+      - envoy
+      - heir
+      read: Sändebudets uppgift om flera dödsfall saknar ännu stöd i protokollet.
+        Arvingen kan vittna om sin brors sista jakt men inte om vem som ändrade journalen.
+      support: "[[evidenceRule]] Kan skilja ett olycksfall från en planerad tronföljd."
+      actions:
+      - label: Jämför jaktjournalen med ordern
+        villkor: Skrivaren går med på en öppen läsning
+        via: låt arvingen peka ut vad hon själv vet
+        stöd: ''
+        framgång: rådet måste pröva en konkret avvikelse
+        bakslag: en kopia försvinner ur arkivet
+      - label: Skydda arvingen från förhör
+        villkor: Rådet kallar vittnet till en sluten kammare
+        via: begär att fosterfamiljens vittne närvarar
+        stöd: ''
+        framgång: hon får tala utan att lämnas ensam
+        bakslag: rådet förklarar hennes tystnad som samtycke
+      ending: false
+    - place:
+        use: gränsborgens bakport
+        krav: falskt eskortmärke, hästspår, två utgångar
+        placeOrder:
+          baseType: fortress
+          type: fortress
+          function: hearing
+      people:
+      - heir
+      - guardian
+      read: Arvingen har lämnat gömstället innan den kungliga eskorten kom. Väktaren
+        känner igen ett märke som används av släktingens män.
+      support: Ett räddningsförsök kan skydda henne men också göra anklagelsen om
+        kidnappning trovärdig.
+      actions:
+      - label: Erbjud arvingen en egen färdplan
+        villkor: Hon kräver att få välja följeslagare
+        via: ge henne två öppna vägar och redovisa riskerna
+        stöd: ''
+        framgång: hon lämnar gömstället på egna villkor
+        bakslag: eskorten spärrar båda vägarna
+      - label: Locka fram den falska eskorten
+        villkor: Väktaren kan visa märket för vittnen
+        via: ordna en bevakad kontroll vid porten
+        stöd: ''
+        framgång: släktingens män måste visa sin fullmakt
+        bakslag: de tar väktaren innan vittnena anländer
+      ending: false
+    - place:
+        use: Försoningspalatsets rådskammare
+        krav: kronaskrin, äktenskapsfullmakt, arvslängd
+        placeOrder:
+          baseType: court
+          type: court
+          function: hearing
+      people:
+      - heir
+      - guardian
+      read: Rådet kan pröva arvingen inför båda hoven. Hon vill skilja sin rätt till
+        kronan från släktingens krav på ett bröllop.
+      support: "[[consentRule]] Avgör om en dynastisk fullmakt kan ersätta hennes
+        egen vilja."
+      actions:
+      - label: Låt arvingen svara före släktingen
+        villkor: Ordföranden godtar hennes vittnesmål
+        via: pröva kronans anspråk och äktenskapskravet var för sig
+        stöd: ''
+        framgång: ett framtida äktenskap kräver hennes eget ja
+        bakslag: rådet förseglar fullmakten före hennes svar
+      - label: Lägg fram mordkedjans handlingar
+        villkor: Vittnena godtar gemensam granskning
+        via: visa order, journal och sigill tillsammans
+        stöd: ''
+        framgång: släktingens anspråk skjuts upp för utredning
+        bakslag: rådet låter kronan gå före bevisen
+      ending: true
+    seed_plot_pool:
+    - backgroundParts:
+      - En gammal fredstradition gjorde tronföljaren till länk mellan två hov. [[authorityRule]]
+      - Jaktjournalen om den sista brodern har en ändrad tid och ett vittne som inte
+        längre tjänstgör.
+      - Sändebudets död och arvtagarens försvinnande kan höra ihop; [[proofRule]]
+        ger en prövbar väg vidare.
+      backgroundGoal: Spåra den som ändrade jaktjournalen innan rådet låser arvtagarens
+        ärende.
+      openingRead: Sändebudet hann säga att broderns jaktolycka inte stämde. Nu ligger
+        hans kronaskrin kvar i ett bevakat rum och arvingen är borta. [[authorityRule]]
+      openingChoice: Välj om ni först följer ryttarspåret eller säkrar journalvittnet.
+      openingGoal: Hitta arvingen och styrk varför hon försvann innan släktingen kan
+        hämta henne.
+      openingAction:
+        label: Följ ryttarspåret från sändebudets rum
+        villkor: Vakten stänger gästrummet vid nästa klockslag
+        via: jämför hovets order med stalljournalen
+        stöd: Ett vittne eller en handling kan pröva det valda spåret.
+        framgång: en möjlig väg till arvingen blir känd
+        bakslag: spåret röjs innan väktaren nås
+    - backgroundParts:
+      - Fredens krona går i arv men ett äktenskap kan inte ersätta arvtagarens eget
+        svar. [[consentRule]]
+      - En häst lämnade gården strax före mordet; dess sadel bär ett märke från släktingens
+        hushåll.
+      - Om väktarna tar hästen blir den enda fria vägen stängd; [[costRule]] gör vittnets
+        val dyrt.
+      backgroundGoal: Ta reda på vem som tog hästen innan hovet förseglar portarna.
+      openingRead: Sändebudets rum är tomt och en stallpojke har sett en ryttare lämna
+        utan hovmärke. Arvingen kan finnas längs den gamla postvägen. [[proofRule]]
+      openingChoice: Välj mellan att skydda stallpojken eller följa efter ryttaren.
+      openingGoal: Hitta arvingen utan att låta den första användbara ledtråden försvinna.
+      openingAction:
+        label: Förhör stallpojken med ett valt vittne
+        villkor: Väktaren kräver att pojkens namn registreras
+        via: låt honom beskriva märket före ett formellt förhör
+        stöd: Ett vittne eller en handling kan pröva det valda spåret.
+        framgång: ryttarens väg kan identifieras
+        bakslag: släktingens vakter hämtar pojken först
+    - backgroundParts:
+      - Hovets berättelse kallar arvtagarens försvinnande ett familjebråk. [[authorityRule]]
+      - En trasig fönsterhasp visar att någon tog sig in efter sändebudets död, men
+        den ligger i fel rum för ett spontant flyktförsök.
+      - Fosterfamiljen riskerar att bära skulden om ingen skiljer skydd från bortförande;
+        [[consentRule]] kräver att arvingen själv svarar.
+      backgroundGoal: Hitta den person som kan säga om arvingen lämnade frivilligt.
+      openingRead: Rådet anklagar fosterfamiljen för att hålla arvingen fången. En
+        bruten hasp och en saknad resväska pekar åt två olika håll. [[proofRule]]
+      openingChoice: Välj om ni granskar portvakten eller låter fosterfamiljen tala
+        öppet.
+      openingGoal: Styrk arvtagarens egen vilja innan anklagelsen blir en krigsorder.
+      openingAction:
+        label: Få portvakten att avlägga vittnesmål
+        villkor: Rådet vill offentliggöra hans fullständiga namn
+        via: jämför vaktboken med den brutna haspen
+        stöd: Ett vittne eller en handling kan pröva det valda spåret.
+        framgång: anklagelsen om kidnappning kan prövas
+        bakslag: portvakten förs bort för att skyddas
+  seed_contract:
+    select: seed + story id + cause + variant
+    outputs:
+    - 3 background parts
+    - background goal
+    - opening read
+    - opening choice
+    - opening goal
+    - first opening action label/condition/approach/success/failure
+    realm_is_separate: true
+  source_disposition: Källnära funktion bevarad; konkreta omständigheter återvalda
+    eller ersatta av seedPlot-värden i den här cellen.
+- cell: A2
+  cause: A
+  variant: '2'
+  function_relation: Tronarvingens självbestämmande hotas av en dynastisk maktplan.
+  components:
+    variant: Fullmakten före hemkomsten
+    central_goal: Göra arvingen fri att välja hemkomst utan att godkänna släktingens
+      äktenskapsplan.
+    hook: Arvingen är vid liv men hennes hemresa har gjorts till ett bindande äktenskapsvillkor;
+      hennes eget svar kan bryta släktingens maktplan.
+    decision_place:
+      use: "[[decisionPlace]]"
+      krav: "[[placeRequirement]]"
+      placeOrder:
+        baseType: court
+        type: court
+        function: hearing
+    people:
+      heir:
+        kind: person
+        roll: fredsgisslan och ensam tronföljare
+        mal: hålla sin arvsrätt utan att bli bortgift
+        krav: Släktingen kontrollerar hovets fullmakt; [[consentRule]].
+        statBlock: commoner
+      regent:
+        kind: person
+        roll: släktingens förhandlare
+        mal: få arvingen att underteckna hemkomst och förlovning tillsammans
+        krav: Hans mandat bygger på en fullmakt som arvingen aldrig själv har sett;
+          [[proofRule]].
+        statBlock: commoner
+      advocate:
+        kind: person
+        roll: fosterhovets fredsrådgivare
+        mal: ge arvingen ett eget offentligt svar
+        krav: Rådet vill undvika ett krig och kan frestas att kalla tystnad för samtycke;
+          [[authorityRule]].
+        statBlock: commoner
+    opening_actions:
+    - label: Begär att fullmakten öppnas
+      villkor: ''
+      via: ''
+      stöd: ''
+      framgång: ''
+      bakslag: ''
+    - label: Ge arvingen ordet före hovet
+      villkor: "[[authorityRule]]"
+      via: "[[proofAction]]"
+      stöd: ''
+      framgång: "[[consentRule]]"
+      bakslag: "[[costRule]]"
+    scenes:
+    - place:
+        use: "[[decisionPlace]] · fullmaktens mottagning"
+        krav: två sigill, bröllopsdatum, återresebrev
+        placeOrder:
+          baseType: court
+          type: court
+          function: hearing
+      people:
+      - heir
+      - regent
+      read: En fullmakt erbjuder arvingen hemkomst om hon samtidigt godtar ett äktenskap.
+        Förhandlaren vill få svaret registrerat innan hon får läsa bilagan.
+      support: Hemkomst och äktenskap måste prövas som två skilda beslut.
+      actions:
+      - label: Begär två separata svarsrutor
+        villkor: Skrivaren kan ändra protokollet
+        via: låt arvingen ange ja eller nej till varje villkor
+        stöd: ''
+        framgång: ett ja till hemkomst blir inte ett ja till vigsel
+        bakslag: förhandlaren förseglar den sammanslagna texten
+      - label: Kräv att bilagan läses högt
+        villkor: Vittnet känner igen ett andra sigill
+        via: jämför fullmakten med återresebrevet
+        stöd: ''
+        framgång: villkorets ursprung blir granskningsbart
+        bakslag: rådet godtar första sigillet som tillräckligt
+      ending: false
+    - place:
+        use: familjearkivets läsesal
+        krav: förseglat brev, släktträd, lucka i registret
+        placeOrder:
+          baseType: archive
+          type: archive
+          function: hearing
+      people:
+      - heir
+      - advocate
+      read: Arvingen känner inte personerna vars underskrifter ska binda henne. Arkivets
+        kopia saknar den sida som beskriver vem som gav släktingen mandat.
+      support: "[[proofRule]] Bestämmer om en ofullständig kopia räcker för tvång."
+      actions:
+      - label: Sök efter originalets saknade sida
+        villkor: Arkivvaktaren kan öppna lådan inför vittne
+        via: låt rådgivaren jämföra handstil och sigill
+        stöd: ''
+        framgång: fullmaktens gräns blir synlig
+        bakslag: arkivvakten stänger lådan på hovets order
+      - label: Kalla en namngiven släkting
+        villkor: Släktingen kan bekräfta sin underskrift
+        via: fråga om mandatet omfattade äktenskap
+        stöd: ''
+        framgång: arvingen får ett vittne till mandatets räckvidd
+        bakslag: släktingen vägrar och mister hovskyddet
+      ending: false
+    - place:
+        use: fosterhovets gästhall
+        krav: öppen dörr, två delegationsplatser, återresevagn
+        placeOrder:
+          baseType: house
+          type: house
+          function: hearing
+      people:
+      - advocate
+      - heir
+      read: Fosterhovet kan skydda arvingen men inte bestämma hennes hem. Förhandlaren
+        väntar vid dörren med en vagn och en färdig förlovningskungörelse.
+      support: "[[consentRule]] Gör skyddets gräns tydlig även när värden vill hålla
+        fred."
+      actions:
+      - label: Låt arvingen formulera sitt eget besked
+        villkor: Värden accepterar ett offentligt svar
+        via: skriv hennes villkor utan hovets tolkning
+        stöd: ''
+        framgång: hemkomst kan prövas utan tvångsäktenskap
+        bakslag: värden tar tillbaka gästskyddet
+      - label: Skilj kungörelsen från återresebrevet
+        villkor: Förhandlaren vägrar först
+        via: erbjud vittnen till båda handlingarna
+        stöd: ''
+        framgång: rådet måste behandla två anspråk separat
+        bakslag: budbäraren lämnar med den gamla kungörelsen
+      ending: false
+    - place:
+        use: Försoningspalatsets edssal
+        krav: öppet protokoll, två sigill, arvtagarens tomma rad
+        placeOrder:
+          baseType: court
+          type: court
+          function: hearing
+      people:
+      - heir
+      - regent
+      read: Hoven väntar på att arvingen ska bekräfta fullmakten. Hon kräver att rätten
+        att återvända inte ska kosta henne rätten att säga nej.
+      support: "[[authorityRule]] Avgör vem som får fastställa fullmaktens omfattning."
+      actions:
+      - label: Behandla hemresa och äktenskap var för sig
+        villkor: Ordföranden godtar två beslut
+        via: registrera arvtagarens svar separat
+        stöd: ''
+        framgång: släktingen kan inte hävda samtycke till båda
+        bakslag: rådet för in den gamla sammanslagna klausulen
+      - label: Begär ombud för hennes egna villkor
+        villkor: Vittnena accepterar en vald företrädare
+        via: låt arvingen godkänna ombudets mandat
+        stöd: ''
+        framgång: hon får kontroll över nästa förhandling
+        bakslag: förhandlaren utnämner ett hovombud åt henne
+      ending: true
+    seed_plot_pool:
+    - backgroundParts:
+      - En tronföljare är både arvinge och fredsgisslan; ingen fullmakt kan avgöra
+        hennes framtida hem utan hennes svar. [[consentRule]]
+      - Förlovningsklausulen har fogats till återresebrevet efter att rådet först
+        godkänt hemkomsten.
+      - Släktingen vill få två skilda beslut att se ut som ett; [[authorityRule]]
+        avgör om rådet hinner dela klausulen.
+      backgroundGoal: Stoppa sammanslagningen innan återresebrevet registreras.
+      openingRead: En fullmakt lovar arvingen hemkomst om hon samtidigt godtar ett
+        äktenskap. Den extra klausulen saknas i den kopia fosterhovet först fick.
+        [[proofRule]]
+      openingChoice: Välj om ni kräver en separat svarsruta eller håller arvingen
+        borta från förhandlingsbordet.
+      openingGoal: Göra hemkomst möjlig utan att hennes ja till äktenskap antas.
+      openingAction:
+        label: Öppna klausulen inför båda hoven
+        villkor: Skrivaren förseglar protokollet om en timme
+        via: jämför den nya bilagan med återresebrevet
+        stöd: Ett vittne eller en handling kan pröva det valda spåret.
+        framgång: villkoren kan prövas var för sig
+        bakslag: förhandlaren registrerar ett enda samtycke
+    - backgroundParts:
+      - Kronans arvsordning blir politisk när en ensam ung arvinge kan bindas genom
+        äktenskap. [[authorityRule]]
+      - Ett bröllopsdatum har lagts till i en kunglig kalender innan arvingen fått
+        läsa fullmakten.
+      - Kalenderposten kan användas som bevis för ett samtycke hon aldrig gav; [[proofRule]]
+        begränsar vad den visar.
+      backgroundGoal: Hitta vem som förde in bröllopsdatumet och bevara kalendern.
+      openingRead: En hovkalender visar ett bröllopsdatum för arvingen. Hon säger
+        att ingen frågat henne och kräver att få veta vem som lämnat beskedet. [[consentRule]]
+      openingChoice: Välj om ni söker efter kalenderns skrivare eller begär ett offentligt
+        nej.
+      openingGoal: Förhindra att en hovnotering blir ett bindande löfte.
+      openingAction:
+        label: Sök efter skrivaren bakom kalenderposten
+        villkor: Hovet flyttar honom innan eftermiddagen
+        via: jämför bläcket med fullmaktens underskrift
+        stöd: Ett vittne eller en handling kan pröva det valda spåret.
+        framgång: datumets ursprung kan fastställas
+        bakslag: skrivaren säger att arvingen själv begärt det
+    - backgroundParts:
+      - Två familjehus kan vilja skydda arvtagaren men ändå göra anspråk på hennes
+        framtid. [[consentRule]]
+      - En släkting har skickat ett muntligt löfte om hemkomst och ett sigillbrev
+        om äktenskap; bara det ena bär hennes namn.
+      - Rådet måste välja vad som räknas som mandat; [[costRule]] gör ett offentligt
+        avslag riskabelt.
+      backgroundGoal: Håll löftet om hemkomst skilt från sigillbrevet.
+      openingRead: En budbärare erbjuder arvingen hemkomst muntligt men visar ett
+        sigillbrev som binder henne till släktingens son. Hennes namn saknas på brevet.
+        [[proofRule]]
+      openingChoice: Välj om ni visar skillnaden för rådet nu eller först säkrar arvtagarens
+        vittne.
+      openingGoal: Få rådet att pröva varje anspråk för sig.
+      openingAction:
+        label: Be arvingen välja vilket löfte som får registreras
+        villkor: Ett offentligt nej kan kosta fosterhovets skydd
+        via: skriv in hennes svar separat från sigillbrevet
+        stöd: Ett vittne eller en handling kan pröva det valda spåret.
+        framgång: hemkomst och äktenskap blir två frågor
+        bakslag: rådet använder tystnaden som samtycke
+  seed_contract:
+    select: seed + story id + cause + variant
+    outputs:
+    - 3 background parts
+    - background goal
+    - opening read
+    - opening choice
+    - opening goal
+    - first opening action label/condition/approach/success/failure
+    realm_is_separate: true
+  source_disposition: Alternativ förgrening av samma funktion; källans konfliktmekanik
+    bevaras, händelsekedja och bevis/väg/följd ersätts med cellens seedPlot-värden.
+- cell: B1
+  cause: B
+  variant: '1'
+  function_relation: De älskandes möjlighet att välja varandra hotas av främmande
+    makters försök att starta krig.
+  components:
+    variant: Räddningsfärden efter överfallet
+    central_goal: Hitta tronföljaren och hindra att parets kärlek används för att
+      starta krig.
+    hook: Om tronföljaren inte hittas innan ett falskt mordbesked når gränsen kan
+      kärlekshistorien bli förevändning för krig.
+    decision_place:
+      use: "[[decisionPlace]] · vårdrum för flyktingar"
+      krav: "[[placeRequirement]]"
+      placeOrder:
+        baseType: house
+        type: house
+        function: hearing
+    people:
+      hostage:
+        kind: person
+        roll: fredsgisslan och den skadade älskande
+        mal: följa sökandet och hindra hämnd i sitt namn
+        krav: Hon riskerar att förlora skyddet om hon lämnar fosterhovet; [[consentRule]].
+        statBlock: commoner
+      lover:
+        kind: person
+        roll: försvunnen tronföljare
+        mal: överleva utan att ge upp rätten att välja sin partner
+        krav: Hans släktingar kontrollerar både vakter och bud; [[authorityRule]].
+        statBlock: commoner
+      sailor:
+        kind: person
+        roll: följeslagare som överlevde anfallet
+        mal: hålla en öppen räddningsväg till gränsen
+        krav: Han kan vittna om angriparna men saknar formellt mandat; [[proofRule]].
+        statBlock: commoner
+    opening_actions:
+    - label: Följa angriparnas spår
+      villkor: ''
+      via: ''
+      stöd: ''
+      framgång: ''
+      bakslag: ''
+    - label: Skydda den skadade innan hon vittnar
+      villkor: "[[consentRule]]"
+      via: "[[proofAction]]"
+      stöd: ''
+      framgång: "[[evidenceRule]]"
+      bakslag: "[[costRule]]"
+    scenes:
+    - place:
+        use: "[[decisionPlace]] · vårdrum för följet"
+        krav: blodig mantel, två sadlar, vaktlista
+        placeOrder:
+          baseType: house
+          type: house
+          function: hearing
+      people:
+      - hostage
+      - sailor
+      read: Den skadade fredsgisslan vägrar låta sitt sår bli ett påskott för hämnd.
+        Följeslagaren säger att tronföljaren fördes bort efter överfallet.
+      support: Ett vittnesmål kan rädda en person men lämna henne utan skydd.
+      actions:
+      - label: Låt henne välja när hon berättar
+        villkor: Värden kan skjuta upp förhöret
+        via: ordna ett vittne hon själv godtar
+        stöd: ''
+        framgång: berättelsen blir hennes egen
+        bakslag: rådet beslagtar hennes kläder som bevis
+      - label: Säkra följeslagarens ruttkarta
+        villkor: Han känner igen ett falskt vägskäl
+        via: jämför den med vagnspåren
+        stöd: ''
+        framgång: sökgruppen får en konkret riktning
+        bakslag: angriparna ser kartan och byter gömställe
+      ending: false
+    - place:
+        use: gränsskogens vägskäl
+        krav: bruten vagnsaxel, två spår, övergiven lykta
+        placeOrder:
+          baseType: camp
+          type: camp
+          function: hearing
+      people:
+      - sailor
+      - lover
+      read: Ett spår leder till en fästning och ett annat till en hamn. Tronföljaren
+        har lämnat ett tecken som bara den skadade kan tolka.
+      support: "[[evidenceRule]] Kan skilja flyktspår från ett avsiktligt lockbete."
+      actions:
+      - label: Följ tecknet före vagnspåret
+        villkor: Följeslagaren känner igen hennes hand
+        via: låt den skadade välja vad tecknet betyder
+        stöd: ''
+        framgång: sökgruppen hittar en levande kontakt
+        bakslag: de följer en avledande markering
+      - label: Spärra budvägen till gränsen
+        villkor: En ryttare kan hinna först
+        via: visa den skadade ruttens risk
+        stöd: ''
+        framgång: mordbeskedet fördröjs
+        bakslag: vakten stämplar dem som kidnappare
+      ending: false
+    - place:
+        use: fästningens lastport
+        krav: fångtransport, köksingång, lastmanifest
+        placeOrder:
+          baseType: fortress
+          type: fortress
+          function: hearing
+      people:
+      - lover
+      - sailor
+      read: Tronföljaren hålls i en fästning där vakterna fått höra att hans partner
+        försökte mörda honom. Ett lastmanifest visar en nattlig uttransport.
+      support: "[[authorityRule]] Avgör vem som kan öppna porten utan att utlösa en
+        strid."
+      actions:
+      - label: Begär fångens egen bekräftelse
+        villkor: Vaktchefen vill ha ett sigill
+        via: visa följeslagarens ruta och begär ett vittne
+        stöd: ''
+        framgång: vakten måste pröva om han verkligen är fånge
+        bakslag: porten stängs och transporten tidigareläggs
+      - label: Stör uttransporten utan vapen
+        villkor: Kökslaget kan öppna en sidodörr
+        via: samordna civil evakuering
+        stöd: ''
+        framgång: fången kan tala innan gränsbudet lämnar
+        bakslag: fästningen larmar och spärrar vägen
+      ending: false
+    - place:
+        use: gränspalatsets vapenvilorum
+        krav: två delegationssigill, tom stol, angriparlista
+        placeOrder:
+          baseType: court
+          type: court
+          function: hearing
+      people:
+      - hostage
+      - lover
+      read: Paret kan tala inför två hov men är rädda att ett gemensamt svar blir
+        ett löfte om förenade kronor.
+      support: "[[consentRule]] Hindrar rådet från att förvandla räddning till politiskt
+        samtycke."
+      actions:
+      - label: Låt paret avvisa både krig och tvångsförening
+        villkor: Ordföranden beviljar ett gemensamt vittnesmål
+        via: låt dem beskriva sitt val utan tronlöfte
+        stöd: ''
+        framgång: hämndmotivet förlorar sitt påstådda bevis
+        bakslag: hoven skriver in ett äktenskapsanspråk ändå
+      - label: Visa vem som finansierade anfallet
+        villkor: Ett bud kan styrka betalningen
+        via: jämför myntpåse och order inför båda sidor
+        stöd: ''
+        framgång: ett falskt mordbesked kan stoppas
+        bakslag: rådet förbjuder offentliggörandet
+      ending: true
+    seed_plot_pool:
+    - backgroundParts:
+      - Ett fredsutbyte har byggt relationer mellan hov som nu försöker göra kärlek
+        till ett maktanspråk. [[authorityRule]]
+      - Överfallet lämnade en blodig mantel vid flodvägen; spåren fortsätter mot gränsfästningen.
+      - Om tronföljaren förs bort utan eget vittne kan hans död läggas på hennes rike;
+        [[proofRule]] blir akut.
+      backgroundGoal: Följ manteln till fästningen innan ett mordbesked lämnar gränsen.
+      openingRead: Den skadade fredsgisslan säger att hennes älskade fördes bort efter
+        överfallet. En blodig mantel och en vagnsrutt pekar mot gränsfästningen. [[consentRule]]
+      openingChoice: Välj om ni följer vagnspåret eller låter henne tala med en vald
+        läkare först.
+      openingGoal: Hitta tronföljaren levande innan hämndbudet når båda hoven.
+      openingAction:
+        label: Följ vagnsspåret från flodvägen
+        villkor: Gränsvakten stänger porten vid mörkrets inbrott
+        via: jämför hjulspåren med fästningens lastlista
+        stöd: Ett vittne eller en handling kan pröva det valda spåret.
+        framgång: sökgruppen får en användbar väg
+        bakslag: angriparna ser spåret och flyttar fången
+    - backgroundParts:
+      - Kärleken mellan fredsgisslan och tronföljaren har gjort deras privata flykt
+        till en fråga om två kronor. [[authorityRule]]
+      - Ett falskt vägskäl leder till den gamla jaktleden, där en överlevande följeslagare
+        har gömt sig.
+      - Följeslagaren kan känna igen angriparna men vill inte bli ett anonymt namn
+        i ett hovprotokoll; [[consentRule]].
+      backgroundGoal: Hitta följeslagaren innan ryttarna gör honom till den skyldige.
+      openingRead: En överlevande ur följet väntar vid den gamla jaktleden. Han såg
+        angriparnas tecken men vägrar lämna ett vittnesmål utan att veta vem som får
+        läsa det. [[proofRule]]
+      openingChoice: Välj om ni erbjuder honom ett gemensamt protokoll eller först
+        säkrar hans flyktväg.
+      openingGoal: Få ett användbart vittnesmål utan att lämna honom åt hoven.
+      openingAction:
+        label: Säkra följeslagarens vittnesmål
+        villkor: Rådet kräver att hans identitet blir offentlig
+        via: låt honom välja vittnen innan tecknet skrivs ned
+        stöd: Ett vittne eller en handling kan pröva det valda spåret.
+        framgång: angriparna kan knytas till en betalare
+        bakslag: vittnet lämnar innan namnet skyddas
+    - backgroundParts:
+      - Ett förlovningsrykte har blivit en kunglig angelägenhet och förmörkar vem
+        som först anföll. [[authorityRule]]
+      - Den skadade gisslans budbärare bär ett varningsbrev som säger att ett dödsbesked
+        ska skickas före gryningen.
+      - Om brevet inte prövas kan det utlösa krig innan paret får tala; [[costRule]]
+        gör väntan dyr.
+      backgroundGoal: Stoppa det förberedda dödsbeskedet och hitta vem som skrev det.
+      openingRead: Ett budbrev varnar att tronföljaren ska rapporteras mördad före
+        gryningen. Den skadade gisslan känner inte igen avsändarens hand. [[proofRule]]
+      openingChoice: Välj om ni hejdar budbäraren eller säkrar gisslans eget vittne.
+      openingGoal: Hindra ett falskt besked från att bli vedergällningsorder.
+      openingAction:
+        label: Granska budbrevets sigill före avfärd
+        villkor: Budbäraren lämnar när nattvakten byts
+        via: låt två vittnen läsa brevet samtidigt
+        stöd: Ett vittne eller en handling kan pröva det valda spåret.
+        framgång: beskedet kan stoppas på saklig grund
+        bakslag: ett hov skickar samma besked via en annan väg
+  seed_contract:
+    select: seed + story id + cause + variant
+    outputs:
+    - 3 background parts
+    - background goal
+    - opening read
+    - opening choice
+    - opening goal
+    - first opening action label/condition/approach/success/failure
+    realm_is_separate: true
+  source_disposition: Källnära funktion bevarad; konkreta omständigheter återvalda
+    eller ersatta av seedPlot-värden i den här cellen.
+- cell: B2
+  cause: B
+  variant: '2'
+  function_relation: De älskandes möjlighet att välja varandra hotas av främmande
+    makters försök att starta krig.
+  components:
+    variant: Avslöja finansieringen före första skottet
+    central_goal: Visa hur motståndet mot paret finansieras innan en falsk berättelse
+      blir krigsorder.
+    hook: De främmande makthavarna behöver inte döda paret om de kan få båda rikena
+      att tro att den andra sidan redan gjort det.
+    decision_place:
+      use: "[[decisionPlace]] · handelskontorets vittnesrum"
+      krav: "[[placeRequirement]]"
+      placeOrder:
+        baseType: archive
+        type: archive
+        function: hearing
+    people:
+      hostage:
+        kind: person
+        roll: fredsgisslan som vägrar bli krigsförevändning
+        mal: välja om hon vittnar inför båda hoven
+        krav: Hennes familj kan dra tillbaka skyddet; [[consentRule]].
+        statBlock: commoner
+      lover:
+        kind: person
+        roll: tronföljare på flykt
+        mal: skydda sin partner utan att binda henne till ett dubbelrike
+        krav: Hans följe splittras mellan vänner och hovtjänare; [[authorityRule]].
+        statBlock: commoner
+      ledger:
+        kind: person
+        roll: hamnräknare med betalningsjournal
+        mal: bevisa vem betalade angriparna
+        krav: Journalen skyddar hans arbetslag men kan dra in dem i förräderi; [[proofRule]].
+        statBlock: commoner
+    opening_actions:
+    - label: Följa betalningen till dess uppdragsgivare
+      villkor: ''
+      via: ''
+      stöd: ''
+      framgång: ''
+      bakslag: ''
+    - label: Skydda räkenskapsföraren från båda hoven
+      villkor: "[[authorityRule]]"
+      via: "[[proofAction]]"
+      stöd: ''
+      framgång: "[[evidenceRule]]"
+      bakslag: "[[costRule]]"
+    scenes:
+    - place:
+        use: "[[decisionPlace]] · räkenskapskontoret"
+        krav: myntpåse, lastmanifest, saknad kvittens
+        placeOrder:
+          baseType: archive
+          type: archive
+          function: hearing
+      people:
+      - ledger
+      - hostage
+      read: Räkenskapsföraren hittade samma sigill på betalningen och på ett falskt
+        mordbesked. Han vill inte lämna journalen till något hov ensamt.
+      support: "[[proofRule]] Gör spårbarhet viktigare än rikedom eller rykte."
+      actions:
+      - label: Kopiera journalen med två vittnen
+        villkor: Räknaren godtar en gemensam kopia
+        via: låt båda sidor bevittna samma belopp
+        stöd: ''
+        framgång: betalaren blir möjlig att identifiera
+        bakslag: originalet beslagtas och kopian kallas förfalskad
+      - label: Följ lastmanifestets mellanhand
+        villkor: Ett hamnlag minns ett okänt märke
+        via: fråga innan vakten får veta namnet
+        stöd: ''
+        framgång: en uppdragskedja blir synlig
+        bakslag: mellanhanden lämnar hamnen
+      ending: false
+    - place:
+        use: kajens tullbod
+        krav: tomt magasin, tullsigill, nattlig lossningslista
+        placeOrder:
+          baseType: warehouse
+          type: warehouse
+          function: hearing
+      people:
+      - ledger
+      - lover
+      read: En betald last lossades efter hamnens stängning. Tronföljaren känner igen
+        sin släktings sigill men kan inte säga vem som bar det.
+      support: "[[authorityRule]] Avgör om ett furstligt märke räcker som order."
+      actions:
+      - label: Spåra den som kvitterade lasten
+        villkor: Tullskrivaren har en kopia
+        via: jämför signatur och vaktlista
+        stöd: ''
+        framgång: en hovanknuten mellanhand kan höras
+        bakslag: skrivaren raderar namnet
+      - label: Låt tronföljaren beskriva sigillet
+        villkor: Han vill inte anklaga sin släkt utan stöd
+        via: skilj igenkänning från skuld
+        stöd: ''
+        framgång: rådet får ett spår utan färdig dom
+        bakslag: hovet hävdar att hans minne är förräderi
+      ending: false
+    - place:
+        use: fredsrådets bakrum
+        krav: utkast till krigsbrev, två avsändarsigill, dörrvakt
+        placeOrder:
+          baseType: court
+          type: court
+          function: hearing
+      people:
+      - hostage
+      - ledger
+      read: Ett utkast säger att den andra kronan beordrat attacken, men betalningsjournalen
+        pekar på en tredje part.
+      support: En falsk slutsats kan vinna stöd innan sakuppgifterna granskas.
+      actions:
+      - label: Stoppa brevet tills betalningen prövas
+        villkor: Rådet kräver en namngiven anklagad
+        via: visa hela kedjan i stället för en slutgissning
+        stöd: ''
+        framgång: krigsbrevet skickas inte på osäker grund
+        bakslag: rådet skickar det som varning ändå
+      - label: Begär offentlig uppläsning av beloppen
+        villkor: Vittnena kan bekräfta journalen
+        via: låt räkenskapsföraren redogöra för luckorna
+        stöd: ''
+        framgång: båda hov ser samma osäkerhet
+        bakslag: han grips innan sin förklaring
+      ending: false
+    - place:
+        use: yttre hamnens vapenvilobrygga
+        krav: öppen lastlucka, vittnesplats, två obeväpnade båtar
+        placeOrder:
+          baseType: court
+          type: court
+          function: hearing
+      people:
+      - lover
+      - hostage
+      read: Paret kan lämna bevisen till båda sidor men kan inte styra vad härskarna
+        gör med dem.
+      support: "[[consentRule]] Kräver att de själva godtar hur deras ord används."
+      actions:
+      - label: Lämna varsin bevittnad kopia
+        villkor: Båda delegaterna accepterar samma villkor
+        via: låt paret godkänna protokollets ordalydelse
+        stöd: ''
+        framgång: krigsbrevet måste omprövas
+        bakslag: en delegat tar originalet och lämnar
+      - label: Öppna civil kontakt med besättningarna
+        villkor: Hamnarbetarna håller bryggan fri
+        via: begär vapenvila medan vittnen talar
+        stöd: ''
+        framgång: första skottet skjuts upp
+        bakslag: vakten stänger hamnen före mötet
+      ending: true
+    seed_plot_pool:
+    - backgroundParts:
+      - En förening av kronor skulle ändra kontinentens maktbalans, så motstånd kan
+        finansieras utanför båda hoven. [[authorityRule]]
+      - En myntpåse från en utländsk handelsfullmakt matchar beloppet på ett falskt
+        mordbesked.
+      - Räkenskapsföraren kan visa en betalning men inte ensam bevisa vem som beordrade
+        anfallet; [[proofRule]].
+      backgroundGoal: Spåra myntpåsen till den som gav ordern, inte bara den som tog
+        emot den.
+      openingRead: Räkenskapsföraren har funnit en myntpåse vars kvittens har samma
+        märke som det falska mordbeskedet. Han vill inte lämna journalen till ett
+        hov ensamt. [[consentRule]]
+      openingChoice: Välj om ni följer kvittensen eller skyddar räknaren medan han
+        vittnar.
+      openingGoal: Visa vem som finansierade motståndet före första skottet.
+      openingAction:
+        label: Följ kvittensen till dess vittne
+        villkor: Hamnen stänger när kvällsbudet går
+        via: jämför betalningen med handelsfullmakten
+        stöd: Ett vittne eller en handling kan pröva det valda spåret.
+        framgång: en utländsk uppdragskedja kan prövas
+        bakslag: räknaren grips som medhjälpare
+    - backgroundParts:
+      - Flera familjer motsätter sig äktenskapet av olika skäl; en betalare vill få
+        dem att se ut som samma konspiration. [[authorityRule]]
+      - Ett falskt brev med parets namn har skickats till två råd med olika innehåll.
+      - Om bara ena kopian läses blir en familj utpekad innan den andra fått svara;
+        [[proofRule]].
+      backgroundGoal: Hitta båda brevkopiorna och visa att deras innehåll skiljer
+        sig.
+      openingRead: Två råd har fått olika brev om parets flykt. Räkenskapsföraren
+        känner igen samma budlön i båda kvittenserna. [[evidenceRule]]
+      openingChoice: Välj om ni kopierar bägge breven eller säkrar betalningslistan
+        först.
+      openingGoal: Visa att någon skrev två motsägande berättelser för att starta
+        bråk.
+      openingAction:
+        label: Samla båda breven inför vittnen
+        villkor: En delegat kräver ensamrätt till sin kopia
+        via: jämför sigill, datum och budlön
+        stöd: Ett vittne eller en handling kan pröva det valda spåret.
+        framgång: den falska motsägelsen blir synlig
+        bakslag: ett råd låser sitt brev innan det visas
+    - backgroundParts:
+      - Främmande makter vill stoppa en dynastisk förening utan att själva stå som
+        angripare. [[authorityRule]]
+      - En hamnlista visar att samma skepp lossat vapen och betalat vakter som bevakade
+        den skadade gisslan.
+      - Lastlistan kan länka sabotage till utländsk finansiering, men bara om hamnarbetare
+        får vittna; [[consentRule]].
+      backgroundGoal: Få hamnlaget att styrka lastlistan innan fartyget lämnar redden.
+      openingRead: Ett handelsfartyg lämnar hamnen före gryningen med tomma vapenlårar.
+        Hamnlaget säger att vakterna redan fick betalt för att tysta dem. [[proofRule]]
+      openingChoice: Välj om ni ber hamnarbetarna vittna öppet eller låter dem lämna
+        en skyddad kopia.
+      openingGoal: Knyt vakternas betalning till den som finansierade anfallet.
+      openingAction:
+        label: Säkra hamnlagets lastlista
+        villkor: Fartygets befäl lämnar innan vittnet anländer
+        via: skilj lossad last från levererad order
+        stöd: Ett vittne eller en handling kan pröva det valda spåret.
+        framgång: betalningen kan prövas utan att gissa motiv
+        bakslag: hamnlaget förlorar sitt arbete om listan blir känd
+  seed_contract:
+    select: seed + story id + cause + variant
+    outputs:
+    - 3 background parts
+    - background goal
+    - opening read
+    - opening choice
+    - opening goal
+    - first opening action label/condition/approach/success/failure
+    realm_is_separate: true
+  source_disposition: Alternativ förgrening av samma funktion; källans konfliktmekanik
+    bevaras, händelsekedja och bevis/väg/följd ersätts med cellens seedPlot-värden.
+- cell: C1
+  cause: C
+  variant: '1'
+  function_relation: Fredens överlevande och vittnesmål hotas av vedergällning mellan
+    arméerna.
+  components:
+    variant: Rädda vittnen ur branden
+    central_goal: Rädda överlevande och hålla ett gemensamt vittnesmål öppet innan
+      arméerna möts.
+    hook: Överlevande med släkt på båda sidor kan ännu stoppa arméerna, om de hinner
+      ut ur palatset och får berätta utan att bli beslagtagna.
+    decision_place:
+      use: "[[decisionPlace]] · räddningsledningen"
+      krav: "[[placeRequirement]]"
+      placeOrder:
+        baseType: fortress
+        type: fortress
+        function: hearing
+    people:
+      heir:
+        kind: person
+        roll: tronföljare som överlevde attacken
+        mal: återvända till sitt födelserike på egna villkor
+        krav: Hon sörjer sin vän och riskerar att kallas förrädare; [[consentRule]].
+        statBlock: commoner
+      veteran:
+        kind: person
+        roll: äldre fredsgisslan och skadad veteran
+        mal: identifiera angriparna utan att utpeka en hel släkt
+        krav: Han känner igen röster men saknar namnbevis; [[proofRule]].
+        statBlock: commoner
+      captain:
+        kind: person
+        roll: palatsvaktens befäl
+        mal: rädda civila innan han följer en militär order
+        krav: Två rivaliserande bud kräver att han stänger varsin utgång; [[authorityRule]].
+        statBlock: commoner
+    opening_actions:
+    - label: Öppna en väg ut ur palatset
+      villkor: ''
+      via: ''
+      stöd: ''
+      framgång: ''
+      bakslag: ''
+    - label: Säkra vittnenas egna berättelser
+      villkor: "[[consentRule]]"
+      via: "[[proofAction]]"
+      stöd: ''
+      framgång: "[[evidenceRule]]"
+      bakslag: "[[costRule]]"
+    scenes:
+    - place:
+        use: "[[decisionPlace]] · palatsets norra flygel"
+        krav: rökfylld korridor, kollapsad bro, två trappor
+        placeOrder:
+          baseType: fortress
+          type: fortress
+          function: hearing
+      people:
+      - heir
+      - captain
+      read: Brand och ras har skiljt överlevande från den yttre gården. Befälet har
+        order att stänga en trappa och försvara den andra.
+      support: Räddning och gränsförsvar drar åt olika håll.
+      actions:
+      - label: För ut familjerna före trupperna
+        villkor: Befälet får omfördela vakter
+        via: låt överlevande själva välja farbar väg
+        stöd: ''
+        framgång: fler civila når gården
+        bakslag: den enda öppna trappan blockeras
+      - label: Håll branddörren öppen
+        villkor: Väktarna behöver fler händer
+        via: fördela vatten och bårar innan ordern kommer
+        stöd: ''
+        framgång: vittnen når säkerhet tillsammans
+        bakslag: rök skär av bårvägen
+      ending: false
+    - place:
+        use: minneshallens gård
+        krav: namnlista, bränd fana, två sårade vittnen
+        placeOrder:
+          baseType: house
+          type: house
+          function: hearing
+      people:
+      - veteran
+      - heir
+      read: Den äldre fredsgisslan säger sig känna igen en angripare från en krigarätt
+        på båda sidor. Tronföljaren vill inte att ett släktnamn blir dom över alla.
+      support: "[[proofRule]] Avgör om igenkänning kan leda till förhör eller kollektiv
+        vedergällning."
+      actions:
+      - label: Skriv ner vad veteranen faktiskt såg
+        villkor: Han kan skilja röst från ansikte
+        via: notera osäkerheten ord för ord
+        stöd: ''
+        framgång: en namngiven person kan utredas
+        bakslag: rådet publicerar en obestyrkt lista
+      - label: Skydda den skadade före förhöret
+        villkor: Läkaren kräver lugn och samtycke
+        via: låt arvingen närvara om veteranen vill
+        stöd: ''
+        framgång: vittnet får tala utan tvång
+        bakslag: vaktchefen tar över förhöret
+      ending: false
+    - place:
+        use: gränsborgens signalrum
+        krav: två armékartor, bruten signal, bud till båda sidor
+        placeOrder:
+          baseType: fortress
+          type: fortress
+          function: hearing
+      people:
+      - captain
+      - heir
+      read: Arméerna har fått motstridiga order. Befälet kan sända ett stoppbud men
+        måste veta vem som får stå som avsändare.
+      support: "[[authorityRule]] Bestämmer om en vakt, arvtagare eller rådsföreträdare
+        kan hejda marschen."
+      actions:
+      - label: Skicka ett gemensamt stoppbud
+        villkor: Budbäraren kräver två sigill
+        via: samla en underskrift från vardera sidan
+        stöd: ''
+        framgång: marschen pausas medan vittnen hörs
+        bakslag: en sida avvisar det andra sigillet
+      - label: Bryt signalen som kallar förstärkning
+        villkor: Väktaren kan stänga tornluckan
+        via: förklara kostnaden för gränsborna
+        stöd: ''
+        framgång: ingen ny trupporder går ut
+        bakslag: befälet döms för olydnad
+      ending: false
+    - place:
+        use: Försoningspalatsets öppna domstol
+        krav: räddningslista, vittnesbänk, två tomma troner
+        placeOrder:
+          baseType: court
+          type: court
+          function: hearing
+      people:
+      - heir
+      - veteran
+      read: Arvingen vill återvända för att möta sin armé men vägrar låta den döda
+        vännen bli ett offer för traditionen.
+      support: Ett gemensamt förhör kan bromsa kriget utan att göra arvingen ansvarig
+        för allas fred.
+      actions:
+      - label: Hör överlevande innan härskarna talar
+        villkor: Ordföranden ger vittnena första plats
+        via: håll igenkänning och bevis åtskilda
+        stöd: ''
+        framgång: vedergällningsorder skjuts upp
+        bakslag: härskarna använder tystnaden som skuld
+      - label: Låt arvingen välja sin återresa
+        villkor: Väktarna erbjuder eskort
+        via: redovisa riskerna och låt henne säga ja eller nej
+        stöd: ''
+        framgång: hon återvänder utan att ge upp sin vilja
+        bakslag: rådet kräver att hon stannar som säkerhet
+      ending: true
+    seed_plot_pool:
+    - backgroundParts:
+      - Fredens palats höll minnen från båda rikena, men de överlevande har ännu inte
+        fått välja vem som ska föra deras ord vidare. [[consentRule]]
+      - Röken fyller norra flygeln och bron har rasat; befälet kan bara hålla en trappa
+        öppen.
+      - Om en sida tar vittnena som fångar blir en räddning till en ny anklagelse;
+        [[authorityRule]].
+      backgroundGoal: Få ut familjerna innan vakten stänger den enda fria trappan.
+      openingRead: Palatsets norra flygel brinner och bron mellan gårdarna har rasat.
+        Befälet har order att stänga en trappa medan familjer fortfarande väntar innanför.
+        [[costRule]]
+      openingChoice: Välj om ni leder ut familjerna först eller håller branddörren
+        öppen åt vittnena.
+      openingGoal: Rädda överlevande utan att göra dem till krigsfångar.
+      openingAction:
+        label: Öppna den norra trappan för familjerna
+        villkor: Vakten stänger passagen vid nästa brandsignal
+        via: fördela bårar och vittnen före ordern
+        stöd: Ett vittne eller en handling kan pröva det valda spåret.
+        framgång: fler civila når gården
+        bakslag: röken skär av den enda bårvägen
+    - backgroundParts:
+      - Fredsordningens äldre vittnen kan bromsa vedergällning, men bara om deras
+        egna erfarenheter får stå för sig. [[proofRule]]
+      - En äldre fredsgisslan känner igen angriparens röst men saknar ansikte och
+        namn.
+      - Rådets första lista pekar ut en hel krigarätt; [[authorityRule]] avgör om
+        det går att stoppa publiceringen.
+      backgroundGoal: Skydda röstvittnet tills igenkänningen prövats mot order och
+        vaktlista.
+      openingRead: Veteranen säger att han känner igen rösten som gav anfallsordern.
+        En namnlista som cirkulerar i gården anklagar redan hela hans gamla krigarätt.
+        [[consentRule]]
+      openingChoice: Välj om ni låter honom tala nu eller jämför först med skiftjournalen.
+      openingGoal: Hindra ett osäkert igenkännande från att bli kollektiv vedergällning.
+      openingAction:
+        label: Jämför röstvittnet med vaktskiftets journal
+        villkor: Rådet kräver att hela släktnamnet skrivs ut
+        via: notera osäkerhet innan en person pekas ut
+        stöd: Ett vittne eller en handling kan pröva det valda spåret.
+        framgång: en enskild angripare kan utredas
+        bakslag: listan publiceras innan journalen öppnas
+    - backgroundParts:
+      - Arméerna är på väg mot gränsen och en falsk signal kan få dem att mötas innan
+        sanningen hinner ut. [[authorityRule]]
+      - En signalman har fått order att kalla förstärkning, men signalen använder
+        ett sigill som inte längre gäller.
+      - Om budet går ut kan civila bli kvar mellan styrkorna; [[costRule]] gör en
+        kort paus avgörande.
+      backgroundGoal: Stoppa förstärkningssignalen och styrk vem som ändrade mandatet.
+      openingRead: Gränssignalens order bär ett gammalt sigill som vaktchefen säger
+        har dragits in. En ryttare väntar på att få skicka den vidare. [[proofRule]]
+      openingChoice: Välj om ni stänger tornluckan eller låter två vittnen jämföra
+        sigillen först.
+      openingGoal: Förhindra att en ogiltig signal blir order om vedergällning.
+      openingAction:
+        label: Granska signalens sigill innan budet går
+        villkor: Ryttaren lämnar när vakten byts
+        via: jämför med rådets indragna fullmakt
+        stöd: Ett vittne eller en handling kan pröva det valda spåret.
+        framgång: förstärkningen kan hållas tillbaka
+        bakslag: signalen når andra sidan först
+  seed_contract:
+    select: seed + story id + cause + variant
+    outputs:
+    - 3 background parts
+    - background goal
+    - opening read
+    - opening choice
+    - opening goal
+    - first opening action label/condition/approach/success/failure
+    realm_is_separate: true
+  source_disposition: Källnära funktion bevarad; konkreta omständigheter återvalda
+    eller ersatta av seedPlot-värden i den här cellen.
+- cell: C2
+  cause: C
+  variant: '2'
+  function_relation: Fredens överlevande och vittnesmål hotas av vedergällning mellan
+    arméerna.
+  components:
+    variant: Stoppa mobiliseringen med vittnesmål
+    central_goal: Pröva orderkedjan och hindra båda arméerna från att återta gamla
+      gränsverk.
+    hook: Den överlevande känner igen ordern som startade anfallet, men bara ett gemensamt
+      prövningssätt kan hindra ett nytt anfall från att bli vedergällning.
+    decision_place:
+      use: "[[decisionPlace]] · borgen som övervakar gränsen"
+      krav: "[[placeRequirement]]"
+      placeOrder:
+        baseType: fortress
+        type: fortress
+        function: hearing
+    people:
+      veteran:
+        kind: person
+        roll: före detta fredsgisslan som känner igen angripare
+        mal: vittna utan att bli använd som symbol
+        krav: Han minns röster och märken men vill inte fälla en hel krigarätt; [[proofRule]].
+        statBlock: commoner
+      heir:
+        kind: person
+        roll: tronföljare på väg mot födelserikets armé
+        mal: stoppa kriget utan att lova bort sitt liv
+        krav: Hennes återkomst kan feltolkas som godkännande av tvång; [[consentRule]].
+        statBlock: commoner
+      captain:
+        kind: person
+        roll: gränsborgens tillförordnade befäl
+        mal: hålla borgen öppen för civila
+        krav: Han har två motstridiga order och inget erkänt överordnat råd; [[authorityRule]].
+        statBlock: commoner
+    opening_actions:
+    - label: Pröva ordern innan porten stängs
+      villkor: ''
+      via: ''
+      stöd: ''
+      framgång: ''
+      bakslag: ''
+    - label: Kalla båda sidors vittnen till samma bord
+      villkor: "[[authorityRule]]"
+      via: "[[proofAction]]"
+      stöd: ''
+      framgång: "[[evidenceRule]]"
+      bakslag: "[[costRule]]"
+    scenes:
+    - place:
+        use: "[[decisionPlace]] · gränsborgens portkammare"
+        krav: mobiliseringsorder, dubbla nycklar, civil passage
+        placeOrder:
+          baseType: fortress
+          type: fortress
+          function: hearing
+      people:
+      - captain
+      - heir
+      read: Befälet har fått order att stänga borgen och kalla in trupper. Arvingen
+        ber honom hålla en passage öppen för familjer som fastnat mellan styrkorna.
+      support: "[[authorityRule]] Styr vem som får ändra en order medan armén marscherar."
+      actions:
+      - label: Håll porten öppen för civila
+        villkor: Vaktlaget vill se ett giltigt mandat
+        via: låt arvingen och befälet dela ansvaret
+        stöd: ''
+        framgång: familjer passerar utan att väljas som sida
+        bakslag: befälet stämplas som förrädare
+      - label: Kontrollera orderns dubbla sigill
+        villkor: Skrivaren kan läsa båda märkena
+        via: jämför ordern med vaktbokens kopia
+        stöd: ''
+        framgång: mobiliseringen pausas för granskning
+        bakslag: budbäraren tar originalet
+      ending: false
+    - place:
+        use: förfädernas vaktrum
+        krav: gammal edstavla, ny order, igenmurad nisch
+        placeOrder:
+          baseType: archive
+          type: archive
+          function: hearing
+      people:
+      - veteran
+      - captain
+      read: Veteranen känner igen ett märke från den gamla fredsordningens vaktlag.
+        Den nya ordern använder samma märke men ändrar vem som får passera.
+      support: "[[proofRule]] Kan visa om symbolen är ett giltigt löfte eller en förfalskad
+        auktoritet."
+      actions:
+      - label: Läs edstavlan tillsammans
+        villkor: Väktaren kräver en lokal läsare
+        via: låt veteranen visa vad han minns och inte vet
+        stöd: ''
+        framgång: märket kan prövas utan att avgöra skuld
+        bakslag: rådet låser nischen
+      - label: Jämför order och vaktbok
+        villkor: Skrivaren känner till ändringen
+        via: markera vad som lagts till
+        stöd: ''
+        framgång: en falsk behörighet blir synlig
+        bakslag: originalboken försvinner
+      ending: false
+    - place:
+        use: rådets samlingshall
+        krav: två delegationsplatser, civil karta, reservsigill
+        placeOrder:
+          baseType: court
+          type: court
+          function: hearing
+      people:
+      - heir
+      - veteran
+      read: Rådet kan kalla in en styrka men inte ge båda sidor rätt samtidigt. Veteranen
+        ber att hans minne prövas mot ordern före en anklagelse.
+      support: Ett beslut om passager kan avgöra om civila blir kvar mellan arméerna.
+      actions:
+      - label: Låt ett lokalt råd pröva vittnet
+        villkor: Delegationerna godtar en utsedd läsare
+        via: öppna ordern och vittnesmålet samtidigt
+        stöd: ''
+        framgång: båda sidor får samma underlag
+        bakslag: en delegation lämnar bordet
+      - label: Begär vapenvila vid borgen
+        villkor: Befälet kan hålla signalen inne
+        via: erbjud en tidsfrist med gemensamt vittne
+        stöd: ''
+        framgång: trupperna stannar utanför porten
+        bakslag: en ryttare går runt med krigsbud
+      ending: false
+    - place:
+        use: Försoningspalatsets portdomstol
+        krav: öppen passage, orderkopior, vittneseden
+        placeOrder:
+          baseType: court
+          type: court
+          function: hearing
+      people:
+      - heir
+      - captain
+      read: Arvingen kan tala inför sin armé men vill inte göra sin återkomst till
+        ett löfte om krona eller krig.
+      support: "[[consentRule]] Ger henne rätt att tala utan att bli ett sigill för
+        armén."
+      actions:
+      - label: Låt henne ange sina villkor offentligt
+        villkor: Ordföranden accepterar ett eget uttalande
+        via: skilj återkomst från anspråk på lydnad
+        stöd: ''
+        framgång: armén får ett stoppbud utan tronlöfte
+        bakslag: rådet skriver in lydnad som villkor
+      - label: Kalla orderns avsändare till svar
+        villkor: Vittneseden kan göra vägran synlig
+        via: låt båda sidor ställa frågor
+        stöd: ''
+        framgång: mobiliseringens mandat kan falla
+        bakslag: borgen tas innan svaret kommer
+      ending: true
+    seed_plot_pool:
+    - backgroundParts:
+      - Gamla gränsborgar byggdes för två arméer men användes länge för att hålla
+        överfarter öppna. [[authorityRule]]
+      - En ny order kräver att porten stängs vid skymning, medan civila fortfarande
+        står mellan styrkorna.
+      - Befälet riskerar att kallas förrädare oavsett vad han gör; [[costRule]] gör
+        valet synligt.
+      backgroundGoal: Håll civila vägar öppna och pröva vem som får kalla in trupperna.
+      openingRead: Borgen har fått order att stänga sin port vid skymning. Familjer
+        på utsidan har släktingar på båda sidor och behöver komma igenom innan vaktskiftet.
+        [[consentRule]]
+      openingChoice: Välj om ni håller porten öppen eller granskar orderns sigill
+        först.
+      openingGoal: Hindra att en tvivelaktig order lämnar civila mellan arméerna.
+      openingAction:
+        label: Öppna en bevakad passage för familjerna
+        villkor: Befälet riskerar att förlora sitt kommando
+        via: kräv två vittnen till orderns mandat
+        stöd: Ett vittne eller en handling kan pröva det valda spåret.
+        framgång: civila kommer igenom innan mobilisering
+        bakslag: vakten låser porten efter första gruppen
+    - backgroundParts:
+      - Ett arv av gamla oförrätter kan bli militärt mandat om ingen granskar vem
+        som skrev den nya ordern. [[proofRule]]
+      - Vaktboken saknar en sida från natten före mobiliseringen och en skrivare försöker
+        ersätta den.
+      - Utan originalet kan borgen bara välja mellan två motstridiga bud; [[authorityRule]]
+        bestämmer vem som får göra det.
+      backgroundGoal: Hitta den borttagna vaktboken innan ersättningssidan godtas.
+      openingRead: En vaktbokssida saknas från natten då ordern skrevs. Den nya sidan
+        bär samma märke men ändrar vem som får öppna porten. [[proofRule]]
+      openingChoice: Välj om ni säkrar originalet eller förhör skrivaren inför vakterna.
+      openingGoal: Visa om ordern verkligen kom från den som får kalla till strid.
+      openingAction:
+        label: Sök efter den saknade vaktbokssidan
+        villkor: Skrivaren lämnar borgen med budryttaren
+        via: jämför bläck, datum och sigill
+        stöd: Ett vittne eller en handling kan pröva det valda spåret.
+        framgång: orderkedjan kan prövas
+        bakslag: ersättningssidan blir den enda kvarvarande
+    - backgroundParts:
+      - Freden gjorde vittnen mellan rikena till en motvikt mot krigsbud, men de gamla
+        vittnena har blivit få. [[consentRule]]
+      - En veteran känner igen ett anrop från den gamla fredsvakten på en ny mobiliseringsorder.
+      - Han vill vittna men vägrar att hans minne används som bevis för att hela klanen
+        brutit freden; [[evidenceRule]].
+      backgroundGoal: Låt veteranen visa vad han minns utan att göra hans släkt kollektivt
+        ansvarig.
+      openingRead: En veteran hörde den gamla fredsvaktens anrop på mobiliseringsorder.
+        Han vägrar peka ut en hel klan på grund av en röst. [[consentRule]]
+      openingChoice: Välj om ni öppnar ett gemensamt vittnesmål eller ber om en privat
+        identifiering först.
+      openingGoal: Pröva orderns avsändare utan att döma en hel släkt.
+      openingAction:
+        label: Låt veteranen avlägga vittnesed med valt ombud
+        villkor: Klanrådet kräver att vittnesmålet offentliggörs
+        via: jämför rösten med en oberoende vaktlista
+        stöd: Ett vittne eller en handling kan pröva det valda spåret.
+        framgång: en möjlig avsändare kan höras
+        bakslag: veteranen drar tillbaka sitt vittnesmål
+  seed_contract:
+    select: seed + story id + cause + variant
+    outputs:
+    - 3 background parts
+    - background goal
+    - opening read
+    - opening choice
+    - opening goal
+    - first opening action label/condition/approach/success/failure
+    realm_is_separate: true
+  source_disposition: Alternativ förgrening av samma funktion; källans konfliktmekanik
+    bevaras, händelsekedja och bevis/väg/följd ersätts med cellens seedPlot-värden.
