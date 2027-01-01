@@ -28,7 +28,8 @@ Publicerad app: https://kasslerpuppen.github.io/aventyrsbordet/
 - Rike är en separat produktdimension. `history` prövar arv/ansvar; `passage` prövar kontroll över den övernaturliga farleden. Varje cell har full bakgrund och en separat read-aloud för öppningen, två scener per axel och två handlingar per scen.
 - Platsbeställningarna använder PlaceEngine-katalogtyper och skickar fysisk beskrivning skild från strukturerade krav.
 - Källmanusets oförändrade kopia, källregister, kulturprofiler och fältmappning finns i `docs/optimal12/bortom-sista-horisonten-v1.yaml` och `docs/optimal12/sources/`.
-- Riktad matrix-, omvals-, rike-, NPC-, plats- och serialiseringskontroll passerar 4/4; full Node-regression passerar 470/470. Browser/UI-omval har ännu inte kontrollerats.
+- Uppläsningen använder separata naturliga texter för öppning och varje scen. Historie- och farledsscener får bara sina egna fakta; spelarbeslut och spelledarstöd hålls i rätt fält. Platsnamnen följer scenernas arkiv-, prövnings-, kaj- och signalfunktioner.
+- Riktad matrix-, omvals-, rike-, NPC-, plats- och serialiseringskontroll passerar 5/5; full Node-regression passerar 471/471. Browser/UI-omval har ännu inte kontrollerats.
 - Aktiva generatorversioner i scenariometadata: Optimal 1.2.1, PlaceEngine 0.3, NPC-generator 0.11.0 och place-order/1.2.0.
 
 ## Porträttverkstad · 1.9.0

@@ -10,7 +10,6 @@ const storyId='optimal-bortom-sista-horisonten-v1';
 const causes=['a','b','c'],realms=['south','heartlands','north','elves','orcs','dwarves'];
 const selections={history:['mixed','imperial'],passage:['shared','exclusive']};
 const run=(cause,realm,history,passage,seed='horizon-test')=>generateAdventure({format:'optimal',story:storyId,cause,realm,history,passage,seed});
-const firstSentence=text=>text.match(/^[\s\S]*?[.!?](?=\s|$)/u)?.[0]??text;
 const bridgeSource=readFileSync(new URL('../dist/campaign-bridge.js',import.meta.url),'utf8');
 function saveAndReload(out){
  let id=0,saved;const campaignDraft={items:[]};
@@ -44,8 +43,11 @@ test('alla 72 celler renderar kompletta öppningar, fyra scener, handlingar, pla
   assert.equal(scenario.scener.filter(scene=>scene.kind==='ending').length,1);
   assert.equal(scenario.scener[0]['läs högt'],scenario.öppning['läs högt']);
   assert.doesNotMatch(scenario.öppning['läs högt'],/Vad visar|Vad innebär|Vem ska kunna|Välj om|Delat ansvar:|Kejserliga anspråk:|Gemensamt farvatten:|Stängd eller förvärvad passage:|Skilj mellan|Pröva om|Dela färdplanen/u);
-  assert.ok(scenario.öppning['läs högt'].startsWith(scenario.bakgrund.delar[0].text.split('.')[0].slice(0,20)));
+  assert.doesNotMatch(scenario.öppning['läs högt'],/;/u,`${cause}/${realm}/${history}/${passage}: öppningen klistrar ihop oberoende meningar`);
+  assert.notEqual(scenario.öppning['läs högt'],scenario.bakgrund.delar[0].text);
+  assert.ok(scenario.scener.slice(1).every(scene=>!/(?:Rollpersonerna kan säkra|går vidare\.)/u.test(scene['läs högt'])),`${cause}/${realm}/${history}/${passage}: spelledarinstruktion eller konfliktetikett ligger i uppläsning`);
   assert.doesNotMatch(JSON.stringify(scenario),/\[\[[\p{L}]+\]\]|undefined/u);
+  assert.doesNotMatch(JSON.stringify(scenario),/Om ingen ingriper: Om/u);
   assert.ok(scenario.scener.every(scene=>places.some(place=>place.id===scene.plats.id)));
   assert.ok(scenario.scener.every(scene=>scene.personIds.every(slot=>npcs.some(npc=>npc.slot===slot))));
   assert.ok(npcs.length>=4&&npcs.every(npc=>npc.rules),`${cause}/${realm}/${history}/${passage}: NPC statblock saknas`);
@@ -74,7 +76,7 @@ test('alla 72 celler renderar kompletta öppningar, fyra scener, handlingar, pla
  assert.equal(count,72);
 });
 
-test('båda axelomvalen ändrar första bakgrundsstycket, första öppningsmeningen och första scenen',()=>{
+test('båda axelomvalen ändrar första bakgrundsstycket, öppningsläsningen och första scenen',()=>{
  for(const cause of causes)for(const realm of realms){
   const base=run(cause,realm,'mixed','shared',`PAIR-${cause}-${realm}`);
   const baseCode=base.adventure.generatedScenario.optimal.code;
@@ -82,7 +84,7 @@ test('båda axelomvalen ändrar första bakgrundsstycket, första öppningsmenin
    const changed=generateAdventure({seed:rerollOptimal(baseCode,axis,next)});
    const before=base.adventure.scenario,after=changed.adventure.scenario;
    assert.notEqual(after.bakgrund.delar[0].text,before.bakgrund.delar[0].text,`${cause}/${realm}/${axis}: första bakgrundsstycket är oförändrat`);
-   assert.notEqual(firstSentence(after.öppning['läs högt']),firstSentence(before.öppning['läs högt']),`${cause}/${realm}/${axis}: första öppningsmeningen är oförändrad`);
+   assert.notEqual(after.öppning['läs högt'],before.öppning['läs högt'],`${cause}/${realm}/${axis}: öppningsläsningen är oförändrad`);
    assert.notEqual(after.scener[0]['läs högt'],before.scener[0]['läs högt'],`${cause}/${realm}/${axis}: renderad öppningsscen är oförändrad`);
    const axisScene=axis==='history'?1:3;
    assert.notEqual(after.scener[axisScene]['läs högt'],before.scener[axisScene]['läs högt'],`${cause}/${realm}/${axis}: scenläsningen för axeln är oförändrad`);
@@ -102,4 +104,17 @@ test('rika påverkar första stycket, öppningens beslutskanal och scenernas bev
   assert.notEqual(left.adventure.scenario.öppning['läs högt'],right.adventure.scenario.öppning['läs högt']);
   assert.notEqual(left.adventure.scenario.scener[1].situation,right.adventure.scenario.scener[1].situation);
  }
+});
+
+test('scenuppläsningarna följer respektive axel och håller spelledarstöd utanför replikerna',()=>{
+ const dwarf=run('b','dwarves','imperial','shared','scene-wiring').adventure.scenario;
+ assert.match(dwarf.scener[1]['läs högt'],/Östliga härskare använder kejsardömets symboler/u);
+ assert.match(dwarf.scener[2]['läs högt'],/Ristningen binder bara de namngivna ätterna/u);
+ assert.doesNotMatch(dwarf.scener[1]['läs högt'],/kompassriktningar|Rollpersonerna kan/u);
+ assert.match(dwarf.scener[3]['läs högt'],/Öarnas väktare kan visa en gemensamt bevakad rutt/u);
+ assert.match(dwarf.scener[4]['läs högt'],/Delad kontroll kräver tid, vittnen/u);
+ assert.match(dwarf.scener[1].situation,/Runmästaren kan visa/u);
+ assert.doesNotMatch(dwarf.scener[3].situation,/Runmästaren kan visa/u);
+ const heartlands=run('b','heartlands','imperial','shared','scene-wiring').adventure.scenario;
+ assert.match(heartlands.scener[2]['läs högt'],/Rikslag och kungliga stadgor/u);
 });
