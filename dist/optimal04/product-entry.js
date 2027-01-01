@@ -7,8 +7,10 @@ import {optimal04} from './api.js';
 import {projectProduct} from '../optimal02/projection.js';
 import {invariant,picker} from '../optimal02/world.js';
 import {validScenario} from '../scenario-contract.js';
-export const newStories=Object.freeze(Object.values(activeBooks).map(({a:p})=>Object.freeze({id:'optimal-'+p.id,format:'optimal',title:families[p.family].label+' · '+p.title,key:p.id,realm:p.realm,family:p.family})));
-export const optimalStories=Object.freeze([...archivedStories,...newStories]);
+import {activeOptimal11Ids} from '../optimal-catalog.js';
+export const archivedOptimal11Stories=Object.freeze(Object.values(activeBooks).map(({a:p})=>Object.freeze({id:'optimal-'+p.id,format:'optimal',title:families[p.family].label+' · '+p.title,key:p.id,realm:p.realm,family:p.family})));
+export const newStories=Object.freeze(archivedOptimal11Stories.filter(story=>activeOptimal11Ids.includes(story.id)));
+export const optimalStories=Object.freeze([...archivedStories,...archivedOptimal11Stories]);
 export const decodeOptimal=code=>/^O05~/i.test(code)?{...decodeOptimal(unpack(code).base),scope:unpack(code).scope}:/^O04~/i.test(code)?optimal04.decode(code):archived.decode(code);
 export const rerollOptimal=(code,axis,value)=>/^O05~/i.test(code)?'O05~'+unpack(code).scope+'~'+rerollOptimal(unpack(code).base,axis,value):/^O04~/i.test(code)?optimal04.reroll(code,axis,value):archived.reroll(code,axis,value);
 export function rerollOptimalWithLocks(code,seed,lockedAxes=[]){

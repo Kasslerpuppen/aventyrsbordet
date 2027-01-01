@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {generateAdventure} from '../dist/generator-engine.js';
+import {generateAdventure} from './fixtures/archived-optimal-product.js';
 import {afterplayCardsFor} from '../dist/optimal04/realize.js';
 import {scenarioAfterplayCardsMarkup,scenarioFieldsMarkup} from '../dist/scenario-view.js';
 import {sceneOverviewBody,sceneOverviewFor} from '../dist/scene-overview.js';

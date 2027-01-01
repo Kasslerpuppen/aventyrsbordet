@@ -5,7 +5,7 @@ import {optimal04} from '../dist/optimal04/api.js';
 import {rerollOptimal,rerollOptimalWithLocks} from '../dist/optimal04/product-entry.js';
 import {activeBooks} from '../dist/optimal10/shelf.js';
 import {experienceProfiles} from '../dist/optimal04/content/revision3/preferences.js';
-import {generateAdventure,scenarioFormats,optimalAxes,optimalActiveAxes} from '../dist/generator-engine.js';
+import {generateAdventure,scenarioFormats,optimalAxes,optimalActiveAxes} from './fixtures/archived-optimal-product.js';
 import {validScenario} from '../dist/scenario-contract.js';
 import {scenarioFieldsMarkup} from '../dist/scenario-view.js';
 

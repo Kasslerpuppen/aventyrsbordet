@@ -3,7 +3,21 @@ import assert from 'node:assert/strict';
 import http from 'node:http';
 import fs from 'node:fs/promises';
 import path from 'node:path';
-const root=path.resolve('dist');
+import os from 'node:os';
+import {scenarioStories} from '../dist/generator-engine.js';
+import {archivedOptimal11Stories} from '../dist/optimal04/product-entry.js';
+import {archivedOptimal12Stories} from '../dist/optimal12/product-entry.js';
+// Keep the full historical save/reopen smoke as an explicit test fixture. It
+// must not republish old adventures to the live product. The real production
+// list is verified separately by gui-catalog-check.mjs.
+let root=path.resolve('dist'),fixtureRoot;
+if(!process.env.GUI_PREVIEW_URL&&!['optimal-ryttare-i-natten','optimal-de-sista-arvtagarna-v2'].every(id=>scenarioStories.some(story=>story.id===id))){
+ fixtureRoot=await fs.mkdtemp(path.join(os.tmpdir(),'optimal-browser-fixture-'));
+ await fs.cp(root,fixtureRoot,{recursive:true});
+ await fs.writeFile(path.join(fixtureRoot,'optimal-catalog.js'),`export const activeOptimal11Ids=Object.freeze(${JSON.stringify(archivedOptimal11Stories.map(story=>story.id))});\nexport const activeOptimal12Ids=Object.freeze(${JSON.stringify(archivedOptimal12Stories.map(story=>story.id))});\n`);
+ root=fixtureRoot;
+ console.log('Using isolated historical content fixture for GUI regression, not the live catalogue.');
+}
 const server=http.createServer(async(req,res)=>{try{const pathname=decodeURIComponent(new URL(req.url,'http://localhost').pathname);const file=path.resolve(root,'.'+(pathname==='/'?'/index.html':pathname));if(!file.startsWith(root+path.sep))throw Error();res.setHeader('content-type',file.endsWith('.js')?'text/javascript':file.endsWith('.css')?'text/css':'text/html');res.end(await fs.readFile(file))}catch{res.statusCode=404;res.end()}});
 await new Promise(r=>server.listen(0,'127.0.0.1',r));
 let browser;
@@ -131,7 +145,9 @@ try{
  if(openingSource.challenge)assert.ok(opening.scene.notes.includes('Att spela på: '+openingSource.challenge));
  assert.equal(opening.scene.stakes,openingSource.fields?.find(field=>field.id==='stakes')?.text??openingSource.misslyckande??adventure.generatedAdventure.misslyckande);
  assert.equal(opening.scene.paths.includes(openingSource.framgang),false);
- assert.equal(opening.scene.paths.includes(openingSource.situation),false);
+ assert.equal(openingSource.situation,'','the historical fixture intentionally has no opening support');
+ assert.equal(opening.scene.notes,'','missing opening support does not borrow stakes or action text');
+ assert.ok(opening.scene.paths.trim(),'opening paths remain populated independently');
  assert.equal('generatedSupport' in opening.scene,false);
  for(const source of adventure.generatedAdventure.scener){
   const scene=campaign.items.find(item=>item.type==='Scen'&&item.parent===adventure.id&&item.name===source.title).scene;
@@ -224,6 +240,9 @@ try{
  assert.deepEqual([migrated.backgrounds,migrated.openings,migrated.legacy,migrated.linked===migrated.source,migrated.note.includes(migrated.hook),migrated.alternative===migrated.hook],[0,1,false,true,false,true]);
  await page.evaluate(({campaignId,adventureId,sceneId})=>{
   const campaigns=JSON.parse(localStorage.getItem('avbord-ui-campaigns-v2')),campaign=campaigns.find(c=>c.id===campaignId),adventure=campaign.items.find(i=>i.id===adventureId),scene=campaign.items.find(i=>i.id===sceneId).scene,typed=adventure.generatedAdventure.scener.find(entry=>entry.title===campaign.items.find(i=>i.id===sceneId).name);
+  // Explicit positive migration fixture: the production story has no opening support.
+  typed.situation='Särskilt spelledarstöd för migreringsprovet.';
+  typed.fields=[...(typed.fields??[]).filter(field=>field.id!=='gm-situation'),{id:'gm-situation',label:'Spelledarstöd',text:typed.situation}];
   scene.generatedSupport={read:typed['läs högt'],clue:typed.framgang,challenge:typed.situation};
   scene.notes=typed.situation;scene.paths=[typed.handling,typed.framgang,typed.situation].filter(Boolean).join('\n');scene.stakes=adventure.generatedAdventure.misslyckande;
   localStorage.setItem('avbord-ui-campaigns-v2',JSON.stringify(campaigns));
@@ -234,6 +253,7 @@ try{
  assert.ok(migratedScene.scene.notes.includes('Ledtråd: '+migratedScene.typed.framgang));
  assert.ok(migratedScene.scene.notes.includes('Att spela på: '+migratedScene.typed.situation));
  assert.equal(migratedScene.scene.paths.includes(migratedScene.typed.framgang),false);
+ assert.equal(migratedScene.scene.paths.includes(migratedScene.typed.situation),false);
  assert.equal(migratedScene.scene.stakes,migratedScene.typed.misslyckande);
  await page.evaluate(({campaignId,adventureId,sceneId})=>{const data=JSON.parse(localStorage.getItem('avbord-ui-campaigns-v2')),campaign=data.find(entry=>entry.id===campaignId),adventure=campaign.items.find(item=>item.id===adventureId),item=campaign.items.find(item=>item.id===sceneId);item.scene.notes=['Ledtråd: '+migratedSceneText(adventure,item).framgang,'Att spela på: '+migratedSceneText(adventure,item).situation,'Scenstöd: Misslyckande:'].join('\n\n');localStorage.setItem('avbord-ui-campaigns-v2',JSON.stringify(data));function migratedSceneText(adventure,item){return adventure.generatedAdventure.scener.find(entry=>entry.title===item.name)}},{campaignId:campaign.id,adventureId:adventure.id,sceneId:opening.id});
  await page.reload();
@@ -264,4 +284,4 @@ try{
  assert.deepEqual(protectorErrors,[]);
  await protectorPage.close();
  console.log('PASS only Optimal formats are offered');
-}finally{await browser?.close();server.close();}
+}finally{await browser?.close();server.close();if(fixtureRoot)await fs.rm(fixtureRoot,{recursive:true,force:true});}

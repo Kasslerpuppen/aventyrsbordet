@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import vm from 'node:vm';
 import {readFileSync} from 'node:fs';
-import {generateAdventure, serializeAdventure, rerollOptimal} from '../dist/generator-engine.js';
+import {generateAdventure, serializeAdventure, rerollOptimal} from './fixtures/archived-optimal-product.js';
 import {professionNames, placeProfessions} from '../dist/npc-generator/index.js';
 
 const story='optimal-1000-ar-av-skuld-v1';

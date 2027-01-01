@@ -2,9 +2,9 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import vm from 'node:vm';
 import {readFileSync} from 'node:fs';
-import {generateAdventure, serializeAdventure, scenarioStories, scenarioRealms, rerollOptimal} from '../dist/generator-engine.js';
+import {generateAdventure, serializeAdventure, scenarioStories, scenarioRealms, rerollOptimal} from './fixtures/archived-optimal-product.js';
 import {filterPreviewStories} from '../dist/optimal12/preview-story-filter.js';
-import {optimal12Stories, rerollOptimal12} from '../dist/optimal12/product-entry.js';
+import {archivedOptimal12Stories as optimal12Stories, rerollOptimal12} from '../dist/optimal12/product-entry.js';
 import {compileFunctionStory} from '../dist/optimal12/function-story.js';
 
 const bridgeSource=readFileSync(new URL('../dist/campaign-bridge.js',import.meta.url),'utf8');

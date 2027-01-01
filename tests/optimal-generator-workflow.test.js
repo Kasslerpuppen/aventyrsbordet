@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import vm from 'node:vm';
 import {readFileSync} from 'node:fs';
-import {generateAdventure,scenarioFormats,scenarioStories,rerollOptimal} from '../dist/generator-engine.js';
+import {generateAdventure,scenarioFormats,scenarioStories,rerollOptimal} from './fixtures/archived-optimal-product.js';
 import {validScenario} from '../dist/scenario-contract.js';
 
 const bridge=readFileSync(new URL('../dist/campaign-bridge.js',import.meta.url),'utf8');

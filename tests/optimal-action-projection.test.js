@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {generateAdventure} from '../dist/generator-engine.js';
+import {generateAdventure} from './fixtures/archived-optimal-product.js';
 import {optimal04} from '../dist/optimal04/api.js';
 
 const story='nar-huvudstaden-fick-hjul';

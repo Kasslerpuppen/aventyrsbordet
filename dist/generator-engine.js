@@ -6,11 +6,18 @@ import {generatePlaceStaff} from './place-staff.js';
 import {generatePlaceBusinessContent} from './place-business-content.js';
 import {generateDesiredAdventure} from './optimal-intent.js';
 import {invariant,picker} from './optimal02/world.js';
-import {generateOptimal04,newStories as optimal11Stories,rerollOptimal,rerollOptimalWithLocks} from './optimal04/product-entry.js';
-import {generateOptimal12,optimal12Stories,optimal12Axes,rerollOptimal12,rerollOptimal12WithLocks} from './optimal12/product-entry.js';
+import {generateOptimal04,newStories as optimal11Stories,archivedOptimal11Stories,rerollOptimal,rerollOptimalWithLocks} from './optimal04/product-entry.js';
+import {generateOptimal12,optimal12Stories,archivedOptimal12Stories,optimal12Axes,rerollOptimal12,rerollOptimal12WithLocks} from './optimal12/product-entry.js';
 import {axes as optimalAxes,activeAxes as optimalActiveAxes} from './optimal04/api.js';
+import {activeOptimal11Ids,activeOptimal12Ids} from './optimal-catalog.js';
 const scenarioFormats=Object.freeze({optimal:{label:'Optimal'}});
-const scenarioStories=Object.freeze([...optimal11Stories,...optimal12Stories]);
+const registeredStories=Object.freeze([...archivedOptimal11Stories,...archivedOptimal12Stories]);
+function registeredSubset(stories,ids){
+ invariant(new Set(ids).size===ids.length&&ids.every(id=>stories.some(story=>story.id===id)),'Okänd eller dubblerad Optimal-registrering.');
+ return stories.filter(story=>ids.includes(story.id));
+}
+const scenarioStories=Object.freeze([...registeredSubset(optimal11Stories,activeOptimal11Ids),...registeredSubset(optimal12Stories,activeOptimal12Ids)]);
+export const emptyAdventureCatalogMessage='Inga äventyr finns i katalogen ännu.';
 const scenarioLengths=Object.freeze([['short','Kort'],['long','Lång'],['mixed','Blandad']]);
 const scenarioStoryLabel=story=>story.title;
 
@@ -18,13 +25,13 @@ const optimal12Code=/^O12~/i;
 const matchesRealm=(story,realm)=>!realm||realm==='Slumpa'||(story.realms??[story.realm]).includes(realm);
 const rerollSelectedOptimal=(code,axis,value)=>optimal12Code.test(code)?rerollOptimal12(code,axis,value):rerollOptimal(code,axis,value);
 const rerollSelectedOptimalWithLocks=(code,seed,locks)=>optimal12Code.test(code)?rerollOptimal12WithLocks(code,seed,locks):rerollOptimalWithLocks(code,seed,locks);
-function generateProductOptimal(options={}){
+function generateProductOptimal(options={},stories){
  const raw=String(options.seed??'').trim();
  if(optimal12Code.test(raw))return generateOptimal12(options,{makePlace:makeScenarioPlace});
  if(raw&&/^O0[2345]~/i.test(raw))return generateOptimal04(options);
- if(options.mode==='intent')return generateDesiredAdventure(options);
+ if(options.mode==='intent')return generateDesiredAdventure(options,stories.map(story=>story.key));
  const request=options.story,seed=raw||id();
- const pool=[...optimal12Stories,...optimal11Stories].filter(s=>(!request||request==='Slumpa'||s.id===request)&&matchesRealm(s,options.realm)&&(!options.cause||!s.causes||s.causes.some(([cause])=>cause===String(options.cause).toLowerCase())));
+ const pool=[...stories].sort((a,b)=>Number(b.edition?.startsWith('1.2.')??false)-Number(a.edition?.startsWith('1.2.')??false)).filter(s=>(!request||request==='Slumpa'||s.id===request)&&matchesRealm(s,options.realm)&&(!options.cause||!s.causes||s.causes.some(([cause])=>cause===String(options.cause).toLowerCase())));
  invariant(pool.length,'Ingen Optimal-berättelse passar det valda riket och grundhistorien.');
  const chosen=picker(seed+'|product-story')(pool);
  if(chosen.edition?.startsWith('1.2.')){
@@ -73,15 +80,39 @@ function makeScenarioPlace(options,recent=[]) {
   return {id:id(),kind:'Äventyrsplats',name:root.name,description:root.description,use:root.use,locationDescription:root.locationDescription,exteriorDescription:root.exteriorDescription,interiorDescription:root.interiorDescription,descriptionDimensions:root.descriptionDimensions??[],placeContext:{type:root.type,setting:root.setting,population:root.population,businesses},businesses,createdAt:now()};
 }
 
-export function generateAdventure(options={}) {
+// A catalogue can be supplied explicitly for regression tests. The ordinary
+// application always uses the production registrations above, never the archive.
+export function createAdventureGenerator(storyIds){
+ const stories=Object.freeze(registeredSubset(registeredStories,storyIds));
+ const hasStory=id=>stories.some(story=>story.id===id);
+ const available=id=>invariant(hasStory(id),`Grundhistorien "${id}" är inte tillgänglig. Välj en aktiv Optimal-grundhistoria.`);
+ const requireCatalog=()=>invariant(stories.length,emptyAdventureCatalogMessage);
+ function checkCode(code){
+  const parts=String(code).trim().split('~');
+  if(parts[0].toUpperCase()==='O05')parts.splice(0,2);
+  const tag=parts[0].toUpperCase();
+  if(tag==='O12'||tag==='O04')available('optimal-'+parts[tag==='O12'?1:2]);
+  else if(['O02','O03'].includes(tag))throw Error('Den äldre äventyrskoden är inte tillgänglig. Välj en aktiv Optimal-grundhistoria.');
+ }
+ function generate(options={}){
   const format=options.format??'Slumpa',legacyFormats=new Set(['protector','journey','protection','sidequest']);
   if(legacyFormats.has(format))throw Error(`Äventyrsformatet "${format}" har avvecklats. Välj Optimal.`);
   if(!['Slumpa','optimal'].includes(format))throw Error(`Okänt äventyrsformat "${format}". Välj Optimal.`);
   const raw=String(options.seed??'').trim(),story=String(options.story??'').trim();
   if(/^(?:F39|V19)(?=[:~-])/i.test(raw))throw Error('Den äldre äventyrskoden har avvecklats. Välj en aktiv Optimal-grundhistoria.');
-  if(story&&story!=='Slumpa'&&!scenarioStories.some(item=>item.id===story))throw Error(`Grundhistorien "${story}" är inte tillgänglig. Välj en aktiv Optimal-grundhistoria.`);
-  return generateProductOptimal({...options,format:'optimal'});
+  if(story&&story!=='Slumpa')available(story);
+  requireCatalog();checkCode(raw);
+  const result=generateProductOptimal({...options,format:'optimal'},stories);
+  available(result.adventure.scenario.grundhistoria.id);
+  return result;
+ }
+ return Object.freeze({stories,generateAdventure:generate,
+  rerollOptimal(code,axis,value){requireCatalog();checkCode(code);return rerollSelectedOptimal(code,axis,value);},
+  rerollOptimalWithLocks(code,seed,locks){requireCatalog();checkCode(code);return rerollSelectedOptimalWithLocks(code,seed,locks);}
+ });
 }
+const productGenerator=createAdventureGenerator(scenarioStories.map(story=>story.id));
+export const {generateAdventure,rerollOptimal:rerollProductOptimal,rerollOptimalWithLocks:rerollProductOptimalWithLocks}=productGenerator;
 
 export function serializeAdventure(out) {
   const {adventure,npcs,places,items=[]}=out;
@@ -165,4 +196,4 @@ export function generateSettlement(options={}) {
   return {id:id(),seed,root:{...root,description,descriptionDimensions,subplaces,...(businessContent?{businessContent}:{}),operations:engine.operations(root),links:engine.links(root),staff:settlementStaff},children,economy:engine.economy(root),createdAt:now()};
 }
 
-export {scenarioFormats,scenarioRealms,scenarioStories,scenarioStoryLabel,scenarioLengths,professionNames,nameStyles,nameForms,placeNameKinds,placeTypeLabels,settings,nameBatch,optimalAxes,optimalActiveAxes,optimal12Axes,rerollSelectedOptimal as rerollOptimal,rerollSelectedOptimalWithLocks as rerollOptimalWithLocks};
+export {scenarioFormats,scenarioRealms,scenarioStories,scenarioStoryLabel,scenarioLengths,professionNames,nameStyles,nameForms,placeNameKinds,placeTypeLabels,settings,nameBatch,optimalAxes,optimalActiveAxes,optimal12Axes,rerollProductOptimal as rerollOptimal,rerollProductOptimalWithLocks as rerollOptimalWithLocks};
