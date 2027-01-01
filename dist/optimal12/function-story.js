@@ -97,7 +97,7 @@ export function compileFunctionStory({situations, opening, threadLabels, ...stor
       val:opening.choice,
     };
     paket[cause] = {
-      titel,orsak,hot,mal:situation.mal ?? opening.goal,avgorande,efterspel:afterplays,
+      titel,orsak,hot,hook:situation.hook,mal:situation.mal ?? opening.goal,avgorande,efterspel:afterplays,
       ...(Array.isArray(situation.backgroundParts)?{backgroundParts:[...situation.backgroundParts]}:{}),
       scener:ids,platslage,spelstod,scenhandlingar,
       oppning:{scen:'start',ordning:threadLabels ? Object.keys(values) : openingOrder,...values},
